@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Now from './screens/Now'
 import Library from './screens/Library'
 import './App.css'
 
@@ -8,13 +9,13 @@ const TABS = [
   { id: 'rewatch', label: 'Rewatch' },
 ]
 
-// Stand-in for the screens we have not built yet
+// Stand-in for the screens not built yet
 function ComingNext({ name }) {
   return <p className="note">{name} is coming next.</p>
 }
 
 export default function App() {
-  const [tab, setTab] = useState('library')
+  const [tab, setTab] = useState('now')
 
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
@@ -25,7 +26,7 @@ export default function App() {
         </header>
 
         <div hidden={tab !== 'now'}>
-          <ComingNext name="Now Watching" />
+          <Now />
         </div>
         <div hidden={tab !== 'library'}>
           <Library />

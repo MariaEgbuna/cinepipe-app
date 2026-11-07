@@ -98,6 +98,8 @@
   border-color: #6b3330;
 }
 
+/* ---- library toggle, search box and tab bar ---- */
+
 .toggle {
   display: flex;
   gap: 8px;
@@ -164,4 +166,34 @@
 .chip-rewatching {
   color: var(--accent);
   border-color: #6b5524;
+}
+
+/* ---- Now Watching screen ---- */
+
+.section-title {
+  margin: 22px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bar {
+  height: 6px;
+  margin-top: 8px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.chip-on-hold {
+  color: #7fb0f0;
+  border-color: #2f4a6b;
 }
