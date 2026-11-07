@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Now from './screens/Now'
 import Library from './screens/Library'
+import Rewatch from './screens/Rewatch'
 import './App.css'
 
 const TABS = [
@@ -8,11 +9,6 @@ const TABS = [
   { id: 'library', label: 'Library' },
   { id: 'rewatch', label: 'Rewatch' },
 ]
-
-// Stand-in for the screens not built yet
-function ComingNext({ name }) {
-  return <p className="note">{name} is coming next.</p>
-}
 
 export default function App() {
   const [tab, setTab] = useState('now')
@@ -32,7 +28,7 @@ export default function App() {
           <Library />
         </div>
         <div hidden={tab !== 'rewatch'}>
-          <ComingNext name="Rewatch Changes" />
+          <Rewatch />
         </div>
       </main>
 

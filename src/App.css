@@ -197,3 +197,82 @@
   color: #7fb0f0;
   border-color: #2f4a6b;
 }
+
+/* ---- Rewatch screen ---- */
+
+.compare {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rating {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.arrow {
+  color: var(--muted);
+}
+
+.delta {
+  margin-left: auto;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.delta.up {
+  color: #7bd88f;
+}
+
+.delta.down {
+  color: #ff8a80;
+}
+
+.delta.same {
+  color: var(--muted);
+}
+
+.card-head {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-head .meta {
+  display: block;
+  margin-top: 4px;
+}
+
+.sub {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sub-row {
+  padding: 12px 0 2px;
+}
+
+.sub-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.chip-went-up {
+  color: #7bd88f;
+  border-color: #2f5a3a;
+}
+
+.chip-went-down {
+  color: #ff8a80;
+  border-color: #6b3330;
+}
