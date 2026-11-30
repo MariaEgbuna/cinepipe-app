@@ -6,37 +6,42 @@ import {
   changeClass,
   statusClass,
 } from '../format'
+import Poster from '../Poster'
+import Toggle from '../Toggle'
 
 // old rating -> new rating, with the change next to it
 function Compare({ oldRating, newRating, change }) {
   const changeText = formatChange(change)
   return (
-    <div className="compare">
-      <span className="rating">{formatRating(oldRating)}</span>
+    <span className="compare">
+      <span className="rating rating-old">{formatRating(oldRating)}</span>
       <span className="arrow">{'\u2192'}</span>
       <span className="rating">{formatRating(newRating)}</span>
       {changeText && <span className={changeClass(change)}>{changeText}</span>}
-    </div>
+    </span>
   )
 }
 
 // One movie rewatch
 function MovieRewatch({ item }) {
   return (
-    <li className="card">
-      <div className="card-top">
-        <h2 className="card-title">{item.title}</h2>
-        <span className={statusClass(item.verdict)}>{item.verdict}</span>
+    <li className="rewatch-card">
+      <div className="rewatch-main">
+        <Poster path={item.poster_path} title={item.title} className="rewatch-poster" />
+        <div className="rewatch-info">
+          <h2 className="card-title">{item.title}</h2>
+          <p className="meta">
+            {item.year_released} {'\u00b7'} Rewatch {item.rewatch_no}
+          </p>
+          <Compare
+            oldRating={item.old_rating}
+            newRating={item.new_rating}
+            change={item.change}
+          />
+          <span className={statusClass(item.verdict)}>{item.verdict}</span>
+          <p className="detail">Compared with {item.old_watch}</p>
+        </div>
       </div>
-      <p className="meta">
-        {item.year_released} {'\u2022'} Rewatch {item.rewatch_no}
-      </p>
-      <Compare
-        oldRating={item.old_rating}
-        newRating={item.new_rating}
-        change={item.change}
-      />
-      <p className="detail">Compared with {item.old_watch}</p>
     </li>
   )
 }
@@ -46,27 +51,28 @@ function SeriesRewatch({ item, seasons }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <li className="card">
+    <li className="rewatch-card">
       <button
-        className="card-head"
+        type="button"
+        className="rewatch-main card-head"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        <span className="card-top">
+        <Poster path={item.poster_path} title={item.title} className="rewatch-poster" />
+        <span className="rewatch-info">
           <span className="card-title">{item.title}</span>
+          <span className="meta">
+            {item.seasons_compared}{' '}
+            {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'} compared
+          </span>
+          <Compare
+            oldRating={item.old_avg}
+            newRating={item.new_avg}
+            change={item.change}
+          />
           <span className={statusClass(item.verdict)}>{item.verdict}</span>
+          <span className="expand">{open ? 'Hide seasons' : 'Show seasons'}</span>
         </span>
-        <span className="meta">
-          {item.seasons_compared}{' '}
-          {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'} compared
-          {' \u2022 '}
-          {open ? 'Hide seasons' : 'Show seasons'}
-        </span>
-        <Compare
-          oldRating={item.old_avg}
-          newRating={item.new_avg}
-          change={item.change}
-        />
       </button>
 
       {open && (
@@ -75,7 +81,7 @@ function SeriesRewatch({ item, seasons }) {
             <li key={`${s.season_no}-${s.rewatch}-${i}`} className="sub-row">
               <div className="card-top">
                 <span className="sub-title">
-                  Season {s.season_no} {'\u2022'} {s.rewatch}
+                  Season {s.season_no} {'\u00b7'} {s.rewatch}
                 </span>
                 <span className={statusClass(s.verdict)}>{s.verdict}</span>
               </div>
@@ -129,19 +135,14 @@ export default function Rewatch() {
 
   return (
     <section>
-      <div className="toggle">
-        <button
-          className={view === 'movies' ? 'toggle-btn active' : 'toggle-btn'}
-          onClick={() => setView('movies')}
-        >
-          Movies ({movies.length})
-        </button>
-        <button
-          className={view === 'series' ? 'toggle-btn active' : 'toggle-btn'}
-          onClick={() => setView('series')}
-        >
-          Series ({series.length})
-        </button>
+      <div className="screen-head">
+        <h1 className="screen-title">Rewatch</h1>
+        <Toggle
+          view={view}
+          onChange={setView}
+          movies={movies.length}
+          series={series.length}
+        />
       </div>
 
       {loading && <p className="note">Loading...</p>}
@@ -151,7 +152,7 @@ export default function Rewatch() {
         movies.length === 0 ? (
           <p className="note">No movie rewatches yet.</p>
         ) : (
-          <ul className="list">
+          <ul className="rewatch-grid">
             {movies.map((m) => (
               <MovieRewatch key={`${m.movie_code}-${m.rewatch_no}`} item={m} />
             ))}
@@ -163,7 +164,7 @@ export default function Rewatch() {
         series.length === 0 ? (
           <p className="note">No series rewatches yet.</p>
         ) : (
-          <ul className="list">
+          <ul className="rewatch-grid">
             {series.map((s) => (
               <SeriesRewatch
                 key={s.series_code}

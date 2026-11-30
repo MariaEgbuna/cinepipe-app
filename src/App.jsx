@@ -16,11 +16,24 @@ export default function App() {
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
     <div className="app">
-      <main className="page">
-        <header className="header">
-          <h1>CinePipe</h1>
-        </header>
+      <header className="header">
+        <p className="brand">CinePipe</p>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={tab === t.id ? 'tab active' : 'tab'}
+              aria-current={tab === t.id ? 'page' : undefined}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
+      <main className="page">
         <div hidden={tab !== 'now'}>
           <Now />
         </div>
@@ -31,18 +44,6 @@ export default function App() {
           <Rewatch />
         </div>
       </main>
-
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className={tab === t.id ? 'tab active' : 'tab'}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
     </div>
   )
 }

@@ -1,57 +1,63 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatRuntime, statusClass } from '../format'
+import Poster from '../Poster'
+import Toggle from '../Toggle'
 
-// One movie on the list
-function MovieCard({ movie }) {
+// Details of the poster you selected. It stays in view while you scroll.
+function Details({ item, isMovie, onClose }) {
   const meta = [
-    movie.year_released,
-    movie.country,
-    formatRuntime(movie.runtime_mins),
+    item.year_released,
+    item.country,
+    isMovie ? formatRuntime(item.runtime_mins) : item.platform,
+    isMovie && item.director ? `Directed by ${item.director}` : null,
   ]
     .filter(Boolean)
-    .join(' \u2022 ')
+    .join(' \u00b7 ')
+
+  const extra = [
+    !isMovie ? `Seasons watched ${item.progress}` : null,
+    !isMovie ? item.show_status : null,
+    item.genres?.join(', '),
+    item.seen_before_logging ? 'Seen before logging' : null,
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ')
 
   return (
-    <li className="card">
-      <div className="card-top">
-        <h2 className="card-title">{movie.title}</h2>
-        <span className={statusClass(movie.watch_status)}>
-          {movie.watch_status}
-        </span>
+    <section className="panel" aria-label="Selected title" aria-live="polite">
+      <div className="panel-text">
+        <h2 className="panel-title">{item.title}</h2>
+        <p className="meta">{meta}</p>
+        <p className="detail">{extra}</p>
       </div>
-      <p className="meta">{meta}</p>
-      {movie.director && <p className="detail">Directed by {movie.director}</p>}
-      {movie.genres && movie.genres.length > 0 && (
-        <p className="detail">{movie.genres.join(' \u00b7 ')}</p>
-      )}
-      {movie.seen_before_logging && <p className="tag">Seen before logging</p>}
-    </li>
+      <div className="panel-side">
+        <span className={statusClass(item.watch_status)}>
+          {item.watch_status}
+        </span>
+        <button type="button" className="close" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </section>
   )
 }
 
-// One series on the list
-function SeriesCard({ show }) {
-  const meta = [show.year_released, show.country, show.platform]
-    .filter(Boolean)
-    .join(' \u2022 ')
-
+function Tile({ item, selected, onSelect }) {
   return (
-    <li className="card">
-      <div className="card-top">
-        <h2 className="card-title">{show.title}</h2>
-        <span className={statusClass(show.watch_status)}>
-          {show.watch_status}
+    <li>
+      <button
+        type="button"
+        className="tile"
+        aria-pressed={selected}
+        onClick={onSelect}
+      >
+        <Poster path={item.poster_path} title={item.title} />
+        <span className="tile-title">{item.title}</span>
+        <span className="tile-sub">
+          {[item.year_released, item.watch_status].filter(Boolean).join(' \u00b7 ')}
         </span>
-      </div>
-      <p className="meta">{meta}</p>
-      <p className="detail">
-        Seasons watched {show.progress}
-        {show.show_status ? ` \u2022 ${show.show_status}` : ''}
-      </p>
-      {show.genres && show.genres.length > 0 && (
-        <p className="detail">{show.genres.join(' \u00b7 ')}</p>
-      )}
+      </button>
     </li>
   )
 }
@@ -59,6 +65,7 @@ function SeriesCard({ show }) {
 export default function Library() {
   const [view, setView] = useState('movies')
   const [search, setSearch] = useState('')
+  const [selectedCode, setSelectedCode] = useState(null)
   const [movies, setMovies] = useState([])
   const [series, setSeries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -95,43 +102,55 @@ export default function Library() {
     ? items.filter((item) => item.title.toLowerCase().includes(term))
     : items
 
+  const codeKey = view === 'movies' ? 'movie_code' : 'series_code'
+  const selected = shown.find((item) => item[codeKey] === selectedCode)
+
   return (
     <section>
-      <div className="toggle">
-        <button
-          className={view === 'movies' ? 'toggle-btn active' : 'toggle-btn'}
-          onClick={() => setView('movies')}
-        >
-          Movies ({movies.length})
-        </button>
-        <button
-          className={view === 'series' ? 'toggle-btn active' : 'toggle-btn'}
-          onClick={() => setView('series')}
-        >
-          Series ({series.length})
-        </button>
+      <div className="screen-head">
+        <h1 className="screen-title">Library</h1>
+        <div className="controls">
+          <Toggle
+            view={view}
+            onChange={setView}
+            movies={movies.length}
+            series={series.length}
+          />
+          <input
+            className="search"
+            type="search"
+            aria-label="Search by title"
+            placeholder="Search by title"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
-
-      <input
-        className="search"
-        type="search"
-        placeholder="Search by title"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
 
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
       {!loading && !error && (
         <>
+          {selected && (
+            <Details
+              item={selected}
+              isMovie={view === 'movies'}
+              onClose={() => setSelectedCode(null)}
+            />
+          )}
           <p className="note">
             {shown.length} {view === 'movies' ? 'movies' : 'series'}
           </p>
-          <ul className="list">
-            {view === 'movies'
-              ? shown.map((m) => <MovieCard key={m.movie_code} movie={m} />)
-              : shown.map((s) => <SeriesCard key={s.series_code} show={s} />)}
+          <ul className="grid">
+            {shown.map((item) => (
+              <Tile
+                key={item[codeKey]}
+                item={item}
+                selected={item[codeKey] === selectedCode}
+                onSelect={() => setSelectedCode(item[codeKey])}
+              />
+            ))}
           </ul>
         </>
       )}
