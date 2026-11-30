@@ -3,25 +3,7 @@ import { supabase } from '../supabaseClient'
 import { formatRating, statusClass } from '../format'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
-
-const PAGE_SIZE = 1000
-
-// Supabase returns a limited number of rows per request (1000 by default),
-// so keep asking until a short page comes back
-async function loadWatches() {
-  const rows = []
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from('watch_history')
-      .select('*')
-      .order('media_type')
-      .order('log_id')
-      .range(from, from + PAGE_SIZE - 1)
-    if (error) return { error }
-    rows.push(...data)
-    if (data.length < PAGE_SIZE) return { data: rows }
-  }
-}
+import { fetchAll } from '../fetchAll'
 
 // The finish date if there is one, otherwise the start date
 const diaryDate = (watch) => String(watch.end_date || watch.start_date).slice(0, 10)
@@ -185,7 +167,7 @@ export default function Diary({ active }) {
         return
       }
       const [history, movies, series] = await Promise.all([
-        loadWatches(),
+        fetchAll('watch_history'),
         supabase.from('library_movies').select('movie_code, title, poster_path'),
         supabase.from('library_series').select('series_code, title, poster_path'),
       ])

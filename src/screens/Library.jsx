@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Poster from '../Poster'
 import Toggle from '../Toggle'
+import Pager, { usePages } from '../Pager'
 import TitleDetails from '../TitleDetails'
 
 function Tile({ item, onSelect }) {
@@ -64,6 +65,7 @@ export default function Library() {
     : items
 
   const codeKey = view === 'movies' ? 'movie_code' : 'series_code'
+  const pages = usePages(shown, `${view}-${term}`)
 
   return (
     <section>
@@ -105,7 +107,7 @@ export default function Library() {
             {shown.length} {view === 'movies' ? 'movies' : 'series'}
           </p>
           <ul className="grid">
-            {shown.map((item) => (
+            {pages.pageItems.map((item) => (
               <Tile
                 key={item[codeKey]}
                 item={item}
@@ -113,6 +115,7 @@ export default function Library() {
               />
             ))}
           </ul>
+          <Pager {...pages} />
         </>
       )}
     </section>

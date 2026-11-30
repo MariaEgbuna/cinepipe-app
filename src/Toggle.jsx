@@ -1,12 +1,12 @@
-// The Movies / Series switch used by Library and Rewatch
-export default function Toggle({ view, onChange, movies, series }) {
-  const options = [
+// A two-way switch. Without options, it is the Movies / Series one.
+export default function Toggle({ view, onChange, movies, series, options }) {
+  const choices = options ?? [
     { id: 'movies', label: 'Movies', count: movies },
     { id: 'series', label: 'Series', count: series },
   ]
   return (
     <div className="toggle">
-      {options.map((o) => (
+      {choices.map((o) => (
         <button
           key={o.id}
           type="button"

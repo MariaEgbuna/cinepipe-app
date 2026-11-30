@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../supabaseClient'
+import Poster from '../Poster'
+import Toggle from '../Toggle'
+import Pager, { usePages } from '../Pager'
+import TitleDetails from '../TitleDetails'
+
+// Things you haven't started: movies marked Pending, and series marked
+// Not Started. "More seasons" are series you're partway through.
+export default function Watchlist({ active }) {
+  const [view, setView] = useState('movies')
+  const [group, setGroup] = useState('Not Started')
+  const [movies, setMovies] = useState([])
+  const [series, setSeries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [selectedCode, setSelectedCode] = useState(null)
+  const [visited, setVisited] = useState(active)
+
+  if (active && !visited) setVisited(true)
+
+  useEffect(() => {
+    if (!visited) return
+    async function load() {
+      if (!supabase) {
+        setError('Missing Supabase settings. Check .env.local, then restart npm run dev.')
+        setLoading(false)
+        return
+      }
+      const [moviesRes, seriesRes] = await Promise.all([
+        supabase.from('library_movies').select('*').eq('watch_status', 'Pending').order('title'),
+        supabase
+          .from('library_series')
+          .select('*')
+          .in('watch_status', ['Not Started', 'Pending'])
+          .order('title'),
+      ])
+      const failed = moviesRes.error || seriesRes.error
+      if (failed) {
+        setError(failed.message)
+      } else {
+        setMovies(moviesRes.data)
+        setSeries(seriesRes.data)
+      }
+      setLoading(false)
+    }
+    load()
+  }, [visited])
+
+  const isMovies = view === 'movies'
+  const items = isMovies ? movies : series.filter((s) => s.watch_status === group)
+  const codeKey = isMovies ? 'movie_code' : 'series_code'
+  const pages = usePages(items, `${view}-${group}`)
+  const countOf = (status) => series.filter((s) => s.watch_status === status).length
+
+  return (
+    <section>
+      <div className="screen-head">
+        <h1 className="screen-title">Watchlist</h1>
+        <Toggle view={view} onChange={setView} movies={movies.length} series={series.length} />
+      </div>
+
+      {selectedCode && (
+        <TitleDetails
+          key={selectedCode}
+          type={isMovies ? 'movie' : 'series'}
+          code={selectedCode}
+          onClose={() => setSelectedCode(null)}
+        />
+      )}
+
+      {loading && <p className="note">Loading...</p>}
+      {error && <p className="note note-error">{error}</p>}
+
+      {!loading && !error && (
+        <>
+          {!isMovies && (
+            <Toggle
+              view={group}
+              onChange={setGroup}
+              options={[
+                { id: 'Not Started', label: 'Not started', count: countOf('Not Started') },
+                { id: 'Pending', label: 'More seasons', count: countOf('Pending') },
+              ]}
+            />
+          )}
+          <p className="note">
+            {items.length} {isMovies ? 'movies' : 'series'}
+          </p>
+          {items.length === 0 && <p className="note">Nothing waiting here.</p>}
+          <ul className="grid">
+            {pages.pageItems.map((item) => (
+              <li key={item[codeKey]}>
+                <button
+                  type="button"
+                  className="tile"
+                  aria-haspopup="dialog"
+                  onClick={() => setSelectedCode(item[codeKey])}
+                >
+                  <Poster path={item.poster_path} title={item.title} />
+                  <span className="tile-title">{item.title}</span>
+                  <span className="tile-sub">
+                    {[item.year_released, !isMovies && item.progress]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <Pager {...pages} />
+        </>
+      )}
+    </section>
+  )
+}

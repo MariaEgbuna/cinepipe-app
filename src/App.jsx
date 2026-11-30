@@ -2,6 +2,8 @@ import { useState } from 'react'
 import Now from './screens/Now'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
+import Watchlist from './screens/Watchlist'
+import Stats from './screens/Stats'
 import Rewatch from './screens/Rewatch'
 import './App.css'
 
@@ -9,7 +11,9 @@ const TABS = [
   { id: 'now', label: 'Now' },
   { id: 'diary', label: 'Diary' },
   { id: 'library', label: 'Library' },
+  { id: 'watchlist', label: 'Watchlist' },
   { id: 'rewatch', label: 'Rewatch' },
+  { id: 'stats', label: 'Stats' },
 ]
 
 export default function App() {
@@ -45,8 +49,14 @@ export default function App() {
         <div hidden={tab !== 'library'}>
           <Library />
         </div>
+        <div hidden={tab !== 'watchlist'}>
+          <Watchlist active={tab === 'watchlist'} />
+        </div>
         <div hidden={tab !== 'rewatch'}>
           <Rewatch />
+        </div>
+        <div hidden={tab !== 'stats'}>
+          <Stats active={tab === 'stats'} />
         </div>
       </main>
     </div>

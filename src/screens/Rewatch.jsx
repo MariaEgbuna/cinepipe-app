@@ -7,6 +7,7 @@ import {
   statusClass,
 } from '../format'
 import { PosterButton } from '../Poster'
+import Pager, { usePages } from '../Pager'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
 
@@ -137,6 +138,8 @@ export default function Rewatch() {
     load()
   }, [])
 
+  const pages = usePages(view === 'movies' ? movies : series, view)
+
   return (
     <section>
       <div className="screen-head">
@@ -161,7 +164,7 @@ export default function Rewatch() {
           <p className="note">No movie rewatches yet.</p>
         ) : (
           <ul className="rewatch-grid">
-            {movies.map((m) => (
+            {pages.pageItems.map((m) => (
               <MovieRewatch
                 key={`${m.movie_code}-${m.rewatch_no}`}
                 item={m}
@@ -177,7 +180,7 @@ export default function Rewatch() {
           <p className="note">No series rewatches yet.</p>
         ) : (
           <ul className="rewatch-grid">
-            {series.map((s) => (
+            {pages.pageItems.map((s) => (
               <SeriesRewatch
                 key={s.series_code}
                 item={s}
@@ -188,6 +191,7 @@ export default function Rewatch() {
           </ul>
         )
       )}
+      {!loading && !error && <Pager {...pages} />}
     </section>
   )
 }

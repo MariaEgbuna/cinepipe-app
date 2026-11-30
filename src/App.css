@@ -691,6 +691,118 @@ body:has(.details[open]) {
   min-height: 2.6em;
 }
 
+/* ---- pages ---- */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.pager button,
+.pager select {
+  min-height: 44px;
+  padding: 0 18px;
+  font: inherit;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid #52525b;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pager select {
+  padding: 0 10px;
+}
+
+.pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- Stats ---- */
+
+section > .toggle,
+.toggle + .note {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.filter-inline {
+  width: fit-content;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.figure {
+  padding: 16px;
+  background: var(--card);
+  border-radius: 16px;
+}
+
+.figure dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.figure dd {
+  margin: 6px 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--yellow);
+  overflow-wrap: anywhere;
+}
+
+.figure dd span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(64px, 140px) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 4px;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+
+.bar-value {
+  text-align: right;
+}
+
 /* ---- phones ---- */
 
 @media (max-width: 600px) {
@@ -748,6 +860,22 @@ body:has(.details[open]) {
   .filter select {
     width: 100%;
     min-width: 0;
+  }
+
+  /* six tabs: two rows of three */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 22px;
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bar-row {
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+    gap: 8px;
   }
 
   /* progress moves under the poster so the episode blocks get the full width */
