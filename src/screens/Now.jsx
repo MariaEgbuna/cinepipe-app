@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatRuntime, formatDate, statusClass } from '../format'
-import Poster from '../Poster'
+import { PosterButton } from '../Poster'
+import TitleDetails from '../TitleDetails'
 
 // One block per episode. Long seasons wrap onto more rows.
 function Episodes({ watched, total }) {
@@ -33,14 +34,14 @@ function startedText(item) {
     .join(' \u00b7 ')
 }
 
-function SeriesRow({ item }) {
+function SeriesRow({ item, onOpen }) {
   const meta = [item.year_released, item.country, item.platform]
     .filter(Boolean)
     .join(' \u00b7 ')
 
   return (
     <li className="now-card">
-      <Poster path={item.poster_path} title={item.title} className="now-poster" />
+      <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
       <div className="now-info">
         <div>
           <div className="card-top">
@@ -68,7 +69,7 @@ function SeriesRow({ item }) {
   )
 }
 
-function MovieRow({ item }) {
+function MovieRow({ item, onOpen }) {
   const meta = [
     item.year_released,
     item.country,
@@ -79,7 +80,7 @@ function MovieRow({ item }) {
 
   return (
     <li className="now-card">
-      <Poster path={item.poster_path} title={item.title} className="now-poster" />
+      <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
       <div className="now-info">
         <div>
           <h3 className="now-title">{item.title}</h3>
@@ -96,6 +97,7 @@ export default function Now() {
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [open, setOpen] = useState(null)
 
   // Runs once when the app opens: asks Supabase for both lists
   useEffect(() => {
@@ -124,6 +126,10 @@ export default function Now() {
   return (
     <section>
       <h1 className="screen-title">Now watching</h1>
+      {open && (
+        <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />
+      )}
+
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
@@ -135,7 +141,11 @@ export default function Now() {
           ) : (
             <ul className="list">
               {series.map((item) => (
-                <SeriesRow key={item.log_id} item={item} />
+                <SeriesRow
+                  key={item.log_id}
+                  item={item}
+                  onOpen={() => setOpen({ type: 'series', code: item.series_code })}
+                />
               ))}
             </ul>
           )}
@@ -146,7 +156,11 @@ export default function Now() {
           ) : (
             <ul className="list">
               {movies.map((item) => (
-                <MovieRow key={item.log_id} item={item} />
+                <MovieRow
+                  key={item.log_id}
+                  item={item}
+                  onOpen={() => setOpen({ type: 'movie', code: item.movie_code })}
+                />
               ))}
             </ul>
           )}

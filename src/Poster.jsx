@@ -24,3 +24,17 @@ export default function Poster({ path, title, className = '' }) {
     </span>
   )
 }
+
+// A poster you can click to open its details
+export function PosterButton({ path, title, className = '', onClick }) {
+  return (
+    <button
+      type="button"
+      className={`poster-button ${className}`}
+      aria-label={`Details for ${title}`}
+      onClick={onClick}
+    >
+      <Poster path={path} title={title} />
+    </button>
+  )
+}

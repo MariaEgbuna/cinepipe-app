@@ -1,55 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import { formatRuntime, statusClass } from '../format'
 import Poster from '../Poster'
 import Toggle from '../Toggle'
+import TitleDetails from '../TitleDetails'
 
-// Details of the poster you selected. It stays in view while you scroll.
-function Details({ item, isMovie, onClose }) {
-  const meta = [
-    item.year_released,
-    item.country,
-    isMovie ? formatRuntime(item.runtime_mins) : item.platform,
-    isMovie && item.director ? `Directed by ${item.director}` : null,
-  ]
-    .filter(Boolean)
-    .join(' \u00b7 ')
-
-  const extra = [
-    !isMovie ? `Seasons watched ${item.progress}` : null,
-    !isMovie ? item.show_status : null,
-    item.genres?.join(', '),
-    item.seen_before_logging ? 'Seen before logging' : null,
-  ]
-    .filter(Boolean)
-    .join(' \u00b7 ')
-
-  return (
-    <section className="panel" aria-label="Selected title" aria-live="polite">
-      <div className="panel-text">
-        <h2 className="panel-title">{item.title}</h2>
-        <p className="meta">{meta}</p>
-        <p className="detail">{extra}</p>
-      </div>
-      <div className="panel-side">
-        <span className={statusClass(item.watch_status)}>
-          {item.watch_status}
-        </span>
-        <button type="button" className="close" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </section>
-  )
-}
-
-function Tile({ item, selected, onSelect }) {
+function Tile({ item, onSelect }) {
   return (
     <li>
       <button
         type="button"
         className="tile"
-        aria-pressed={selected}
+        aria-haspopup="dialog"
         onClick={onSelect}
       >
         <Poster path={item.poster_path} title={item.title} />
@@ -103,7 +64,6 @@ export default function Library() {
     : items
 
   const codeKey = view === 'movies' ? 'movie_code' : 'series_code'
-  const selected = shown.find((item) => item[codeKey] === selectedCode)
 
   return (
     <section>
@@ -127,18 +87,20 @@ export default function Library() {
         </div>
       </div>
 
+      {selectedCode && (
+        <TitleDetails
+          key={selectedCode}
+          type={view === 'movies' ? 'movie' : 'series'}
+          code={selectedCode}
+          onClose={() => setSelectedCode(null)}
+        />
+      )}
+
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
       {!loading && !error && (
         <>
-          {selected && (
-            <Details
-              item={selected}
-              isMovie={view === 'movies'}
-              onClose={() => setSelectedCode(null)}
-            />
-          )}
           <p className="note">
             {shown.length} {view === 'movies' ? 'movies' : 'series'}
           </p>
@@ -147,7 +109,6 @@ export default function Library() {
               <Tile
                 key={item[codeKey]}
                 item={item}
-                selected={item[codeKey] === selectedCode}
                 onSelect={() => setSelectedCode(item[codeKey])}
               />
             ))}

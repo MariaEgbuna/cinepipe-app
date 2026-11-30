@@ -6,7 +6,8 @@ import {
   changeClass,
   statusClass,
 } from '../format'
-import Poster from '../Poster'
+import { PosterButton } from '../Poster'
+import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
 
 // old rating -> new rating, with the change next to it
@@ -23,11 +24,11 @@ function Compare({ oldRating, newRating, change }) {
 }
 
 // One movie rewatch
-function MovieRewatch({ item }) {
+function MovieRewatch({ item, onOpen }) {
   return (
     <li className="rewatch-card">
       <div className="rewatch-main">
-        <Poster path={item.poster_path} title={item.title} className="rewatch-poster" />
+        <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
         <div className="rewatch-info">
           <h2 className="card-title">{item.title}</h2>
           <p className="meta">
@@ -47,33 +48,35 @@ function MovieRewatch({ item }) {
 }
 
 // One series, with its seasons shown when tapped
-function SeriesRewatch({ item, seasons }) {
+function SeriesRewatch({ item, seasons, onOpen }) {
   const [open, setOpen] = useState(false)
 
   return (
     <li className="rewatch-card">
-      <button
-        type="button"
-        className="rewatch-main card-head"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <Poster path={item.poster_path} title={item.title} className="rewatch-poster" />
-        <span className="rewatch-info">
-          <span className="card-title">{item.title}</span>
-          <span className="meta">
-            {item.seasons_compared}{' '}
-            {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'} compared
+      <div className="rewatch-main">
+        <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
+        <button
+          type="button"
+          className="card-head"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+        >
+          <span className="rewatch-info">
+            <span className="card-title">{item.title}</span>
+            <span className="meta">
+              {item.seasons_compared}{' '}
+              {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'} compared
+            </span>
+            <Compare
+              oldRating={item.old_avg}
+              newRating={item.new_avg}
+              change={item.change}
+            />
+            <span className={statusClass(item.verdict)}>{item.verdict}</span>
+            <span className="expand">{open ? 'Hide seasons' : 'Show seasons'}</span>
           </span>
-          <Compare
-            oldRating={item.old_avg}
-            newRating={item.new_avg}
-            change={item.change}
-          />
-          <span className={statusClass(item.verdict)}>{item.verdict}</span>
-          <span className="expand">{open ? 'Hide seasons' : 'Show seasons'}</span>
-        </span>
-      </button>
+        </button>
+      </div>
 
       {open && (
         <ul className="sub">
@@ -106,6 +109,7 @@ export default function Rewatch() {
   const [seasons, setSeasons] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [detail, setDetail] = useState(null)
 
   // Runs once when the app opens: asks Supabase for all three lists
   useEffect(() => {
@@ -145,6 +149,10 @@ export default function Rewatch() {
         />
       </div>
 
+      {detail && (
+        <TitleDetails key={detail.code} {...detail} onClose={() => setDetail(null)} />
+      )}
+
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
@@ -154,7 +162,11 @@ export default function Rewatch() {
         ) : (
           <ul className="rewatch-grid">
             {movies.map((m) => (
-              <MovieRewatch key={`${m.movie_code}-${m.rewatch_no}`} item={m} />
+              <MovieRewatch
+                key={`${m.movie_code}-${m.rewatch_no}`}
+                item={m}
+                onOpen={() => setDetail({ type: 'movie', code: m.movie_code })}
+              />
             ))}
           </ul>
         )
@@ -169,6 +181,7 @@ export default function Rewatch() {
               <SeriesRewatch
                 key={s.series_code}
                 item={s}
+                onOpen={() => setDetail({ type: 'series', code: s.series_code })}
                 seasons={seasons.filter((x) => x.series_code === s.series_code)}
               />
             ))}
