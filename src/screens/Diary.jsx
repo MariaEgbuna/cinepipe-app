@@ -31,6 +31,49 @@ function toDate(isoDate) {
   return new Date(y, m - 1, d)
 }
 
+function monthName(month) {
+  return new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', {
+    month: 'long',
+  })
+}
+
+// Year and Month pickers. Only ones with watches are listed, newest first.
+function Filters({ months, year, month, onYear, onMonth }) {
+  const years = [...new Set(months.map((m) => m.key.slice(0, 4)))]
+  const inYear = months.filter((m) => m.key.startsWith(`${year}-`))
+
+  return (
+    <div className="controls">
+      <label className="filter">
+        Year
+        <select value={year} onChange={(e) => onYear(e.target.value)}>
+          <option value="all">All years</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="filter">
+        Month
+        <select
+          value={month}
+          disabled={year === 'all'}
+          onChange={(e) => onMonth(e.target.value)}
+        >
+          <option value="all">All months</option>
+          {inYear.map((m) => (
+            <option key={m.key} value={m.key.slice(5)}>
+              {monthName(m.key.slice(5))}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
+
 // Newest first, split into months
 function byMonth(watches) {
   const sorted = [...watches].sort(
@@ -109,7 +152,28 @@ export default function Diary({ active }) {
   const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
 
+  const [picked, setPicked] = useState(null)
+
   if (active && !visited) setVisited(true)
+
+  // The Diary opens on your latest month until you pick something else
+  const months = byMonth(watches)
+  const latest = months[0]?.key
+  const { year, month } = picked ?? {
+    year: latest?.slice(0, 4) ?? 'all',
+    month: latest?.slice(5) ?? 'all',
+  }
+  const shown = months.filter(
+    (m) =>
+      (year === 'all' || m.key.startsWith(`${year}-`)) &&
+      (month === 'all' || m.key.endsWith(`-${month}`)),
+  )
+
+  // Picking a year jumps to its latest month
+  function pickYear(next) {
+    const first = months.find((m) => m.key.startsWith(`${next}-`))
+    setPicked({ year: next, month: first ? first.key.slice(5) : 'all' })
+  }
 
   // Runs the first time you open the Diary
   useEffect(() => {
@@ -146,6 +210,15 @@ export default function Diary({ active }) {
     <section>
       <div className="screen-head">
         <h1 className="screen-title">Diary</h1>
+        {!loading && !error && months.length > 0 && (
+          <Filters
+            months={months}
+            year={year}
+            month={month}
+            onYear={pickYear}
+            onMonth={(next) => setPicked({ year, month: next })}
+          />
+        )}
       </div>
 
       {open && (
@@ -161,7 +234,7 @@ export default function Diary({ active }) {
 
       {!loading &&
         !error &&
-        byMonth(watches).map((month) => (
+        shown.map((month) => (
           <div key={month.key} className="month">
             <h2 className="month-title">
               {month.label}
