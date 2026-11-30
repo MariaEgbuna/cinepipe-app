@@ -2,9 +2,8 @@
 -- Run in Supabase after the CinePipe files 6 and 7.
 -- Safe to run again. It does not change your tables or data.
 --
--- WARNING: like your other app views, this is readable with the public
--- (anon) key until there is a login. Keep the app on your own computer.
--- When you add the login, remove anon access from THIS view too.
+-- This file gives no access by itself. After running it, run
+-- app-login.sql, which adds the owner check and access.
 
 CREATE OR REPLACE VIEW app.watch_history AS
 SELECT
@@ -44,5 +43,3 @@ FROM watchlogs.series_log AS sl
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = sl.series_id;
 
 COMMENT ON VIEW app.watch_history IS 'Every logged watch, with rating and review';
-
-GRANT SELECT ON app.watch_history TO anon, authenticated;

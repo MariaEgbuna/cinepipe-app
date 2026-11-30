@@ -4,8 +4,8 @@
 -- Needs your views watchlogs.v_genre_ratings, v_binge_patterns
 -- and v_legacy_lifetime_wrapped.
 --
--- WARNING: readable with the public (anon) key until there is a login.
--- When you add the login, remove anon access from these views too.
+-- This file gives no access by itself. After running it, run
+-- app-login.sql, which adds the owner check and access.
 
 BEGIN;
 
@@ -33,9 +33,5 @@ SELECT 'series'::TEXT, sl.log_id, (sl.total_episodes * sm.avg_runtime)::INTEGER
 FROM watchlogs.series_log AS sl
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = sl.series_id
 WHERE sl.watch_status = 'Finished';
-
-GRANT SELECT ON
-    app.genre_ratings, app.binge_patterns, app.lifetime_totals, app.watch_minutes
-TO anon, authenticated;
 
 COMMIT;

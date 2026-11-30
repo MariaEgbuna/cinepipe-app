@@ -16,7 +16,7 @@ const TABS = [
   { id: 'stats', label: 'Stats' },
 ]
 
-export default function App() {
+export default function App({ onSignOut }) {
   const [tab, setTab] = useState('now')
 
   // Screens stay loaded and are only hidden, so switching tabs is instant
@@ -59,6 +59,12 @@ export default function App() {
           <Stats active={tab === 'stats'} />
         </div>
       </main>
+
+      <footer className="footer">
+        <button type="button" className="close" onClick={onSignOut}>
+          Sign out
+        </button>
+      </footer>
     </div>
   )
 }

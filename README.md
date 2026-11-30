@@ -2,7 +2,7 @@
 
 My personal movie and series journal, a bit like my own Letterboxd. It's a web app for the [CinePipe database](https://github.com/MariaEgbuna/cinepipe), built with React, Vite and Supabase.
 
-> **Local use only for now.** There is no login yet, so anyone with the project's public (`anon`) key can read the app's views, including my reviews and watch history. Won't deploy it until the login is built and `anon` access is removed.
+> **Private by design.** The app needs a sign-in, and the database returns data only to the one account named as owner. Run the login setup below, and its checks, before putting the app online.
 
 ## Features
 
@@ -18,6 +18,7 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 - Click a poster, or a Diary entry, to see the title's details and my watches and reviews.
 - Library, Watchlist and Rewatch show 24 items per page.
 - Posters come from TMDB. A title without a poster shows its name instead.
+- You sign in with email and password. Sign out is at the bottom of the page.
 - The app only reads data. Watches are still logged in the database.
 
 ## Setup
@@ -35,8 +36,27 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 
 1. `sql/app-reviews.sql`: watch history and reviews
 2. `sql/app-stats.sql`: stats and year in review. It needs the genre ratings, binge patterns and lifetime wrapped views from the CinePipe database.
+3. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access and adds an owner check to every view in `app`.
 
-In the Supabase API settings, add `app` to the exposed schemas.
+In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
+
+#### Create the owner account
+
+1. In Supabase Authentication, add a user with your email and a strong password, with the email marked as confirmed.
+2. In the Authentication sign-in settings, turn off **Allow new users to sign up**.
+3. In the SQL Editor, name that account as the owner (use your email, and don't save it in the repo):
+
+```sql
+INSERT INTO app_private.owner (user_id)
+SELECT id FROM auth.users WHERE email = 'you@example.com'
+ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
+```
+
+It should report 1 row. 0 rows means the email didn't match.
+
+4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. If it lists something, secure it before going online.
+
+> **Re-run `app-login.sql` every time** you re-run `6-app-layer.sql`, `7-app-access.sql`, `app-reviews.sql` or `app-stats.sql`, or add or change a view in `app`. Otherwise a view can lose its owner check, or public access can come back. Then run the checks again.
 
 ### 2. Environment
 
@@ -71,6 +91,8 @@ Open `http://localhost:5173/`, or the address shown in the terminal.
 sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
+  AuthGate.jsx        Shows the app only to the signed-in owner
+  Login.jsx           Sign-in screen
   App.jsx             Header and tabs
   Poster.jsx          Posters and clickable posters
   TitleDetails.jsx    Details window with watches and reviews
@@ -89,8 +111,17 @@ src/
 - The yearly average includes every rating from that year, rewatches too.
 - Genre ratings mostly count first watches. A genre needs at least 3 ratings to be ranked.
 
+## Deploying (Vercel)
+
+Only after the login setup and checks above:
+
+1. In Vercel, import this repo. It should detect Vite.
+2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never add the `service_role` key or another secret key.
+3. Deploy, then check that the site asks you to sign in.
+
+On your phone, open the site and use your browser's **Add to Home screen** option.
+
 ## Next
 
-- [ ] Login for my account only, and remove public access
 - [ ] Put the app online so I can use it on my phone
 - [ ] Log watches, ratings and reviews from the app
