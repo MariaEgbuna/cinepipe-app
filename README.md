@@ -96,7 +96,8 @@ src/
   App.jsx             Header and tabs
   Poster.jsx          Posters and clickable posters
   TitleDetails.jsx    Details window with watches and reviews
-  Pager.jsx           Pagination
+  Pager.jsx           Page buttons
+  usePages.js         Splits lists into pages
   Toggle.jsx          Two-way switch
   fetchAll.js         Loads long lists in batches
   format.js           Formatting helpers

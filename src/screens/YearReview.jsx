@@ -9,7 +9,7 @@ const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 const monthName = (month) =>
   new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', { month: 'long' })
 
-export function summarise(watches, minutes) {
+function summarise(watches, minutes) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
   const rated = watches.filter((w) => w.rating !== null)
   const mins = finished.reduce(

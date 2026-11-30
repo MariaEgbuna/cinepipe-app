@@ -7,7 +7,8 @@ import {
   statusClass,
 } from '../format'
 import { PosterButton } from '../Poster'
-import Pager, { usePages } from '../Pager'
+import Pager from '../Pager'
+import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
 

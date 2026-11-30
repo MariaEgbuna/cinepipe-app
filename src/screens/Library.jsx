@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Poster from '../Poster'
 import Toggle from '../Toggle'
-import Pager, { usePages } from '../Pager'
+import Pager from '../Pager'
+import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 
 function Tile({ item, onSelect }) {
