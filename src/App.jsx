@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import Now from './screens/Now'
+import Diary from './screens/Diary'
 import Library from './screens/Library'
 import Rewatch from './screens/Rewatch'
 import './App.css'
 
 const TABS = [
   { id: 'now', label: 'Now' },
+  { id: 'diary', label: 'Diary' },
   { id: 'library', label: 'Library' },
   { id: 'rewatch', label: 'Rewatch' },
 ]
@@ -36,6 +38,9 @@ export default function App() {
       <main className="page">
         <div hidden={tab !== 'now'}>
           <Now />
+        </div>
+        <div hidden={tab !== 'diary'}>
+          <Diary active={tab === 'diary'} />
         </div>
         <div hidden={tab !== 'library'}>
           <Library />

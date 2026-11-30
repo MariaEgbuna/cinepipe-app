@@ -285,6 +285,114 @@
   background: var(--accent);
 }
 
+/* ---- Diary ---- */
+
+.month + .month {
+  margin-top: 36px;
+}
+
+.month-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
+.month-title span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 48px 64px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+  padding: 16px 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry:hover {
+  background: var(--card);
+}
+
+.entry-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.entry-date strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.entry-date span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.entry .poster {
+  border-radius: 8px;
+}
+
+.entry .poster-fallback {
+  font-size: 0.6rem;
+  padding: 4px;
+}
+
+.entry-text,
+.entry-title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.entry-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.entry-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.entry-review {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.entry-rating {
+  min-width: 3ch;
+  text-align: right;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--yellow);
+}
+
 /* ---- Library ---- */
 
 .poster-button {
@@ -593,6 +701,19 @@ body:has(.details[open]) {
   .details-poster {
     width: 160px;
     justify-self: center;
+  }
+
+  .entry {
+    grid-template-columns: 30px 48px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .entry-date strong {
+    font-size: 1.25rem;
+  }
+
+  .entry-rating {
+    font-size: 1.2rem;
   }
 
   /* progress moves under the poster so the episode blocks get the full width */
