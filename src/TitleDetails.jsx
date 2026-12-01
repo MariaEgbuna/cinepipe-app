@@ -49,7 +49,7 @@ function Watch({ watch }) {
 }
 
 // The details window. It looks the title up by its code,
-// so it works the same from Now, Library and Rewatch.
+// so it works the same from Home, Library and Rewatch.
 // Give it key={code} so each title starts fresh.
 export default function TitleDetails({ type, code, onClose }) {
   const dialog = useRef(null)

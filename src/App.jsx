@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Now from './screens/Now'
+import Home from './screens/Home'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
 import Watchlist from './screens/Watchlist'
@@ -13,7 +13,7 @@ import Brand from './Brand'
 import './App.css'
 
 export default function App({ email, onSignOut }) {
-  const [tab, setTab] = useState('now')
+  const [tab, setTab] = useState('home')
   const [about, setAbout] = useState(false)
 
   // A new tab starts at the top
@@ -34,8 +34,8 @@ export default function App({ email, onSignOut }) {
       />
 
       <main className="page">
-        <div hidden={tab !== 'now'}>
-          <Now />
+        <div hidden={tab !== 'home'}>
+          <Home onTab={openTab} />
         </div>
         <div hidden={tab !== 'diary'}>
           <Diary active={tab === 'diary'} />

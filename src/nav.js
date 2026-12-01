@@ -1,5 +1,5 @@
 export const TABS = [
-  { id: 'now', label: 'Now' },
+  { id: 'home', label: 'Home' },
   { id: 'diary', label: 'Diary' },
   { id: 'library', label: 'Library' },
   { id: 'watchlist', label: 'Watchlist' },

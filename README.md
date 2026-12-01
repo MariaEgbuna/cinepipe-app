@@ -8,7 +8,7 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 
 | Screen | What it shows |
 |---|---|
-| **Now** | Series and movies in progress, with episode progress for series |
+| **Home** | What you're watching, this month's totals (last month's until you finish something), the last six finished movies and seasons, and Up next suggestions with Shuffle |
 | **Diary** | Logged watches by month, with year and month filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
@@ -19,7 +19,7 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 - Library, Watchlist and Rewatch show 24 items per page.
 - Posters come from TMDB. A title without a poster shows its name instead.
 - You sign in with email and password. **Sign out** and **About & credits** are in the account menu, the round button at the top right.
-- On wider screens the tabs sit in a top bar that stays in view. On phones, Now, Diary and Library sit along the bottom, with the rest under **More**.
+- On wider screens the tabs sit in a top bar that stays in view. On phones, Home, Diary and Library sit along the bottom, with the rest under **More**.
 - The app only reads data. Watches are still logged in the database.
 
 ## Look
@@ -100,6 +100,7 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
+  homeData.js         Month totals, recent watches and Up next picks
   AuthGate.jsx        Shows the app only to the signed-in owner
   Login.jsx           Sign-in screen
   App.jsx             Puts the screens and menus together
@@ -123,7 +124,8 @@ src/
 
 ## How the stats are counted
 
-- In the Diary and Year in review, a watch is dated by its finish date, or its start date if it has none.
+- On Home, in the Diary and in Year in review, a watch is dated by its finish date, or its start date if it has none.
+- Up next picks at random from movies marked Pending and series marked Not Started.
 - Hours count finished watches only. Series hours are episodes multiplied by average episode length.
 - The busiest month has the most finished movies and seasons.
 - The yearly average includes every rating from that year, rewatches too.

@@ -214,7 +214,6 @@
   color: #ff8a80;
 }
 
-.list,
 .grid,
 .rewatch-grid,
 .sub {
@@ -320,76 +319,228 @@
   color: var(--soft);
 }
 
-/* ---- Now ---- */
+/* ---- Home ---- */
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.home-section {
+  margin-top: 40px;
 }
 
-.now-card {
+.screen-title + .home-section {
+  margin-top: 24px;
+}
+
+.home-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+
+.home-head h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.home-note {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-link {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-link:hover {
+  color: var(--text);
+}
+
+.shuffle {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--yellow);
+  color: #111;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.watching {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.watching-label {
+  margin: 20px 0 10px;
+  font-size: 1rem;
+}
+
+.watching-card {
   --accent: var(--blue);
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 32px;
-  padding: 24px;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
   background: var(--card);
-  border-radius: 20px;
+  border-radius: 16px;
 }
 
-.now-card:nth-child(even) {
+.watching-card:nth-child(even) {
   --accent: var(--yellow);
 }
 
-.now-info {
+.watching-info {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
+  gap: 8px;
 }
 
-.now-title {
+.watching-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
-  font-size: clamp(1.5rem, 5vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: 1.25rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.progress {
-  margin: 0 0 12px;
-  font-size: 1.2rem;
-  font-weight: 700;
+.watching-info .detail {
+  margin: 4px 0 6px;
 }
 
-.progress-count {
+.watching-progress {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
   color: var(--accent);
+  text-transform: uppercase;
 }
 
 .episodes {
   display: grid;
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  gap: 6px;
-}
-
-.episodes-long {
-  grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
-  gap: 4px;
+  gap: 3px;
 }
 
 .episode {
-  height: 36px;
+  height: 18px;
   background: var(--line);
-  border-radius: 4px;
-}
-
-.episodes-long .episode {
-  height: 20px;
+  border-radius: 3px;
 }
 
 .episode.done {
   background: var(--accent);
+}
+
+.episode-bar {
+  display: block;
+  height: 18px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 3px;
+}
+
+.episode-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.month-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+/* the number sits above its label */
+.month-figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 18px;
+  background: var(--card);
+  border-radius: 14px;
+}
+
+.month-figures dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.month-figures dd {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--yellow);
+}
+
+.home-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.home-row li {
+  min-width: 0;
+}
+
+.home-row .tile {
+  gap: 0;
+}
+
+.home-title {
+  display: block;
+  overflow: hidden;
+  margin: 8px 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.home-sub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 4px;
+}
+
+.home-rating {
+  margin-left: auto;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--yellow);
 }
 
 /* ---- Diary ---- */
@@ -1037,6 +1188,9 @@ h3,
 .tile-title,
 .entry-title,
 .sub-title,
+.home-title,
+.home-rating,
+.month-figures dd,
 .entry-rating,
 .rating,
 .delta,
@@ -1052,7 +1206,8 @@ h3,
 .entry-date,
 .entry-facts,
 .month-title span,
-.progress,
+.home-note,
+.watching-progress,
 .watch-heading,
 .figure dd span,
 .bar-value {
@@ -1069,12 +1224,6 @@ h3,
 
 .tile-sub {
   font-size: 0.75rem;
-}
-
-.progress {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-transform: uppercase;
 }
 
 .watch-heading {
@@ -1186,6 +1335,20 @@ html {
     font-weight: 600;
   }
 
+  .home-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  /* three suggestions on a phone */
+  .up-next li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .home-link-wide {
+    display: none;
+  }
+
   .more-shade {
     position: fixed;
     inset: 0;
@@ -1198,6 +1361,73 @@ html {
 /* ---- phones ---- */
 
 @media (max-width: 600px) {
+  .home-section {
+    margin-top: 28px;
+  }
+
+  .screen-title + .home-section {
+    margin-top: 16px;
+  }
+
+  .home-head h2 {
+    font-size: 1.125rem;
+  }
+
+  .home-note {
+    font-size: 0.6875rem;
+  }
+
+  .watching {
+    gap: 10px;
+  }
+
+  .watching-card {
+    grid-template-columns: 64px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .watching-title {
+    font-size: 1rem;
+  }
+
+  .watching-info .detail,
+  .watching-progress {
+    font-size: 0.6875rem;
+  }
+
+  .episode,
+  .episode-bar {
+    height: 14px;
+  }
+
+  .month-figures {
+    gap: 8px;
+  }
+
+  .month-figures div {
+    padding: 12px;
+  }
+
+  .month-figures dt {
+    font-size: 0.75rem;
+  }
+
+  .month-figures dd {
+    font-size: 1.625rem;
+  }
+
+  .home-title {
+    font-size: 0.8125rem;
+  }
+
+  .home-row .tile-sub {
+    font-size: 0.6875rem;
+  }
+
+  .home-rating {
+    font-size: 0.9375rem;
+  }
+
   .header-inner,
   .page {
     padding-left: max(16px, env(safe-area-inset-left));
@@ -1217,12 +1447,6 @@ html {
   .toggle-btn {
     flex: 1;
     padding: 0 8px;
-  }
-
-  .now-card {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px;
   }
 
   .details-main {
@@ -1279,19 +1503,6 @@ html {
   .bar-row {
     grid-template-columns: 72px minmax(0, 1fr) 72px;
     gap: 8px;
-  }
-
-  /* progress moves under the poster so the episode blocks get the full width */
-  .now-info {
-    display: contents;
-  }
-
-  .now-info > div:nth-child(2) {
-    grid-column: 1 / -1;
-  }
-
-  .episodes {
-    gap: 3px;
   }
 
   .grid {

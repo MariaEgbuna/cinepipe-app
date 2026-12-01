@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { TABS } from './nav'
 import { useDismiss } from './useDismiss'
 
-const MAIN = ['now', 'diary', 'library']
+const MAIN = ['home', 'diary', 'library']
 
 // Phones: three tabs along the bottom, and the rest under More
 export default function BottomNav({ tab, onTab }) {
