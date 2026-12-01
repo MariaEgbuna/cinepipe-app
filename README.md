@@ -18,8 +18,13 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 - Click a poster, or a Diary entry, to see the title's details and my watches and reviews.
 - Library, Watchlist and Rewatch show 24 items per page.
 - Posters come from TMDB. A title without a poster shows its name instead.
-- You sign in with email and password. Sign out is at the bottom of the page.
+- You sign in with email and password. **Sign out** and **About & credits** are in the account menu, the round button at the top right.
+- On wider screens the tabs sit in a top bar that stays in view. On phones, Now, Diary and Library sit along the bottom, with the rest under **More**.
 - The app only reads data. Watches are still logged in the database.
+
+## Look
+
+Dark theme with three fonts from Google Fonts, set in `src/index.css`: Plus Jakarta Sans for headings, titles and ratings, Inter for reading text and buttons, and IBM Plex Mono as a typewriter accent for dates, runtimes, episode counts and other small facts.
 
 ## Setup
 
@@ -85,6 +90,10 @@ Open `http://localhost:5173/`, or the address shown in the terminal.
 | `npm run preview` | Previews the build on your computer |
 | `npm run lint` | Checks the code |
 
+## TMDB credit
+
+Posters come from TMDB, so the app shows their notice in **About & credits**, and in the footer on wider screens. They also ask for one of their approved logos ([TMDB API FAQ](https://developer.themoviedb.org/docs/faq)). Download one from TMDB's logos and attribution page, don't change it, and save it as `public/tmdb-logo.svg`.
+
 ## Project structure
 
 ```text
@@ -93,7 +102,15 @@ src/
   screens/            One file per screen (Year in review has its own)
   AuthGate.jsx        Shows the app only to the signed-in owner
   Login.jsx           Sign-in screen
-  App.jsx             Header and tabs
+  App.jsx             Puts the screens and menus together
+  Header.jsx          Top bar with the tabs
+  AccountMenu.jsx     About & credits and Sign out
+  BottomNav.jsx       Phone tabs and the More menu
+  About.jsx           About & credits window
+  TmdbCredit.jsx      TMDB notice and logo
+  Brand.jsx           The CinePipe name
+  nav.js              The list of tabs
+  useDismiss.js       Closes menus
   Poster.jsx          Posters and clickable posters
   TitleDetails.jsx    Details window with watches and reviews
   Pager.jsx           Page buttons

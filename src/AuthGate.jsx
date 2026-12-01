@@ -50,7 +50,7 @@ function OwnerCheck({ children }) {
   return children
 }
 
-// children is a function that gets signOut
+// children is a function that gets signOut and your email
 export default function AuthGate({ children }) {
   // undefined: still checking. null: signed out.
   const [session, setSession] = useState(undefined)
@@ -77,5 +77,9 @@ export default function AuthGate({ children }) {
 
   // The key starts everything fresh if a different account signs in.
   // Signing out removes every screen, along with the data it loaded.
-  return <OwnerCheck key={session.user.id}>{children(signOut)}</OwnerCheck>
+  return (
+    <OwnerCheck key={session.user.id}>
+      {children(signOut, session.user.email)}
+    </OwnerCheck>
+  )
 }

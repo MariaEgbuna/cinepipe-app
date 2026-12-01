@@ -1,34 +1,146 @@
-.header,
-.page {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding-left: 32px;
-  padding-right: 32px;
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
+.header-inner,
+.page,
+.footer-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-left: max(32px, env(safe-area-inset-left));
+  padding-right: max(32px, env(safe-area-inset-right));
+}
+
+/* ---- header ---- */
+
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid #27272a;
+}
+
+.header-inner {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding-top: 24px;
+  gap: 32px;
+  min-height: 68px;
 }
 
 .brand {
   margin: 0;
-  font-size: 1.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-accent {
+  color: var(--yellow);
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  gap: 26px;
+}
+
+.nav-tab {
+  padding: 3px 0 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-tab:hover {
+  color: var(--text);
+}
+
+.nav-tab.active {
+  color: #fff;
+  border-bottom-color: var(--yellow);
+}
+
+.nav-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.account {
+  position: relative;
+  margin-left: auto;
+}
+
+.account-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--blue);
+  color: var(--bg);
+  border: 3px solid transparent;
+  border-radius: 50%;
+  font-family: var(--font-heading);
   font-weight: 700;
+  cursor: pointer;
+}
+
+.account-button[aria-expanded='true'] {
+  border-color: var(--text);
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid #3f3f46;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+.account-menu button {
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  color: var(--text);
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.account-menu button:hover {
+  background: #27272a;
 }
 
 .page {
-  padding-top: 24px;
-  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  flex: 1;
+  padding-top: 32px;
+  padding-bottom: 64px;
 }
 
-/* ---- tabs and Movies / Series switch ---- */
+/* the phone menu is only shown in the phone rules further down */
+.bottom-nav,
+.more-shade {
+  display: none;
+}
 
-.tabs,
+/* ---- Movies / Series switch ---- */
+
 .toggle {
   display: flex;
   gap: 4px;
@@ -37,7 +149,6 @@
   border-radius: 999px;
 }
 
-.tab,
 .toggle-btn {
   min-height: 44px;
   padding: 0 22px;
@@ -45,13 +156,8 @@
   color: var(--muted);
   border: 0;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-}
-
-.tab.active {
-  background: var(--text);
-  color: var(--bg);
 }
 
 .toggle-btn.active {
@@ -73,6 +179,7 @@
 .screen-title {
   margin: 0;
   font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
 }
 
@@ -317,18 +424,18 @@
 }
 
 .month-title {
+  font-size: 1.375rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
   margin: 0 0 8px;
-  font-size: 1.35rem;
 }
 
 .month-title span {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -364,12 +471,14 @@
 }
 
 .entry-date strong {
-  font-size: 1.6rem;
+  font-weight: 600;
+  font-size: 1.5rem;
   line-height: 1.1;
 }
 
 .entry-date span {
-  font-size: 0.8rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -390,14 +499,27 @@
 
 .entry-title {
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.1875rem;
 }
 
-.entry-labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+.entry-facts {
+  display: block;
+  text-transform: uppercase;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* the status keeps its colour, without the pill */
+.entry-status.chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+.entry-status.chip-finished {
+  color: inherit;
 }
 
 .entry-review {
@@ -413,8 +535,8 @@
 .entry-rating {
   min-width: 3ch;
   text-align: right;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
   color: var(--yellow);
 }
 
@@ -848,7 +970,7 @@ section > .toggle,
   color: #111;
   border: 0;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -856,29 +978,242 @@ section > .toggle,
   opacity: 0.6;
 }
 
+/* ---- footer and credits ---- */
+
 .footer {
+  border-top: 1px solid #27272a;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.footer-inner {
   display: flex;
-  justify-content: center;
-  padding: 0 16px 32px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.footer-line,
+.tmdb {
+  margin: 0;
+}
+
+.footer-line strong {
+  font-family: var(--font-heading);
+  color: var(--text);
+}
+
+.tmdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* kept smaller than the CinePipe name, as TMDB asks */
+.tmdb-logo {
+  height: 12px;
+  width: auto;
+}
+
+.about {
+  width: min(480px, calc(100% - 24px));
+}
+
+.about-brand {
+  font-family: var(--font-heading);
+}
+
+/* ---- fonts ---- */
+
+/* headings, titles, ratings and big numbers */
+h1,
+h2,
+h3,
+.card-title,
+.tile-title,
+.entry-title,
+.sub-title,
+.entry-rating,
+.rating,
+.delta,
+.watch-rating strong,
+.figure dd {
+  font-family: var(--font-heading);
+}
+
+/* the typewriter accent: small facts only */
+.meta,
+.detail,
+.tile-sub,
+.entry-date,
+.entry-facts,
+.month-title span,
+.progress,
+.watch-heading,
+.figure dd span,
+.bar-value {
+  font-family: var(--font-mono);
+}
+
+.meta {
+  font-size: 0.875rem;
+}
+
+.detail {
+  font-size: 0.8125rem;
+}
+
+.tile-sub {
+  font-size: 0.75rem;
+}
+
+.progress {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.watch-heading {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.bar-value {
+  font-size: 0.8125rem;
+}
+
+/* ---- narrower screens: the tabs move to the bottom, no footer ---- */
+
+html {
+  scroll-padding-top: 84px;
+}
+
+@media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .nav,
+  .footer {
+    display: none;
+  }
+
+  .header-inner {
+    min-height: 64px;
+  }
+
+  .brand {
+    font-size: 1.3125rem;
+  }
+
+  /* room so the bottom bar never covers the end of a page */
+  .page {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: #121215;
+    border-top: 1px solid #27272a;
+  }
+
+  .bottom-tab {
+    min-height: 56px;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    border: 0;
+    border-top: 3px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .bottom-tab.active {
+    color: var(--yellow);
+    border-top-color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .bottom-tab[aria-expanded='true']:not(.active) {
+    color: var(--text);
+  }
+
+  .bottom-tab:focus-visible,
+  .more-item:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .more-sheet {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px;
+    background: var(--card);
+    border-top: 1px solid #3f3f46;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .more-item {
+    min-height: 52px;
+    padding: 0;
+    background: none;
+    color: var(--text);
+    border: 0;
+    text-align: left;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .more-item.active {
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .more-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: block;
+    background: rgb(0 0 0 / 0.5);
+  }
 }
 
 /* ---- phones ---- */
 
 @media (max-width: 600px) {
-  .header,
+  .header-inner,
   .page {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
   }
 
-  .tabs,
+  .page {
+    padding-top: 20px;
+  }
+
   .toggle,
   .controls,
   .search {
     width: 100%;
   }
 
-  .tab,
   .toggle-btn {
     flex: 1;
     padding: 0 8px;
@@ -909,7 +1244,23 @@ section > .toggle,
   }
 
   .entry-rating {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
+  }
+
+  .entry-title {
+    font-size: 1rem;
+  }
+
+  .entry-facts {
+    font-size: 0.75rem;
+  }
+
+  .entry-review {
+    font-size: 0.875rem;
+  }
+
+  .month-title {
+    font-size: 1.125rem;
   }
 
   .filter {
@@ -919,13 +1270,6 @@ section > .toggle,
   .filter select {
     width: 100%;
     min-width: 0;
-  }
-
-  /* six tabs: two rows of three */
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-radius: 22px;
   }
 
   .figures {

@@ -6,6 +6,6 @@ import AuthGate from './AuthGate.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthGate>{(signOut) => <App onSignOut={signOut} />}</AuthGate>
+    <AuthGate>{(signOut, email) => <App email={email} onSignOut={signOut} />}</AuthGate>
   </StrictMode>,
 )

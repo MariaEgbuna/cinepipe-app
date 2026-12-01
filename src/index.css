@@ -8,6 +8,10 @@
   --muted: #a1a1aa;
   --blue: #8ea2ff;
   --yellow: #ffd23f;
+  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  /* the typewriter accent: dates, years, runtimes and episode counts */
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 * {
@@ -18,7 +22,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.4;
 }
 

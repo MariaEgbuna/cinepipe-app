@@ -5,39 +5,33 @@ import Library from './screens/Library'
 import Watchlist from './screens/Watchlist'
 import Stats from './screens/Stats'
 import Rewatch from './screens/Rewatch'
+import Header from './Header'
+import BottomNav from './BottomNav'
+import About from './About'
+import TmdbCredit from './TmdbCredit'
+import Brand from './Brand'
 import './App.css'
 
-const TABS = [
-  { id: 'now', label: 'Now' },
-  { id: 'diary', label: 'Diary' },
-  { id: 'library', label: 'Library' },
-  { id: 'watchlist', label: 'Watchlist' },
-  { id: 'rewatch', label: 'Rewatch' },
-  { id: 'stats', label: 'Stats' },
-]
-
-export default function App({ onSignOut }) {
+export default function App({ email, onSignOut }) {
   const [tab, setTab] = useState('now')
+  const [about, setAbout] = useState(false)
+
+  // A new tab starts at the top
+  function openTab(next) {
+    setTab(next)
+    window.scrollTo({ top: 0 })
+  }
 
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
     <div className="app">
-      <header className="header">
-        <p className="brand">CinePipe</p>
-        <nav className="tabs">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={tab === t.id ? 'tab active' : 'tab'}
-              aria-current={tab === t.id ? 'page' : undefined}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
-      </header>
+      <Header
+        tab={tab}
+        onTab={openTab}
+        email={email}
+        onAbout={() => setAbout(true)}
+        onSignOut={onSignOut}
+      />
 
       <main className="page">
         <div hidden={tab !== 'now'}>
@@ -61,10 +55,19 @@ export default function App({ onSignOut }) {
       </main>
 
       <footer className="footer">
-        <button type="button" className="close" onClick={onSignOut}>
-          Sign out
-        </button>
+        <div className="footer-inner">
+          <p className="footer-line">
+            <strong>
+              <Brand />
+            </strong>{' '}
+            {'\u00b7'} My own movie journal
+          </p>
+          <TmdbCredit />
+        </div>
       </footer>
+
+      <BottomNav tab={tab} onTab={openTab} />
+      {about && <About onClose={() => setAbout(false)} />}
     </div>
   )
 }

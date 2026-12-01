@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from './supabaseClient'
+import Brand from './Brand'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -25,7 +26,9 @@ export default function Login() {
   return (
     <main className="login">
       <form className="login-card" onSubmit={signIn}>
-        <h1 className="screen-title">CinePipe</h1>
+        <h1 className="screen-title">
+          <Brand />
+        </h1>
         <label>
           Email
           <input

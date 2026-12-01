@@ -79,14 +79,25 @@ function byMonth(watches) {
   return months
 }
 
+// "S03 · 2/8 episodes · In progress" (shown in capitals)
+function entryFacts(watch) {
+  const isSeason = watch.season_no !== null
+  const status =
+    watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status
+  return [
+    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
+    isSeason && watch.watch_status !== 'Finished'
+      ? `${watch.episodes_watched}/${watch.total_episodes ?? '?'} episodes`
+      : null,
+    watch.is_rewatch ? 'Rewatch' : null,
+  ]
+    .filter(Boolean)
+    .concat(status ? [{ status }] : [])
+}
+
 function Entry({ watch, title, onOpen }) {
   const date = toDate(diaryDate(watch))
-  const status =
-    watch.watch_status === 'Finished'
-      ? null
-      : watch.watch_status === 'Ongoing'
-        ? 'In progress'
-        : watch.watch_status
+  const facts = entryFacts(watch)
   const name = title?.title ?? watch.code
 
   return (
@@ -104,17 +115,20 @@ function Entry({ watch, title, onOpen }) {
         <Poster path={title?.poster_path} title={name} />
         <span className="entry-text">
           <span className="entry-title">{name}</span>
-          {watch.season_no !== null && (
-            <span className="detail">Season {watch.season_no}</span>
-          )}
-          {(status || watch.is_rewatch) && (
-            <span className="entry-labels">
-              {watch.is_rewatch && <span className="chip">Rewatch</span>}
-              {status && (
-                <span className={statusClass(watch.watch_status)}>{status}</span>
-              )}
-            </span>
-          )}
+          <span className="entry-facts">
+            {facts.map((fact, i) => (
+              <span key={i}>
+                {i > 0 && ' \u00b7 '}
+                {fact.status ? (
+                  <span className={`entry-status ${statusClass(watch.watch_status)}`}>
+                    {fact.status}
+                  </span>
+                ) : (
+                  fact
+                )}
+              </span>
+            ))}
+          </span>
           {watch.review && <span className="entry-review">{watch.review}</span>}
         </span>
         <span className="entry-rating">
