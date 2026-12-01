@@ -361,12 +361,6 @@
   text-transform: uppercase;
 }
 
-.home-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
 .home-link {
   min-height: 44px;
   padding: 0;
@@ -380,6 +374,13 @@
 
 .home-link:hover {
   color: var(--text);
+}
+
+.home-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
 }
 
 .shuffle {
@@ -1259,6 +1260,22 @@ section > .toggle,
   padding: 0;
 }
 
+/* why a title is recommended */
+.tile-reason {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+/* only needed where fewer titles fit (see the rules for narrow screens) */
+.home-link-narrow,
+.shuffle-narrow {
+  display: none;
+}
+
 /* ---- ratings on posters ---- */
 
 .rated-poster {
@@ -1462,9 +1479,23 @@ html {
     gap: 16px 10px;
   }
 
-  /* three suggestions on a phone */
-  .up-next li:nth-child(n + 4) {
+  /* three titles on a phone, until you ask for more */
+  .short-row li:nth-child(n + 4) {
     display: none;
+  }
+
+  .home-link-narrow,
+  .shuffle-narrow {
+    display: inline-block;
+  }
+
+  /* leaves room for the heading on small phones */
+  .home-actions {
+    gap: 12px;
+  }
+
+  .shuffle {
+    padding: 0 12px;
   }
 
   .home-link-wide {

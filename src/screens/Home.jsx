@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import RatedPoster from '../RatedPoster'
+import HomeTile from '../HomeTile'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
 import { monthSummary, recentlyFinished, pickNext, watchDate } from '../homeData'
+import { recommendationPool, toContinue } from '../recommend'
 import CurrentlyWatching from './CurrentlyWatching'
+import ContinueWatching from './ContinueWatching'
 
-// How many Up next titles a phone shows (see App.css)
+// How many recommendations fit before Shuffle has something new to show.
+// Phones show fewer (see App.css).
+const PICKS = 6
 const PHONE_PICKS = 3
 
 // "29 Nov", with the year added if it isn't this one
@@ -17,23 +21,6 @@ function shortDate(isoDate) {
     month: 'short',
     year: y === new Date().getFullYear() ? undefined : 'numeric',
   })
-}
-
-function Tile({ title, poster, sub, rating, onClick }) {
-  return (
-    <li>
-      <button
-        type="button"
-        className="tile"
-        aria-haspopup="dialog"
-        onClick={onClick}
-      >
-        <RatedPoster path={poster} title={title} rating={rating} />
-        <span className="home-title">{title}</span>
-        <span className="tile-sub">{sub}</span>
-      </button>
-    </li>
-  )
 }
 
 function MonthTotals({ summary, onStats }) {
@@ -66,7 +53,7 @@ function MonthTotals({ summary, onStats }) {
 }
 
 // What's in progress, then how the month is going, what you finished
-// lately and what you could watch next
+// lately, shows to continue and recommendations
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [picks, setPicks] = useState([])
@@ -84,10 +71,14 @@ export default function Home({ onTab }) {
         fetchAll('watch_minutes'),
         supabase
           .from('library_movies')
-          .select('movie_code, title, poster_path, year_released, watch_status'),
+          .select('movie_code, title, poster_path, year_released, genres, watch_status'),
         supabase
           .from('library_series')
-          .select('series_code, title, poster_path, year_released, watch_status'),
+          .select(
+            'series_code, title, poster_path, year_released, genres, progress, watch_status',
+          ),
+        supabase.from('genre_ratings').select('*'),
+        supabase.from('now_watching_series').select('series_code'),
       ])
       if (cancelled) return
       const failed = results.find((r) => r.error)
@@ -95,7 +86,8 @@ export default function Home({ onTab }) {
         setError(failed.error.message)
         return
       }
-      const [watches, minutes, movieRows, seriesRows] = results.map((r) => r.data)
+      const [watches, minutes, movieRows, seriesRows, genreRatings, watching] =
+        results.map((r) => r.data)
       const movies = movieRows.map((m) => ({
         ...m,
         type: 'movie',
@@ -108,11 +100,12 @@ export default function Home({ onTab }) {
         code: s.series_code,
         key: `series:${s.series_code}`,
       }))
-      // Only things you haven't started
-      const pool = [
-        ...movies.filter((m) => m.watch_status === 'Pending'),
-        ...series.filter((s) => s.watch_status === 'Not Started'),
-      ]
+      // Recommendations only come from things you haven't started
+      const { pool, byTaste } = recommendationPool(
+        movies.filter((m) => m.watch_status === 'Pending'),
+        series.filter((s) => s.watch_status === 'Not Started'),
+        genreRatings,
+      )
       setData({
         watches,
         minutes: new Map(
@@ -120,8 +113,14 @@ export default function Home({ onTab }) {
         ),
         titles: new Map([...movies, ...series].map((t) => [t.key, t])),
         pool,
+        byTaste,
+        continuing: toContinue(
+          series,
+          watches,
+          watching.map((s) => s.series_code),
+        ),
       })
-      setPicks(pickNext(pool))
+      setPicks(pickNext(pool, [], PICKS))
     }
     load()
     return () => {
@@ -163,7 +162,7 @@ export default function Home({ onTab }) {
               {recent.map((w) => {
                 const t = data.titles.get(`${w.media_type}:${w.code}`)
                 return (
-                  <Tile
+                  <HomeTile
                     key={`${w.media_type}-${w.log_id}`}
                     title={t?.title ?? w.code}
                     poster={t?.poster_path}
@@ -183,11 +182,19 @@ export default function Home({ onTab }) {
             </ul>
           </section>
 
+          <ContinueWatching series={data.continuing} onOpen={setOpen} />
+
           <section className="home-section">
             <div className="home-head">
               <div>
-                <h2>Up next</h2>
-                <p className="home-note">From your watchlist</p>
+                <h2>Recommended for you</h2>
+                {data.pool.length > 0 && (
+                  <p className="home-note">
+                    {data.byTaste
+                      ? 'Not started, based on your ratings'
+                      : 'Random picks you haven’t started'}
+                  </p>
+                )}
               </div>
               <div className="home-actions">
                 <button
@@ -195,13 +202,15 @@ export default function Home({ onTab }) {
                   className="home-link"
                   onClick={() => onTab('watchlist')}
                 >
-                  See all
+                  Watchlist
                 </button>
                 {data.pool.length > PHONE_PICKS && (
                   <button
                     type="button"
-                    className="shuffle"
-                    onClick={() => setPicks(pickNext(data.pool, picks))}
+                    className={
+                      data.pool.length > PICKS ? 'shuffle' : 'shuffle shuffle-narrow'
+                    }
+                    onClick={() => setPicks(pickNext(data.pool, picks, PICKS))}
                   >
                     Shuffle
                   </button>
@@ -211,15 +220,16 @@ export default function Home({ onTab }) {
             {picks.length === 0 && (
               <p className="note">Nothing waiting to be started.</p>
             )}
-            <ul className="home-row up-next">
+            <ul className="home-row short-row">
               {picks.map((item) => (
-                <Tile
+                <HomeTile
                   key={item.key}
                   title={item.title}
                   poster={item.poster_path}
                   sub={[item.year_released, item.type === 'series' ? 'Series' : null]
                     .filter(Boolean)
                     .join(' · ')}
+                  reason={item.reason}
                   onClick={() => setOpen({ type: item.type, code: item.code })}
                 />
               ))}

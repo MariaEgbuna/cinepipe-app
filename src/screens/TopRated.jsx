@@ -18,10 +18,6 @@ export default function TopRated({ watches, titles, onOpen }) {
           { id: 'series', label: 'Seasons' },
         ]}
       />
-      <p className="note">
-        Up to 24, using your latest rating for each. Equal ratings are ordered
-        newest first.
-      </p>
       {top.length === 0 && <p className="note">Nothing rated yet.</p>}
       <ol className="grid ranked">
         {top.map((w, i) => {

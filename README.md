@@ -8,7 +8,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What you're watching, this month's totals (last month's until you finish something), the last six finished movies and seasons, and Up next suggestions with Shuffle |
+| **Home** | What you're watching, this month's totals (last month's until you finish something), the last six finished movies and seasons, Continue for shows with seasons left, and recommendations with Shuffle |
 | **Diary** | Logged watches by month, with year and month filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
@@ -102,7 +102,9 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
-  homeData.js         Month totals, recent watches and Up next picks
+  homeData.js         Month totals, recent watches and shuffling
+  recommend.js        Shows to continue and recommendations
+  HomeTile.jsx        A poster tile on Home
   libraryData.js      Library filters and sorting
   LibraryFilters.jsx  Library filter and sort controls
   RatedPoster.jsx     A poster with its rating in a circle
@@ -132,7 +134,8 @@ src/
 ## How the stats are counted
 
 - On Home, in the Diary and in Year in review, a watch is dated by its finish date, or its start date if it has none.
-- Up next picks at random from movies marked Pending and series marked Not Started.
+- Continue lists series marked Pending (seasons finished, with more to go), most recently watched first. Caught Up, Finished and Dropped series, and anything under Currently watching, are left out.
+- Recommendations come only from movies marked Pending and series marked Not Started. Favourite genres are those with at least 3 ratings and an average no lower than your usual across ranked genres (movies and series are worked out separately). A title needs a favourite genre, and scores the average of its ranked genres. Shuffle draws from about the best 20 movies and 10 series, more if there are ties. With nothing to match, picks are random.
 - In Stats, Top rated counts each movie or season once, using its latest rating. Year in review uses the best rating from that year.
 - Hours count finished watches only. Series hours are episodes multiplied by average episode length.
 - The busiest month has the most finished movies and seasons.
