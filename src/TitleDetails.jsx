@@ -49,6 +49,45 @@ function Watch({ watch }) {
   )
 }
 
+// The synopsis shows four lines first. "Read more" appears only when the
+// text is longer than that, and it re-checks when the window changes size.
+function Synopsis({ text }) {
+  const paragraph = useRef(null)
+  const [open, setOpen] = useState(false)
+  const [clipped, setClipped] = useState(false)
+
+  useEffect(() => {
+    const el = paragraph.current
+    if (!el) return
+    function check() {
+      // once it is open there is nothing clipped to measure, so keep the button
+      if (!open) setClipped(el.scrollHeight > el.clientHeight + 1)
+    }
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [text, open])
+
+  return (
+    <>
+      <p ref={paragraph} className={open ? 'synopsis' : 'synopsis synopsis-clamped'}>
+        {text}
+      </p>
+      {clipped && (
+        <button
+          type="button"
+          className="read-more"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Show less' : 'Read more'}
+        </button>
+      )}
+    </>
+  )
+}
+
 // The details window. It looks the title up by its code,
 // so it works the same from Home, Library and Rewatch.
 // Give it key={code} so each title starts fresh.
@@ -166,7 +205,7 @@ export default function TitleDetails({ type, code, onClose }) {
             {item.synopsis && (
               <section>
                 <h3 className="section-title">Synopsis</h3>
-                <p className="synopsis">{item.synopsis}</p>
+                <Synopsis text={item.synopsis} />
               </section>
             )}
 

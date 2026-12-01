@@ -789,10 +789,28 @@ body:has(.details[open]) {
 
 .synopsis {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--soft);
   overflow-wrap: anywhere;
+}
+
+.synopsis-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.read-more {
+  margin: 4px 0 0;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .details .section-title {
