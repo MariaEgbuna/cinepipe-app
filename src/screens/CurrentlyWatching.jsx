@@ -72,8 +72,16 @@ export default function CurrentlyWatching({ onOpen }) {
         return
       }
       const [seriesRes, moviesRes] = await Promise.all([
-        supabase.from('now_watching_series').select('*'),
-        supabase.from('now_watching_movies').select('*'),
+        supabase
+          .from('now_watching_series')
+          .select(
+            'log_id, series_code, title, year_released, country, platform, season_no, episodes_watched, season_episodes, is_rewatch, watch_status, poster_path',
+          ),
+        supabase
+          .from('now_watching_movies')
+          .select(
+            'log_id, movie_code, title, year_released, country, runtime_mins, is_rewatch, poster_path',
+          ),
       ])
       const failed = seriesRes.error || moviesRes.error
       if (failed) {
