@@ -4,6 +4,7 @@ import Toggle from '../Toggle'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
 import YearReview, { Figure } from './YearReview'
+import TopRated from './TopRated'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const dayIndex = (day) => DAYS.indexOf(String(day).trim().slice(0, 3))
@@ -157,6 +158,7 @@ export default function Stats({ active }) {
           options={[
             { id: 'all', label: 'All time' },
             { id: 'year', label: 'Year in review' },
+            { id: 'top', label: 'Top rated' },
           ]}
         />
       </div>
@@ -174,6 +176,9 @@ export default function Stats({ active }) {
           titles={titles}
           onOpen={setOpen}
         />
+      )}
+      {data && view === 'top' && (
+        <TopRated watches={data.watches} titles={titles} onOpen={setOpen} />
       )}
     </section>
   )

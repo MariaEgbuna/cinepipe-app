@@ -17,6 +17,8 @@
 /* ---- header ---- */
 
 .header {
+  /* clear of the phone's status bar when opened from the home screen */
+  padding-top: env(safe-area-inset-top);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -1231,6 +1233,73 @@ section > .toggle,
   font-family: var(--font-heading);
 }
 
+/* ---- Library filters ---- */
+
+.filters-bar {
+  display: none;
+}
+
+.filters-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filters-panel select {
+  max-width: 100%;
+}
+
+.filters-button,
+.filters-clear {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid #3f3f46;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filters-clear {
+  background: none;
+  color: var(--muted);
+}
+
+/* ---- Top rated ---- */
+
+.ranked {
+  padding: 0;
+}
+
+.ranked-poster {
+  position: relative;
+  display: block;
+}
+
+.rank {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 28px;
+  padding: 2px 6px;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ranked-rating {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--yellow);
+}
+
 /* ---- fonts ---- */
 
 /* headings, titles, ratings and big numbers */
@@ -1241,6 +1310,7 @@ h3,
 .tile-title,
 .entry-title,
 .sub-title,
+.rank,
 .home-title,
 .home-rating,
 .month-figures dd,
@@ -1414,6 +1484,41 @@ html {
 /* ---- phones ---- */
 
 @media (max-width: 600px) {
+  /* room for three choices on one line (Stats) */
+  .screen-head .toggle-btn {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 0.875rem;
+  }
+
+  .filters-bar {
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .filters-button {
+    width: 100%;
+  }
+
+  .filters-panel {
+    display: none;
+    margin-bottom: 16px;
+  }
+
+  .filters-panel.open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-panel select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters-clear {
+    grid-column: 1 / -1;
+  }
+
   .home-section {
     margin-top: 28px;
   }

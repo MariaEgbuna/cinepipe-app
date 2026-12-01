@@ -1,6 +1,6 @@
 # CinePipe App
 
-My personal movie and series journal, a bit like my own Letterboxd. It's a web app for the [CinePipe database](https://github.com/MariaEgbuna/cinepipe), built with React, Vite and Supabase.
+My personal movie and series journal, a bit like my own Letterboxd, live at [cinepipe-app.vercel.app](https://cinepipe-app.vercel.app/) (owner sign-in only). It's a web app for the [CinePipe database](https://github.com/MariaEgbuna/cinepipe), built with React, Vite and Supabase.
 
 > **Private by design.** The app needs a sign-in, and the database returns data only to the one account named as owner. Run the login setup below, and its checks, before putting the app online.
 
@@ -10,10 +10,10 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 |---|---|
 | **Home** | What you're watching, this month's totals (last month's until you finish something), the last six finished movies and seasons, and Up next suggestions with Shuffle |
 | **Diary** | Logged watches by month, with year and month filters, ratings and review previews |
-| **Library** | Every movie and series as a poster grid, with search |
+| **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
 | **Rewatch** | How ratings changed on a rewatch, season by season for series |
-| **Stats** | Logged totals, favorite genres, binge habits and a year in review |
+| **Stats** | Logged totals, favorite genres, binge habits, a year in review and your top rated movies and seasons |
 
 - Click a poster, or a Diary entry, to see the title's details and my watches and reviews.
 - Library, Watchlist and Rewatch show 24 items per page.
@@ -71,10 +71,10 @@ Create a `.env.local` file in the project folder:
 
 ```env
 VITE_SUPABASE_URL=your-project-url
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_ANON_KEY=your-publishable-key
 ```
 
-Git ignores this file. Use only the `anon` public key here. Never use the `service_role` key or any other secret key, because `VITE_` values are visible in the browser.
+Git ignores this file. Use the publishable key (`sb_publishable_...`). The older `anon` key also works for now. Never use a secret key (`sb_secret_...`) or the `service_role` key, because `VITE_` values are visible in the browser.
 
 ### 3. Run
 
@@ -103,6 +103,9 @@ sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
   homeData.js         Month totals, recent watches and Up next picks
+  libraryData.js      Library filters and sorting
+  LibraryFilters.jsx  Library filter and sort controls
+  topRated.js         Ranks your highest-rated movies and seasons
   AuthGate.jsx        Shows the app only to the signed-in owner
   Login.jsx           Sign-in screen
   App.jsx             Puts the screens and menus together
@@ -129,6 +132,7 @@ src/
 
 - On Home, in the Diary and in Year in review, a watch is dated by its finish date, or its start date if it has none.
 - Up next picks at random from movies marked Pending and series marked Not Started.
+- In Stats, Top rated counts each movie or season once, using its latest rating. Year in review uses the best rating from that year.
 - Hours count finished watches only. Series hours are episodes multiplied by average episode length.
 - The busiest month has the most finished movies and seasons.
 - The yearly average includes every rating from that year, rewatches too.
@@ -136,15 +140,20 @@ src/
 
 ## Deploying (Vercel)
 
-Only after the login setup and checks above:
+The app is live on Vercel. To set it up again, only after the login setup and checks above:
 
 1. In Vercel, import this repo. It should detect Vite.
-2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never add the `service_role` key or another secret key.
+2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). Never add a secret key or the `service_role` key. If you change a variable later, redeploy.
 3. Deploy, then check that the site asks you to sign in.
 
-On your phone, open the site and use your browser's **Add to Home screen** option.
+### Add it to your phone
+
+- **iPhone:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the site in Chrome, open the menu, then choose **Add to Home screen** or **Install app**.
+
+It still needs an internet connection. The icons are in `public/`, described by `public/manifest.webmanifest`.
 
 ## Next
 
-- [ ] Put the app online so I can use it on my phone
+- [x] Put the app online so I can use it on my phone
 - [ ] Log watches, ratings and reviews from the app

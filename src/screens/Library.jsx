@@ -5,6 +5,8 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
+import LibraryFilters from '../LibraryFilters'
+import { NO_FILTERS, filterOptions, filterItems, sortItems } from '../libraryData'
 
 function Tile({ item, onSelect }) {
   return (
@@ -28,6 +30,8 @@ function Tile({ item, onSelect }) {
 export default function Library() {
   const [view, setView] = useState('movies')
   const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [sort, setSort] = useState('title')
   const [selectedCode, setSelectedCode] = useState(null)
   const [movies, setMovies] = useState([])
   const [series, setSeries] = useState([])
@@ -58,15 +62,23 @@ export default function Library() {
     load()
   }, [])
 
-  // Filter the list by what is typed in the search box
+  // Movies and series have different genres and statuses,
+  // so switching between them clears the filters
+  function changeView(next) {
+    setView(next)
+    setFilters(NO_FILTERS)
+  }
+
+  // The search box and filters narrow the list, then it is sorted
   const items = view === 'movies' ? movies : series
-  const term = search.trim().toLowerCase()
-  const shown = term
-    ? items.filter((item) => item.title.toLowerCase().includes(term))
-    : items
+  const shown = sortItems(filterItems(items, filters, search), sort)
+  const narrowed = shown.length !== items.length
 
   const codeKey = view === 'movies' ? 'movie_code' : 'series_code'
-  const pages = usePages(shown, `${view}-${term}`)
+  const pages = usePages(
+    shown,
+    [view, search.trim().toLowerCase(), ...Object.values(filters), sort].join('|'),
+  )
 
   return (
     <section>
@@ -75,7 +87,7 @@ export default function Library() {
         <div className="controls">
           <Toggle
             view={view}
-            onChange={setView}
+            onChange={changeView}
             movies={movies.length}
             series={series.length}
           />
@@ -104,9 +116,21 @@ export default function Library() {
 
       {!loading && !error && (
         <>
-          <p className="note">
-            {shown.length} {view === 'movies' ? 'movies' : 'series'}
+          <LibraryFilters
+            options={filterOptions(items)}
+            filters={filters}
+            sort={sort}
+            onFilters={setFilters}
+            onSort={setSort}
+            onClear={() => setFilters(NO_FILTERS)}
+          />
+          <p className="note" aria-live="polite">
+            {narrowed ? `${shown.length} of ${items.length}` : items.length}{' '}
+            {view === 'movies' ? 'movies' : 'series'}
           </p>
+          {narrowed && shown.length === 0 && (
+            <p className="note">Nothing matches. Try changing the search or filters.</p>
+          )}
           <ul className="grid">
             {pages.pageItems.map((item) => (
               <Tile
