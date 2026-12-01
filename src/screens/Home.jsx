@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import { formatRating } from '../format'
-import Poster from '../Poster'
+import RatedPoster from '../RatedPoster'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
 import { monthSummary, recentlyFinished, pickNext, watchDate } from '../homeData'
@@ -29,14 +28,9 @@ function Tile({ title, poster, sub, rating, onClick }) {
         aria-haspopup="dialog"
         onClick={onClick}
       >
-        <Poster path={poster} title={title} />
+        <RatedPoster path={poster} title={title} rating={rating} />
         <span className="home-title">{title}</span>
-        <span className="home-sub">
-          <span className="tile-sub">{sub}</span>
-          {rating !== undefined && rating !== null && (
-            <strong className="home-rating">{formatRating(rating)}</strong>
-          )}
-        </span>
+        <span className="tile-sub">{sub}</span>
       </button>
     </li>
   )

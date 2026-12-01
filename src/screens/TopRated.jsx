@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { formatRating } from '../format'
-import Poster from '../Poster'
+import RatedPoster from '../RatedPoster'
 import Toggle from '../Toggle'
 import { topRated } from '../topRated'
 
@@ -36,15 +35,13 @@ export default function TopRated({ watches, titles, onOpen }) {
                 aria-haspopup="dialog"
                 onClick={() => onOpen({ type: w.media_type, code: w.code })}
               >
-                <span className="ranked-poster">
-                  <Poster path={t?.poster_path} title={name} />
+                <RatedPoster path={t?.poster_path} title={name} rating={w.rating}>
                   <span className="rank">{i + 1}</span>
-                </span>
+                </RatedPoster>
                 <span className="tile-title">{name}</span>
-                <span className="tile-sub">
-                  <strong className="ranked-rating">{formatRating(w.rating)}</strong>
-                  {w.season_no !== null && ` · Season ${w.season_no}`}
-                </span>
+                {w.season_no !== null && (
+                  <span className="tile-sub">Season {w.season_no}</span>
+                )}
               </button>
             </li>
           )

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { formatRating } from '../format'
-import Poster from '../Poster'
+import RatedPoster from '../RatedPoster'
 
 // A watch belongs to the year and month it finished
 // (or started, if there is no finish date)
@@ -120,12 +119,11 @@ export default function YearReview({ watches, minutes, titles, onOpen }) {
                 aria-haspopup="dialog"
                 onClick={() => onOpen({ type: w.media_type, code: w.code })}
               >
-                <Poster path={t?.poster_path} title={name} />
+                <RatedPoster path={t?.poster_path} title={name} rating={w.rating} />
                 <span className="tile-title">{name}</span>
-                <span className="tile-sub">
-                  <strong>{formatRating(w.rating)}</strong>
-                  {w.season_no !== null && ` · Season ${w.season_no}`}
-                </span>
+                {w.season_no !== null && (
+                  <span className="tile-sub">Season {w.season_no}</span>
+                )}
               </button>
             </li>
           )

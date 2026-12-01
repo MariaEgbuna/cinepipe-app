@@ -539,21 +539,6 @@
   text-overflow: ellipsis;
 }
 
-.home-sub {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 2px 4px;
-}
-
-.home-rating {
-  margin-left: auto;
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--yellow);
-}
-
 /* ---- Diary ---- */
 
 .filter {
@@ -1274,9 +1259,30 @@ section > .toggle,
   padding: 0;
 }
 
-.ranked-poster {
+/* ---- ratings on posters ---- */
+
+.rated-poster {
   position: relative;
   display: block;
+}
+
+.rating-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  /* dark enough to read on a bright poster */
+  background: rgb(9 9 11 / 0.88);
+  color: var(--yellow);
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .rank {
@@ -1293,13 +1299,6 @@ section > .toggle,
   text-align: center;
 }
 
-.ranked-rating {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 800;
-  color: var(--yellow);
-}
-
 /* ---- fonts ---- */
 
 /* headings, titles, ratings and big numbers */
@@ -1312,7 +1311,7 @@ h3,
 .sub-title,
 .rank,
 .home-title,
-.home-rating,
+.rating-badge,
 .month-figures dd,
 .entry-rating,
 .rating,
@@ -1578,8 +1577,12 @@ html {
     font-size: 0.6875rem;
   }
 
-  .home-rating {
-    font-size: 0.9375rem;
+  .rating-badge {
+    right: 4px;
+    bottom: 4px;
+    width: 36px;
+    height: 36px;
+    font-size: 0.75rem;
   }
 
   .header-inner,
