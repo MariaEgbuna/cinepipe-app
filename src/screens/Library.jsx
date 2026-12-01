@@ -71,7 +71,7 @@ export default function Library() {
   return (
     <section>
       <div className="screen-head">
-        <h1 className="screen-title">Library</h1>
+        <h1 className="sr-only">Library</h1>
         <div className="controls">
           <Toggle
             view={view}

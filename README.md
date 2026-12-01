@@ -113,6 +113,7 @@ src/
   nav.js              The list of tabs
   useDismiss.js       Closes menus
   Poster.jsx          Posters and clickable posters
+  CloseButton.jsx     Round close button for pop-up windows
   TitleDetails.jsx    Details window with watches and reviews
   Pager.jsx           Page buttons
   usePages.js         Splits lists into pages

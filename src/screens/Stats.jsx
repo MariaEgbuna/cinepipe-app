@@ -150,7 +150,7 @@ export default function Stats({ active }) {
   return (
     <section>
       <div className="screen-head">
-        <h1 className="screen-title">Stats</h1>
+        <h1 className="sr-only">Stats</h1>
         <Toggle
           view={view}
           onChange={setView}

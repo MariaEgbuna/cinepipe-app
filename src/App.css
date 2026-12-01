@@ -325,8 +325,17 @@
   margin-top: 40px;
 }
 
-.screen-title + .home-section {
-  margin-top: 24px;
+.sr-only + .home-section {
+  margin-top: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .home-head {
@@ -706,13 +715,13 @@
 }
 
 .details {
-  width: min(720px, calc(100% - 24px));
-  max-height: calc(100dvh - 32px);
+  width: min(560px, calc(100% - 32px));
+  max-height: min(680px, calc(100dvh - 48px));
   padding: 0;
   background: var(--card);
   color: var(--text);
-  border: 1px solid #52525b;
-  border-radius: 20px;
+  border: 1px solid #3f3f46;
+  border-radius: 18px;
 }
 
 .details::backdrop {
@@ -726,42 +735,73 @@ body:has(.details[open]) {
 .details-body {
   display: flex;
   flex-direction: column;
-  padding: 20px 24px 24px;
+  padding: 20px;
 }
 
+/* sits in the top corner without taking up a row of its own */
 .details-body > .close {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
   align-self: flex-end;
-  margin-bottom: 16px;
+  flex-shrink: 0;
+  margin: -8px -8px -36px 0;
 }
 
 .details-main {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   align-items: start;
-  gap: 24px;
+  gap: 16px;
 }
 
+.details-poster {
+  border-radius: 8px;
+}
+
+/* room so a long title never runs under the close button */
 .details-title {
-  margin: 0 0 10px;
-  font-size: 1.75rem;
-  line-height: 1.15;
+  margin: 0;
+  padding-right: 48px;
+  font-size: 1.375rem;
+  line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.details-basics {
+  margin: 6px 0 10px;
+}
+
+/* when there is no poster block beside it, keep clear of the button */
+.details-body > .note {
+  padding-right: 48px;
 }
 
 .facts {
   display: grid;
-  gap: 10px;
-  margin: 18px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+}
+
+.fact-wide {
+  grid-column: 1 / -1;
 }
 
 .facts dt {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
 .facts dd {
   margin: 2px 0 0;
   overflow-wrap: anywhere;
+}
+
+.details .section-title {
+  margin: 20px 0 8px;
+  font-size: 1rem;
 }
 
 .history {
@@ -771,7 +811,7 @@ body:has(.details[open]) {
 }
 
 .history li {
-  padding: 14px 0;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -786,34 +826,47 @@ body:has(.details[open]) {
   font-weight: 700;
 }
 
+.history .detail {
+  margin-top: 3px;
+}
+
 .watch-rating {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
 .watch-rating strong {
-  font-size: 1.6rem;
+  font-size: 1.25rem;
   line-height: 1.1;
   color: var(--yellow);
 }
 
 .review {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--soft);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .close {
-  min-height: 44px;
-  padding: 0 16px;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card);
   color: var(--text);
-  border: 1px solid #52525b;
-  border-radius: 999px;
+  border: 1px solid #3f3f46;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -1171,7 +1224,7 @@ section > .toggle,
 }
 
 .about {
-  width: min(480px, calc(100% - 24px));
+  width: min(440px, calc(100% - 32px));
 }
 
 .about-brand {
@@ -1365,10 +1418,6 @@ html {
     margin-top: 28px;
   }
 
-  .screen-title + .home-section {
-    margin-top: 16px;
-  }
-
   .home-head h2 {
     font-size: 1.125rem;
   }
@@ -1449,13 +1498,29 @@ html {
     padding: 0 8px;
   }
 
-  .details-main {
-    grid-template-columns: minmax(0, 1fr);
+  .details {
+    max-height: min(600px, calc(100dvh - 48px));
   }
 
-  .details-poster {
-    width: 160px;
-    justify-self: center;
+  .details-body {
+    padding: 16px;
+  }
+
+  .details-main {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .details-title {
+    font-size: 1.125rem;
+  }
+
+  .details-basics {
+    font-size: 0.6875rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .entry {

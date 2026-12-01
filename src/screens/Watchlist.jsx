@@ -57,7 +57,7 @@ export default function Watchlist({ active }) {
   return (
     <section>
       <div className="screen-head">
-        <h1 className="screen-title">Watchlist</h1>
+        <h1 className="sr-only">Watchlist</h1>
         <Toggle view={view} onChange={setView} movies={movies.length} series={series.length} />
       </div>
 

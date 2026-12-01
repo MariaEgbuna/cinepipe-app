@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { formatRuntime, formatDate, formatRating, statusClass } from './format'
 import Poster from './Poster'
+import CloseButton from './CloseButton'
 
 // "6 Nov 2026" for one day, "6 Nov 2026 to 9 Nov 2026" for longer
 function watchDates({ start_date, end_date }) {
@@ -98,20 +99,25 @@ export default function TitleDetails({ type, code, onClose }) {
 
   const { loading, item, rows, error, historyError } = result
 
+  // the basics go in one line under the title
+  const basics = item
+    ? [
+        item.year_released,
+        item.country,
+        isMovie ? formatRuntime(item.runtime_mins) : item.platform,
+      ]
+        .filter(Boolean)
+        .join(' \u00b7 ')
+    : ''
+
   const facts = item
     ? (isMovie
         ? [
-            ['Year', item.year_released],
-            ['Country', item.country],
-            ['Runtime', formatRuntime(item.runtime_mins)],
             ['Director', item.director],
             ['Genres', item.genres?.join(', ')],
             ['Seen before logging', item.seen_before_logging ? 'Yes' : null],
           ]
         : [
-            ['Year', item.year_released],
-            ['Country', item.country],
-            ['Platform', item.platform],
             ['Genres', item.genres?.join(', ')],
             ['Seasons watched', item.progress],
             ['Total seasons', item.total_seasons],
@@ -130,13 +136,7 @@ export default function TitleDetails({ type, code, onClose }) {
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="details-body">
-        <button
-          type="button"
-          className="close"
-          onClick={() => dialog.current.close()}
-        >
-          Close
-        </button>
+        <CloseButton onClick={() => dialog.current.close()} />
 
         {loading && <p className="note">Loading...</p>}
         {error && <p className="note note-error">{error}</p>}
@@ -147,19 +147,21 @@ export default function TitleDetails({ type, code, onClose }) {
               <Poster path={item.poster_path} title={item.title} className="details-poster" />
               <div>
                 <h2 className="details-title">{item.title}</h2>
+                <p className="detail details-basics">{basics}</p>
                 <span className={statusClass(item.watch_status)}>
                   {item.watch_status}
                 </span>
-                <dl className="facts">
-                  {facts.map(([label, value]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
               </div>
             </div>
+
+            <dl className="facts">
+              {facts.map(([label, value]) => (
+                <div key={label} className={label === 'Genres' ? 'fact-wide' : undefined}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
 
             <section>
               <h3 className="section-title">My watches</h3>

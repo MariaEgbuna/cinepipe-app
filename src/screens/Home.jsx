@@ -139,7 +139,8 @@ export default function Home({ onTab }) {
 
   return (
     <section>
-      <h1 className="screen-title">Home</h1>
+      {/* the tab already says Home, so this is only for screen readers */}
+      <h1 className="sr-only">Home</h1>
       <CurrentlyWatching onOpen={setOpen} />
 
       {error && (

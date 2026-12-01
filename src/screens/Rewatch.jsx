@@ -144,7 +144,7 @@ export default function Rewatch() {
   return (
     <section>
       <div className="screen-head">
-        <h1 className="screen-title">Rewatch</h1>
+        <h1 className="sr-only">Rewatch</h1>
         <Toggle
           view={view}
           onChange={setView}

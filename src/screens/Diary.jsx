@@ -205,7 +205,7 @@ export default function Diary({ active }) {
   return (
     <section>
       <div className="screen-head">
-        <h1 className="screen-title">Diary</h1>
+        <h1 className="sr-only">Diary</h1>
         {!loading && !error && months.length > 0 && (
           <Filters
             months={months}

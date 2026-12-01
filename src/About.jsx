@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Brand from './Brand'
 import TmdbCredit from './TmdbCredit'
+import CloseButton from './CloseButton'
 
 export default function About({ onClose }) {
   const dialog = useRef(null)
@@ -18,13 +19,7 @@ export default function About({ onClose }) {
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="details-body">
-        <button
-          type="button"
-          className="close"
-          onClick={() => dialog.current.close()}
-        >
-          Close
-        </button>
+        <CloseButton onClick={() => dialog.current.close()} />
         <h2 id="about-title" className="details-title">
           About &amp; credits
         </h2>
