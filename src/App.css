@@ -787,6 +787,14 @@ body:has(.details[open]) {
   overflow-wrap: anywhere;
 }
 
+.synopsis {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
 .details .section-title {
   margin: 20px 0 8px;
   font-size: 1rem;

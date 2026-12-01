@@ -47,8 +47,14 @@ export default function Library() {
         return
       }
       const [moviesRes, seriesRes] = await Promise.all([
-        supabase.from('library_movies').select('*').order('title'),
-        supabase.from('library_series').select('*').order('title'),
+        supabase
+          .from('library_movies')
+          .select('movie_code, title, year_released, genres, watch_status, poster_path')
+          .order('title'),
+        supabase
+          .from('library_series')
+          .select('series_code, title, year_released, genres, watch_status, poster_path')
+          .order('title'),
       ])
       const failed = moviesRes.error || seriesRes.error
       if (failed) {

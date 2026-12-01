@@ -29,10 +29,14 @@ export default function Watchlist({ active }) {
         return
       }
       const [moviesRes, seriesRes] = await Promise.all([
-        supabase.from('library_movies').select('*').eq('watch_status', 'Pending').order('title'),
+        supabase
+          .from('library_movies')
+          .select('movie_code, title, year_released, poster_path')
+          .eq('watch_status', 'Pending')
+          .order('title'),
         supabase
           .from('library_series')
-          .select('*')
+          .select('series_code, title, year_released, progress, watch_status, poster_path')
           .in('watch_status', ['Not Started', 'Pending'])
           .order('title'),
       ])

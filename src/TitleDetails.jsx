@@ -163,6 +163,13 @@ export default function TitleDetails({ type, code, onClose }) {
               ))}
             </dl>
 
+            {item.synopsis && (
+              <section>
+                <h3 className="section-title">Synopsis</h3>
+                <p className="synopsis">{item.synopsis}</p>
+              </section>
+            )}
+
             <section>
               <h3 className="section-title">My watches</h3>
               {historyError ? (
