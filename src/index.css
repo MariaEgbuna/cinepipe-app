@@ -8,6 +8,10 @@
   --muted: #a1a1aa;
   --blue: #8ea2ff;
   --yellow: #ffd23f;
+  /* corners: change these to make everything sharper or rounder.
+     Posters keep their own. */
+  --radius-control: 6px; /* buttons, fields, switches and labels */
+  --radius-panel: 8px; /* cards, menus and windows */
   --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   /* the typewriter accent: dates, years, runtimes and episode counts */

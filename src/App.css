@@ -106,7 +106,7 @@
   padding: 8px;
   background: var(--card);
   border: 1px solid #3f3f46;
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
 }
 
@@ -116,7 +116,7 @@
   background: none;
   color: var(--text);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   text-align: left;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -146,7 +146,7 @@
   gap: 4px;
   padding: 4px;
   background: var(--card);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .toggle-btn {
@@ -155,7 +155,7 @@
   background: transparent;
   color: var(--muted);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-weight: 600;
   cursor: pointer;
 }
@@ -197,7 +197,7 @@
   background: var(--card);
   color: var(--text);
   border: 1px solid #52525b;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .section-title {
@@ -259,7 +259,7 @@
   flex-shrink: 0;
   padding: 2px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-size: 0.8rem;
   color: var(--soft);
 }
@@ -386,7 +386,7 @@
   background: var(--yellow);
   color: #111;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -413,7 +413,7 @@
   gap: 14px;
   padding: 16px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
 }
 
 .watching-card:nth-child(even) {
@@ -494,7 +494,7 @@
   gap: 4px;
   padding: 18px;
   background: var(--card);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
 }
 
 .month-figures dt {
@@ -571,7 +571,7 @@
   background: var(--card);
   color: var(--text);
   border: 1px solid #52525b;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .filter select:disabled {
@@ -721,7 +721,7 @@
   background: var(--card);
   color: var(--text);
   border: 1px solid #3f3f46;
-  border-radius: 18px;
+  border-radius: var(--radius-panel);
 }
 
 .details::backdrop {
@@ -864,7 +864,7 @@ body:has(.details[open]) {
   background: var(--card);
   color: var(--text);
   border: 1px solid #3f3f46;
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
@@ -916,7 +916,7 @@ body:has(.details[open]) {
 .rewatch-card {
   padding: 20px;
   background: var(--card);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
 }
 
 .rewatch-main {
@@ -1036,7 +1036,7 @@ body:has(.details[open]) {
   background: var(--card);
   color: var(--text);
   border: 1px solid #52525b;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -1071,7 +1071,7 @@ section > .toggle,
 .figure {
   padding: 16px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
 }
 
 .figure dt {
@@ -1146,7 +1146,7 @@ section > .toggle,
   width: min(380px, 100%);
   padding: 28px 24px;
   background: var(--card);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
 }
 
 .login-card label {
@@ -1165,7 +1165,7 @@ section > .toggle,
   background: var(--bg);
   color: var(--text);
   border: 1px solid #52525b;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 .login-card button {
@@ -1173,7 +1173,7 @@ section > .toggle,
   background: var(--yellow);
   color: #111;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1369,7 +1369,7 @@ html {
     padding: 8px 20px;
     background: var(--card);
     border-top: 1px solid #3f3f46;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   }
 
   .more-item {

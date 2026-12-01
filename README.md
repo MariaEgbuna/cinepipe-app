@@ -26,6 +26,8 @@ My personal movie and series journal, a bit like my own Letterboxd. It's a web a
 
 Dark theme with three fonts from Google Fonts, set in `src/index.css`: Plus Jakarta Sans for headings, titles and ratings, Inter for reading text and buttons, and IBM Plex Mono as a typewriter accent for dates, runtimes, episode counts and other small facts.
 
+Corners are set in the same file: `--radius-control` for buttons, fields, switches and labels, and `--radius-panel` for cards, menus and windows. Posters and the round account button keep their own.
+
 ## Setup
 
 ### You need
