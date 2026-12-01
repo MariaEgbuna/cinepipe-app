@@ -28,6 +28,7 @@ function MonthTotals({ summary, onStats }) {
     ['Movies finished', summary.movies],
     ['Seasons finished', summary.seasons],
     ['Hours watched', summary.hours],
+    ['Started', summary.started],
   ]
   return (
     <section className="home-section">

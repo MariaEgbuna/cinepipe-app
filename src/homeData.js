@@ -9,25 +9,27 @@ function monthKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
-// This month's totals. Until you finish something this month,
-// last month's show instead.
+// This month's totals. Until you finish or start something this month,
+// last month's show instead. "Started" counts movies and seasons whose
+// start date falls in the month, whatever became of them since.
 export function monthSummary(watches, minutes, today = new Date()) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
-  const inMonth = (date) =>
+  const finishedIn = (date) =>
     finished.filter((w) => watchDate(w).startsWith(monthKey(date)))
+  const startedIn = (date) =>
+    watches.filter((w) => String(w.start_date).startsWith(monthKey(date)))
 
   let date = new Date(today.getFullYear(), today.getMonth(), 1)
-  let rows = inMonth(date)
   let title = 'This month'
-  if (rows.length === 0) {
+  if (finishedIn(date).length === 0 && startedIn(date).length === 0) {
     const before = new Date(today.getFullYear(), today.getMonth() - 1, 1)
-    if (inMonth(before).length > 0) {
+    if (finishedIn(before).length > 0 || startedIn(before).length > 0) {
       date = before
-      rows = inMonth(before)
       title = 'Last month'
     }
   }
 
+  const rows = finishedIn(date)
   const mins = rows.reduce(
     (sum, w) => sum + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0),
     0,
@@ -39,6 +41,7 @@ export function monthSummary(watches, minutes, today = new Date()) {
     movies: rows.filter((w) => w.media_type === 'movie').length,
     seasons: rows.filter((w) => w.media_type === 'series').length,
     hours: Math.round(mins / 60),
+    started: startedIn(date).length,
   }
 }
 

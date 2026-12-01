@@ -49,7 +49,7 @@ function Watch({ watch }) {
   )
 }
 
-// The synopsis shows four lines first. "Read more" appears only when the
+// The synopsis shows three lines first. "Read more" appears only when the
 // text is longer than that, and it re-checks when the window changes size.
 function Synopsis({ text }) {
   const paragraph = useRef(null)

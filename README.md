@@ -8,7 +8,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What you're watching, this month's totals (last month's until you finish something), the last six finished movies and seasons, Continue for shows with seasons left, and recommendations with Shuffle |
+| **Home** | What you're watching, this month's totals (last month's until you finish or start something), the last six finished movies and seasons, Continue for shows with seasons left, and recommendations with Shuffle |
 | **Diary** | Logged watches by month, with year and month filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
@@ -137,6 +137,7 @@ src/
 - Continue lists series marked Pending (seasons finished, with more to go), most recently watched first. Caught Up, Finished and Dropped series, and anything under Currently watching, are left out.
 - Recommendations come only from movies marked Pending and series marked Not Started. Favourite genres are those with at least 3 ratings and an average no lower than your usual across ranked genres (movies and series are worked out separately). A title needs a favourite genre, and scores the average of its ranked genres. Shuffle draws from about the best 20 movies and 10 series, more if there are ties. With nothing to match, picks are random.
 - In Stats, Top rated counts each movie or season once, using its latest rating. Year in review uses the best rating from that year.
+- Home's month totals count movies and seasons finished that month, plus how many you started (by start date, whatever became of them). Until something is finished or started in the new month, last month's totals show.
 - Hours count finished watches only. Series hours are episodes multiplied by average episode length.
 - The busiest month has the most finished movies and seasons.
 - The yearly average includes every rating from that year, rewatches too.
