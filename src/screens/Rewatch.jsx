@@ -11,16 +11,33 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
+import { filterByOutcome, outcomeCounts } from '../rewatchData'
 
 // old rating -> new rating, with the change next to it
 function Compare({ oldRating, newRating, change }) {
   const changeText = formatChange(change)
   return (
     <span className="compare">
-      <span className="rating rating-old">{formatRating(oldRating)}</span>
+      <span className="compare-old">{formatRating(oldRating)}</span>
       <span className="arrow">{'\u2192'}</span>
-      <span className="rating">{formatRating(newRating)}</span>
+      <span className="compare-new">{formatRating(newRating)}</span>
       {changeText && <span className={changeClass(change)}>{changeText}</span>}
+    </span>
+  )
+}
+
+// The small word under the numbers. A rewatch with nothing to compare
+// against already shows a dash, so it needs no word.
+function Outcome({ verdict }) {
+  if (verdict === 'No Rating To Compare') return null
+  return <span className={statusClass(verdict)}>{verdict}</span>
+}
+
+function Result({ item, oldRating, newRating }) {
+  return (
+    <span className="rewatch-result">
+      <Compare oldRating={oldRating} newRating={newRating} change={item.change} />
+      <Outcome verdict={item.verdict} />
     </span>
   )
 }
@@ -28,22 +45,16 @@ function Compare({ oldRating, newRating, change }) {
 // One movie rewatch
 function MovieRewatch({ item, onOpen }) {
   return (
-    <li className="rewatch-card">
+    <li className="rewatch-row">
       <div className="rewatch-main">
         <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
-        <div className="rewatch-info">
-          <h2 className="card-title">{item.title}</h2>
-          <p className="meta">
+        <span className="rewatch-info">
+          <h2 className="rewatch-title">{item.title}</h2>
+          <span className="rewatch-meta">
             {item.year_released} {'\u00b7'} Rewatch {item.rewatch_no}
-          </p>
-          <Compare
-            oldRating={item.old_rating}
-            newRating={item.new_rating}
-            change={item.change}
-          />
-          <span className={statusClass(item.verdict)}>{item.verdict}</span>
-          <p className="detail">Compared with {item.old_watch}</p>
-        </div>
+          </span>
+        </span>
+        <Result item={item} oldRating={item.old_rating} newRating={item.new_rating} />
       </div>
     </li>
   )
@@ -54,48 +65,38 @@ function SeriesRewatch({ item, seasons, onOpen }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <li className="rewatch-card">
+    <li className="rewatch-row">
       <div className="rewatch-main">
         <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
         <button
           type="button"
-          className="card-head"
+          className="rewatch-head"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
           <span className="rewatch-info">
-            <span className="card-title">{item.title}</span>
-            <span className="meta">
+            <span className="rewatch-title">{item.title}</span>
+            <span className="rewatch-meta">
               {item.seasons_compared}{' '}
-              {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'} compared
+              {Number(item.seasons_compared) === 1 ? 'season' : 'seasons'}
+              <span className={open ? 'caret caret-open' : 'caret'} aria-hidden="true" />
             </span>
-            <Compare
-              oldRating={item.old_avg}
-              newRating={item.new_avg}
-              change={item.change}
-            />
-            <span className={statusClass(item.verdict)}>{item.verdict}</span>
-            <span className="expand">{open ? 'Hide seasons' : 'Show seasons'}</span>
           </span>
+          <Result item={item} oldRating={item.old_avg} newRating={item.new_avg} />
         </button>
       </div>
 
       {open && (
-        <ul className="sub">
+        <ul className="rewatch-seasons">
           {seasons.map((s, i) => (
-            <li key={`${s.season_no}-${s.rewatch}-${i}`} className="sub-row">
-              <div className="card-top">
-                <span className="sub-title">
+            <li key={`${s.season_no}-${s.rewatch}-${i}`} className="rewatch-season">
+              <span className="rewatch-info">
+                <span className="rewatch-title">
                   Season {s.season_no} {'\u00b7'} {s.rewatch}
                 </span>
-                <span className={statusClass(s.verdict)}>{s.verdict}</span>
-              </div>
-              <Compare
-                oldRating={s.old_rating}
-                newRating={s.new_rating}
-                change={s.change}
-              />
-              <p className="detail">Compared with {s.old_watch}</p>
+                <span className="rewatch-meta">Compared with {s.old_watch}</span>
+              </span>
+              <Result item={s} oldRating={s.old_rating} newRating={s.new_rating} />
             </li>
           ))}
         </ul>
@@ -112,6 +113,7 @@ export default function Rewatch() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [detail, setDetail] = useState(null)
+  const [outcome, setOutcome] = useState('all')
 
   // Runs once when the app opens: asks Supabase for all three lists
   useEffect(() => {
@@ -139,7 +141,12 @@ export default function Rewatch() {
     load()
   }, [])
 
-  const pages = usePages(view === 'movies' ? movies : series, view)
+  const items = view === 'movies' ? movies : series
+  const outcomes = outcomeCounts(items)
+  // an outcome with nothing in this list (after switching Movies / Series) shows everything
+  const active = outcomes.some((o) => o.id === outcome) ? outcome : 'all'
+  const shown = filterByOutcome(items, active)
+  const pages = usePages(shown, `${view}|${active}`)
 
   return (
     <section>
@@ -151,6 +158,21 @@ export default function Rewatch() {
           movies={movies.length}
           series={series.length}
         />
+        {!loading && !error && items.length > 0 && (
+          <div className="rewatch-filters" role="group" aria-label="Filter by outcome">
+            {outcomes.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                className={active === o.id ? 'filter-chip active' : 'filter-chip'}
+                aria-pressed={active === o.id}
+                onClick={() => setOutcome(o.id)}
+              >
+                {o.label} {o.count}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {detail && (
@@ -164,7 +186,7 @@ export default function Rewatch() {
         movies.length === 0 ? (
           <p className="note">No movie rewatches yet.</p>
         ) : (
-          <ul className="rewatch-grid">
+          <ul className="rewatch-list">
             {pages.pageItems.map((m) => (
               <MovieRewatch
                 key={`${m.movie_code}-${m.rewatch_no}`}
@@ -180,7 +202,7 @@ export default function Rewatch() {
         series.length === 0 ? (
           <p className="note">No series rewatches yet.</p>
         ) : (
-          <ul className="rewatch-grid">
+          <ul className="rewatch-list">
             {pages.pageItems.map((s) => (
               <SeriesRewatch
                 key={s.series_code}

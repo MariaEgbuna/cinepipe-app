@@ -216,9 +216,7 @@
   color: #ff8a80;
 }
 
-.grid,
-.rewatch-grid,
-.sub {
+.grid {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -239,21 +237,6 @@
 .detail {
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-.card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.card-title {
-  display: block;
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .chip {
@@ -916,36 +899,68 @@ body:has(.details[open]) {
 
 /* ---- Rewatch ---- */
 
-.rewatch-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: 20px;
+.rewatch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* an opened series should not stretch the card beside it */
-.rewatch-grid:has(.sub) {
+.filter-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--card);
+  color: var(--soft);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--yellow);
+  color: #111;
+}
+
+.rewatch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
   align-items: start;
 }
 
-.rewatch-card {
-  padding: 20px;
+.rewatch-row {
+  min-width: 0;
   background: var(--card);
   border-radius: var(--radius-panel);
 }
 
 .rewatch-main {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
 }
 
-.rewatch-info {
-  display: block;
+.rewatch-main .poster-button {
+  flex: 0 0 44px;
+  width: 44px;
 }
 
-.card-head {
-  width: 100%;
+.rewatch-main .poster {
+  border-radius: var(--radius-control);
+}
+
+.rewatch-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   padding: 0;
   background: none;
   color: inherit;
@@ -954,33 +969,67 @@ body:has(.details[open]) {
   cursor: pointer;
 }
 
+.rewatch-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rewatch-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rewatch-meta {
+  display: block;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rewatch-result {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.rewatch-result .chip {
+  padding: 0 8px;
+  font-size: 0.75rem;
+}
+
 .compare {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
-  margin: 12px 0 10px;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.rating {
-  font-size: 2.75rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--yellow);
-}
-
-.rating-old {
-  font-size: 1.6rem;
-  color: var(--muted);
-}
-
+.compare-old,
 .arrow {
   color: var(--muted);
 }
 
+.compare-new {
+  color: var(--yellow);
+}
+
 .delta {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .delta.up {
@@ -995,34 +1044,63 @@ body:has(.details[open]) {
   color: var(--muted);
 }
 
-.expand {
-  display: block;
-  margin-top: 10px;
-  font-size: 0.9rem;
-  text-decoration: underline;
+/* a small triangle after "Show" / "Hide" */
+.caret {
+  display: inline-block;
+  margin-left: 6px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  vertical-align: middle;
 }
 
-.sub {
-  margin-top: 16px;
+.caret-open {
+  border-top-width: 0;
+  border-bottom-width: 4px;
+  border-top-color: transparent;
+  border-bottom-color: currentColor;
+}
+
+.rewatch-seasons {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px 6px;
+}
+
+.rewatch-season {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
 }
 
-.sub-row {
-  padding-top: 14px;
+.rewatch-season .rewatch-title {
+  font-size: 0.875rem;
 }
 
-.sub-title {
-  font-weight: 700;
+/* season names can run long, so they wrap instead of ending in ... */
+.rewatch-season .rewatch-title,
+.rewatch-season .rewatch-meta {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.sub .rating {
-  font-size: 1.75rem;
+/* a poster this small only has room for a few letters */
+.rewatch-main .poster-fallback {
+  padding: 2px;
+  font-size: 0.625rem;
+}
+
+@media (max-width: 760px) {
+  .rewatch-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---- equal title space: always two lines, longer names end in ... ---- */
 
-.tile-title,
-.rewatch-info .card-title {
+.tile-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1348,17 +1426,16 @@ section > .toggle,
 h1,
 h2,
 h3,
-.card-title,
 .tile-title,
 .entry-title,
-.sub-title,
+.rewatch-title,
 .rank,
 .home-title,
 .rating-badge,
 .month-figures dd,
 .entry-rating,
-.rating,
-.delta,
+.compare,
+.filter-chip,
 .watch-rating strong,
 .figure dd {
   font-family: var(--font-heading);
@@ -1366,6 +1443,7 @@ h3,
 
 /* the typewriter accent: small facts only */
 .meta,
+.rewatch-meta,
 .detail,
 .tile-sub,
 .entry-date,
@@ -1741,12 +1819,11 @@ html {
     gap: 20px 12px;
   }
 
-  .rewatch-card {
-    padding: 14px;
-  }
-
-  .rewatch-main {
-    grid-template-columns: 80px minmax(0, 1fr);
-    gap: 14px;
+  /* the filters scroll sideways instead of wrapping */
+  .rewatch-filters {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 }
