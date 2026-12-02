@@ -4,6 +4,7 @@ import { formatRating, statusClass } from '../format'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
+import Toggle from '../Toggle'
 
 // The finish date if there is one, otherwise the start date
 const diaryDate = (watch) => String(watch.end_date || watch.start_date).slice(0, 10)
@@ -149,6 +150,7 @@ export default function Diary({ active }) {
   const [visited, setVisited] = useState(active)
 
   const [picked, setPicked] = useState(null)
+  const [type, setType] = useState('all')
 
   if (active && !visited) setVisited(true)
 
@@ -159,11 +161,20 @@ export default function Diary({ active }) {
     year: latest?.slice(0, 4) ?? 'all',
     month: latest?.slice(5) ?? 'all',
   }
-  const shown = months.filter(
+  const inPeriod = months.filter(
     (m) =>
       (year === 'all' || m.key.startsWith(`${year}-`)) &&
       (month === 'all' || m.key.endsWith(`-${month}`)),
   )
+  // Movies / Series narrows the entries. The counts follow the year and month.
+  const periodWatches = inPeriod.flatMap((m) => m.watches)
+  const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
+  const shown = inPeriod
+    .map((m) => ({
+      ...m,
+      watches: m.watches.filter((w) => type === 'all' || w.media_type === type),
+    }))
+    .filter((m) => m.watches.length > 0)
 
   // Picking a year jumps to its latest month
   function pickYear(next) {
@@ -215,6 +226,17 @@ export default function Diary({ active }) {
             onMonth={(next) => setPicked({ year, month: next })}
           />
         )}
+        {!loading && !error && months.length > 0 && (
+          <Toggle
+            view={type}
+            onChange={setType}
+            options={[
+              { id: 'all', label: 'All', count: periodWatches.length },
+              { id: 'movie', label: 'Movies', count: count('movie') },
+              { id: 'series', label: 'Series', count: count('series') },
+            ]}
+          />
+        )}
       </div>
 
       {open && (
@@ -226,6 +248,12 @@ export default function Diary({ active }) {
 
       {!loading && !error && watches.length === 0 && (
         <p className="note">No watches logged yet.</p>
+      )}
+
+      {!loading && !error && watches.length > 0 && shown.length === 0 && (
+        <p className="note">
+          No {type === 'movie' ? 'movies' : 'series'} in this period.
+        </p>
       )}
 
       {!loading &&

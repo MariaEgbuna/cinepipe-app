@@ -188,7 +188,7 @@ export default function Home({ onTab }) {
           <section className="home-section">
             <div className="home-head">
               <div>
-                <h2>Recommended for you</h2>
+                <h2>Recommendedation</h2>
                 {data.pool.length > 0 && (
                   <p className="home-note">
                     {data.byTaste

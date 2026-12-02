@@ -9,7 +9,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | Screen | What it shows |
 |---|---|
 | **Home** | What you're watching, this month's totals (last month's until you finish or start something), the last six finished movies and seasons, Continue for shows with seasons left, and recommendations with Shuffle |
-| **Diary** | Logged watches by month, with year and month filters, ratings and review previews |
+| **Diary** | Logged watches by month, with year, month and Movies / Series filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
 | **Rewatch** | How ratings changed on a rewatch, as compact rows with filters (went up, went down, no change, dropped, no rating) and sorting (biggest rise or drop, title); series open to show season by season |
