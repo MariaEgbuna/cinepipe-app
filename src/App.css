@@ -899,10 +899,41 @@ body:has(.details[open]) {
 
 /* ---- Rewatch ---- */
 
+.rewatch-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
 .rewatch-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* the shorter set of chips is for phones */
+.rewatch-filters-narrow {
+  display: none;
+}
+
+.rewatch-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.rewatch-sort select {
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid #52525b;
+  border-radius: var(--radius-control);
 }
 
 .filter-chip {
@@ -1819,11 +1850,22 @@ html {
     gap: 20px 12px;
   }
 
-  /* the filters scroll sideways instead of wrapping */
-  .rewatch-filters {
-    flex-wrap: nowrap;
+  .rewatch-controls {
     width: 100%;
-    overflow-x: auto;
-    padding-bottom: 2px;
+    justify-content: flex-start;
+  }
+
+  .rewatch-filters-wide {
+    display: none;
+  }
+
+  .rewatch-filters-narrow {
+    display: flex;
+    width: 100%;
+  }
+
+  /* counts need room phones don't have, so only the filter name shows */
+  .rewatch-filters-narrow .chip-count {
+    display: none;
   }
 }

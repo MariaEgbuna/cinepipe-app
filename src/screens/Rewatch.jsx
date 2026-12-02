@@ -11,7 +11,14 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
-import { filterByOutcome, outcomeCounts } from '../rewatchData'
+import {
+  NARROW,
+  SORTS,
+  WIDE,
+  filterByOutcome,
+  outcomeCounts,
+  sortRewatch,
+} from '../rewatchData'
 
 // old rating -> new rating, with the change next to it
 function Compare({ oldRating, newRating, change }) {
@@ -105,6 +112,32 @@ function SeriesRewatch({ item, seasons, onOpen }) {
   )
 }
 
+// The outcomes that can be picked from either set of chips
+const OUTCOMES_IN = (...sets) => sets.flat().map((o) => o.id)
+
+// A row of outcome chips. Which row you see depends on the screen (see App.css).
+function Chips({ name, outcomes, active, onPick }) {
+  return (
+    <div
+      className={`rewatch-filters rewatch-filters-${name}`}
+      role="group"
+      aria-label={`Filter by outcome (${name})`}
+    >
+      {outcomes.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          className={active === o.id ? 'filter-chip active' : 'filter-chip'}
+          aria-pressed={active === o.id}
+          onClick={() => onPick(o.id)}
+        >
+          {o.label} <span className="chip-count">{o.count}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function Rewatch() {
   const [view, setView] = useState('movies')
   const [movies, setMovies] = useState([])
@@ -114,6 +147,7 @@ export default function Rewatch() {
   const [error, setError] = useState(null)
   const [detail, setDetail] = useState(null)
   const [outcome, setOutcome] = useState('all')
+  const [sort, setSort] = useState('default')
 
   // Runs once when the app opens: asks Supabase for all three lists
   useEffect(() => {
@@ -142,11 +176,13 @@ export default function Rewatch() {
   }, [])
 
   const items = view === 'movies' ? movies : series
-  const outcomes = outcomeCounts(items)
+  // Laptops list every outcome. Phones get fewer chips, so they fit without scrolling.
+  const wide = outcomeCounts(items, WIDE)
+  const narrow = outcomeCounts(items, NARROW)
   // an outcome with nothing in this list (after switching Movies / Series) shows everything
-  const active = outcomes.some((o) => o.id === outcome) ? outcome : 'all'
-  const shown = filterByOutcome(items, active)
-  const pages = usePages(shown, `${view}|${active}`)
+  const active = OUTCOMES_IN(wide, narrow).includes(outcome) ? outcome : 'all'
+  const shown = sortRewatch(filterByOutcome(items, active), sort)
+  const pages = usePages(shown, `${view}|${active}|${sort}`)
 
   return (
     <section>
@@ -159,18 +195,19 @@ export default function Rewatch() {
           series={series.length}
         />
         {!loading && !error && items.length > 0 && (
-          <div className="rewatch-filters" role="group" aria-label="Filter by outcome">
-            {outcomes.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                className={active === o.id ? 'filter-chip active' : 'filter-chip'}
-                aria-pressed={active === o.id}
-                onClick={() => setOutcome(o.id)}
-              >
-                {o.label} {o.count}
-              </button>
-            ))}
+          <div className="rewatch-controls">
+            <Chips name="wide" outcomes={wide} active={active} onPick={setOutcome} />
+            <Chips name="narrow" outcomes={narrow} active={active} onPick={setOutcome} />
+            <label className="rewatch-sort">
+              Sort
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {SORTS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         )}
       </div>
