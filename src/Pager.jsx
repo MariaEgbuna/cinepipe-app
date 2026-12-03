@@ -9,22 +9,32 @@ export default function Pager({ page, total, setPage }) {
 
   return (
     <nav className="pager" aria-label="Pages">
-      <button type="button" disabled={page === 1} onClick={() => go(page - 1)}>
-        Previous
+      <button
+        type="button"
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => go(page - 1)}
+      >
+        &#8249;
       </button>
-      <label>
-        Page{' '}
-        <select value={page} onChange={(e) => go(Number(e.target.value))}>
-          {Array.from({ length: total }, (_, i) => (
-            <option key={i} value={i + 1}>
-              {i + 1}
-            </option>
-          ))}
-        </select>{' '}
-        of {total}
-      </label>
-      <button type="button" disabled={page === total} onClick={() => go(page + 1)}>
-        Next
+      <select
+        aria-label="Page"
+        value={page}
+        onChange={(e) => go(Number(e.target.value))}
+      >
+        {Array.from({ length: total }, (_, i) => (
+          <option key={i} value={i + 1}>
+            {i + 1} / {total}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        aria-label="Next page"
+        disabled={page === total}
+        onClick={() => go(page + 1)}
+      >
+        &#8250;
       </button>
     </nav>
   )

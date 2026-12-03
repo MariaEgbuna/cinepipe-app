@@ -2152,3 +2152,164 @@ html {
 .diary .entry-review::after {
   content: close-quote;
 }
+
+/* ---- Library: search row, pills and filter sheet ---- */
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.library .search {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+}
+
+.filters-icon,
+.filters-done,
+.filters-shade {
+  display: none;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.library .toggle {
+  display: flex;
+  width: auto;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+
+.library .toggle-btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.library .toggle-btn.active {
+  border-color: var(--yellow);
+}
+
+.library-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .filters-icon {
+    position: relative;
+    display: flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    background: var(--card);
+    color: var(--text);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .filters-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    background: var(--yellow);
+    border-radius: 50%;
+  }
+
+  .filters-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: block;
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .library .filters-panel.open {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 41;
+    max-height: 80dvh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .library .filters-done {
+    display: block;
+    grid-column: 1 / -1;
+    min-height: 40px;
+    background: var(--yellow);
+    color: #111;
+    border: 0;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+/* ---- page switcher: ‹ 1 / 16 › ---- */
+
+.pager {
+  width: fit-content;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 24px auto 0;
+  background: var(--card);
+  border-radius: 999px;
+}
+
+.pager button,
+.pager select {
+  min-height: 40px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+
+.pager button {
+  width: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+.pager select {
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.pager option {
+  background: var(--card);
+}
+
+@media (max-width: 600px) {
+  .pager button {
+    font-size: 1.25rem;
+  }
+}

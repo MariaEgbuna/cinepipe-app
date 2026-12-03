@@ -87,25 +87,33 @@ export default function Library() {
   )
 
   return (
-    <section>
-      <div className="screen-head">
-        <h1 className="sr-only">Library</h1>
-        <div className="controls">
-          <Toggle
-            view={view}
-            onChange={changeView}
-            movies={movies.length}
-            series={series.length}
-          />
-          <input
-            className="search"
-            type="search"
-            aria-label="Search by title"
-            placeholder="Search by title"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+    <section className="library">
+      <h1 className="sr-only">Library</h1>
+      <LibraryFilters
+        search={search}
+        onSearch={setSearch}
+        options={filterOptions(items)}
+        filters={filters}
+        sort={sort}
+        onFilters={setFilters}
+        onSort={setSort}
+        onClear={() => setFilters(NO_FILTERS)}
+      />
+      <div className="library-row">
+        <Toggle
+          view={view}
+          onChange={changeView}
+          options={[
+            { id: 'movies', label: 'Movies' },
+            { id: 'series', label: 'Series' },
+          ]}
+        />
+        {!loading && !error && (
+          <p className="library-count" aria-live="polite">
+            {narrowed ? `${shown.length} of ${items.length}` : items.length}{' '}
+            {view === 'movies' ? 'movies' : 'series'}
+          </p>
+        )}
       </div>
 
       {selectedCode && (
@@ -122,18 +130,6 @@ export default function Library() {
 
       {!loading && !error && (
         <>
-          <LibraryFilters
-            options={filterOptions(items)}
-            filters={filters}
-            sort={sort}
-            onFilters={setFilters}
-            onSort={setSort}
-            onClear={() => setFilters(NO_FILTERS)}
-          />
-          <p className="note" aria-live="polite">
-            {narrowed ? `${shown.length} of ${items.length}` : items.length}{' '}
-            {view === 'movies' ? 'movies' : 'series'}
-          </p>
           {narrowed && shown.length === 0 && (
             <p className="note">Nothing matches. Try changing the search or filters.</p>
           )}

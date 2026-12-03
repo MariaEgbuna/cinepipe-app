@@ -19,8 +19,11 @@ function Select({ label, value, onChange, all, choices }) {
 
 const plain = (values) => values.map((v) => ({ id: String(v), label: String(v) }))
 
-// On phones these sit behind a "Filter and sort" button
+// The search box and filters. On phones the filters sit behind an icon
+// and slide up from the bottom.
 export default function LibraryFilters({
+  search,
+  onSearch,
   options,
   filters,
   sort,
@@ -34,17 +37,42 @@ export default function LibraryFilters({
 
   return (
     <div className="library-filters">
-      <div className="filters-bar">
+      <div className="search-row">
+        <input
+          className="search"
+          type="search"
+          aria-label="Search by title"
+          placeholder="Search by title"
+          value={search}
+          onChange={(e) => onSearch(e.target.value)}
+        />
         <button
           type="button"
-          className="filters-button"
+          className="filters-icon"
+          aria-label={active > 0 ? `Filter and sort (${active} on)` : 'Filter and sort'}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          Filter and sort{active > 0 ? ` (${active})` : ''}
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M4 7h16M7 12h10M10 17h4" />
+          </svg>
+          {active > 0 && <span className="filters-dot" />}
         </button>
       </div>
-      <div className={open ? 'filters-panel open' : 'filters-panel'}>
+      {open && <div className="filters-shade" onClick={() => setOpen(false)} />}
+      <div
+        className={open ? 'filters-panel open' : 'filters-panel'}
+        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      >
         <Select
           label="Genre"
           value={filters.genre}
@@ -72,6 +100,9 @@ export default function LibraryFilters({
             Clear filters
           </button>
         )}
+        <button type="button" className="filters-done" onClick={() => setOpen(false)}>
+          Done
+        </button>
       </div>
     </div>
   )
