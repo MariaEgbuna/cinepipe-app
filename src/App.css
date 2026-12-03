@@ -2140,3 +2140,15 @@ html {
   border: 0;
   border-radius: 16px;
 }
+
+.diary .entry-review {
+  font-style: italic;
+}
+
+.diary .entry-review::before {
+  content: open-quote;
+}
+
+.diary .entry-review::after {
+  content: close-quote;
+}
