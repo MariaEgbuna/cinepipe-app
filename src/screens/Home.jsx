@@ -4,7 +4,7 @@ import HomeTile from '../HomeTile'
 import DailyPick from '../DailyPick'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
-import { monthSummary, recentlyFinished, watchDate } from '../homeData'
+import { monthSummary, recentlyFinished, onThisDay, watchDate } from '../homeData'
 import { recommendationPool, toContinue } from '../recommend'
 import { dailyPick } from '../dailyPick'
 import CurrentlyWatching from './CurrentlyWatching'
@@ -66,14 +66,9 @@ export default function Home({ onTab }) {
       const results = await Promise.all([
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        supabase
-          .from('library_movies')
-          .select('movie_code, title, poster_path, year_released, genres, watch_status'),
-        supabase
-          .from('library_series')
-          .select(
-            'series_code, title, poster_path, year_released, genres, progress, watch_status',
-          ),
+        // every column: Today's Pick also shows the length and synopsis
+        supabase.from('library_movies').select('*'),
+        supabase.from('library_series').select('*'),
         supabase.from('genre_ratings').select('*'),
         supabase.from('now_watching_series').select('series_code'),
       ])
@@ -104,24 +99,13 @@ export default function Home({ onTab }) {
         genreRatings,
       )
       const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
-      let pick = dailyPick(pool, titles)
-      // the synopsis is only needed for the one title
-      if (pick) {
-        const { data: info } = await supabase
-          .from(pick.type === 'movie' ? 'library_movies' : 'library_series')
-          .select('*')
-          .eq(`${pick.type}_code`, pick.code)
-          .single()
-        if (cancelled) return
-        pick = { ...pick, synopsis: info?.synopsis }
-      }
       setData({
         watches,
         minutes: new Map(
           minutes.map((m) => [`${m.media_type}-${m.log_id}`, Number(m.minutes) || 0]),
         ),
         titles,
-        pick,
+        pick: dailyPick(pool, titles),
         continuing: toContinue(
           series,
           watches,
@@ -136,6 +120,7 @@ export default function Home({ onTab }) {
   }, [])
 
   const recent = data ? recentlyFinished(data.watches) : []
+  const memories = data ? onThisDay(data.watches) : []
 
   return (
     <section>
@@ -214,6 +199,37 @@ export default function Home({ onTab }) {
               <p className="note">Nothing waiting to be started.</p>
             )}
           </section>
+
+          {/* only appears on days with something to look back on */}
+          {memories.length > 0 && (
+            <section className="home-section">
+              <div className="home-head">
+                <h2>On this day</h2>
+              </div>
+              <ul className="home-row">
+                {memories.map((w) => {
+                  const t = data.titles.get(`${w.media_type}:${w.code}`)
+                  return (
+                    <HomeTile
+                      key={`${w.media_type}-${w.log_id}`}
+                      title={t?.title ?? w.code}
+                      poster={t?.poster_path}
+                      sub={[
+                        w.season_no !== null
+                          ? `S${String(w.season_no).padStart(2, '0')}`
+                          : null,
+                        watchDate(w).slice(0, 4),
+                      ]
+                        .filter(Boolean)
+                        .join(' \u00b7 ')}
+                      rating={w.rating}
+                      onClick={() => setOpen({ type: w.media_type, code: w.code })}
+                    />
+                  )
+                })}
+              </ul>
+            </section>
+          )}
         </>
       )}
 

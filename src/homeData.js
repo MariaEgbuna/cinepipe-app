@@ -57,3 +57,20 @@ export function recentlyFinished(watches, count = 6) {
     )
     .slice(0, count)
 }
+// Movies and seasons finished on today's date in earlier years, newest first.
+// Three at most, so Home stays short.
+export function onThisDay(watches, today = new Date(), count = 3) {
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return watches
+    .filter((w) => {
+      const date = watchDate(w)
+      return (
+        w.watch_status === 'Finished' &&
+        date.slice(5) === `${month}-${day}` &&
+        Number(date.slice(0, 4)) < today.getFullYear()
+      )
+    })
+    .sort((a, b) => watchDate(b).localeCompare(watchDate(a)))
+    .slice(0, count)
+}

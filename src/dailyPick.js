@@ -21,11 +21,27 @@ function hash(text) {
   return (h ^ (h >>> 16)) >>> 0
 }
 
-// The same day and pool always give the same title, on any device
-export function pickForDay(pool, day) {
+// The first day of the pick history, and how long a title sits out
+const FIRST_DAY = '2026-12-01'
+const REST_DAYS = 14
+// A movie longer than this is saved for the weekend
+const LONG_MOVIE = 120
+
+// Weekdays get movies of up to two hours. Weekends get series and longer
+// movies. If nothing fits, anything can be picked.
+function suited(pool, day) {
+  const weekend = [0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())
+  const fits = pool.filter((item) => {
+    const long = item.type === 'series' || item.runtime_mins > LONG_MOVIE
+    return long === weekend
+  })
+  return fits.length > 0 ? fits : pool
+}
+
+function lowestFor(list, day) {
   let best = null
   let lowest = Infinity
-  for (const item of pool) {
+  for (const item of list) {
     const value = hash(`${day}|${item.key}`)
     if (value < lowest) {
       best = item
@@ -33,6 +49,31 @@ export function pickForDay(pool, day) {
     }
   }
   return best
+}
+
+// Works through every day up to this one, so a title picked in the last 14
+// days is skipped. The same day and pool give the same title on any device.
+// With too few titles to choose from, the one picked longest ago comes back.
+export function pickForDay(pool, day) {
+  const lastPicked = new Map()
+  const date = new Date(`${FIRST_DAY}T12:00:00Z`)
+  const end = new Date(`${day}T12:00:00Z`)
+  let pick = null
+  for (let n = 0; date <= end; n++) {
+    const today = date.toISOString().slice(0, 10)
+    const choices = suited(pool, today)
+    let rested = choices.filter(
+      (item) => n - (lastPicked.get(item.key) ?? -Infinity) > REST_DAYS,
+    )
+    if (rested.length === 0 && choices.length > 0) {
+      const oldest = Math.min(...choices.map((item) => lastPicked.get(item.key)))
+      rested = choices.filter((item) => lastPicked.get(item.key) === oldest)
+    }
+    pick = lowestFor(rested, today)
+    if (pick) lastPicked.set(pick.key, n)
+    date.setUTCDate(date.getUTCDate() + 1)
+  }
+  return pick
 }
 
 // Today's title. It is also remembered in this browser, so it stays put
