@@ -1879,3 +1879,116 @@ html {
     display: none;
   }
 }
+/* ---- compact sizes on phones ---- */
+
+@media (max-width: 600px) {
+  .page {
+    padding-top: 14px;
+  }
+
+  .page h2 {
+    font-size: 1.0625rem;
+  }
+
+  .page h3 {
+    font-size: 0.9375rem;
+  }
+
+  .page .screen-title {
+    font-size: 1.375rem;
+  }
+
+  .toggle {
+    padding: 3px;
+  }
+
+  .toggle-btn,
+  .screen-head .toggle-btn {
+    min-height: 34px;
+    font-size: 0.8125rem;
+  }
+
+  /* the search text stays 16px, so phones don't zoom in when you type */
+  .search {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .filter select,
+  .filters-panel select,
+  .pager select {
+    min-height: 38px;
+    font-size: 0.875rem;
+  }
+
+  .filters-button,
+  .filters-clear,
+  .pager button {
+    min-height: 36px;
+    font-size: 0.8125rem;
+  }
+
+  .filter-chip,
+  .rewatch-sort select {
+    min-height: 32px;
+    font-size: 0.75rem;
+  }
+
+  /* Library and Watchlist: three posters across */
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  .grid .tile-title {
+    font-size: 0.8125rem;
+  }
+
+  .grid .tile-sub {
+    font-size: 0.6875rem;
+  }
+
+  .grid .chip {
+    padding: 1px 6px;
+    font-size: 0.6875rem;
+  }
+
+  /* Diary */
+  .entry {
+    padding: 10px 0;
+  }
+
+  .entry-title {
+    font-size: 0.9375rem;
+  }
+
+  .entry-date strong,
+  .entry-rating {
+    font-size: 1.125rem;
+  }
+
+  .entry-review {
+    font-size: 0.8125rem;
+  }
+
+  /* Stats */
+  .figures {
+    gap: 8px;
+  }
+
+  .figure {
+    padding: 10px 12px;
+  }
+
+  .figure dt {
+    font-size: 0.75rem;
+  }
+
+  .figure dd {
+    font-size: 1.25rem;
+  }
+
+  .figure dd span {
+    font-size: 0.6875rem;
+  }
+}
