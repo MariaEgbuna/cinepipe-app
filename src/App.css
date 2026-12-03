@@ -380,6 +380,17 @@
   gap: 6px;
 }
 
+.daily-type {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-control);
+  color: var(--yellow);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
 .daily-title {
   font-family: var(--font-heading);
   font-size: 1.125rem;
