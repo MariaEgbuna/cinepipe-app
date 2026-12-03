@@ -2032,3 +2032,111 @@ html {
     grid-template-columns: 32px 44px minmax(0, 1fr) auto;
   }
 }
+
+/* ---- Diary: month switcher, pills, days and cards ---- */
+
+.diary-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.switcher {
+  width: 100%;
+  max-width: 420px;
+}
+
+.switcher-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.switcher-arrow,
+.switcher-label {
+  min-height: 40px;
+  background: none;
+  color: var(--text);
+  border: 0;
+  cursor: pointer;
+}
+
+.switcher-arrow {
+  width: 44px;
+  font-size: 1.5rem;
+}
+
+.switcher-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.switcher-label {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.switcher-label span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.switcher-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.switcher-panel .filter select {
+  min-width: 0;
+  width: 100%;
+}
+
+.diary .toggle {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+
+.diary .toggle-btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.diary .toggle-btn.active {
+  border-color: var(--yellow);
+}
+
+.diary .day-title {
+  margin: 18px 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.diary .entries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diary .entry {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px;
+  background: var(--card);
+  border: 0;
+  border-radius: 16px;
+}
