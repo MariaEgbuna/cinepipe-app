@@ -2313,3 +2313,117 @@ html {
     font-size: 1.25rem;
   }
 }
+
+/* ---- Rewatch: filter pills and cards ---- */
+
+.rw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.rw-pill {
+  min-height: 32px;
+  padding: 0 12px;
+  background: none;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rw-pill.active {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.rw-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-card {
+  padding: 10px;
+  background: var(--card);
+  border-radius: 16px;
+}
+
+.rw-main {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.rw-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rw-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.rw-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rw-trail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rw-latest {
+  color: var(--yellow);
+}
+
+.rw-up {
+  color: #86d993;
+}
+
+.rw-down {
+  color: #ff9a9a;
+}
+
+.rw-seasons {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-seasons li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}

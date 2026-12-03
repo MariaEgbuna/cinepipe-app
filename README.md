@@ -12,7 +12,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | **Diary** | Logged watches by month, with year, month and Movies / Series filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
-| **Rewatch** | How ratings changed on a rewatch, as compact rows with filters (went up, went down, no change, dropped, no rating) and sorting (biggest rise or drop, title); series open to show season by season |
+| **Rewatch** | One card per title with its rating history, filtered by Changed, Up, Down, Same or No comparison, with sorting; series open to show season by season |
 | **Stats** | Logged totals, favorite genres, binge habits, a year in review and your top rated movies and seasons |
 
 - Click a poster, or a Diary entry, to see the title's details and my watches and reviews.
@@ -102,7 +102,7 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
-  rewatchData.js      Rewatch filters by outcome
+  rewatchData.js      Rewatch grouping, filters and sorting
   homeData.js         Month totals and recent watches
   recommend.js        Shows to continue and recommendations
   HomeTile.jsx        A poster tile on Home

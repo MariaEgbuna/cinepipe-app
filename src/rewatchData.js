@@ -1,61 +1,82 @@
-// Filters and sorting for the Rewatch screen
+// Grouping, filters and sorting for the Rewatch screen
 
-const NONE = 'No Rating To Compare'
-
-export const OUTCOMES = [
-  { id: 'all', label: 'All', verdicts: null },
-  { id: 'up', label: 'Went up', verdicts: ['Went Up'] },
-  { id: 'down', label: 'Went down', verdicts: ['Went Down'] },
-  { id: 'same', label: 'No change', verdicts: ['No Change'] },
-  { id: 'dropped', label: 'Dropped', verdicts: ['Dropped'] },
-  { id: 'none', label: 'No rating', verdicts: [NONE] },
-  // phones only: the three quieter outcomes under one chip
-  { id: 'other', label: 'Other', verdicts: ['No Change', 'Dropped', NONE] },
+export const FILTERS = [
+  { id: 'changed', label: 'Changed', outcomes: ['up', 'down'] },
+  { id: 'up', label: '▲ Up', outcomes: ['up'] },
+  { id: 'down', label: '▼ Down', outcomes: ['down'] },
+  { id: 'same', label: 'Same', outcomes: ['same'] },
+  { id: 'none', label: 'No comparison', outcomes: ['none'] },
 ]
 
-// What each row of chips shows. Phones get fewer, so they fit without scrolling.
-export const WIDE = ['all', 'up', 'down', 'same', 'dropped', 'none']
-export const NARROW = ['all', 'up', 'down', 'other']
-
 export const SORTS = [
-  { id: 'default', label: 'Default' },
+  { id: 'default', label: 'Default order' },
   { id: 'rise', label: 'Biggest rise' },
   { id: 'drop', label: 'Biggest drop' },
   { id: 'title', label: 'Title A to Z' },
 ]
 
-function matches(item, id) {
-  const outcome = OUTCOMES.find((o) => o.id === id)
-  return !outcome?.verdicts || outcome.verdicts.includes(item.verdict)
+const rated = (value) => value !== null && value !== undefined
+
+// The ratings in order, and how far the last is from the first
+function summary(ratings) {
+  const trail = ratings.filter(rated).map(Number)
+  if (trail.length < 2) return { trail, change: null, outcome: 'none' }
+  // rounded, so 8.3 - 7.3 is exactly 1
+  const change = Math.round((trail.at(-1) - trail[0]) * 100) / 100
+  const outcome = change > 0 ? 'up' : change < 0 ? 'down' : 'same'
+  return { trail, change, outcome }
 }
 
-export function filterByOutcome(items, id) {
-  return items.filter((item) => matches(item, id))
+// The database sends one row per movie rewatch. This makes one per movie.
+export function groupMovies(rows) {
+  const groups = new Map()
+  for (const row of rows) {
+    if (!groups.has(row.movie_code)) groups.set(row.movie_code, [])
+    groups.get(row.movie_code).push(row)
+  }
+  return [...groups].map(([code, list]) => {
+    const inOrder = [...list].sort((a, b) => a.rewatch_no - b.rewatch_no)
+    const last = inOrder.at(-1)
+    return {
+      code,
+      title: last.title,
+      poster_path: last.poster_path,
+      year: last.year_released,
+      rewatches: inOrder.length,
+      dropped: last.verdict === 'Dropped',
+      ...summary([inOrder[0].old_rating, ...inOrder.map((r) => r.new_rating)]),
+    }
+  })
 }
 
-// The chips to show, with how many each holds. A chip with nothing behind it
-// is left out (All always stays).
-export function outcomeCounts(items, ids) {
-  return ids
-    .map((id) => OUTCOMES.find((o) => o.id === id))
-    .map((o) => ({ ...o, count: items.filter((item) => matches(item, o.id)).length }))
-    .filter((o) => o.id === 'all' || o.count > 0)
+// Series arrive as one row each, with the average before and after
+export function seriesItems(rows) {
+  return rows.map((row) => ({
+    code: row.series_code,
+    title: row.title,
+    poster_path: row.poster_path,
+    seasons: Number(row.seasons_compared),
+    dropped: row.verdict === 'Dropped',
+    ...summary([row.old_avg, row.new_avg]),
+  }))
 }
 
-// Rows with no change figure (nothing to compare, or dropped) go last.
-// The sort is stable, so ties keep the order they came in.
-export function sortRewatch(items, sort) {
+export function filterItems(items, id) {
+  const filter = FILTERS.find((f) => f.id === id)
+  return items.filter((item) => filter.outcomes.includes(item.outcome))
+}
+
+// Titles with nothing to compare go last. Ties keep the order they came in.
+export function sortItems(items, sort) {
   if (sort === 'title') {
     return [...items].sort((a, b) => a.title.localeCompare(b.title))
   }
   if (sort !== 'rise' && sort !== 'drop') return items
-  const change = (item) =>
-    item.change === null || item.change === undefined ? null : Number(item.change)
   const direction = sort === 'rise' ? -1 : 1
   return [...items].sort((a, b) => {
-    const x = change(a)
-    const y = change(b)
-    if (x === null || y === null) return (x === null) - (y === null)
-    return (x - y) * direction
+    if (a.change === null || b.change === null) {
+      return (a.change === null) - (b.change === null)
+    }
+    return (a.change - b.change) * direction
   })
 }
