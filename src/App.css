@@ -1992,3 +1992,43 @@ html {
     font-size: 0.6875rem;
   }
 }
+/* one step smaller again. Most text is sized in rem, so lowering the
+   root size shrinks it all together. */
+@media (max-width: 600px) {
+  html {
+    font-size: 87.5%;
+  }
+
+  .toggle-btn,
+  .screen-head .toggle-btn {
+    min-height: 30px;
+  }
+
+  .filter select,
+  .filters-panel select,
+  .pager select {
+    min-height: 32px;
+    padding: 0 8px;
+  }
+
+  .filters-button,
+  .filters-clear,
+  .pager button {
+    min-height: 32px;
+  }
+
+  /* stays 16px, so phones don't zoom in when you type */
+  .search {
+    min-height: 36px;
+    font-size: 16px;
+  }
+
+  .account-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .entry {
+    grid-template-columns: 32px 44px minmax(0, 1fr) auto;
+  }
+}

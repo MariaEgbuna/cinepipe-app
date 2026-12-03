@@ -178,10 +178,7 @@ export default function Home({ onTab }) {
 
           <section className="home-section">
             <div className="home-head">
-              <div>
-                <h2>Today’s Pick</h2>
-                {data.pick && <p className="home-note">One title, picked for today</p>}
-              </div>
+              <h2>Today’s Pick</h2>
               <button
                 type="button"
                 className="home-link"

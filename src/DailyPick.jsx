@@ -19,6 +19,9 @@ export default function DailyPick({ item, onClick }) {
         <span className="tile-sub">
           {[item.year_released, length].filter(Boolean).join(' \u00b7 ')}
         </span>
+        {item.genres?.length > 0 && (
+          <span className="tile-sub">{item.genres.join(', ')}</span>
+        )}
         {item.synopsis && <span className="daily-synopsis">{item.synopsis}</span>}
       </span>
     </button>
