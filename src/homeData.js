@@ -1,4 +1,4 @@
-// The sums and picks behind the Home page
+// The sums behind the Home page
 
 // A watch belongs to the day it finished (or started, if there is no
 // finish date), the same as the Diary and Year in review
@@ -56,25 +56,4 @@ export function recentlyFinished(watches, count = 6) {
         b.log_id - a.log_id,
     )
     .slice(0, count)
-}
-
-function shuffled(list) {
-  const copy = [...list]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const held = copy[i]
-    copy[i] = copy[j]
-    copy[j] = held
-  }
-  return copy
-}
-
-// A random handful. Titles that are not showing now come first,
-// so Shuffle brings up different ones.
-export function pickNext(pool, showing = [], count = 6) {
-  const shownKeys = new Set(showing.map((item) => item.key))
-  return [
-    ...shuffled(pool.filter((item) => !shownKeys.has(item.key))),
-    ...shuffled(pool.filter((item) => shownKeys.has(item.key))),
-  ].slice(0, count)
 }

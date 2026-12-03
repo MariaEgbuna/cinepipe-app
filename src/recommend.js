@@ -4,7 +4,7 @@ import { watchDate } from './homeData'
 
 // The same rule as Stats: a genre counts once it has this many ratings
 const MIN_RATED = 3
-// Shuffle draws from your best matches (a tie at the cut-off all get in)
+// The daily pick comes from your best matches (a tie at the cut-off all get in)
 const BEST_MOVIES = 20
 const BEST_SERIES = 10
 
@@ -31,14 +31,9 @@ function taste(genreRatings, mediaType) {
 function matches(titles, { averages, favourites }) {
   return titles.flatMap((title) => {
     const known = (title.genres ?? []).filter((g) => averages.has(g))
-    const best = known
-      .filter((g) => favourites.has(g))
-      .sort((a, b) => averages.get(b) - averages.get(a))[0]
-    if (!best) return []
+    if (!known.some((g) => favourites.has(g))) return []
     const score = known.reduce((sum, g) => sum + averages.get(g), 0) / known.length
-    return [
-      { ...title, score, reason: `You rate ${best} ${averages.get(best).toFixed(1)}` },
-    ]
+    return [{ ...title, score }]
   })
 }
 
@@ -50,15 +45,13 @@ function bestOf(list, count) {
 }
 
 // movies and series should only hold titles you haven't started.
-// With too few ratings to match anything, everything is offered, with no reason.
+// With too few ratings to match anything, everything is offered.
 export function recommendationPool(movies, series, genreRatings) {
   const pool = [
     ...bestOf(matches(movies, taste(genreRatings, 'Movie')), BEST_MOVIES),
     ...bestOf(matches(series, taste(genreRatings, 'Series')), BEST_SERIES),
   ]
-  return pool.length > 0
-    ? { pool, byTaste: true }
-    : { pool: [...movies, ...series], byTaste: false }
+  return { pool: pool.length > 0 ? pool : [...movies, ...series] }
 }
 
 // Series with seasons left (Pending), the ones you watched most recently first.

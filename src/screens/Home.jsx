@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import HomeTile from '../HomeTile'
+import DailyPick from '../DailyPick'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
-import { monthSummary, recentlyFinished, pickNext, watchDate } from '../homeData'
+import { monthSummary, recentlyFinished, watchDate } from '../homeData'
 import { recommendationPool, toContinue } from '../recommend'
+import { dailyPick } from '../dailyPick'
 import CurrentlyWatching from './CurrentlyWatching'
 import ContinueWatching from './ContinueWatching'
-
-// How many recommendations fit before Shuffle has something new to show.
-// Phones show fewer (see App.css).
-const PICKS = 6
-const PHONE_PICKS = 3
 
 // "29 Nov", with the year added if it isn't this one
 function shortDate(isoDate) {
@@ -54,10 +51,9 @@ function MonthTotals({ summary, onStats }) {
 }
 
 // What's in progress, then how the month is going, what you finished
-// lately, shows to continue and recommendations
+// lately, shows to continue and today's recommendation
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
-  const [picks, setPicks] = useState([])
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
 
@@ -102,26 +98,36 @@ export default function Home({ onTab }) {
         key: `series:${s.series_code}`,
       }))
       // Recommendations only come from things you haven't started
-      const { pool, byTaste } = recommendationPool(
+      const { pool } = recommendationPool(
         movies.filter((m) => m.watch_status === 'Pending'),
         series.filter((s) => s.watch_status === 'Not Started'),
         genreRatings,
       )
+      const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
+      let pick = dailyPick(pool, titles)
+      // the synopsis is only needed for the one title
+      if (pick) {
+        const { data: info } = await supabase
+          .from(pick.type === 'movie' ? 'library_movies' : 'library_series')
+          .select('*')
+          .eq(`${pick.type}_code`, pick.code)
+          .single()
+        if (cancelled) return
+        pick = { ...pick, synopsis: info?.synopsis }
+      }
       setData({
         watches,
         minutes: new Map(
           minutes.map((m) => [`${m.media_type}-${m.log_id}`, Number(m.minutes) || 0]),
         ),
-        titles: new Map([...movies, ...series].map((t) => [t.key, t])),
-        pool,
-        byTaste,
+        titles,
+        pick,
         continuing: toContinue(
           series,
           watches,
           watching.map((s) => s.series_code),
         ),
       })
-      setPicks(pickNext(pool, [], PICKS))
     }
     load()
     return () => {
@@ -188,53 +194,25 @@ export default function Home({ onTab }) {
           <section className="home-section">
             <div className="home-head">
               <div>
-                <h2>Recommendedation</h2>
-                {data.pool.length > 0 && (
-                  <p className="home-note">
-                    {data.byTaste
-                      ? 'Not started, based on your ratings'
-                      : 'Random picks you haven’t started'}
-                  </p>
-                )}
+                <h2>Today’s Pick</h2>
+                {data.pick && <p className="home-note">One title, picked for today</p>}
               </div>
-              <div className="home-actions">
-                <button
-                  type="button"
-                  className="home-link"
-                  onClick={() => onTab('watchlist')}
-                >
-                  Watchlist
-                </button>
-                {data.pool.length > PHONE_PICKS && (
-                  <button
-                    type="button"
-                    className={
-                      data.pool.length > PICKS ? 'shuffle' : 'shuffle shuffle-narrow'
-                    }
-                    onClick={() => setPicks(pickNext(data.pool, picks, PICKS))}
-                  >
-                    Shuffle
-                  </button>
-                )}
-              </div>
+              <button
+                type="button"
+                className="home-link"
+                onClick={() => onTab('watchlist')}
+              >
+                Watchlist
+              </button>
             </div>
-            {picks.length === 0 && (
+            {data.pick ? (
+              <DailyPick
+                item={data.pick}
+                onClick={() => setOpen({ type: data.pick.type, code: data.pick.code })}
+              />
+            ) : (
               <p className="note">Nothing waiting to be started.</p>
             )}
-            <ul className="home-row short-row">
-              {picks.map((item) => (
-                <HomeTile
-                  key={item.key}
-                  title={item.title}
-                  poster={item.poster_path}
-                  sub={[item.year_released, item.type === 'series' ? 'Series' : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  reason={item.reason}
-                  onClick={() => setOpen({ type: item.type, code: item.code })}
-                />
-              ))}
-            </ul>
           </section>
         </>
       )}

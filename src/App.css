@@ -359,23 +359,43 @@
   color: var(--text);
 }
 
-.home-actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 16px;
+.daily-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+  align-items: start;
+  width: 100%;
+  max-width: 560px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
-.shuffle {
-  min-height: 44px;
-  padding: 0 18px;
-  background: var(--yellow);
-  color: #111;
-  border: 0;
-  border-radius: var(--radius-control);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
+.daily-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.daily-title {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.daily-synopsis {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--soft);
 }
 
 .watching {
@@ -1395,19 +1415,8 @@ section > .toggle,
   padding: 0;
 }
 
-/* why a title is recommended */
-.tile-reason {
-  display: block;
-  margin-top: 4px;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--blue);
-  overflow-wrap: anywhere;
-}
-
 /* only needed where fewer titles fit (see the rules for narrow screens) */
-.home-link-narrow,
-.shuffle-narrow {
+.home-link-narrow {
   display: none;
 }
 
@@ -1619,18 +1628,8 @@ html {
     display: none;
   }
 
-  .home-link-narrow,
-  .shuffle-narrow {
+  .home-link-narrow {
     display: inline-block;
-  }
-
-  /* leaves room for the heading on small phones */
-  .home-actions {
-    gap: 12px;
-  }
-
-  .shuffle {
-    padding: 0 12px;
   }
 
   .home-link-wide {

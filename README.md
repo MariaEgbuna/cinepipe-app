@@ -8,7 +8,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What you're watching, this month's totals (last month's until you finish or start something), the last six finished movies and seasons, Continue for shows with seasons left, and recommendations with Shuffle |
+| **Home** | What you're watching, this month's totals (last month's until you finish or start something), the last six finished movies and seasons, Continue for shows with seasons left, and one recommendation a day with its synopsis |
 | **Diary** | Logged watches by month, with year, month and Movies / Series filters, ratings and review previews |
 | **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
 | **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
@@ -103,9 +103,11 @@ sql/                  Views added for this app
 src/
   screens/            One file per screen (Year in review has its own)
   rewatchData.js      Rewatch filters by outcome
-  homeData.js         Month totals, recent watches and shuffling
+  homeData.js         Month totals and recent watches
   recommend.js        Shows to continue and recommendations
   HomeTile.jsx        A poster tile on Home
+  dailyPick.js        Chooses the one recommendation for the day
+  DailyPick.jsx       Today’s Pick on Home
   libraryData.js      Library filters and sorting
   LibraryFilters.jsx  Library filter and sort controls
   RatedPoster.jsx     A poster with its rating in a circle
@@ -136,7 +138,7 @@ src/
 
 - On Home, in the Diary and in Year in review, a watch is dated by its finish date, or its start date if it has none.
 - Continue lists series marked Pending (seasons finished, with more to go), most recently watched first. Caught Up, Finished and Dropped series, and anything under Currently watching, are left out.
-- Recommendations come only from movies marked Pending and series marked Not Started. Favourite genres are those with at least 3 ratings and an average no lower than your usual across ranked genres (movies and series are worked out separately). A title needs a favourite genre, and scores the average of its ranked genres. Shuffle draws from about the best 20 movies and 10 series, more if there are ties. With nothing to match, picks are random.
+- Recommendations come only from movies marked Pending and series marked Not Started. Favourite genres are those with at least 3 ratings and an average no lower than your usual across ranked genres (movies and series are worked out separately). A title needs a favourite genre, and scores the average of its ranked genres. Today’s Pick comes from about the best 20 movies and 10 series, more if there are ties. With nothing to match, it can be any of them. It changes at midnight (your time) the next time Home loads, and is remembered in the browser for the day.
 - In Stats, Top rated counts each movie or season once, using its latest rating. Year in review uses the best rating from that year.
 - Home's month totals count movies and seasons finished that month, plus how many you started (by start date, whatever became of them). Until something is finished or started in the new month, last month's totals show.
 - Hours count finished watches only. Series hours are episodes multiplied by average episode length.
