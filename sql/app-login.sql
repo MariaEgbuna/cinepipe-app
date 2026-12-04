@@ -1,10 +1,9 @@
 -- Owner-only access for the CinePipe app (replaces Stage 1 access).
--- Run on Supabase only, after 6, 7, app-reviews.sql and app-stats.sql.
+-- Run on Supabase only, after app-views.sql.
 -- Safe to run again. It does not change your tables or watch logs.
 --
--- RUN THIS AGAIN after re-running any file that creates or grants the
--- app views (6, 7, app-reviews.sql, app-stats.sql). Those files can
--- remove the owner check from a view or give anon access back.
+-- RUN THIS AGAIN after re-running app-views.sql, or after adding or
+-- changing a view in app. That can leave a view without the owner check.
 --
 -- Until you name the owner (see the README), nobody can read any data.
 

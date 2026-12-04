@@ -34,13 +34,14 @@ Dark theme. Fonts (Plus Jakarta Sans, Inter, IBM Plex Mono), colours and corner 
 
 ### 1. Database
 
-First set up the database from the [CinePipe repo](https://github.com/MariaEgbuna/cinepipe), including its app views (`6-app-layer.sql`) and app access (`7-app-access.sql`).
+First set up the database from the [CinePipe repo](https://github.com/MariaEgbuna/cinepipe) (`sql/` files 1 to 4).
 
 Then run these files from this repo in the Supabase SQL Editor, in this order:
 
-1. `sql/app-reviews.sql`: watch history and reviews
-2. `sql/app-stats.sql`: stats and year in review. It needs the genre ratings, binge patterns and lifetime wrapped views from the CinePipe database.
-3. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access and adds an owner check to every view in `app`.
+1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
+2. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access and adds an owner check to every view in `app`.
+
+Run the second straight after the first. `app-views.sql` has no owner check of its own.
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
 
@@ -60,7 +61,7 @@ It should report 1 row. 0 rows means the email didn't match.
 
 4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. If it lists something, secure it before going online.
 
-> **Re-run `app-login.sql` every time** you re-run `6-app-layer.sql`, `7-app-access.sql`, `app-reviews.sql` or `app-stats.sql`, or add or change a view in `app`. Otherwise a view can lose its owner check, or public access can come back. Then run the checks again.
+> **Re-run `app-login.sql` every time** you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
 
 ### 2. Environment
 
