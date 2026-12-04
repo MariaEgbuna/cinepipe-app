@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import Toggle from '../Toggle'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
-import YearReview, { Figure } from './YearReview'
+import YearReview from './YearReview'
 import TopRated from './TopRated'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -11,44 +11,71 @@ const dayIndex = (day) => DAYS.indexOf(String(day).trim().slice(0, 3))
 // A genre needs this many ratings before it is ranked
 const MIN_RATED = 3
 
-function Bar({ label, percent, value }) {
+const FULL_DAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+]
+const TOP_GENRES = 5
+
+function Totals({ totals }) {
+  const rows = [
+    ['Titles', 'unique_watch'],
+    ['Watches', 'total_logged'],
+    ['Rewatches', 'rewatches'],
+    ['Hours', 'hours'],
+  ]
   return (
-    <li className="bar-row">
-      <span>{label}</span>
-      <span className="bar" aria-hidden="true">
-        <span style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} />
-      </span>
-      <span className="bar-value">{value}</span>
-    </li>
+    <table className="totals">
+      <thead>
+        <tr>
+          <td />
+          {totals.map((t) => (
+            <th key={t.media_type} scope="col">
+              {t.media_type}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, field]) => (
+          <tr key={field}>
+            <th scope="row">{label}</th>
+            {totals.map((t) => (
+              <td key={t.media_type}>{t[field] ?? 0}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 
-function AllTime({ totals, genres, binges }) {
+// The best five first. "Show all" adds the rest and how many were rated.
+function Genres({ genres }) {
   const [type, setType] = useState('Movie')
+  const [all, setAll] = useState(false)
   const mine = genres
     .filter((g) => g.media_type === type)
     .sort((a, b) => b.avg_rating - a.avg_rating || b.total_rated - a.total_rated)
   const ranked = mine.filter((g) => g.total_rated >= MIN_RATED)
   const few = mine.filter((g) => g.total_rated < MIN_RATED)
-  const days = [...binges].sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
-  const mostBinges = Math.max(1, ...days.map((d) => Number(d.binge_count)))
+  const shown = all ? ranked : ranked.slice(0, TOP_GENRES)
 
   return (
     <>
-      <h2 className="section-title">Logged totals</h2>
-      {totals.map((t) => (
-        <div key={t.media_type}>
-          <h3 className="sub-title">{t.media_type}</h3>
-          <dl className="figures">
-            <Figure label="Different titles" value={t.unique_watch ?? 0} />
-            <Figure label="Watches logged" value={t.total_logged ?? 0} />
-            <Figure label="Rewatches" value={t.rewatches ?? 0} />
-            <Figure label="Hours watched" value={t.hours ?? 0} note="finished watches" />
-          </dl>
-        </div>
-      ))}
-
-      <h2 className="section-title">Favorite genres</h2>
+      <div className="stats-head">
+        <h2>Top genres</h2>
+        {(ranked.length > TOP_GENRES || few.length > 0) && (
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Show less' : 'Show all'}
+          </button>
+        )}
+      </div>
       <Toggle
         view={type}
         onChange={setType}
@@ -57,40 +84,87 @@ function AllTime({ totals, genres, binges }) {
           { id: 'Series', label: 'Series' },
         ]}
       />
-      <p className="note">
-        Average first-watch rating out of 10, with the number rated. Genres need at
-        least {MIN_RATED} ratings to be ranked.
-      </p>
       {ranked.length === 0 && <p className="note">Not enough ratings yet.</p>}
-      <ul className="bars">
-        {ranked.map((g) => (
-          <Bar
-            key={g.genre}
-            label={g.genre}
-            percent={g.avg_rating * 10}
-            value={`${Number(g.avg_rating).toFixed(1)} (${g.total_rated})`}
-          />
+      <ul className="genre-list">
+        {shown.map((g) => (
+          <li key={g.genre}>
+            <span>{g.genre}</span>
+            <span className="genre-line" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, g.avg_rating * 10)}%` }} />
+            </span>
+            <span className="genre-value">
+              {Number(g.avg_rating).toFixed(1)}
+              {all && ` (${g.total_rated})`}
+            </span>
+          </li>
         ))}
       </ul>
-      {few.length > 0 && (
+      {all && few.length > 0 && (
         <p className="note">
           Too few to rank: {few.map((g) => `${g.genre} (${g.total_rated})`).join(', ')}
         </p>
       )}
+    </>
+  )
+}
 
-      <h2 className="section-title">Binge habits</h2>
-      <p className="note">The days you started seasons logged as Binge.</p>
-      {days.length === 0 && <p className="note">No binges logged yet.</p>}
-      <ul className="bars">
-        {days.map((d) => (
-          <Bar
-            key={d.day_short}
-            label={d.day_short}
-            percent={(Number(d.binge_count) / mostBinges) * 100}
-            value={`${d.binge_count} (${Math.round(d.share_pct)}%)`}
-          />
-        ))}
-      </ul>
+// A column for each day, the busiest in yellow. Tap one for its figures.
+function Binges({ binges }) {
+  const [picked, setPicked] = useState(null)
+  const days = [...binges].sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
+  const most = Math.max(0, ...days.map((d) => Number(d.binge_count)))
+  const busiest = days
+    .filter((d) => most > 0 && Number(d.binge_count) === most)
+    .map((d) => FULL_DAYS[dayIndex(d.day_short)])
+  const chosen = days.find((d) => d.day_short === picked)
+
+  let line = `You start most binges on ${busiest.join(' and ')}.`
+  if (chosen) {
+    line = `${FULL_DAYS[dayIndex(chosen.day_short)]}: ${chosen.binge_count} (${Math.round(chosen.share_pct)}%)`
+  }
+
+  return (
+    <>
+      <div className="stats-head">
+        <h2>Binge habits</h2>
+      </div>
+      {most === 0 ? (
+        <p className="note">No binges logged yet.</p>
+      ) : (
+        <>
+          <p className="note" aria-live="polite">
+            {line}
+          </p>
+          <div className="binge-chart">
+            {days.map((d) => (
+              <button
+                key={d.day_short}
+                type="button"
+                className={Number(d.binge_count) === most ? 'top' : undefined}
+                aria-label={`${d.day_short}: ${d.binge_count}`}
+                aria-pressed={picked === d.day_short}
+                onClick={() => setPicked(picked === d.day_short ? null : d.day_short)}
+              >
+                <span
+                  className="binge-column"
+                  style={{ height: `${(Number(d.binge_count) / most) * 72}px` }}
+                />
+                {d.day_short}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  )
+}
+
+function AllTime({ totals, genres, binges }) {
+  return (
+    <>
+      <Totals totals={totals} />
+      <Genres genres={genres} />
+      <Binges binges={binges} />
     </>
   )
 }
@@ -149,7 +223,7 @@ export default function Stats({ active }) {
   }, [visited])
 
   return (
-    <section>
+    <section className="stats">
       <div className="screen-head">
         <h1 className="sr-only">Stats</h1>
         <Toggle

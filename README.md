@@ -111,6 +111,7 @@ src/
   libraryData.js      Library filters and sorting
   LibraryFilters.jsx  Library filter and sort controls
   RatedPoster.jsx     A poster with its rating in a circle
+  RankedList.jsx      Top three posters, then slim ranked rows
   topRated.js         Ranks your highest-rated movies and seasons
   AuthGate.jsx        Shows the app only to the signed-in owner
   Login.jsx           Sign-in screen

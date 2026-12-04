@@ -402,7 +402,7 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-  line-clamp: 7;
+  line-clamp: 5;
   overflow: hidden;
   font-size: 0.85rem;
   line-height: 1.5;
@@ -2477,4 +2477,257 @@ html {
   border-radius: 999px;
   font-weight: 600;
   cursor: pointer;
+}
+/* ---- Stats: pills, totals table, genres, binge columns, rankings ---- */
+
+.stats .toggle {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+}
+
+.stats .toggle-btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.stats .toggle-btn.active {
+  border-color: var(--yellow);
+}
+
+.totals {
+  width: 100%;
+  max-width: 480px;
+  padding: 10px 14px;
+  border-spacing: 0 6px;
+  background: var(--card);
+  border-radius: 16px;
+  text-align: right;
+}
+
+.totals th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.totals tbody th {
+  text-align: left;
+}
+
+.stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin: 20px 0 8px;
+}
+
+.stats-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.stats-head button {
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+
+.genre-list {
+  max-width: 480px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.genre-list li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+}
+
+.genre-line,
+.genre-line span {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.genre-line {
+  background: var(--line);
+}
+
+.genre-line span {
+  background: var(--blue);
+}
+
+.genre-value,
+.rank-rating,
+.rank-no,
+.year-small {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.binge-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 480px;
+}
+
+.binge-chart button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.binge-column {
+  width: 100%;
+  background: #3a3a44;
+  border-radius: 5px;
+}
+
+.binge-chart .top .binge-column {
+  background: var(--yellow);
+}
+
+.binge-chart button[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.year-switcher {
+  max-width: 480px;
+}
+
+.year-switcher h2 {
+  margin: 0;
+}
+
+.year-card {
+  max-width: 480px;
+  margin-top: 8px;
+  padding: 18px 14px;
+  background: var(--card);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.year-card p {
+  margin: 8px 0 0;
+}
+
+.year-card .year-hours {
+  margin: 0;
+  color: var(--muted);
+}
+
+.year-hours strong {
+  display: block;
+  color: var(--yellow);
+  font-family: var(--font-heading);
+  font-size: 2.75rem;
+  line-height: 1.1;
+}
+
+.year-card .year-small {
+  color: var(--muted);
+}
+
+.podium,
+.rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 480px;
+}
+
+.podium button,
+.rank-list button {
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.podium button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.podium-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.rank-rating {
+  color: var(--yellow);
+}
+
+.rank-list {
+  max-width: 480px;
+  margin-top: 16px;
+}
+
+.rank-list button {
+  display: grid;
+  grid-template-columns: 22px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.rank-list .poster {
+  border-radius: 6px;
+}
+
+.rank-list .poster-fallback {
+  display: none;
+}
+
+.rank-no {
+  color: var(--muted);
+}
+
+.rank-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
 }

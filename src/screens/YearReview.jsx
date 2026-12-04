@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import RatedPoster from '../RatedPoster'
+import RankedList from '../RankedList'
 
 // A watch belongs to the year and month it finished
 // (or started, if there is no finish date)
@@ -50,21 +50,13 @@ function summarise(watches, minutes) {
   }
 }
 
-export function Figure({ label, value, note }) {
-  return (
-    <div className="figure">
-      <dt>{label}</dt>
-      <dd>
-        {value}
-        {note && <span>{note}</span>}
-      </dd>
-    </div>
-  )
-}
+const plural = (n, word) =>
+  `${n} ${n === 1 ? word : word === 'rewatch' ? 'rewatches' : `${word}s`}`
 
 export default function YearReview({ watches, minutes, titles, onOpen }) {
   const years = [...new Set(watches.map((w) => watchDate(w).slice(0, 4)))].sort().reverse()
   const [picked, setPicked] = useState(null)
+  const [all, setAll] = useState(false)
   const year = picked ?? years[0]
 
   if (!year) return <p className="note">No watches logged yet.</p>
@@ -73,64 +65,67 @@ export default function YearReview({ watches, minutes, titles, onOpen }) {
     watches.filter((w) => watchDate(w).startsWith(year)),
     minutes,
   )
-  const soFar = Number(year) === new Date().getFullYear()
+  // years are newest first, so the older one comes after
+  const index = years.indexOf(year)
 
   return (
     <>
-      <label className="filter filter-inline">
-        Year
-        <select value={year} onChange={(e) => setPicked(e.target.value)}>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="switcher-row year-switcher">
+        <button
+          type="button"
+          className="switcher-arrow"
+          aria-label="Earlier year"
+          disabled={index === years.length - 1}
+          onClick={() => setPicked(years[index + 1])}
+        >
+          &#8249;
+        </button>
+        <h2 aria-live="polite">{year}</h2>
+        <button
+          type="button"
+          className="switcher-arrow"
+          aria-label="Later year"
+          disabled={index <= 0}
+          onClick={() => setPicked(years[index - 1])}
+        >
+          &#8250;
+        </button>
+      </div>
 
-      <h2 className="section-title">
-        Your {year}
-        {soFar ? ' so far' : ''}
-      </h2>
-      <dl className="figures">
-        <Figure label="Movies finished" value={s.movies} />
-        <Figure label="Seasons finished" value={s.seasons} />
-        <Figure label="Hours watched" value={s.hours} note="finished watches" />
-        <Figure label="Rewatches finished" value={s.rewatches} />
-        <Figure label="Average rating" value={s.average === null ? '-' : s.average.toFixed(1)} />
-        <Figure
-          label="Busiest month"
-          value={s.busiest.join(', ') || '-'}
-          note={s.busiestCount ? `${s.busiestCount} finished` : null}
+      <div className="year-card">
+        <p className="year-hours">
+          <strong>{s.hours}</strong> hours watched
+        </p>
+        <p>
+          {[
+            plural(s.movies, 'movie'),
+            plural(s.seasons, 'season'),
+            plural(s.rewatches, 'rewatch'),
+          ].join(' \u00b7 ')}
+        </p>
+        <p className="year-small">
+          Avg {s.average === null ? '-' : s.average.toFixed(1)} {'\u00b7'} Busiest:{' '}
+          {s.busiest.join(', ') || '-'}
+          {s.busiestCount ? ` (${s.busiestCount})` : ''}
+        </p>
+      </div>
+
+      <div className="stats-head">
+        <h2>Top rated</h2>
+        {s.top.length > 3 && (
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Show less' : `See all ${s.top.length}`}
+          </button>
+        )}
+      </div>
+      {s.top.length === 0 ? (
+        <p className="note">Nothing rated this year.</p>
+      ) : (
+        <RankedList
+          watches={all ? s.top : s.top.slice(0, 3)}
+          titles={titles}
+          onOpen={onOpen}
         />
-      </dl>
-
-      <h2 className="section-title">Top rated</h2>
-      {s.top.length === 0 && <p className="note">Nothing rated this year.</p>}
-      <ul className="grid">
-        {s.top.map((w) => {
-          const t = titles.get(`${w.media_type}:${w.code}`)
-          const name = t?.title ?? w.code
-          return (
-            <li key={`${w.media_type}-${w.log_id}`}>
-              <button
-                type="button"
-                className="tile"
-                aria-haspopup="dialog"
-                onClick={() => onOpen({ type: w.media_type, code: w.code })}
-              >
-                <RatedPoster path={t?.poster_path} title={name} rating={w.rating} />
-                <span className="tile-title">{name}</span>
-                {w.season_no !== null && (
-                  <span className="tile-sub">Season {w.season_no}</span>
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {s.top.length === 10 && (
-        <p className="note">Up to 10 are shown. Equal ratings are ordered newest first.</p>
       )}
     </>
   )
