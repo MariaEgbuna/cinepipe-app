@@ -8,11 +8,11 @@ import TitleDetails from '../TitleDetails'
 
 const GROUPS = [
   { id: 'Not Started', label: 'Not started' },
-  { id: 'Pending', label: 'More seasons' },
+  { id: 'Pending', label: 'Catch up' },
 ]
 
 // Things you haven't started: movies marked Pending, and series marked
-// Not Started. "More seasons" are series you're partway through.
+// Not Started. "Catch up" are series you're partway through.
 export default function Watchlist({ active }) {
   const [view, setView] = useState('movies')
   const [group, setGroup] = useState('Not Started')
