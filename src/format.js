@@ -36,10 +36,3 @@ export function formatChange(value) {
   if (n < 0) return `-${text}`
   return text
 }
-
-// Picks the colour class for a change figure
-export function changeClass(value) {
-  const n = Number(value)
-  if (value === null || value === undefined || n === 0) return 'delta same'
-  return n > 0 ? 'delta up' : 'delta down'
-}

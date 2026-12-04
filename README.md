@@ -8,25 +8,22 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What you're watching, this month's totals (last month's until you finish or start something), the last six finished movies and seasons, Continue for shows with seasons left, and one recommendation a day with its synopsis, and On this day |
-| **Diary** | Logged watches by month, with year, month and Movies / Series filters, ratings and review previews |
-| **Library** | Every movie and series as a poster grid, with search, filters for genre, year and status, and sorting by title or year |
-| **Watchlist** | Pending movies, series not started, and series with more seasons to watch |
-| **Rewatch** | One card per title with its rating history, filtered by Changed, Up, Down, Same or No comparison, with sorting; series open to show season by season |
-| **Stats** | Logged totals, favorite genres, binge habits, a year in review and your top rated movies and seasons |
+| **Home** | What I'm watching, this month's totals, recently finished, Continue, Today's Pick and On this day |
+| **Diary** | Watches by day, a month switcher, ratings and reviews |
+| **Library** | Poster grid with search, filters and sorting |
+| **Watchlist** | Movies and series not started, and series with more seasons |
+| **Rewatch** | How each title's rating changed, with filters and sorting |
+| **Stats** | All time totals, top genres and binge days, Year in review, and Top rated |
 
-- Click a poster, or a Diary entry, to see the title's details and my watches and reviews.
-- Library, Watchlist and Rewatch show 24 items per page.
-- Posters come from TMDB. A title without a poster shows its name instead.
-- You sign in with email and password. **Sign out** and **About & credits** are in the account menu, the round button at the top right.
-- On wider screens the tabs sit in a top bar that stays in view. On phones, Home, Diary and Library sit along the bottom, with the rest under **More**.
-- The app only reads data. Watches are still logged in the database.
+- Click a poster or a Diary entry for its details, watches and reviews.
+- Posters come from TMDB. A title without one shows its name.
+- Phones show Home, Diary and Library along the bottom, with the rest under **More**.
+- **Sign out** and **About & credits** are under the round button at the top right.
+- The app only reads data. Watches are logged in the database.
 
 ## Look
 
-Dark theme with three fonts from Google Fonts, set in `src/index.css`: Plus Jakarta Sans for headings, titles and ratings, Inter for reading text and buttons, and IBM Plex Mono as a typewriter accent for dates, runtimes, episode counts and other small facts.
-
-Corners are set in the same file: `--radius-control` for buttons, fields, switches and labels, and `--radius-panel` for cards, menus and windows. Posters and the round account button keep their own.
+Dark theme. Fonts (Plus Jakarta Sans, Inter, IBM Plex Mono), colours and corner sizes are set in `src/index.css`.
 
 ## Setup
 
@@ -99,54 +96,35 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 ## Project structure
 
 ```text
-sql/                  Views added for this app
+sql/            Views added for this app
 src/
-  screens/            One file per screen (Year in review has its own)
-  rewatchData.js      Rewatch grouping, filters and sorting
-  homeData.js         Month totals and recent watches
-  recommend.js        Shows to continue and recommendations
-  HomeTile.jsx        A poster tile on Home
-  dailyPick.js        Chooses the one recommendation for the day
-  DailyPick.jsx       Today’s Pick on Home
-  libraryData.js      Library filters and sorting
-  LibraryFilters.jsx  Library filter and sort controls
-  RatedPoster.jsx     A poster with its rating in a circle
-  RankedList.jsx      Top three posters, then slim ranked rows
-  topRated.js         Ranks your highest-rated movies and seasons
-  AuthGate.jsx        Shows the app only to the signed-in owner
-  Login.jsx           Sign-in screen
-  App.jsx             Puts the screens and menus together
-  Header.jsx          Top bar with the tabs
-  AccountMenu.jsx     About & credits and Sign out
-  BottomNav.jsx       Phone tabs and the More menu
-  About.jsx           About & credits window
-  TmdbCredit.jsx      TMDB notice and logo
-  Brand.jsx           The CinePipe name
-  nav.js              The list of tabs
-  useDismiss.js       Closes menus
-  Poster.jsx          Posters and clickable posters
-  CloseButton.jsx     Round close button for pop-up windows
-  TitleDetails.jsx    Details window with watches and reviews
-  Pager.jsx           Page buttons
-  usePages.js         Splits lists into pages
-  Toggle.jsx          Two-way switch
-  fetchAll.js         Loads long lists in batches
-  format.js           Formatting helpers
-  supabaseClient.js   Supabase connection
+  screens/      The screens and their larger sections
+  *.jsx         Shared components, header, navigation and sign-in
+  *.js          Data rules, formatting and the Supabase connection
+  App.css       Styles
+  index.css     Fonts and colours
 ```
 
-## How the stats are counted
+## How things are counted
 
-- On Home, in the Diary and in Year in review, a watch is dated by its finish date, or its start date if it has none.
-- Continue lists series marked Pending (seasons finished, with more to go), most recently watched first. Caught Up, Finished and Dropped series, and anything under Currently watching, are left out.
-- Recommendations come only from movies marked Pending and series marked Not Started. Favourite genres are those with at least 3 ratings and an average no lower than your usual across ranked genres (movies and series are worked out separately). A title needs a favourite genre, and scores the average of its ranked genres. Today’s Pick comes from about the best 20 movies and 10 series, more if there are ties. With nothing to match, it can be any of them. Weekdays get movies of up to two hours, weekends get series and longer movies, and a title sits out for 14 days where there are enough others.
-- On this day shows up to three movies or seasons finished on today’s date in earlier years, and is hidden when there are none. It changes at midnight (your time) the next time Home loads, and is remembered in the browser for the day.
-- In Stats, Top rated counts each movie or season once, using its latest rating. Year in review uses the best rating from that year.
-- Home's month totals count movies and seasons finished that month, plus how many you started (by start date, whatever became of them). Until something is finished or started in the new month, last month's totals show.
-- Hours count finished watches only. Series hours are episodes multiplied by average episode length.
+**Home**
+- Continue lists series with seasons left, most recently watched first. Anything under Currently watching is left out.
+- Month totals show last month's until I finish or start something this month. "Started" goes by start date.
+- On this day shows up to three titles finished on today's date in earlier years.
+
+**Today's Pick**
+- Comes from movies marked Pending and series marked Not Started.
+- Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
+- Weekdays get movies of up to two hours. Weekends get series and longer movies.
+- A title sits out for 14 days where there are enough others.
+- It changes after midnight (your time), the next time Home loads.
+
+**Stats**
+- A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
+- Hours count finished watches only. Series hours are episodes times average episode length.
+- Top rated uses each movie or season's latest rating. Year in review uses the best rating that year.
+- The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
-- The yearly average includes every rating from that year, rewatches too.
-- Genre ratings mostly count first watches. A genre needs at least 3 ratings to be ranked.
 
 ## Deploying (Vercel)
 

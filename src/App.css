@@ -185,12 +185,6 @@
   letter-spacing: -0.03em;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .search {
   width: 280px;
   max-width: 100%;
@@ -222,16 +216,10 @@
   padding: 0;
 }
 
-.meta,
 .detail {
   display: block;
   margin: 6px 0 0;
   overflow-wrap: anywhere;
-}
-
-.meta {
-  color: var(--soft);
-  font-size: 0.95rem;
 }
 
 .detail {
@@ -250,8 +238,7 @@
 }
 
 .chip-finished,
-.chip-caught-up,
-.chip-went-up {
+.chip-caught-up {
   color: #7bd88f;
   border-color: #2f5a3a;
 }
@@ -263,8 +250,7 @@
   border-color: #6b5524;
 }
 
-.chip-dropped,
-.chip-went-down {
+.chip-dropped {
   color: #ff8a80;
   border-color: #6b3330;
 }
@@ -580,7 +566,6 @@
   opacity: 0.5;
 }
 
-
 .month + .month {
   margin-top: 36px;
 }
@@ -624,24 +609,6 @@
 
 .entry:hover {
   background: var(--card);
-}
-
-.entry-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.entry-date strong {
-  font-weight: 600;
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-
-.entry-date span {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  color: var(--muted);
 }
 
 .entry .poster {
@@ -928,238 +895,6 @@ body:has(.details[open]) {
   color: var(--muted);
 }
 
-/* ---- Rewatch ---- */
-
-.rewatch-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 16px;
-}
-
-.rewatch-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* the shorter set of chips is for phones */
-.rewatch-filters-narrow {
-  display: none;
-}
-
-.rewatch-sort {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-.rewatch-sort select {
-  min-height: 36px;
-  padding: 0 10px;
-  font: inherit;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid #52525b;
-  border-radius: var(--radius-control);
-}
-
-.filter-chip {
-  min-height: 36px;
-  padding: 0 12px;
-  background: var(--card);
-  color: var(--soft);
-  border: 0;
-  border-radius: var(--radius-control);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.filter-chip.active {
-  background: var(--yellow);
-  color: #111;
-}
-
-.rewatch-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  align-items: start;
-}
-
-.rewatch-row {
-  min-width: 0;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.rewatch-main {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px;
-}
-
-.rewatch-main .poster-button {
-  flex: 0 0 44px;
-  width: 44px;
-}
-
-.rewatch-main .poster {
-  border-radius: var(--radius-control);
-}
-
-.rewatch-head {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0;
-  background: none;
-  color: inherit;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-}
-
-.rewatch-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.rewatch-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.25;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rewatch-meta {
-  display: block;
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rewatch-result {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.rewatch-result .chip {
-  padding: 0 8px;
-  font-size: 0.75rem;
-}
-
-.compare {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.compare-old,
-.arrow {
-  color: var(--muted);
-}
-
-.compare-new {
-  color: var(--yellow);
-}
-
-.delta {
-  font-weight: 600;
-}
-
-.delta.up {
-  color: var(--blue);
-}
-
-.delta.down {
-  color: #ff8a80;
-}
-
-.delta.same {
-  color: var(--muted);
-}
-
-/* a small triangle after "Show" / "Hide" */
-.caret {
-  display: inline-block;
-  margin-left: 6px;
-  border: 4px solid transparent;
-  border-top-color: currentColor;
-  border-bottom-width: 0;
-  vertical-align: middle;
-}
-
-.caret-open {
-  border-top-width: 0;
-  border-bottom-width: 4px;
-  border-top-color: transparent;
-  border-bottom-color: currentColor;
-}
-
-.rewatch-seasons {
-  list-style: none;
-  margin: 0;
-  padding: 0 14px 6px;
-}
-
-.rewatch-season {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.rewatch-season .rewatch-title {
-  font-size: 0.875rem;
-}
-
-/* season names can run long, so they wrap instead of ending in ... */
-.rewatch-season .rewatch-title,
-.rewatch-season .rewatch-meta {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-/* a poster this small only has room for a few letters */
-.rewatch-main .poster-fallback {
-  padding: 2px;
-  font-size: 0.625rem;
-}
-
-@media (max-width: 760px) {
-  .rewatch-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ---- equal title space: always two lines, longer names end in ... ---- */
 
 .tile-title {
@@ -1209,78 +944,6 @@ section > .toggle,
 .toggle + .note {
   width: fit-content;
   max-width: 100%;
-}
-
-.filter-inline {
-  width: fit-content;
-}
-
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-  margin: 0 0 16px;
-}
-
-.figure {
-  padding: 16px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.figure dt {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.figure dd {
-  margin: 6px 0 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--yellow);
-  overflow-wrap: anywhere;
-}
-
-.figure dd span {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: minmax(64px, 140px) minmax(0, 1fr) 84px;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-.bar {
-  display: block;
-  height: 14px;
-  overflow: hidden;
-  background: var(--line);
-  border-radius: 4px;
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  background: var(--blue);
-}
-
-.bar-value {
-  text-align: right;
 }
 
 /* ---- sign in ---- */
@@ -1387,10 +1050,6 @@ section > .toggle,
 
 /* ---- Library filters ---- */
 
-.filters-bar {
-  display: none;
-}
-
 .filters-panel {
   display: flex;
   flex-wrap: wrap;
@@ -1403,7 +1062,6 @@ section > .toggle,
   max-width: 100%;
 }
 
-.filters-button,
 .filters-clear {
   min-height: 44px;
   padding: 0 16px;
@@ -1421,10 +1079,6 @@ section > .toggle,
 }
 
 /* ---- Top rated ---- */
-
-.ranked {
-  padding: 0;
-}
 
 /* only needed where fewer titles fit (see the rules for narrow screens) */
 .home-link-narrow {
@@ -1457,20 +1111,6 @@ section > .toggle,
   line-height: 1;
 }
 
-.rank {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  min-width: 28px;
-  padding: 2px 6px;
-  background: var(--bg);
-  color: var(--text);
-  border-radius: var(--radius-control);
-  font-weight: 700;
-  font-size: 0.875rem;
-  text-align: center;
-}
-
 /* ---- fonts ---- */
 
 /* headings, titles, ratings and big numbers */
@@ -1479,37 +1119,23 @@ h2,
 h3,
 .tile-title,
 .entry-title,
-.rewatch-title,
-.rank,
 .home-title,
 .rating-badge,
 .month-figures dd,
 .entry-rating,
-.compare,
-.filter-chip,
-.watch-rating strong,
-.figure dd {
+.watch-rating strong {
   font-family: var(--font-heading);
 }
 
 /* the typewriter accent: small facts only */
-.meta,
-.rewatch-meta,
 .detail,
 .tile-sub,
-.entry-date,
 .entry-facts,
 .month-title span,
 .home-note,
 .watching-progress,
-.watch-heading,
-.figure dd span,
-.bar-value {
+.watch-heading {
   font-family: var(--font-mono);
-}
-
-.meta {
-  font-size: 0.875rem;
 }
 
 .detail {
@@ -1523,10 +1149,6 @@ h3,
 .watch-heading {
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.bar-value {
-  font-size: 0.8125rem;
 }
 
 /* ---- narrower screens: the tabs move to the bottom, no footer ---- */
@@ -1666,15 +1288,6 @@ html {
     font-size: 0.875rem;
   }
 
-  .filters-bar {
-    display: block;
-    margin-bottom: 12px;
-  }
-
-  .filters-button {
-    width: 100%;
-  }
-
   .filters-panel {
     display: none;
     margin-bottom: 16px;
@@ -1773,7 +1386,6 @@ html {
   }
 
   .toggle,
-  .controls,
   .search {
     width: 100%;
   }
@@ -1813,10 +1425,6 @@ html {
     gap: 10px;
   }
 
-  .entry-date strong {
-    font-size: 1.25rem;
-  }
-
   .entry-rating {
     font-size: 1.3rem;
   }
@@ -1846,37 +1454,9 @@ html {
     min-width: 0;
   }
 
-  .figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bar-row {
-    grid-template-columns: 72px minmax(0, 1fr) 72px;
-    gap: 8px;
-  }
-
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 20px 12px;
-  }
-
-  .rewatch-controls {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .rewatch-filters-wide {
-    display: none;
-  }
-
-  .rewatch-filters-narrow {
-    display: flex;
-    width: 100%;
-  }
-
-  /* counts need room phones don't have, so only the filter name shows */
-  .rewatch-filters-narrow .chip-count {
-    display: none;
   }
 }
 /* ---- compact sizes on phones ---- */
@@ -1921,17 +1501,10 @@ html {
     font-size: 0.875rem;
   }
 
-  .filters-button,
   .filters-clear,
   .pager button {
     min-height: 36px;
     font-size: 0.8125rem;
-  }
-
-  .filter-chip,
-  .rewatch-sort select {
-    min-height: 32px;
-    font-size: 0.75rem;
   }
 
   /* Library and Watchlist: three posters across */
@@ -1962,34 +1535,12 @@ html {
     font-size: 0.9375rem;
   }
 
-  .entry-date strong,
   .entry-rating {
     font-size: 1.125rem;
   }
 
   .entry-review {
     font-size: 0.8125rem;
-  }
-
-  /* Stats */
-  .figures {
-    gap: 8px;
-  }
-
-  .figure {
-    padding: 10px 12px;
-  }
-
-  .figure dt {
-    font-size: 0.75rem;
-  }
-
-  .figure dd {
-    font-size: 1.25rem;
-  }
-
-  .figure dd span {
-    font-size: 0.6875rem;
   }
 }
 /* one step smaller again. Most text is sized in rem, so lowering the
@@ -2011,7 +1562,6 @@ html {
     padding: 0 8px;
   }
 
-  .filters-button,
   .filters-clear,
   .pager button {
     min-height: 32px;
