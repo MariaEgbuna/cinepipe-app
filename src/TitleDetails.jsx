@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { formatRuntime, formatDate, formatRating, statusClass } from './format'
 import Poster from './Poster'
@@ -71,7 +71,18 @@ function Synopsis({ text }) {
 
   return (
     <>
-      <p ref={paragraph} className={open ? 'synopsis' : 'synopsis synopsis-clamped'}>
+      <p
+        ref={paragraph}
+        className={[
+          'synopsis',
+          !open && 'synopsis-clamped',
+          !open && clipped && 'synopsis-fade',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        // tapping the text does the same as the button below it
+        onClick={clipped ? () => setOpen(!open) : undefined}
+      >
         {text}
       </p>
       {clipped && (
@@ -88,17 +99,145 @@ function Synopsis({ text }) {
   )
 }
 
-// The details window. It looks the title up by its code,
+// The newest rating of a movie, with the one before it if it was rated twice.
+// Rows arrive newest first.
+function MovieRating({ rows }) {
+  const [latest, before] = rows.filter((r) => r.rating !== null)
+  return (
+    <div className="my-rating">
+      <strong>{formatRating(latest.rating)}</strong>
+      {latest.score_verdict && <span>{latest.score_verdict}</span>}
+      {before && (
+        <span className="my-rating-change">
+          {formatRating(before.rating)} {'\u2192'} {formatRating(latest.rating)}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// One bar for each rated season, using its newest rating. The best is yellow.
+function SeasonRatings({ rows }) {
+  const bySeason = new Map()
+  for (const r of rows) {
+    if (r.rating !== null && !bySeason.has(r.season_no)) {
+      bySeason.set(r.season_no, Number(r.rating))
+    }
+  }
+  const seasons = [...bySeason].sort(([a], [b]) => a - b)
+  const best = Math.max(...bySeason.values())
+  return (
+    <ul className="season-bars">
+      {seasons.map(([season, rating]) => (
+        <li key={season} className={rating === best ? 'best' : undefined}>
+          <span>{formatRating(rating)}</span>
+          {/* ratings go up to 10, so a 10 is 60px tall */}
+          <i aria-hidden="true" style={{ height: rating * 6 }} />
+          <span>S{season}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// The details of a title as a full page, for phones
+function PageDetails({ item, isMovie, children }) {
+  const meta = [
+    item.year_released,
+    item.country,
+    isMovie
+      ? formatRuntime(item.runtime_mins)
+      : item.progress && `${item.progress} seasons`,
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ')
+  const by = isMovie ? item.director : item.platform
+  const extra = isMovie
+    ? item.seen_before_logging && 'Seen before logging'
+    : item.show_status && `Show status: ${item.show_status}`
+
+  return (
+    <>
+      <div className="title-banner" aria-hidden="true">
+        {item.poster_path && <Poster path={item.poster_path} title="" />}
+      </div>
+      <div className="title-head">
+        <div>
+          <h2 className="title-name">{item.title}</h2>
+          <p className="detail">{meta}</p>
+          {by && (
+            <p className="title-by">
+              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
+            </p>
+          )}
+          <ul className="title-chips">
+            <li className={statusClass(item.watch_status)}>{item.watch_status}</li>
+            {item.genres?.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
+        </div>
+        <Poster path={item.poster_path} title={item.title} className="title-poster" />
+      </div>
+      {item.synopsis && <Synopsis text={item.synopsis} />}
+      {extra && <p className="detail title-extra">{extra}</p>}
+      {children}
+    </>
+  )
+}
+
+const PHONE = '(max-width: 760px)'
+
+// On a phone the details are a page, so the phone's back button has to
+// close it. Opening adds a step to the browser history, and going back
+// removes it. Tapping a bottom tab sends 'close-details'.
+function usePageHistory(isPage, onClose) {
+  const leaving = useRef(false)
+
+  const back = useCallback(() => {
+    // two quick taps must not go back two steps
+    if (leaving.current) return
+    leaving.current = true
+    window.history.back()
+  }, [])
+
+  useEffect(() => {
+    if (!isPage) return
+    if (!window.history.state?.details) {
+      window.history.pushState({ details: true }, '')
+    }
+    function onKeyDown(e) {
+      if (e.key === 'Escape') back()
+    }
+    window.addEventListener('popstate', onClose)
+    window.addEventListener('close-details', back)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('popstate', onClose)
+      window.removeEventListener('close-details', back)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [isPage, onClose, back])
+
+  return back
+}
+
+// The details window (a full page on phones). It looks the title up by its code,
 // so it works the same from Home, Library and Rewatch.
 // Give it key={code} so each title starts fresh.
 export default function TitleDetails({ type, code, onClose }) {
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const isMovie = type === 'movie'
+  const [isPage] = useState(() => window.matchMedia(PHONE).matches)
+  const back = usePageHistory(isPage, onClose)
 
   useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
+    if (dialog.current.open) return
+    // the page is not modal, so the bottom tabs still work
+    if (isPage) dialog.current.show()
+    else dialog.current.showModal()
+  }, [isPage])
 
   useEffect(() => {
     let cancelled = false
@@ -165,22 +304,57 @@ export default function TitleDetails({ type, code, onClose }) {
       ).filter(([, value]) => value !== null && value !== undefined && value !== '')
     : []
 
+  const watches = (
+    <section>
+      <h3 className="section-title">My watches</h3>
+      {historyError ? (
+        <p className="note note-error">Could not load your watches: {historyError}</p>
+      ) : rows?.length === 0 ? (
+        <p className="note">No watches logged yet.</p>
+      ) : (
+        <ul className="history">
+          {rows?.map((r) => (
+            <Watch key={r.log_id} watch={r} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+
   return (
     <dialog
       ref={dialog}
-      className="details"
+      className={isPage ? 'details title-page' : 'details'}
       aria-label={item ? item.title : 'Title details'}
       onClose={onClose}
       // a click on the dimmed area outside the window closes it
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="details-body">
-        <CloseButton onClick={() => dialog.current.close()} />
+        {isPage ? (
+          <button type="button" className="title-back" aria-label="Back" onClick={back}>
+            <span aria-hidden="true">{'\u2039'}</span>
+          </button>
+        ) : (
+          <CloseButton onClick={() => dialog.current.close()} />
+        )}
 
         {loading && <p className="note">Loading...</p>}
         {error && <p className="note note-error">{error}</p>}
 
-        {item && (
+        {item && isPage && (
+          <PageDetails item={item} isMovie={isMovie}>
+            {rows.some((r) => r.rating !== null) && (
+              <section>
+                <h3 className="title-label">My rating</h3>
+                {isMovie ? <MovieRating rows={rows} /> : <SeasonRatings rows={rows} />}
+              </section>
+            )}
+            {watches}
+          </PageDetails>
+        )}
+
+        {item && !isPage && (
           <>
             <div className="details-main">
               <Poster path={item.poster_path} title={item.title} className="details-poster" />
@@ -209,22 +383,7 @@ export default function TitleDetails({ type, code, onClose }) {
               </section>
             )}
 
-            <section>
-              <h3 className="section-title">My watches</h3>
-              {historyError ? (
-                <p className="note note-error">
-                  Could not load your watches: {historyError}
-                </p>
-              ) : rows.length === 0 ? (
-                <p className="note">No watches logged yet.</p>
-              ) : (
-                <ul className="history">
-                  {rows.map((r) => (
-                    <Watch key={r.log_id} watch={r} />
-                  ))}
-                </ul>
-              )}
-            </section>
+            {watches}
           </>
         )}
       </div>

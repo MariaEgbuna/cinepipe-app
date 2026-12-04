@@ -4,6 +4,43 @@ import { useDismiss } from './useDismiss'
 
 const MAIN = ['home', 'diary', 'library']
 
+const ICONS = {
+  home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
+  diary: (
+    <>
+      <rect x="4" y="5" width="16" height="16" rx="3" />
+      <path d="M4 10h16M8 3v4M16 3v4" />
+    </>
+  ),
+  library: (
+    <>
+      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
+}
+
+function Icon({ name }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {ICONS[name]}
+    </svg>
+  )
+}
+
 // Phones: three tabs along the bottom, and the rest under More
 export default function BottomNav({ tab, onTab }) {
   const [open, setOpen] = useState(false)
@@ -27,6 +64,8 @@ export default function BottomNav({ tab, onTab }) {
       aria-current={tab === t.id ? 'page' : undefined}
       onClick={() => pick(t.id)}
     >
+      {/* only the three tabs in the bar have icons, not the More list */}
+      {className === 'bottom-tab' && <Icon name={t.id} />}
       {t.label}
     </button>
   )
@@ -47,6 +86,7 @@ export default function BottomNav({ tab, onTab }) {
             aria-current={inMore ? 'true' : undefined}
             onClick={() => setOpen(!open)}
           >
+            <Icon name="more" />
             More
           </button>
         </div>

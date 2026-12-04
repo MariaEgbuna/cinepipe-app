@@ -12,12 +12,18 @@ import TmdbCredit from './TmdbCredit'
 import Brand from './Brand'
 import './App.css'
 
+// we place the scroll ourselves, so going back must not move the list
+window.history.scrollRestoration = 'manual'
+// after a reload no title page is open, so forget that one was
+if (window.history.state?.details) window.history.replaceState(null, '')
+
 export default function App({ email, onSignOut }) {
   const [tab, setTab] = useState('home')
   const [about, setAbout] = useState(false)
 
   // A new tab starts at the top
   function openTab(next) {
+    window.dispatchEvent(new Event('close-details'))
     setTab(next)
     window.scrollTo({ top: 0 })
   }

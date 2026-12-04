@@ -8,11 +8,11 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What I'm watching, this month's totals, recently finished, Continue, Today's Pick and On this day |
+| **Home** | What I'm watching, the month's totals, recently finished, Continue, Today's Pick and On this day |
 | **Diary** | Watches by day, a month switcher, ratings and reviews |
 | **Library** | Poster grid with search, filters and sorting |
-| **Watchlist** | Movies and series not started, and series with more seasons |
-| **Rewatch** | How each title's rating changed, with filters and sorting |
+| **Watchlist** | Movies and series not started, and series with more seasons to catch up on |
+| **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Top rated |
 
 - Click a poster or a Diary entry for its details, watches and reviews.
@@ -23,6 +23,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 ## Look
 
+![CinePipe Homepage](public/cinepipe.png)
 Dark theme. Fonts (Plus Jakarta Sans, Inter, IBM Plex Mono), colours and corner sizes are set in `src/index.css`.
 
 ## Setup
