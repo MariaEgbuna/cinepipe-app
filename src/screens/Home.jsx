@@ -51,7 +51,7 @@ function MonthTotals({ summary, onStats }) {
 }
 
 // What's in progress, then how the month is going, what you finished
-// lately, shows to continue and today's recommendation
+// lately, shows to continue, memories and today's recommendation
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -176,27 +176,6 @@ export default function Home({ onTab }) {
 
           <ContinueWatching series={data.continuing} onOpen={setOpen} />
 
-          <section className="home-section">
-            <div className="home-head">
-              <h2>Today’s Pick</h2>
-              <button
-                type="button"
-                className="home-link"
-                onClick={() => onTab('watchlist')}
-              >
-                Watchlist
-              </button>
-            </div>
-            {data.pick ? (
-              <DailyPick
-                item={data.pick}
-                onClick={() => setOpen({ type: data.pick.type, code: data.pick.code })}
-              />
-            ) : (
-              <p className="note">Nothing waiting to be started.</p>
-            )}
-          </section>
-
           {/* only appears on days with something to look back on */}
           {memories.length > 0 && (
             <section className="home-section">
@@ -227,6 +206,27 @@ export default function Home({ onTab }) {
               </ul>
             </section>
           )}
+
+          <section className="home-section">
+            <div className="home-head">
+              <h2>Today’s Pick</h2>
+              <button
+                type="button"
+                className="home-link"
+                onClick={() => onTab('watchlist')}
+              >
+                Watchlist
+              </button>
+            </div>
+            {data.pick ? (
+              <DailyPick
+                item={data.pick}
+                onClick={() => setOpen({ type: data.pick.type, code: data.pick.code })}
+              />
+            ) : (
+              <p className="note">Nothing waiting to be started.</p>
+            )}
+          </section>
         </>
       )}
 
