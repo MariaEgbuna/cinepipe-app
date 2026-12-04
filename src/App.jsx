@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { TABS } from './nav'
 import Home from './screens/Home'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
@@ -17,9 +18,26 @@ window.history.scrollRestoration = 'manual'
 // after a reload no title page is open, so forget that one was
 if (window.history.state?.details) window.history.replaceState(null, '')
 
+// the tab named in the address, like #library, or Home
+function tabFromAddress() {
+  const id = window.location.hash.slice(1)
+  return TABS.some((t) => t.id === id) ? id : 'home'
+}
+
 export default function App({ email, onSignOut }) {
-  const [tab, setTab] = useState('home')
+  const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
+
+  // keep the tab in the address, so a refresh stays on it. Going back from a
+  // title page can restore an older address, so write it again then.
+  useEffect(() => {
+    function remember() {
+      window.history.replaceState(window.history.state, '', `#${tab}`)
+    }
+    remember()
+    window.addEventListener('popstate', remember)
+    return () => window.removeEventListener('popstate', remember)
+  }, [tab])
 
   // A new tab starts at the top
   function openTab(next) {
