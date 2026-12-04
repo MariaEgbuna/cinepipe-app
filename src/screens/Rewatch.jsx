@@ -100,7 +100,7 @@ export default function Rewatch() {
   const [detail, setDetail] = useState(null)
   const [filter, setFilter] = useState('changed')
   const [sort, setSort] = useState('default')
-  const [sorting, setSorting] = useState(false)
+  const [choosing, setChoosing] = useState(false)
 
   // Runs once when the app opens: asks Supabase for all three lists
   useEffect(() => {
@@ -131,6 +131,7 @@ export default function Rewatch() {
   const items = view === 'movies' ? groupMovies(movies) : seriesItems(series)
   const shown = sortItems(filterItems(items, filter), sort)
   const pages = usePages(shown, `${view}|${filter}|${sort}`)
+  const current = FILTERS.find((f) => f.id === filter)
 
   return (
     <section className="library rewatch">
@@ -146,60 +147,51 @@ export default function Rewatch() {
         />
         <button
           type="button"
-          className="filters-icon"
-          aria-label="Sort"
-          aria-expanded={sorting}
-          onClick={() => setSorting(!sorting)}
+          className="rw-choice"
+          aria-label={`Filter and sort, showing ${current.label}`}
+          aria-expanded={choosing}
+          onClick={() => setChoosing(!choosing)}
         >
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d="M4 7h16M7 12h10M10 17h4" />
-          </svg>
-          {sort !== 'default' && <span className="filters-dot" />}
+          {current.label} {'\u25BE'}
         </button>
       </div>
 
-      {sorting && <div className="filters-shade" onClick={() => setSorting(false)} />}
-      <div
-        className={sorting ? 'filters-panel open' : 'filters-panel'}
-        onKeyDown={(e) => e.key === 'Escape' && setSorting(false)}
-      >
-        <label className="filter">
-          Sort by
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            {SORTS.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="filters-done" onClick={() => setSorting(false)}>
-          Done
-        </button>
-      </div>
-
-      <div className="rw-filters" role="group" aria-label="Filter by outcome">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={filter === f.id ? 'rw-pill active' : 'rw-pill'}
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
+      {choosing && (
+        <>
+          <div className="rw-shade" onClick={() => setChoosing(false)} />
+          <div
+            className="rw-sheet"
+            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
           >
-            {f.label}
-          </button>
-        ))}
-      </div>
+            <div className="rw-filters" role="group" aria-label="Filter by outcome">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={filter === f.id ? 'rw-pill active' : 'rw-pill'}
+                  aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <label className="filter">
+              Sort by
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {SORTS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
+              Done
+            </button>
+          </div>
+        </>
+      )}
 
       {detail && (
         <TitleDetails key={detail.code} {...detail} onClose={() => setDetail(null)} />

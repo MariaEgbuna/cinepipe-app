@@ -401,7 +401,7 @@
 .daily-synopsis {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 7;
+  -webkit-line-clamp: 5;
   line-clamp: 7;
   overflow: hidden;
   font-size: 0.85rem;
@@ -2426,4 +2426,55 @@ html {
   padding: 8px 0;
   border-top: 1px solid var(--line);
   font-size: 0.875rem;
+}
+/* ---- Rewatch: one-row header with a filter and sort sheet ---- */
+
+.rw-choice {
+  min-height: 32px;
+  padding: 0 4px;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rw-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.rw-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+  max-height: 80dvh;
+  margin: 0 auto;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+}
+
+.rw-sheet .filter {
+  flex: none;
+}
+
+.rw-done {
+  min-height: 40px;
+  background: var(--yellow);
+  color: #111;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
 }
