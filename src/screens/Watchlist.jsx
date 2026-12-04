@@ -6,6 +6,11 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 
+const GROUPS = [
+  { id: 'Not Started', label: 'Not started' },
+  { id: 'Pending', label: 'More seasons' },
+]
+
 // Things you haven't started: movies marked Pending, and series marked
 // Not Started. "More seasons" are series you're partway through.
 export default function Watchlist({ active }) {
@@ -17,6 +22,7 @@ export default function Watchlist({ active }) {
   const [error, setError] = useState(null)
   const [selectedCode, setSelectedCode] = useState(null)
   const [visited, setVisited] = useState(active)
+  const [choosing, setChoosing] = useState(false)
 
   if (active && !visited) setVisited(true)
 
@@ -58,12 +64,67 @@ export default function Watchlist({ active }) {
   const pages = usePages(items, `${view}-${group}`)
   const countOf = (status) => series.filter((s) => s.watch_status === status).length
 
+  const current = GROUPS.find((g) => g.id === group)
+
   return (
-    <section>
-      <div className="screen-head">
-        <h1 className="sr-only">Watchlist</h1>
-        <Toggle view={view} onChange={setView} movies={movies.length} series={series.length} />
+    <section className="library">
+      <h1 className="sr-only">Watchlist</h1>
+      <div className="library-row">
+        <Toggle
+          view={view}
+          onChange={(next) => {
+            setView(next)
+            setChoosing(false)
+          }}
+          options={[
+            { id: 'movies', label: 'Movies' },
+            { id: 'series', label: 'Series' },
+          ]}
+        />
+        {!loading && !error && isMovies && (
+          <p className="library-count" aria-live="polite">
+            {items.length} movies
+          </p>
+        )}
+        {!loading && !error && !isMovies && (
+          <button
+            type="button"
+            className="rw-choice"
+            aria-label={`Showing ${current.label}, ${items.length} series`}
+            aria-expanded={choosing}
+            onClick={() => setChoosing(!choosing)}
+          >
+            {current.label} {items.length} {'\u25BE'}
+          </button>
+        )}
       </div>
+
+      {choosing && !isMovies && (
+        <>
+          <div className="rw-shade" onClick={() => setChoosing(false)} />
+          <div
+            className="rw-sheet"
+            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
+          >
+            <div className="rw-filters" role="group" aria-label="Which series">
+              {GROUPS.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={group === g.id ? 'rw-pill active' : 'rw-pill'}
+                  aria-pressed={group === g.id}
+                  onClick={() => {
+                    setGroup(g.id)
+                    setChoosing(false)
+                  }}
+                >
+                  {g.label} {countOf(g.id)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       {selectedCode && (
         <TitleDetails
@@ -79,19 +140,6 @@ export default function Watchlist({ active }) {
 
       {!loading && !error && (
         <>
-          {!isMovies && (
-            <Toggle
-              view={group}
-              onChange={setGroup}
-              options={[
-                { id: 'Not Started', label: 'Not started', count: countOf('Not Started') },
-                { id: 'Pending', label: 'More seasons', count: countOf('Pending') },
-              ]}
-            />
-          )}
-          <p className="note">
-            {items.length} {isMovies ? 'movies' : 'series'}
-          </p>
           {items.length === 0 && <p className="note">Nothing waiting here.</p>}
           <ul className="grid">
             {pages.pageItems.map((item) => (
