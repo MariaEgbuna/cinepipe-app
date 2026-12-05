@@ -2186,12 +2186,14 @@ html {
   color: var(--text);
 }
 
-.year-switcher {
+.year-block {
   max-width: 480px;
+  margin-bottom: 20px;
 }
 
-.year-switcher h2 {
+.year-block h2 {
   margin: 0;
+  font-size: 1.125rem;
 }
 
 .year-card {
@@ -2224,21 +2226,12 @@ html {
   color: var(--muted);
 }
 
-.podium,
 .rank-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.podium {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 480px;
-}
-
-.podium button,
 .rank-list button {
   width: 100%;
   padding: 0;
@@ -2249,21 +2242,18 @@ html {
   cursor: pointer;
 }
 
-.podium button {
+/* Movies / Series on the left, the year on the right */
+.top-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 480px;
+  margin-bottom: 8px;
 }
 
-.podium-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-family: var(--font-heading);
-  font-size: 0.8125rem;
-  font-weight: 700;
+.top-row .toggle {
+  margin: 0;
 }
 
 .rank-rating {
@@ -2272,7 +2262,6 @@ html {
 
 .rank-list {
   max-width: 480px;
-  margin-top: 16px;
 }
 
 .rank-list button {

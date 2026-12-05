@@ -1,8 +1,7 @@
 import Poster from './Poster'
 import { formatRating } from './format'
 
-// The first three as posters, anything after them as slim rows.
-// Seasons read "Veep · S5".
+// A numbered list. Seasons read "Veep · S5".
 export default function RankedList({ watches, titles, onOpen }) {
   const items = watches.map((w, i) => {
     const t = titles.get(`${w.media_type}:${w.code}`)
@@ -19,34 +18,17 @@ export default function RankedList({ watches, titles, onOpen }) {
   })
 
   return (
-    <>
-      <ol className="podium">
-        {items.slice(0, 3).map((item) => (
-          <li key={item.key}>
-            <button type="button" aria-haspopup="dialog" onClick={item.open}>
-              <Poster path={item.poster} title={item.name} />
-              <span className="podium-title">{item.label}</span>
-              <span className="rank-rating">
-                {item.rank} {'·'} {item.rating}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {items.length > 3 && (
-        <ol className="rank-list" start={4}>
-          {items.slice(3).map((item) => (
-            <li key={item.key}>
-              <button type="button" aria-haspopup="dialog" onClick={item.open}>
-                <span className="rank-no">{item.rank}</span>
-                <Poster path={item.poster} title={item.name} />
-                <span className="rank-name">{item.label}</span>
-                <span className="rank-rating">{item.rating}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
+    <ol className="rank-list">
+      {items.map((item) => (
+        <li key={item.key}>
+          <button type="button" aria-haspopup="dialog" onClick={item.open}>
+            <span className="rank-no">{item.rank}</span>
+            <Poster path={item.poster} title={item.name} />
+            <span className="rank-name">{item.label}</span>
+            <span className="rank-rating">{item.rating}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
   )
 }

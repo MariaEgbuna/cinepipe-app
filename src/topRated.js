@@ -7,7 +7,18 @@ const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 const newestFirst = (a, b) =>
   watchDate(b).localeCompare(watchDate(a)) || b.log_id - a.log_id
 
-export function topRated(watches, type, count = 24) {
+// The years you rated something in, newest first
+export function ratedYears(watches) {
+  const rated = watches.filter((w) => w.rating !== null)
+  return [...new Set(rated.map((w) => watchDate(w).slice(0, 4)))].sort().reverse()
+}
+
+// The watches of one year, or all of them when no year is given
+export function inYear(watches, year) {
+  return year ? watches.filter((w) => watchDate(w).startsWith(year)) : watches
+}
+
+export function topRated(watches, type, count = 20) {
   const latest = new Map()
   const rated = watches
     .filter((w) => w.media_type === type && w.rating !== null)

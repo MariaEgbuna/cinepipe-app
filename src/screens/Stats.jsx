@@ -244,12 +244,7 @@ export default function Stats({ active }) {
 
       {data && view === 'all' && <AllTime {...data} />}
       {data && view === 'year' && (
-        <YearReview
-          watches={data.watches}
-          minutes={data.minutes}
-          titles={titles}
-          onOpen={setOpen}
-        />
+        <YearReview watches={data.watches} minutes={data.minutes} />
       )}
       {data && view === 'top' && (
         <TopRated watches={data.watches} titles={titles} onOpen={setOpen} />
