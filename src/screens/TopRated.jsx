@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import RankedList from '../RankedList'
 import Toggle from '../Toggle'
-import { topRated, ratedYears, inYear } from '../topRated'
+import { topRated, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
 import { shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
@@ -10,11 +10,13 @@ export default function TopRated({ watches, titles, onOpen }) {
   // an empty year means all time
   const [year, setYear] = useState('')
   const [rewatches, setRewatches] = useState(false)
+  const [worst, setWorst] = useState(false)
   const [choosing, setChoosing] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [shareNote, setShareNote] = useState('')
   const counted = rewatches ? watches : watches.filter((w) => !w.is_rewatch)
-  const top = topRated(inYear(counted, year), type)
+  const top = topRated(inYear(counted, year), type, worst)
+  const side = worst ? 'Bottom' : 'Top'
   const choices = ['', ...ratedYears(watches)]
   const label = (y) => y || 'All time'
 
@@ -22,20 +24,21 @@ export default function TopRated({ watches, titles, onOpen }) {
     setSharing(true)
     setShareNote('')
     const kind = type === 'movie' ? 'movies' : 'series'
-    const rows = top.slice(0, 10).map((w) => {
-      const t = titles.get(`${w.media_type}:${w.code}`)
-      const name = t?.title ?? w.code
+    const rows = top.map(({ watch, rating, seasons }) => {
+      const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
-        name: w.season_no === null ? name : `${name} · S${w.season_no}`,
+        name: t?.title ?? watch.code,
+        seasons: seasonList(seasons),
         poster: t?.poster_path,
-        rating: formatRating(w.rating),
+        rating: formatRating(rating),
+        colour: ratingColour(rating),
       }
     })
     try {
       const result = await shareTop({
-        heading: `Top ${rows.length} ${kind} · ${label(year)}`,
+        heading: `${side} ${rows.length} ${kind} · ${label(year)}`,
         rows,
-        fileName: `cinepipe-top-${kind}-${year || 'all-time'}.png`,
+        fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}.png`,
       })
       if (result === 'saved') setShareNote('Picture saved to your downloads.')
     } catch {
@@ -59,16 +62,17 @@ export default function TopRated({ watches, titles, onOpen }) {
           <button
             type="button"
             className="rw-choice"
-            aria-label={`Year and rewatches, showing ${label(year)}`}
+            aria-label={`Filters, showing ${worst ? 'worst' : 'best'}, ${label(year)}`}
             aria-expanded={choosing}
             onClick={() => setChoosing(!choosing)}
           >
+            {worst ? 'Worst \u00B7 ' : ''}
             {label(year)} {'\u25BE'}
           </button>
           <button
             type="button"
             className="share-button"
-            aria-label="Share top 10"
+            aria-label={`Share ${side.toLowerCase()} 10`}
             disabled={sharing || top.length === 0}
             onClick={share}
           >
@@ -96,6 +100,20 @@ export default function TopRated({ watches, titles, onOpen }) {
             className="rw-sheet"
             onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
           >
+            <p className="sheet-label">Show</p>
+            <div className="rw-filters" role="group" aria-label="Best or worst">
+              {[false, true].map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  className={worst === on ? 'rw-pill active' : 'rw-pill'}
+                  aria-pressed={worst === on}
+                  onClick={() => setWorst(on)}
+                >
+                  {on ? 'Worst' : 'Best'}
+                </button>
+              ))}
+            </div>
             <p className="sheet-label">Year</p>
             <div className="rw-filters" role="group" aria-label="Which year">
               {choices.map((y) => (
@@ -140,7 +158,7 @@ export default function TopRated({ watches, titles, onOpen }) {
       {top.length === 0 ? (
         <p className="note">Nothing rated yet.</p>
       ) : (
-        <RankedList watches={top} titles={titles} onOpen={onOpen} />
+        <RankedList entries={top} titles={titles} onOpen={onOpen} />
       )}
     </>
   )

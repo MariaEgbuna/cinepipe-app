@@ -13,7 +13,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | **Library** | Poster grid with search, filters and sorting |
 | **Watchlist** | Movies and series not started, and series with more seasons to catch up on |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
-| **Stats** | All time totals, top genres and binge days, Year in review, and Top rated |
+| **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
 - Click a poster or a Diary entry for its details, watches and reviews.
 - Posters come from TMDB. A title without one shows its name.
@@ -124,7 +124,7 @@ src/
 **Stats**
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
 - Hours count finished watches only. Series hours are episodes times average episode length.
-- Top rated uses each movie or season's latest rating. Picking a year looks only at that year's watches. Rewatches are left out unless you include them. The share button makes a picture of the top 10.
+- Rankings shows your best or worst 10, using each movie or season's latest rating; a series gets the average of its seasons. Picking a year looks only at that year's watches. Rewatches are left out unless you include them. Ratings are coloured by score verdict. The share button makes a picture of the list.
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
 

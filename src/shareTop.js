@@ -1,10 +1,10 @@
-// Draws your top 10 as a picture, then opens the phone's share menu.
+// Draws your top or bottom 10 as a picture, then opens the phone's share menu.
 // Where there is no share menu (or the site is not on HTTPS), the picture
 // is downloaded instead.
 
 const WIDTH = 360
 const SCALE = 3
-const ROW = 52
+const ROW = 58
 const TOP = 96
 
 const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
@@ -31,14 +31,22 @@ function loadPoster(path) {
   })
 }
 
-// Cuts a long name short with ...
-function fit(ctx, text, width) {
-  if (ctx.measureText(text).width <= width) return text
-  let short = text
-  while (short && ctx.measureText(`${short}...`).width > width) {
-    short = short.slice(0, -1)
+// Splits text into at most two lines, ending with ... if it needs more
+function wrap(ctx, text, width) {
+  const words = text.split(' ')
+  let first = words.shift()
+  while (words.length && ctx.measureText(`${first} ${words[0]}`).width <= width) {
+    first += ` ${words.shift()}`
   }
-  return `${short.trimEnd()}...`
+  const lines = [first, words.join(' ')].filter(Boolean)
+  return lines.map((line) => {
+    if (ctx.measureText(line).width <= width) return line
+    let short = line
+    while (short && ctx.measureText(`${short}...`).width > width) {
+      short = short.slice(0, -1)
+    }
+    return `${short.trimEnd()}...`
+  })
 }
 
 function box(ctx, x, y, w, h, colour) {
@@ -53,7 +61,7 @@ async function drawTop(heading, rows) {
     Promise.all(rows.map((r) => loadPoster(r.poster))),
     // the fonts have to be ready before the canvas can use them
     Promise.allSettled(
-      [`800 22px ${HEADING}`, `14px ${BODY}`, `600 12px ${MONO}`].map((f) =>
+      [`800 22px ${HEADING}`, `600 13px ${HEADING}`, `14px ${BODY}`, `600 12px ${MONO}`].map((f) =>
         document.fonts.load(f),
       ),
     ),
@@ -82,24 +90,42 @@ async function drawTop(heading, rows) {
 
   rows.forEach((row, i) => {
     const y = TOP + i * ROW
-    const middle = y + 22
+    const middle = y + 26
 
     ctx.font = `12px ${MONO}`
     ctx.fillStyle = '#a1a1aa'
     ctx.fillText(String(i + 1), 22, middle)
 
-    if (posters[i]) ctx.drawImage(posters[i], 48, y, 30, 44)
-    else box(ctx, 48, y, 30, 44, '#27272a')
+    if (posters[i]) ctx.drawImage(posters[i], 44, y, 35, 52)
+    else box(ctx, 44, y, 35, 52, '#27272a')
 
-    ctx.font = `700 13px ${HEADING}`
-    ctx.fillStyle = '#f4f4f5'
-    ctx.fillText(fit(ctx, row.name, 196), 90, middle)
+    // the name and the seasons, centred beside the poster
+    ctx.font = `600 13px ${HEADING}`
+    const names = wrap(ctx, row.name, 204).map((text) => ({
+      text,
+      font: `600 13px ${HEADING}`,
+      colour: '#f4f4f5',
+    }))
+    ctx.font = `10px ${MONO}`
+    const seasons = row.seasons
+      ? wrap(ctx, row.seasons, 204).map((text) => ({
+          text,
+          font: `10px ${MONO}`,
+          colour: '#a1a1aa',
+        }))
+      : []
+    const lines = [...names, ...seasons]
+    lines.forEach((line, n) => {
+      ctx.font = line.font
+      ctx.fillStyle = line.colour
+      ctx.fillText(line.text, 87, middle + (n - (lines.length - 1) / 2) * 15)
+    })
 
-    box(ctx, 298, middle - 10, 40, 20, '#ffd23f')
+    box(ctx, 300, middle - 10, 38, 20, row.colour)
     ctx.font = `600 12px ${MONO}`
     ctx.fillStyle = '#111111'
     ctx.textAlign = 'center'
-    ctx.fillText(row.rating, 318, middle + 1)
+    ctx.fillText(row.rating, 319, middle + 1)
     ctx.textAlign = 'left'
   })
 

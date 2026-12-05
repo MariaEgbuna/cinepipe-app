@@ -232,7 +232,7 @@ export default function Stats({ active }) {
           options={[
             { id: 'all', label: 'All time' },
             { id: 'year', label: 'Year in review' },
-            { id: 'top', label: 'Top rated' },
+            { id: 'top', label: 'Rankings' },
           ]}
         />
       </div>
