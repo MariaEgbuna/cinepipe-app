@@ -2048,12 +2048,16 @@ html {
 }
 /* ---- Stats: pills, totals table, genres, binge columns, rankings ---- */
 
+.stats .screen-head {
+  margin-bottom: 12px;
+}
+
 .stats .toggle {
   display: flex;
   flex-wrap: wrap;
   width: auto;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 0;
   padding: 0;
   background: none;
 }
