@@ -1,6 +1,6 @@
 // Your highest-rated movies and seasons.
-// Each one counts once, with the latest rating you gave it,
-// so a rewatch that changed your mind changes its place.
+// Each one counts once, with the latest rating you gave it.
+// Rewatches are left out unless you ask for them.
 
 const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 

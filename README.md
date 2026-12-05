@@ -124,7 +124,7 @@ src/
 **Stats**
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
 - Hours count finished watches only. Series hours are episodes times average episode length.
-- Top rated uses each movie or season's latest rating. Picking a year looks only at that year's watches.
+- Top rated uses each movie or season's latest rating. Picking a year looks only at that year's watches. Rewatches are left out unless you include them. The share button makes a picture of the top 10.
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
 
