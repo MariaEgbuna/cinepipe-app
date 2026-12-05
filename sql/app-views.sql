@@ -126,12 +126,15 @@ COMMENT ON VIEW app.library_series IS 'Every series and where it stands';
 -- ║                watch status, seen_before_logging, poster and ║
 -- ║                synopsis                                      ║
 -- ║  NOTE          The watch status comes from the newest log    ║
--- ║                (the highest log id). Movies with no logs     ║
--- ║                show Pending.                                 ║
+-- ║                (the highest log id). With no logs: Pre-      ║
+-- ║                Watched if watched_pre_log is true, Pending   ║
+-- ║                only if log_status is Backlog and             ║
+-- ║                watched_pre_log is false.                     ║
 -- ║  SORTED BY     title                                         ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
 CREATE OR REPLACE VIEW app.library_movies AS
+-- One row per movie: the status of its newest log
 WITH newest_log AS (
     SELECT DISTINCT ON (ml.movie_id)
         ml.movie_id,
@@ -147,7 +150,11 @@ SELECT
     mm.director,
     mm.runtime_mins,
     mm.genres,
-    COALESCE(nl.watch_status, 'Pending') AS watch_status,
+    CASE
+        WHEN nl.watch_status IS NOT NULL THEN nl.watch_status
+        WHEN mm.watched_pre_log IS TRUE THEN 'Pre-Watched'
+        WHEN mm.log_status = 'Backlog' THEN 'Pending'
+    END AS watch_status,
     mm.watched_pre_log AS seen_before_logging,
     mm.poster_path,
     mm.synopsis
