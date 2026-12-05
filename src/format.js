@@ -16,6 +16,32 @@ export function formatDate(isoDate) {
   })
 }
 
+// "6 Nov 2026" for one day. For a range, the parts that repeat are dropped:
+// "6 - 9 Nov 2026", "6 Nov - 4 Dec 2026", "30 Dec 2025 - 3 Jan 2026"
+export function formatDateRange(start, end) {
+  if (!start) return null
+  if (!end || String(end).slice(0, 10) === String(start).slice(0, 10)) {
+    return formatDate(start)
+  }
+  const [y1, m1, d1] = String(start).slice(0, 10).split('-').map(Number)
+  const [y2, m2, d2] = String(end).slice(0, 10).split('-').map(Number)
+  const month = (m) =>
+    new Date(2000, m - 1, 1).toLocaleDateString('en-GB', { month: 'short' })
+  if (y1 !== y2) return `${formatDate(start)} - ${formatDate(end)}`
+  if (m1 !== m2) return `${d1} ${month(m1)} - ${d2} ${month(m2)} ${y1}`
+  return `${d1} - ${d2} ${month(m1)} ${y1}`
+}
+
+// What the app calls a status. For movies, Pending reads "Unwatched" and
+// Pre-Watched reads "Pre-logged", to match the pill. The database values
+// stay the same, so filters and queries keep working.
+export function statusLabel(status, isMovie) {
+  if (!isMovie) return status
+  if (status === 'Pending') return 'Unwatched'
+  if (status === 'Pre-Watched') return 'Pre-logged'
+  return status
+}
+
 export function statusClass(status) {
   return `chip chip-${String(status).toLowerCase().replace(/\s+/g, '-')}`
 }

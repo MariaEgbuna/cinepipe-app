@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SORTS } from './libraryData'
+import { statusLabel } from './format'
 
 function Select({ label, value, onChange, all, choices }) {
   return (
@@ -30,6 +31,7 @@ export default function LibraryFilters({
   onFilters,
   onSort,
   onClear,
+  isMovie,
 }) {
   const [open, setOpen] = useState(false)
   const active = Object.values(filters).filter(Boolean).length
@@ -92,7 +94,10 @@ export default function LibraryFilters({
           value={filters.status}
           onChange={set('status')}
           all="Any status"
-          choices={plain(options.statuses)}
+          choices={options.statuses.map((v) => ({
+            id: String(v),
+            label: statusLabel(v, isMovie),
+          }))}
         />
         <Select label="Sort by" value={sort} onChange={onSort} choices={SORTS} />
         {active > 0 && (

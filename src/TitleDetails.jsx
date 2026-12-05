@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { formatRuntime, formatDate, formatRating, statusClass } from './format'
+import { formatRuntime, formatDateRange, formatRating, statusClass, statusLabel } from './format'
 import Poster from './Poster'
 import CloseButton from './CloseButton'
 
-// "6 Nov 2026" for one day, "6 Nov 2026 to 9 Nov 2026" for longer
+// "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
 function watchDates({ start_date, end_date }) {
-  if (!end_date || end_date === start_date) return formatDate(start_date)
-  return `${formatDate(start_date)} to ${formatDate(end_date)}`
+  return formatDateRange(start_date, end_date)
 }
 
 // One logged watch with its rating and review
@@ -140,8 +139,22 @@ function SeasonRatings({ rows }) {
   )
 }
 
+// How many genres show on a phone before the "+N" pill
+const MAX_PHONE_GENRES = 3
+
 // The details of a title as a full page, for phones
 function PageDetails({ item, isMovie, children }) {
+  // Phones show the first 3 genres, and a "+N" pill opens up the rest
+  const [showAllGenres, setShowAllGenres] = useState(false)
+  const genres = item.genres ?? []
+  const shownGenres = showAllGenres ? genres : genres.slice(0, MAX_PHONE_GENRES)
+  const hiddenGenres = genres.length - shownGenres.length
+  // A pending movie reads "Unwatched"
+  const statusText = statusLabel(item.watch_status, isMovie)
+  const hasStatus =
+    (item.watch_status && item.watch_status !== 'Pre-Watched') ||
+    (isMovie && item.seen_before_logging)
+
   const meta = [
     item.year_released,
     item.country,
@@ -152,9 +165,8 @@ function PageDetails({ item, isMovie, children }) {
     .filter(Boolean)
     .join(' \u00b7 ')
   const by = isMovie ? item.director : item.platform
-  const extra = isMovie
-    ? item.seen_before_logging && 'Seen before logging'
-    : item.show_status && `Show status: ${item.show_status}`
+  // Movies show a "Pre-logged" pill instead, so no extra line
+  const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
 
   return (
     <>
@@ -170,12 +182,37 @@ function PageDetails({ item, isMovie, children }) {
               {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
             </p>
           )}
-          <ul className="title-chips">
-            <li className={statusClass(item.watch_status)}>{item.watch_status}</li>
-            {item.genres?.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
+          {genres.length > 0 && (
+            <ul className="title-chips">
+              {shownGenres.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+              {hiddenGenres > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    className="genre-more"
+                    onClick={() => setShowAllGenres(true)}
+                    aria-label={`Show ${hiddenGenres} more genres`}
+                  >
+                    +{hiddenGenres}
+                  </button>
+                </li>
+              )}
+            </ul>
+          )}
+          {hasStatus && (
+            <ul className="title-chips">
+              {/* Skip empty statuses, and skip Pre-Watched: the pill says it */}
+              {item.watch_status && item.watch_status !== 'Pre-Watched' && (
+                <li className={statusClass(statusText)}>{statusText}</li>
+              )}
+              {/* Comes from the flag, so it stays after a watch is logged */}
+              {isMovie && item.seen_before_logging && (
+                <li className={statusClass('Pre-logged')}>Pre-logged</li>
+              )}
+            </ul>
+          )}
         </div>
         <Poster path={item.poster_path} title={item.title} className="title-poster" />
       </div>
@@ -277,6 +314,9 @@ export default function TitleDetails({ type, code, onClose }) {
 
   const { loading, item, rows, error, historyError } = result
 
+  // A pending movie reads "Unwatched"
+  const statusText = statusLabel(item?.watch_status, isMovie)
+
   // the basics go in one line under the title
   const basics = item
     ? [
@@ -293,7 +333,6 @@ export default function TitleDetails({ type, code, onClose }) {
         ? [
             ['Director', item.director],
             ['Genres', item.genres?.join(', ')],
-            ['Seen before logging', item.seen_before_logging ? 'Yes' : null],
           ]
         : [
             ['Genres', item.genres?.join(', ')],
@@ -343,7 +382,7 @@ export default function TitleDetails({ type, code, onClose }) {
         {error && <p className="note note-error">{error}</p>}
 
         {item && isPage && (
-          <PageDetails item={item} isMovie={isMovie}>
+          <PageDetails key={code} item={item} isMovie={isMovie}>
             {rows.some((r) => r.rating !== null) && (
               <section>
                 <h3 className="title-label">My rating</h3>
@@ -361,9 +400,16 @@ export default function TitleDetails({ type, code, onClose }) {
               <div>
                 <h2 className="details-title">{item.title}</h2>
                 <p className="detail details-basics">{basics}</p>
-                <span className={statusClass(item.watch_status)}>
-                  {item.watch_status}
-                </span>
+                <div className="details-chips">
+                  {/* Skip empty statuses, and skip Pre-Watched: the pill says it */}
+                  {item.watch_status && item.watch_status !== 'Pre-Watched' && (
+                    <span className={statusClass(statusText)}>{statusText}</span>
+                  )}
+                  {/* Comes from the flag, so it stays after a watch is logged */}
+                  {isMovie && item.seen_before_logging && (
+                    <span className={statusClass('Pre-logged')}>Pre-logged</span>
+                  )}
+                </div>
               </div>
             </div>
 

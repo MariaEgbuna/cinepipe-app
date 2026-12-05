@@ -1,5 +1,7 @@
 // Filtering and sorting for the Library
 
+import { statusLabel } from './format'
+
 export const NO_FILTERS = { genre: '', year: '', status: '' }
 
 export const SORTS = [
@@ -12,15 +14,16 @@ const unique = (values) => [
   ...new Set(values.filter((v) => v !== null && v !== undefined && v !== '')),
 ]
 
-// The choices come from your own titles, so each one matches something
-export function filterOptions(items) {
+// The choices come from your own titles, so each one matches something.
+// Statuses stay as the database spells them; the screen shows their labels.
+export function filterOptions(items, isMovie = false) {
   return {
     genres: unique(items.flatMap((i) => i.genres ?? [])).sort((a, b) =>
       a.localeCompare(b),
     ),
     years: unique(items.map((i) => i.year_released)).sort((a, b) => b - a),
     statuses: unique(items.map((i) => i.watch_status)).sort((a, b) =>
-      a.localeCompare(b),
+      statusLabel(a, isMovie).localeCompare(statusLabel(b, isMovie)),
     ),
   }
 }

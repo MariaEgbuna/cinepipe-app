@@ -7,8 +7,10 @@ import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import LibraryFilters from '../LibraryFilters'
 import { NO_FILTERS, filterOptions, filterItems, sortItems } from '../libraryData'
+import { statusLabel } from '../format'
 
-function Tile({ item, onSelect }) {
+function Tile({ item, isMovie, onSelect }) {
+  const status = statusLabel(item.watch_status, isMovie)
   return (
     <li>
       <button
@@ -20,7 +22,10 @@ function Tile({ item, onSelect }) {
         <Poster path={item.poster_path} title={item.title} />
         <span className="tile-title">{item.title}</span>
         <span className="tile-sub">
-          {[item.year_released, item.watch_status].filter(Boolean).join(' \u00b7 ')}
+          {item.year_released}
+          {item.year_released && status && ' \u00b7 '}
+          {/* nowrap: the status moves to the next line whole, never splits */}
+          {status && <span className="tile-status">{status}</span>}
         </span>
       </button>
     </li>
@@ -92,7 +97,8 @@ export default function Library() {
       <LibraryFilters
         search={search}
         onSearch={setSearch}
-        options={filterOptions(items)}
+        options={filterOptions(items, view === 'movies')}
+        isMovie={view === 'movies'}
         filters={filters}
         sort={sort}
         onFilters={setFilters}
@@ -138,6 +144,7 @@ export default function Library() {
               <Tile
                 key={item[codeKey]}
                 item={item}
+                isMovie={view === 'movies'}
                 onSelect={() => setSelectedCode(item[codeKey])}
               />
             ))}

@@ -260,6 +260,17 @@
   border-color: #3b4577;
 }
 
+.chip-pre-watched,
+.chip-pre-logged {
+  color: #c79bff;
+  border-color: #5a3d80;
+}
+
+.chip-pending {
+  color: #4fd1c5;
+  border-color: #24615c;
+}
+
 /* ---- posters ---- */
 
 .poster {
@@ -893,6 +904,10 @@ body:has(.details[open]) {
 .tile-sub {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.tile-status {
+  white-space: nowrap;
 }
 
 /* ---- equal title space: always two lines, longer names end in ... ---- */
@@ -2402,6 +2417,15 @@ html {
     font-size: 0.75rem;
   }
 
+  .genre-more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    cursor: pointer;
+  }
+
   .title-page .synopsis {
     font-size: 0.9375rem;
   }
@@ -2483,4 +2507,11 @@ html {
   .season-bars .best i {
     background: var(--yellow);
   }
+}
+
+/* the status and "Seen before logging" pills, side by side in the pop-up */
+.details-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
