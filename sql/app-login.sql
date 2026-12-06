@@ -1,5 +1,5 @@
 -- Owner-only access for the CinePipe app (replaces Stage 1 access).
--- Run on Supabase only, after app-views.sql.
+-- Run on Supabase only, after app-views.sql (and app-logging.sql, if used).
 -- Safe to run again. It does not change your tables or watch logs.
 --
 -- RUN THIS AGAIN after re-running app-views.sql, or after adding or
@@ -77,6 +77,28 @@ REVOKE ALL ON SCHEMA app FROM PUBLIC, anon;
 GRANT USAGE ON SCHEMA app TO authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO authenticated;
 GRANT EXECUTE ON FUNCTION app.am_i_owner() TO authenticated;
+
+-- The logging functions (from app-logging.sql) can be run by a signed-in
+-- user. Each one checks for the owner again inside. Nothing happens here
+-- if app-logging.sql has not been run yet.
+DO $$
+DECLARE
+    f REGPROCEDURE;
+BEGIN
+    FOR f IN
+        SELECT p.oid::REGPROCEDURE
+        FROM pg_catalog.pg_proc AS p
+        INNER JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'app'
+          AND p.proname IN (
+              'start_movie_watch', 'add_movie_watch', 'finish_movie_watch',
+              'drop_movie_watch', 'edit_movie_watch', 'delete_movie_watch'
+          )
+    LOOP
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);
+    END LOOP;
+END
+$$;
 
 NOTIFY pgrst, 'reload schema';
 

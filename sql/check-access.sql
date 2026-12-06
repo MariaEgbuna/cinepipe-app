@@ -35,3 +35,23 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
   AND has_schema_privilege(r.role_name, n.oid, 'USAGE')
   AND has_table_privilege(r.role_name, c.oid, 'SELECT, INSERT, UPDATE, DELETE')
 ORDER BY 1, 2, 3;
+
+-- 3. The logging functions. Expect: anon_can_run false, signed_in_can_run
+--    true and has_owner_check true on every row. Six rows once
+--    app-logging.sql has been run.
+SELECT
+    p.proname AS function_name,
+    has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_run,
+    has_function_privilege('authenticated', p.oid, 'EXECUTE') AS signed_in_can_run,
+    position('app_private.require_owner' IN p.prosrc) > 0 AS has_owner_check
+FROM pg_proc AS p
+INNER JOIN pg_namespace AS n ON n.oid = p.pronamespace
+WHERE n.nspname = 'app' AND p.proname <> 'am_i_owner'
+ORDER BY p.proname;
+
+-- 4. The triggers the logging functions rely on. Expect both rows.
+SELECT tgname AS trigger_name
+FROM pg_trigger
+WHERE tgrelid = 'watchlogs.movie_log'::regclass
+  AND tgname IN ('trg_process_movie_log', 'trg_audit_movie_log')
+ORDER BY tgname;
