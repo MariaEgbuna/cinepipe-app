@@ -174,6 +174,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
 
   const title = {
     log: rewatch ? `Watch ${movie.title} again` : `Log ${movie.title}`,
+    start: `Start ${movie.title}`,
     ongoing: movie.title,
     new: rewatch ? 'Log a rewatch' : 'Log a finished watch',
     finish: `Finish ${movie.title}`,
@@ -182,7 +183,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
     delete: 'Delete this watch?',
   }[step]
 
-  const showSub = ['new', 'finish', 'edit', 'drop'].includes(step)
+  const showSub = ['start', 'new', 'finish', 'edit', 'drop'].includes(step)
   const sub = [movie.title, movie.year].filter(Boolean).join(' · ')
 
   return (
@@ -210,17 +211,41 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
               </p>
             )}
             <div className="log-choices">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => run(() => startMovie(movie.code, 'Phone'), 'Started. Find it on Home.')}
-              >
+              <button type="button" onClick={() => setStep('start')}>
                 <strong>Start watching</strong>
-                <span>Starts today. Finish or drop it later from Home.</span>
+                <span>Starts today unless you change the date. Finish or drop it later from Home.</span>
               </button>
               <button type="button" onClick={() => setStep('new')}>
                 <strong>Already watched</strong>
                 <span>Add a finished watch with a rating and review.</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === 'start' && (
+          <>
+            <div className="log-dates">
+              <DateField label="Started" value={start} max={today} onChange={setStart} />
+            </div>
+            <Devices value={device} onChange={setDevice} />
+            <div className="log-row">
+              <button
+                type="button"
+                className="log-btn"
+                disabled={busy}
+                onClick={() =>
+                  run(() => startMovie(movie.code, device, start || null), 'Started. Find it on Home.')
+                }
+              >
+                Start
+              </button>
+              <button
+                type="button"
+                className="log-btn log-btn-quiet"
+                onClick={() => dialog.current.close()}
+              >
+                Cancel
               </button>
             </div>
           </>

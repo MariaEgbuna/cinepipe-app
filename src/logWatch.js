@@ -53,8 +53,8 @@ async function call(name, args) {
   return { data }
 }
 
-export const startMovie = (code, device) =>
-  call('start_movie_watch', { p_movie_code: code, p_device: device, p_start_date: null })
+export const startMovie = (code, device, start) =>
+  call('start_movie_watch', { p_movie_code: code, p_device: device, p_start_date: start })
 
 export const addMovie = (code, start, end, rating, review, device) =>
   call('add_movie_watch', {
