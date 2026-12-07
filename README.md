@@ -19,7 +19,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 - Posters come from TMDB. A title without one shows its name.
 - Phones show Home, Diary and Library along the bottom, with the rest under **More**.
 - **Sign out** and **About & credits** are under the round button at the top right.
-- Movie watches are logged in the app: tap + on a poster, or Log on the title page. Series are still logged in the database.
+- Watches are logged in the app: tap + on a poster, or Log on the title page. For a series you pick a season, then start it or add it as already watched. Home has Update, Resume and Drop for seasons in progress.
 
 ## Look
 
@@ -40,9 +40,10 @@ First set up the database from the [CinePipe repo](https://github.com/MariaEgbun
 Then run these files from this repo in the Supabase SQL Editor, in this order:
 
 1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
-2. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access and adds an owner check to every view in `app`.
+2. `sql/app-logging.sql`: the owner-only functions that log, change and delete movie watches and series seasons
+3. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access, adds an owner check to every view in `app`, and lets your login run the logging functions.
 
-Run the second straight after the first. `app-views.sql` has no owner check of its own.
+Run the third straight after the others. `app-views.sql` has no owner check of its own.
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
 
@@ -60,7 +61,7 @@ ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
 
 It should report 1 row. 0 rows means the email didn't match.
 
-4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. If it lists something, secure it before going online.
+4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. The third should show 14 functions, not runnable by `anon`, runnable when signed in, each with an owner check. The fourth should list 4 triggers. If something is off, secure it before going online.
 
 > **Re-run `app-login.sql` every time** you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
 
@@ -104,7 +105,7 @@ src/
   *.jsx         Shared components, header, navigation and sign-in
   *.js          Data rules, formatting and the Supabase connection
   App.css       Styles
-  LogSheet.css  Styles for logging a movie
+  LogSheet.css  Styles for the logging sheets
   index.css     Fonts and colours
 ```
 
@@ -147,4 +148,4 @@ It still needs an internet connection. The icons are in `public/`, described by 
 ## Next
 
 - [x] Put the app online so I can use it on my phone
-- [ ] Log watches, ratings and reviews from the app
+- [x] Log watches, ratings and reviews from the app

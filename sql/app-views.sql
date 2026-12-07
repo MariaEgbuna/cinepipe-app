@@ -172,7 +172,7 @@ COMMENT ON VIEW app.library_movies IS 'Every movie and where it stands';
 -- ║                tables                                        ║
 -- ║  ONE ROW PER   movie log or season log                       ║
 -- ║  SHOWS         dates, status, rewatch flag, rating, verdict, ║
--- ║                review and episode counts                     ║
+-- ║                review, episode counts, device, watch type    ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
 CREATE OR REPLACE VIEW app.watch_history AS
@@ -189,7 +189,9 @@ SELECT
     NULLIF(ml.score_verdict, 'N/A') AS score_verdict,
     NULLIF(NULLIF(TRIM(ml.review), ''), 'TBA') AS review,
     NULL::SMALLINT AS episodes_watched,
-    NULL::SMALLINT AS total_episodes
+    NULL::SMALLINT AS total_episodes,
+    ml.device,
+    NULL::VARCHAR AS watch_type
 FROM watchlogs.movie_log AS ml
 INNER JOIN registry.movie_metadata AS mm ON mm.movie_id = ml.movie_id
 
@@ -208,7 +210,9 @@ SELECT
     NULLIF(sl.score_verdict, 'N/A'),
     NULLIF(NULLIF(TRIM(sl.review), ''), 'TBA'),
     sl.episodes_watched,
-    sl.total_episodes
+    sl.total_episodes,
+    sl.device,
+    sl.watch_type
 FROM watchlogs.series_log AS sl
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = sl.series_id;
 

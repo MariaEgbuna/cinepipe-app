@@ -10,23 +10,14 @@ import {
   editMovie,
   deleteMovie,
   showToast,
+  day,
+  parseRating,
 } from './logWatch'
 import './LogSheet.css'
 
 const DEVICES = ['Phone', 'Laptop', 'Both']
 
-const day = (iso) => (iso ? String(iso).slice(0, 10) : '')
-
-// "6.8" gives 6.8, "" gives null, anything else gives undefined
-function parseRating(text) {
-  const t = text.trim()
-  if (t === '') return null
-  if (!/^\d{1,2}(\.\d)?$/.test(t)) return undefined
-  const n = Number(t)
-  return n >= 1 && n <= 10 ? n : undefined
-}
-
-function DateField({ label, value, max, onChange }) {
+export function DateField({ label, value, max, onChange }) {
   return (
     <label className="log-field">
       <span>{label}</span>
@@ -40,7 +31,7 @@ function DateField({ label, value, max, onChange }) {
   )
 }
 
-function Rating({ text, onText }) {
+export function Rating({ text, onText }) {
   const n = parseRating(text)
   // steps of 0.1, so 6.8 is never off by a rounding error
   function step(by) {
@@ -73,7 +64,7 @@ function Rating({ text, onText }) {
   )
 }
 
-function Devices({ value, onChange }) {
+export function Devices({ value, onChange }) {
   return (
     <div className="log-block">
       <span className="log-label">Watched on</span>

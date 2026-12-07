@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient'
 import { formatRuntime, statusClass } from '../format'
 import { PosterButton } from '../Poster'
 import LogSheet from '../LogSheet'
+import SeriesSheet from '../SeriesSheet'
 import { useWatchChanges } from '../logWatch'
 
 // One block per episode. Very long seasons get a single bar instead.
@@ -79,7 +80,7 @@ export default function CurrentlyWatching({ onOpen }) {
         supabase
           .from('now_watching_series')
           .select(
-            'log_id, series_code, title, year_released, country, platform, season_no, episodes_watched, season_episodes, is_rewatch, watch_status, poster_path',
+            'log_id, series_code, title, year_released, country, platform, season_no, episodes_watched, season_episodes, start_date, is_rewatch, watch_status, device, poster_path',
           ),
         supabase
           .from('now_watching_movies')
@@ -102,6 +103,14 @@ export default function CurrentlyWatching({ onOpen }) {
   function openSheet(item, kind) {
     setSheet({
       movie: { code: item.movie_code, title: item.title, year: item.year_released },
+      kind,
+      watch: item,
+    })
+  }
+
+  function openSeries(item, kind) {
+    setSheet({
+      series: { code: item.series_code, title: item.title, year: item.year_released },
       kind,
       watch: item,
     })
@@ -134,6 +143,22 @@ export default function CurrentlyWatching({ onOpen }) {
               onOpen={() => onOpen({ type: 'series', code: item.series_code })}
             >
               <Episodes watched={item.episodes_watched} total={item.season_episodes} />
+              <div className="log-actions">
+                <button
+                  type="button"
+                  className="log-btn"
+                  onClick={() => openSeries(item, 'progress')}
+                >
+                  {item.watch_status === 'On-Hold' ? 'Resume' : 'Update'}
+                </button>
+                <button
+                  type="button"
+                  className="log-btn log-btn-quiet"
+                  onClick={() => openSeries(item, 'drop')}
+                >
+                  Drop
+                </button>
+              </div>
             </Card>
           ))}
         </ul>
@@ -178,7 +203,8 @@ export default function CurrentlyWatching({ onOpen }) {
         </>
       )}
 
-      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.movie && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </section>
   )
 }

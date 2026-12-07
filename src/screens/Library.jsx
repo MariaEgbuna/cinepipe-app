@@ -9,17 +9,22 @@ import LibraryFilters from '../LibraryFilters'
 import { NO_FILTERS, filterOptions, filterItems, sortItems } from '../libraryData'
 import { statusLabel } from '../format'
 import LogSheet from '../LogSheet'
+import SeriesSheet from '../SeriesSheet'
 import { useWatchChanges } from '../logWatch'
 
 // Movies you have seen (or seen before logging) are watched again, not logged
 const SEEN = ['Finished', 'Pre-Watched']
 
 // The small + (or play, for a movie in progress) over a poster
-function LogButton({ item, onLog }) {
-  const ongoing = item.watch_status === 'Ongoing'
+function LogButton({ item, isMovie, onLog }) {
+  const ongoing = isMovie
+    ? item.watch_status === 'Ongoing'
+    : ['Watching', 'Rewatching'].includes(item.watch_status)
   const label = ongoing
-    ? `Finish or drop ${item.title}`
-    : SEEN.includes(item.watch_status)
+    ? isMovie
+      ? `Finish or drop ${item.title}`
+      : `Update progress for ${item.title}`
+    : isMovie && SEEN.includes(item.watch_status)
       ? `Watch ${item.title} again`
       : `Log ${item.title}`
   return (
@@ -54,7 +59,7 @@ function Tile({ item, isMovie, onSelect, onLog }) {
     <li>
       <div className="tile-wrap">
         <PosterButton path={item.poster_path} title={item.title} onClick={onSelect} />
-        {isMovie && <LogButton item={item} onLog={onLog} />}
+        <LogButton item={item} isMovie={isMovie} onLog={onLog} />
       </div>
       <button
         type="button"
@@ -102,7 +107,9 @@ export default function Library() {
           .order('title'),
         supabase
           .from('library_series')
-          .select('series_code, title, year_released, genres, watch_status, poster_path')
+          .select(
+            'series_code, title, year_released, genres, watch_status, total_seasons, poster_path',
+          )
           .order('title'),
       ])
       const failed = moviesRes.error || seriesRes.error
@@ -128,6 +135,27 @@ export default function Library() {
   const items = view === 'movies' ? movies : series
   const shown = sortItems(filterItems(items, filters, search), sort)
   const narrowed = shown.length !== items.length
+
+  // The + (or play) button over a poster
+  function openSheet(item) {
+    if (view === 'series') {
+      setSheet({
+        series: {
+          code: item.series_code,
+          title: item.title,
+          year: item.year_released,
+          seasons: item.total_seasons,
+        },
+        kind: ['Watching', 'Rewatching'].includes(item.watch_status) ? 'progress' : 'pick',
+      })
+    } else {
+      setSheet({
+        movie: { code: item.movie_code, title: item.title, year: item.year_released },
+        kind: item.watch_status === 'Ongoing' ? 'ongoing' : 'log',
+        rewatch: SEEN.includes(item.watch_status),
+      })
+    }
+  }
 
   const codeKey = view === 'movies' ? 'movie_code' : 'series_code'
   const pages = usePages(
@@ -175,7 +203,8 @@ export default function Library() {
         />
       )}
 
-      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.movie && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
 
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
@@ -192,13 +221,7 @@ export default function Library() {
                 item={item}
                 isMovie={view === 'movies'}
                 onSelect={() => setSelectedCode(item[codeKey])}
-                onLog={() =>
-                  setSheet({
-                    movie: { code: item.movie_code, title: item.title, year: item.year_released },
-                    kind: item.watch_status === 'Ongoing' ? 'ongoing' : 'log',
-                    rewatch: SEEN.includes(item.watch_status),
-                  })
-                }
+                onLog={() => openSheet(item)}
               />
             ))}
           </ul>

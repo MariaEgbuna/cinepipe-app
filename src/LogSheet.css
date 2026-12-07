@@ -340,3 +340,122 @@
 .tile-wrap + .tile {
   margin-top: 8px;
 }
+
+/* ---- logging a series season ---- */
+
+.log-seasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-seasons button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.log-seasons strong {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.log-seasons span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.log-seasons button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.log-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.log-types button {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--bg);
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-types button.on {
+  background: var(--yellow);
+  color: #111;
+  border-color: var(--yellow);
+}
+
+.log-gap {
+  margin-top: 14px;
+}
+
+.log-label-gap {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.log-progress {
+  height: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.log-progress span {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+}
+
+.log-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.log-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.log-links button {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: #8ea2ff;
+  border: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.log-links .log-delete {
+  margin-top: 0;
+  color: #ff8a80;
+}
+
+.log-links button:disabled {
+  opacity: 0.5;
+}

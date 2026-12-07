@@ -4,6 +4,7 @@ import { formatRuntime, formatDateRange, formatRating, statusClass, statusLabel 
 import Poster from './Poster'
 import CloseButton from './CloseButton'
 import LogSheet from './LogSheet'
+import SeriesSheet from './SeriesSheet'
 import { useWatchChanges } from './logWatch'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
@@ -11,12 +12,11 @@ function watchDates({ start_date, end_date }) {
   return formatDateRange(start_date, end_date)
 }
 
-// One logged watch with its rating and review. Movies also get the three
-// dots, which open the edit sheet.
+// One logged watch with its rating and review. The three dots open the edit sheet.
 function Watch({ watch, onEdit }) {
   const isSeason = watch.season_no !== null
   const heading = [
-    isSeason ? `Season ${watch.season_no}` : null,
+    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
     watchDates(watch),
   ]
     .filter(Boolean)
@@ -370,29 +370,43 @@ export default function TitleDetails({ type, code, onClose }) {
       ).filter(([, value]) => value !== null && value !== undefined && value !== '')
     : []
 
-  // Movies can be logged here. A movie in progress is finished or dropped.
-  const ongoingWatch = isMovie ? rows?.find((r) => r.watch_status === 'Ongoing') : null
+  // Movies and series can be logged here. A movie in progress is finished or
+  // dropped. A season in progress gets its episodes updated, or is dropped.
+  const ongoingWatch = rows?.find((r) => r.watch_status === 'Ongoing')
   const seen =
     isMovie && (item?.seen_before_logging || rows?.some((r) => r.watch_status === 'Finished'))
   function openSheet(kind, watch) {
-    setSheet({
-      movie: { code, title: item.title, year: item.year_released },
-      kind,
-      watch,
-      rewatch: !!seen,
-    })
+    if (isMovie) {
+      setSheet({
+        movie: { code, title: item.title, year: item.year_released },
+        kind,
+        watch,
+        rewatch: !!seen,
+      })
+    } else {
+      setSheet({
+        series: {
+          code,
+          title: item.title,
+          year: item.year_released,
+          seasons: item.total_seasons,
+        },
+        kind,
+        watch,
+      })
+    }
   }
   const actions =
-    isMovie && item && rows ? (
+    item && rows ? (
       <div className="log-actions">
         {ongoingWatch ? (
           <>
             <button
               type="button"
               className="log-btn"
-              onClick={() => openSheet('finish', ongoingWatch)}
+              onClick={() => openSheet(isMovie ? 'finish' : 'progress', ongoingWatch)}
             >
-              Finish
+              {isMovie ? 'Finish' : 'Update progress'}
             </button>
             <button
               type="button"
@@ -406,7 +420,7 @@ export default function TitleDetails({ type, code, onClose }) {
           <button
             type="button"
             className={seen ? 'log-btn log-btn-quiet' : 'log-btn'}
-            onClick={() => openSheet('log')}
+            onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
             {seen ? 'Watch again' : 'Log'}
           </button>
@@ -427,7 +441,7 @@ export default function TitleDetails({ type, code, onClose }) {
             <Watch
               key={r.log_id}
               watch={r}
-              onEdit={isMovie ? () => openSheet('edit', r) : undefined}
+              onEdit={() => openSheet('edit', r)}
             />
           ))}
         </ul>
@@ -510,7 +524,8 @@ export default function TitleDetails({ type, code, onClose }) {
           </>
         )}
       </div>
-      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}
+      {sheet?.movie && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </dialog>
   )
 }
