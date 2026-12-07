@@ -14,7 +14,7 @@ export default function ContinueWatching({ series, onOpen }) {
     <section className="home-section">
       <div className="home-head">
         <div>
-          <h2>Continue</h2>
+          <h2>Continue Watching</h2>
           <p className="home-note">Shows waiting for you</p>
         </div>
         {series.length > PHONE && (

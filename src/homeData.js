@@ -46,7 +46,7 @@ export function monthSummary(watches, minutes, today = new Date()) {
 }
 
 // The latest finished movies and seasons, newest first
-export function recentlyFinished(watches, count = 6) {
+export function recentlyFinished(watches, count = 3) {
   return watches
     .filter((w) => w.watch_status === 'Finished')
     .sort(
