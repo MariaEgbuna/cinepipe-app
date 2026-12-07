@@ -1,0 +1,342 @@
+/* ---- logging a movie: the bottom sheet and the buttons that open it ---- */
+
+.log-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  background: var(--card);
+  color: var(--text);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  overflow-y: auto;
+}
+
+.log-sheet::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+@media (min-width: 761px) {
+  .log-sheet {
+    margin: auto;
+    border: 1px solid #3f3f46;
+    border-radius: 22px;
+  }
+}
+
+.log-body {
+  padding: 10px 16px max(20px, env(safe-area-inset-bottom));
+}
+
+.log-grip {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 12px;
+  background: #52525b;
+  border-radius: 2px;
+}
+
+.log-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.log-sub {
+  margin: 2px 0 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.log-note {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.log-error {
+  margin: 8px 0 0;
+  color: #ff8a80;
+  font-size: 0.8125rem;
+}
+
+/* Start watching / Already watched */
+.log-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.log-choices button {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.log-choices span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* forms */
+.log-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.log-field {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.log-field p {
+  margin: 4px 0 0;
+  min-height: 44px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.log-field input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #52525b;
+  border-radius: 22px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color-scheme: dark;
+}
+
+.log-block {
+  display: block;
+  margin-top: 14px;
+}
+
+.log-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.log-block textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #52525b;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 1rem;
+  resize: none;
+}
+
+.log-rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.log-rating button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #52525b;
+  border-radius: 50%;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.log-rating input {
+  width: 96px;
+  min-height: 52px;
+  padding: 0 8px;
+  background: var(--bg);
+  color: var(--yellow);
+  border: 1px solid #52525b;
+  border-radius: 16px;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.log-devices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.log-devices button {
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-devices button.on {
+  background: var(--yellow);
+  color: #111;
+  border-color: var(--yellow);
+}
+
+/* buttons, in the sheet and on the pages */
+.log-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.log-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 22px;
+  background: var(--yellow);
+  color: #111;
+  border: 1px solid var(--yellow);
+  border-radius: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-btn-quiet {
+  flex: 0 0 auto;
+  background: var(--card);
+  color: var(--text);
+  border-color: #52525b;
+}
+
+.log-btn-danger {
+  background: #ff8a80;
+  border-color: #ff8a80;
+}
+
+.log-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.log-delete {
+  display: block;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  color: #ff8a80;
+  border: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Finish and Drop side by side, or one Log button, on a page or a card */
+.log-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.log-actions .log-btn-quiet {
+  flex: 1;
+}
+
+/* the small + or play button over a poster in the Library */
+.tile-wrap {
+  position: relative;
+}
+
+.log-fab {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.log-fab span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  /* dark enough to read on a bright poster */
+  background: rgb(9 9 11 / 0.88);
+  color: var(--yellow);
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+}
+
+/* the three dots beside a watch */
+.watch-edit {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px 0 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 40;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  background: var(--card);
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+@media (min-width: 761px) {
+  .toast {
+    bottom: 24px;
+  }
+}
+
+/* the title under a poster in the Library */
+.tile-wrap + .tile {
+  margin-top: 8px;
+}

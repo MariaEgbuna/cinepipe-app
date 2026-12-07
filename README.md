@@ -19,7 +19,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 - Posters come from TMDB. A title without one shows its name.
 - Phones show Home, Diary and Library along the bottom, with the rest under **More**.
 - **Sign out** and **About & credits** are under the round button at the top right.
-- The app only reads data. Watches are logged in the database.
+- Movie watches are logged in the app: tap + on a poster, or Log on the title page. Series are still logged in the database.
 
 ## Look
 
@@ -40,10 +40,9 @@ First set up the database from the [CinePipe repo](https://github.com/MariaEgbun
 Then run these files from this repo in the Supabase SQL Editor, in this order:
 
 1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
-2. `sql/app-logging.sql`: the functions the app uses to log movie watches (start, finish, drop, add, edit, delete)
-3. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access, adds an owner check to every view in `app`, and lets only your login run the logging functions.
+2. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access and adds an owner check to every view in `app`.
 
-Run `app-login.sql` straight after the others. `app-views.sql` has no owner check of its own.
+Run the second straight after the first. `app-views.sql` has no owner check of its own.
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
 
@@ -61,9 +60,9 @@ ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
 
 It should report 1 row. 0 rows means the email didn't match.
 
-4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. The third should list six functions, each with `anon_can_run` false and the other two columns true. The fourth should list two triggers. If anything is off, secure it before going online.
+4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. If it lists something, secure it before going online.
 
-> **Re-run `app-login.sql` every time** you re-run `app-views.sql` or `app-logging.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
+> **Re-run `app-login.sql` every time** you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
 
 ### 2. Environment
 
@@ -99,12 +98,13 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 ## Project structure
 
 ```text
-sql/            Views added for this app
+sql/            Views, logging functions and access rules for this app
 src/
   screens/      The screens and their larger sections
   *.jsx         Shared components, header, navigation and sign-in
   *.js          Data rules, formatting and the Supabase connection
   App.css       Styles
+  LogSheet.css  Styles for logging a movie
   index.css     Fonts and colours
 ```
 

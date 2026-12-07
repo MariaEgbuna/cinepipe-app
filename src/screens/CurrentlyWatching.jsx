@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatRuntime, statusClass } from '../format'
 import { PosterButton } from '../Poster'
+import LogSheet from '../LogSheet'
+import { useWatchChanges } from '../logWatch'
 
 // One block per episode. Very long seasons get a single bar instead.
 function Episodes({ watched, total }) {
@@ -62,8 +64,10 @@ export default function CurrentlyWatching({ onOpen }) {
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [sheet, setSheet] = useState(null)
+  const changes = useWatchChanges()
 
-  // Runs once when the app opens: asks Supabase for both lists
+  // Runs when the app opens, and again after a watch is logged: asks Supabase for both lists
   useEffect(() => {
     async function load() {
       if (!supabase) {
@@ -80,7 +84,7 @@ export default function CurrentlyWatching({ onOpen }) {
         supabase
           .from('now_watching_movies')
           .select(
-            'log_id, movie_code, title, year_released, country, runtime_mins, is_rewatch, poster_path',
+            'log_id, movie_code, title, year_released, country, runtime_mins, start_date, is_rewatch, poster_path',
           ),
       ])
       const failed = seriesRes.error || moviesRes.error
@@ -93,7 +97,15 @@ export default function CurrentlyWatching({ onOpen }) {
       setLoading(false)
     }
     load()
-  }, [])
+  }, [changes])
+
+  function openSheet(item, kind) {
+    setSheet({
+      movie: { code: item.movie_code, title: item.title, year: item.year_released },
+      kind,
+      watch: item,
+    })
+  }
 
   return (
     <section className="home-section">
@@ -143,11 +155,30 @@ export default function CurrentlyWatching({ onOpen }) {
                 ])}
                 progress={item.is_rewatch ? 'Rewatch' : null}
                 onOpen={() => onOpen({ type: 'movie', code: item.movie_code })}
-              />
+              >
+                <div className="log-actions">
+                  <button
+                    type="button"
+                    className="log-btn"
+                    onClick={() => openSheet(item, 'finish')}
+                  >
+                    Finish
+                  </button>
+                  <button
+                    type="button"
+                    className="log-btn log-btn-quiet"
+                    onClick={() => openSheet(item, 'drop')}
+                  >
+                    Drop
+                  </button>
+                </div>
+              </Card>
             ))}
           </ul>
         </>
       )}
+
+      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </section>
   )
 }

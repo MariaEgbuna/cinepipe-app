@@ -3,14 +3,17 @@ import { supabase } from './supabaseClient'
 import { formatRuntime, formatDateRange, formatRating, statusClass, statusLabel } from './format'
 import Poster from './Poster'
 import CloseButton from './CloseButton'
+import LogSheet from './LogSheet'
+import { useWatchChanges } from './logWatch'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
 function watchDates({ start_date, end_date }) {
   return formatDateRange(start_date, end_date)
 }
 
-// One logged watch with its rating and review
-function Watch({ watch }) {
+// One logged watch with its rating and review. Movies also get the three
+// dots, which open the edit sheet.
+function Watch({ watch, onEdit }) {
   const isSeason = watch.season_no !== null
   const heading = [
     isSeason ? `Season ${watch.season_no}` : null,
@@ -41,6 +44,28 @@ function Watch({ watch }) {
             <strong>{formatRating(watch.rating)}</strong>
             {watch.score_verdict && <span>{watch.score_verdict}</span>}
           </p>
+        )}
+        {onEdit && (
+          <button
+            type="button"
+            className="watch-edit"
+            aria-label="Edit or delete this watch"
+            aria-haspopup="dialog"
+            onClick={onEdit}
+          >
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            >
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
         )}
       </div>
       {watch.review && <p className="review">{watch.review}</p>}
@@ -265,6 +290,8 @@ function usePageHistory(isPage, onClose) {
 export default function TitleDetails({ type, code, onClose }) {
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
+  const [sheet, setSheet] = useState(null)
+  const changes = useWatchChanges()
   const isMovie = type === 'movie'
   const [isPage] = useState(() => window.matchMedia(PHONE).matches)
   const back = usePageHistory(isPage, onClose)
@@ -310,7 +337,7 @@ export default function TitleDetails({ type, code, onClose }) {
     return () => {
       cancelled = true
     }
-  }, [type, code, isMovie])
+  }, [type, code, isMovie, changes])
 
   const { loading, item, rows, error, historyError } = result
 
@@ -343,6 +370,50 @@ export default function TitleDetails({ type, code, onClose }) {
       ).filter(([, value]) => value !== null && value !== undefined && value !== '')
     : []
 
+  // Movies can be logged here. A movie in progress is finished or dropped.
+  const ongoingWatch = isMovie ? rows?.find((r) => r.watch_status === 'Ongoing') : null
+  const seen =
+    isMovie && (item?.seen_before_logging || rows?.some((r) => r.watch_status === 'Finished'))
+  function openSheet(kind, watch) {
+    setSheet({
+      movie: { code, title: item.title, year: item.year_released },
+      kind,
+      watch,
+      rewatch: !!seen,
+    })
+  }
+  const actions =
+    isMovie && item && rows ? (
+      <div className="log-actions">
+        {ongoingWatch ? (
+          <>
+            <button
+              type="button"
+              className="log-btn"
+              onClick={() => openSheet('finish', ongoingWatch)}
+            >
+              Finish
+            </button>
+            <button
+              type="button"
+              className="log-btn log-btn-quiet"
+              onClick={() => openSheet('drop', ongoingWatch)}
+            >
+              Drop
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className={seen ? 'log-btn log-btn-quiet' : 'log-btn'}
+            onClick={() => openSheet('log')}
+          >
+            {seen ? 'Watch again' : 'Log'}
+          </button>
+        )}
+      </div>
+    ) : null
+
   const watches = (
     <section>
       <h3 className="section-title">My watches</h3>
@@ -353,7 +424,11 @@ export default function TitleDetails({ type, code, onClose }) {
       ) : (
         <ul className="history">
           {rows?.map((r) => (
-            <Watch key={r.log_id} watch={r} />
+            <Watch
+              key={r.log_id}
+              watch={r}
+              onEdit={isMovie ? () => openSheet('edit', r) : undefined}
+            />
           ))}
         </ul>
       )}
@@ -383,6 +458,7 @@ export default function TitleDetails({ type, code, onClose }) {
 
         {item && isPage && (
           <PageDetails key={code} item={item} isMovie={isMovie}>
+            {actions}
             {rows.some((r) => r.rating !== null) && (
               <section>
                 <h3 className="title-label">My rating</h3>
@@ -429,10 +505,12 @@ export default function TitleDetails({ type, code, onClose }) {
               </section>
             )}
 
+            {actions}
             {watches}
           </>
         )}
       </div>
+      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </dialog>
   )
 }

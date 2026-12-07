@@ -1100,32 +1100,6 @@ section > .toggle,
   display: none;
 }
 
-/* ---- ratings on posters ---- */
-
-.rated-poster {
-  position: relative;
-  display: block;
-}
-
-.rating-badge {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  /* dark enough to read on a bright poster */
-  background: rgb(9 9 11 / 0.88);
-  color: var(--yellow);
-  border: 2px solid var(--yellow);
-  border-radius: 50%;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
 /* ---- fonts ---- */
 
 /* headings, titles, ratings and big numbers */
@@ -1135,7 +1109,6 @@ h3,
 .tile-title,
 .entry-title,
 .home-title,
-.rating-badge,
 .month-figures dd,
 .entry-rating,
 .watch-rating strong {
@@ -1383,14 +1356,6 @@ html {
 
   .home-row .tile-sub {
     font-size: 0.6875rem;
-  }
-
-  .rating-badge {
-    right: 4px;
-    bottom: 4px;
-    width: 36px;
-    height: 36px;
-    font-size: 0.75rem;
   }
 
   .header-inner,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
@@ -176,6 +177,7 @@ export default function Stats({ active }) {
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
+  const changes = useWatchChanges()
 
   if (active && !visited) setVisited(true)
 
@@ -220,7 +222,7 @@ export default function Stats({ active }) {
       })
     }
     load()
-  }, [visited])
+  }, [visited, changes])
 
   return (
     <section className="stats">

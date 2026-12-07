@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import Poster from '../Poster'
+import { PosterButton } from '../Poster'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
@@ -8,18 +8,60 @@ import TitleDetails from '../TitleDetails'
 import LibraryFilters from '../LibraryFilters'
 import { NO_FILTERS, filterOptions, filterItems, sortItems } from '../libraryData'
 import { statusLabel } from '../format'
+import LogSheet from '../LogSheet'
+import { useWatchChanges } from '../logWatch'
 
-function Tile({ item, isMovie, onSelect }) {
+// Movies you have seen (or seen before logging) are watched again, not logged
+const SEEN = ['Finished', 'Pre-Watched']
+
+// The small + (or play, for a movie in progress) over a poster
+function LogButton({ item, onLog }) {
+  const ongoing = item.watch_status === 'Ongoing'
+  const label = ongoing
+    ? `Finish or drop ${item.title}`
+    : SEEN.includes(item.watch_status)
+      ? `Watch ${item.title} again`
+      : `Log ${item.title}`
+  return (
+    <button type="button" className="log-fab" aria-label={label} onClick={onLog}>
+      <span>
+        {ongoing ? (
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 4l13 8-13 8z" />
+          </svg>
+        ) : (
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        )}
+      </span>
+    </button>
+  )
+}
+
+function Tile({ item, isMovie, onSelect, onLog }) {
   const status = statusLabel(item.watch_status, isMovie)
   return (
     <li>
+      <div className="tile-wrap">
+        <PosterButton path={item.poster_path} title={item.title} onClick={onSelect} />
+        {isMovie && <LogButton item={item} onLog={onLog} />}
+      </div>
       <button
         type="button"
         className="tile"
         aria-haspopup="dialog"
         onClick={onSelect}
       >
-        <Poster path={item.poster_path} title={item.title} />
         <span className="tile-title">{item.title}</span>
         <span className="tile-sub">
           {item.year_released}
@@ -38,6 +80,8 @@ export default function Library() {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
   const [selectedCode, setSelectedCode] = useState(null)
+  const [sheet, setSheet] = useState(null)
+  const changes = useWatchChanges()
   const [movies, setMovies] = useState([])
   const [series, setSeries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -71,7 +115,7 @@ export default function Library() {
       setLoading(false)
     }
     load()
-  }, [])
+  }, [changes])
 
   // Movies and series have different genres and statuses,
   // so switching between them clears the filters
@@ -131,6 +175,8 @@ export default function Library() {
         />
       )}
 
+      {sheet && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
+
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
@@ -146,6 +192,13 @@ export default function Library() {
                 item={item}
                 isMovie={view === 'movies'}
                 onSelect={() => setSelectedCode(item[codeKey])}
+                onLog={() =>
+                  setSheet({
+                    movie: { code: item.movie_code, title: item.title, year: item.year_released },
+                    kind: item.watch_status === 'Ongoing' ? 'ongoing' : 'log',
+                    rewatch: SEEN.includes(item.watch_status),
+                  })
+                }
               />
             ))}
           </ul>

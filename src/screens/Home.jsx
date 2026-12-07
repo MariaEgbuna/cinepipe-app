@@ -7,6 +7,7 @@ import { fetchAll } from '../fetchAll'
 import { monthSummary, recentlyFinished, onThisDay, watchDate } from '../homeData'
 import { recommendationPool, toContinue } from '../recommend'
 import { dailyPick } from '../dailyPick'
+import { useWatchChanges } from '../logWatch'
 import CurrentlyWatching from './CurrentlyWatching'
 import ContinueWatching from './ContinueWatching'
 
@@ -56,6 +57,7 @@ export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
+  const changes = useWatchChanges()
 
   // Loaded apart from Currently watching, so a problem here doesn't hide it
   useEffect(() => {
@@ -117,7 +119,7 @@ export default function Home({ onTab }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [changes])
 
   const recent = data ? recentlyFinished(data.watches) : []
   const memories = data ? onThisDay(data.watches) : []
@@ -166,7 +168,6 @@ export default function Home({ onTab }) {
                     ]
                       .filter(Boolean)
                       .join(' · ')}
-                    rating={w.rating}
                     onClick={() => setOpen({ type: w.media_type, code: w.code })}
                   />
                 )
@@ -198,7 +199,6 @@ export default function Home({ onTab }) {
                       ]
                         .filter(Boolean)
                         .join(' \u00b7 ')}
-                      rating={w.rating}
                       onClick={() => setOpen({ type: w.media_type, code: w.code })}
                     />
                   )

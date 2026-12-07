@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import { useWatchChanges } from '../logWatch'
 import Poster from '../Poster'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
@@ -22,6 +23,7 @@ export default function Watchlist({ active }) {
   const [error, setError] = useState(null)
   const [selectedCode, setSelectedCode] = useState(null)
   const [visited, setVisited] = useState(active)
+  const changes = useWatchChanges()
   const [choosing, setChoosing] = useState(false)
 
   if (active && !visited) setVisited(true)
@@ -56,7 +58,7 @@ export default function Watchlist({ active }) {
       setLoading(false)
     }
     load()
-  }, [visited])
+  }, [visited, changes])
 
   const isMovies = view === 'movies'
   const items = isMovies ? movies : series.filter((s) => s.watch_status === group)

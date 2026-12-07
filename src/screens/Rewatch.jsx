@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import { useWatchChanges } from '../logWatch'
 import { formatRating, formatChange } from '../format'
 import { PosterButton } from '../Poster'
 import Pager from '../Pager'
@@ -101,6 +102,7 @@ export default function Rewatch() {
   const [filter, setFilter] = useState('changed')
   const [sort, setSort] = useState('default')
   const [choosing, setChoosing] = useState(false)
+  const changes = useWatchChanges()
 
   // Runs once when the app opens: asks Supabase for all three lists
   useEffect(() => {
@@ -126,7 +128,7 @@ export default function Rewatch() {
       setLoading(false)
     }
     load()
-  }, [])
+  }, [changes])
 
   const items = view === 'movies' ? groupMovies(movies) : seriesItems(series)
   const shown = sortItems(filterItems(items, filter), sort)

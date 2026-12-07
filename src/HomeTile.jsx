@@ -1,7 +1,7 @@
-import RatedPoster from './RatedPoster'
+import Poster from './Poster'
 
 // A poster with its title and a line or two underneath, for the Home rows
-export default function HomeTile({ title, poster, sub, rating, onClick }) {
+export default function HomeTile({ title, poster, sub, onClick }) {
   return (
     <li>
       <button
@@ -10,7 +10,7 @@ export default function HomeTile({ title, poster, sub, rating, onClick }) {
         aria-haspopup="dialog"
         onClick={onClick}
       >
-        <RatedPoster path={poster} title={title} rating={rating} />
+        <Poster path={poster} title={title} />
         <span className="home-title">{title}</span>
         <span className="tile-sub">{sub}</span>
       </button>

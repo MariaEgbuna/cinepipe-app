@@ -11,6 +11,7 @@ import BottomNav from './BottomNav'
 import About from './About'
 import TmdbCredit from './TmdbCredit'
 import Brand from './Brand'
+import Toast from './Toast'
 import './App.css'
 
 // we place the scroll ourselves, so going back must not move the list
@@ -91,6 +92,7 @@ export default function App({ email, onSignOut }) {
       </footer>
 
       <BottomNav tab={tab} onTab={openTab} />
+      <Toast />
       {about && <About onClose={() => setAbout(false)} />}
     </div>
   )

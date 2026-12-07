@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
+import { useWatchChanges } from '../logWatch'
 import { formatRating, statusClass } from '../format'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
@@ -204,6 +205,7 @@ export default function Diary({ active }) {
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
+  const changes = useWatchChanges()
 
   const [picked, setPicked] = useState(null)
   const [type, setType] = useState('all')
@@ -267,7 +269,7 @@ export default function Diary({ active }) {
       setLoading(false)
     }
     load()
-  }, [visited])
+  }, [visited, changes])
 
   return (
     <section className="diary">
