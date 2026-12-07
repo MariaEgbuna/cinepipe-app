@@ -234,7 +234,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     if (step === 'start') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
       run(
-        () => startSeason(series.code, season, totalNum, wtype, device),
+        () => startSeason(series.code, season, totalNum, wtype, device, start || null),
         `Started ${label(season)}. Update the episodes from Home.`,
       )
     } else if (step === 'new') {
@@ -348,7 +348,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             <div className="log-choices">
               <button type="button" onClick={() => setStep('start')}>
                 <strong>Start watching</strong>
-                <span>Starts today. Update the episodes as you go.</span>
+                <span>Starts today unless you change the date. Update the episodes as you go.</span>
               </button>
               <button type="button" onClick={() => setStep('new')}>
                 <strong>Already watched</strong>
@@ -417,12 +417,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         {(step === 'start' || step === 'new' || step === 'finish' || step === 'edit') && (
           <>
             <div className="log-dates">
-              {step === 'start' ? (
-                <div className="log-field">
-                  <span>Started</span>
-                  <p>{formatDate(today)}</p>
-                </div>
-              ) : step === 'finish' ? (
+              {step === 'finish' ? (
                 <div className="log-field">
                   <span>Started</span>
                   <p>{formatDate(current.start_date)}</p>

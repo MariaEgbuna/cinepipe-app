@@ -92,14 +92,14 @@ export const deleteMovie = (logId) => call('delete_movie_watch', { p_log_id: log
 
 // ---- series: one season at a time ----
 
-export const startSeason = (code, season, episodes, watchType, device) =>
+export const startSeason = (code, season, episodes, watchType, device, start) =>
   call('start_series_season', {
     p_series_code: code,
     p_season_no: season,
     p_total_episodes: episodes,
     p_watch_type: watchType,
     p_device: device,
-    p_start_date: null,
+    p_start_date: start,
   })
 
 export const addSeason = (code, season, episodes, start, end, rating, review, watchType, device) =>

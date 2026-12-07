@@ -459,3 +459,16 @@
 .log-links button:disabled {
   opacity: 0.5;
 }
+
+/* Update and Drop on a Home card stay small */
+.watching-card .log-actions {
+  margin-top: 10px;
+}
+
+.watching-card .log-btn,
+.watching-card .log-actions .log-btn-quiet {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 18px;
+  font-size: 0.8125rem;
+}
