@@ -92,7 +92,10 @@ BEGIN
         WHERE n.nspname = 'app'
           AND p.proname IN (
               'start_movie_watch', 'add_movie_watch', 'finish_movie_watch',
-              'drop_movie_watch', 'edit_movie_watch', 'delete_movie_watch'
+              'drop_movie_watch', 'edit_movie_watch', 'delete_movie_watch',
+              'start_series_season', 'add_series_season', 'update_series_progress',
+              'hold_series_season', 'finish_series_season', 'drop_series_season',
+              'edit_series_season', 'delete_series_season'
           )
     LOOP
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);

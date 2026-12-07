@@ -37,8 +37,8 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
 ORDER BY 1, 2, 3;
 
 -- 3. The logging functions. Expect: anon_can_run false, signed_in_can_run
---    true and has_owner_check true on every row. Six rows once
---    app-logging.sql has been run.
+--    true and has_owner_check true on every row. Fourteen rows
+--    once app-logging.sql has been run (six for movies, eight for series).
 SELECT
     p.proname AS function_name,
     has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_run,
@@ -49,9 +49,11 @@ INNER JOIN pg_namespace AS n ON n.oid = p.pronamespace
 WHERE n.nspname = 'app' AND p.proname <> 'am_i_owner'
 ORDER BY p.proname;
 
--- 4. The triggers the logging functions rely on. Expect both rows.
+-- 4. The triggers the logging functions rely on. Expect four rows.
 SELECT tgname AS trigger_name
 FROM pg_trigger
-WHERE tgrelid = 'watchlogs.movie_log'::regclass
-  AND tgname IN ('trg_process_movie_log', 'trg_audit_movie_log')
+WHERE (tgrelid = 'watchlogs.movie_log'::regclass
+       AND tgname IN ('trg_process_movie_log', 'trg_audit_movie_log'))
+   OR (tgrelid = 'watchlogs.series_log'::regclass
+       AND tgname IN ('trg_process_series_log', 'trg_audit_series_log'))
 ORDER BY tgname;
