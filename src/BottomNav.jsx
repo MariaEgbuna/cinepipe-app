@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { TABS } from './nav'
 import { useDismiss } from './useDismiss'
 
-const MAIN = ['home', 'diary', 'library']
+const MAIN = ['home', 'diary', 'library', 'watchlist']
 
 const ICONS = {
   home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
@@ -20,6 +20,7 @@ const ICONS = {
       <rect x="13" y="13" width="7" height="7" rx="1.5" />
     </>
   ),
+  watchlist: <path d="M6 4h12v17l-6-4-6 4z" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
 }
 
@@ -41,7 +42,7 @@ function Icon({ name }) {
   )
 }
 
-// Phones: three tabs along the bottom, and the rest under More
+// Phones: four tabs along the bottom, and the rest under More
 export default function BottomNav({ tab, onTab }) {
   const [open, setOpen] = useState(false)
   const area = useRef(null)
@@ -64,7 +65,7 @@ export default function BottomNav({ tab, onTab }) {
       aria-current={tab === t.id ? 'page' : undefined}
       onClick={() => pick(t.id)}
     >
-      {/* only the three tabs in the bar have icons, not the More list */}
+      {/* only the tabs in the bar have icons, not the More list */}
       {className === 'bottom-tab' && <Icon name={t.id} />}
       {t.label}
     </button>

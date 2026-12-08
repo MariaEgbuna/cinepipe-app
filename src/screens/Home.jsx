@@ -1,65 +1,107 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import HomeTile from '../HomeTile'
-import DailyPick from '../DailyPick'
+import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
-import { monthSummary, recentlyFinished, onThisDay, watchDate } from '../homeData'
-import { recommendationPool, toContinue } from '../recommend'
-import { dailyPick } from '../dailyPick'
+import { monthSummary, onThisDay, watchDate } from '../homeData'
+import { toContinue } from '../recommend'
 import { useWatchChanges } from '../logWatch'
 import CurrentlyWatching from './CurrentlyWatching'
 import ContinueWatching from './ContinueWatching'
 
-// "29 Nov", with the year added if it isn't this one
-function shortDate(isoDate) {
-  const [y, m, d] = isoDate.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: y === new Date().getFullYear() ? undefined : 'numeric',
-  })
-}
+const plural = (n, one) => (n === 1 ? one : `${one}s`)
 
-function MonthTotals({ summary, onStats }) {
+// The month in one strip. Early in a month it shows the one before.
+function MonthStrip({ summary, onStats }) {
+  const name = summary.month.split(' ')[0]
   const figures = [
-    ['Movies finished', summary.movies],
-    ['Seasons finished', summary.seasons],
-    ['Hours watched', summary.hours],
-    ['Started', summary.started],
+    [summary.movies, plural(summary.movies, 'movie')],
+    [summary.seasons, plural(summary.seasons, 'season')],
+    [`${summary.hours}h`, 'watched'],
+    [summary.started, 'started'],
   ]
   return (
     <section className="home-section">
       <div className="home-head">
-        <div>
-          <h2>{summary.title}</h2>
-          <p className="home-note">{summary.month}</p>
-        </div>
-        <button type="button" className="home-link home-link-wide" onClick={onStats}>
+        <h2>{summary.title === 'This month' ? `${name} so far` : name}</h2>
+        <button type="button" className="home-link" onClick={onStats}>
           Stats
         </button>
       </div>
-      <dl className="month-figures">
-        {figures.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
+      <ul className="month-strip">
+        {figures.map(([value, label]) => (
+          <li key={label}>
+            <strong>{value}</strong> {label}
+          </li>
         ))}
-      </dl>
+      </ul>
     </section>
   )
 }
 
-// What's in progress, then how the month is going, what you finished
-// lately, shows to continue, memories and today's recommendation
+// A slim line that opens into what you finished on this date before
+function OnThisDay({ memories, titles, onOpen }) {
+  const [open, setOpen] = useState(false)
+  const found = memories.map((w) => {
+    const t = titles.get(`${w.media_type}:${w.code}`)
+    return {
+      key: `${w.media_type}-${w.log_id}`,
+      type: w.media_type,
+      code: w.code,
+      title: t?.title ?? w.code,
+      poster: t?.poster_path,
+      year: watchDate(w).slice(0, 4),
+      season: w.season_no !== null ? `S${String(w.season_no).padStart(2, '0')}` : null,
+    }
+  })
+  const years = [...new Set(found.map((m) => m.year))]
+
+  return (
+    <section className="home-section memories">
+      <button
+        type="button"
+        className="memories-line"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {found.map((m) => (
+          <Poster key={m.key} path={m.poster} title="" />
+        ))}
+        <span className="memories-text">
+          <strong>On this day</strong>
+          <span>
+            {found.length} finished in {years.length === 1 ? years[0] : 'earlier years'}
+          </span>
+        </span>
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <ul className="memories-list">
+          {found.map((m) => (
+            <li key={m.key}>
+              <button type="button" onClick={() => onOpen({ type: m.type, code: m.code })}>
+                <span>{m.title}</span>
+                <span className="detail">
+                  {[m.season, m.year].filter(Boolean).join(' · ')}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+// What's in progress, how the month is going, shows to pick up again,
+// and anything finished on this date in earlier years
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
   const changes = useWatchChanges()
 
-  // Loaded apart from Currently watching, so a problem here doesn't hide it
+  // Loaded apart from Currently Watching, so a problem here doesn't hide it
   useEffect(() => {
     let cancelled = false
     async function load() {
@@ -68,10 +110,10 @@ export default function Home({ onTab }) {
       const results = await Promise.all([
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        // every column: Today's Pick also shows the length and synopsis
-        supabase.from('library_movies').select('*'),
-        supabase.from('library_series').select('*'),
-        supabase.from('genre_ratings').select('*'),
+        supabase.from('library_movies').select('movie_code, title, poster_path'),
+        supabase
+          .from('library_series')
+          .select('series_code, title, poster_path, progress, watch_status'),
         supabase.from('now_watching_series').select('series_code'),
       ])
       if (cancelled) return
@@ -80,34 +122,16 @@ export default function Home({ onTab }) {
         setError(failed.error.message)
         return
       }
-      const [watches, minutes, movieRows, seriesRows, genreRatings, watching] =
-        results.map((r) => r.data)
-      const movies = movieRows.map((m) => ({
-        ...m,
-        type: 'movie',
-        code: m.movie_code,
-        key: `movie:${m.movie_code}`,
-      }))
-      const series = seriesRows.map((s) => ({
-        ...s,
-        type: 'series',
-        code: s.series_code,
-        key: `series:${s.series_code}`,
-      }))
-      // Recommendations only come from things you haven't started
-      const { pool } = recommendationPool(
-        movies.filter((m) => m.watch_status === 'Pending'),
-        series.filter((s) => s.watch_status === 'Not Started'),
-        genreRatings,
-      )
-      const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
+      const [watches, minutes, movies, series, watching] = results.map((r) => r.data)
       setData({
         watches,
         minutes: new Map(
           minutes.map((m) => [`${m.media_type}-${m.log_id}`, Number(m.minutes) || 0]),
         ),
-        titles,
-        pick: dailyPick(pool, titles),
+        titles: new Map([
+          ...movies.map((m) => [`movie:${m.movie_code}`, m]),
+          ...series.map((s) => [`series:${s.series_code}`, s]),
+        ]),
         continuing: toContinue(
           series,
           watches,
@@ -121,7 +145,6 @@ export default function Home({ onTab }) {
     }
   }, [changes])
 
-  const recent = data ? recentlyFinished(data.watches) : []
   const memories = data ? onThisDay(data.watches) : []
 
   return (
@@ -139,94 +162,15 @@ export default function Home({ onTab }) {
 
       {data && (
         <>
-          <MonthTotals
+          <MonthStrip
             summary={monthSummary(data.watches, data.minutes)}
             onStats={() => onTab('stats')}
           />
-
-          <section className="home-section">
-            <div className="home-head">
-              <h2>Recently finished</h2>
-              <button type="button" className="home-link" onClick={() => onTab('diary')}>
-                Open Diary
-              </button>
-            </div>
-            {recent.length === 0 && <p className="note">Nothing finished yet.</p>}
-            <ul className="home-row">
-              {recent.map((w) => {
-                const t = data.titles.get(`${w.media_type}:${w.code}`)
-                return (
-                  <HomeTile
-                    key={`${w.media_type}-${w.log_id}`}
-                    title={t?.title ?? w.code}
-                    poster={t?.poster_path}
-                    sub={[
-                      w.season_no !== null
-                        ? `S${String(w.season_no).padStart(2, '0')}`
-                        : null,
-                      shortDate(watchDate(w)),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    onClick={() => setOpen({ type: w.media_type, code: w.code })}
-                  />
-                )
-              })}
-            </ul>
-          </section>
-
           <ContinueWatching series={data.continuing} onOpen={setOpen} />
-
           {/* only appears on days with something to look back on */}
           {memories.length > 0 && (
-            <section className="home-section">
-              <div className="home-head">
-                <h2>On this day</h2>
-              </div>
-              <ul className="home-row">
-                {memories.map((w) => {
-                  const t = data.titles.get(`${w.media_type}:${w.code}`)
-                  return (
-                    <HomeTile
-                      key={`${w.media_type}-${w.log_id}`}
-                      title={t?.title ?? w.code}
-                      poster={t?.poster_path}
-                      sub={[
-                        w.season_no !== null
-                          ? `S${String(w.season_no).padStart(2, '0')}`
-                          : null,
-                        watchDate(w).slice(0, 4),
-                      ]
-                        .filter(Boolean)
-                        .join(' \u00b7 ')}
-                      onClick={() => setOpen({ type: w.media_type, code: w.code })}
-                    />
-                  )
-                })}
-              </ul>
-            </section>
+            <OnThisDay memories={memories} titles={data.titles} onOpen={setOpen} />
           )}
-
-          <section className="home-section">
-            <div className="home-head">
-              <h2>Today’s Pick</h2>
-              <button
-                type="button"
-                className="home-link"
-                onClick={() => onTab('watchlist')}
-              >
-                Watchlist
-              </button>
-            </div>
-            {data.pick ? (
-              <DailyPick
-                item={data.pick}
-                onClick={() => setOpen({ type: data.pick.type, code: data.pick.code })}
-              />
-            ) : (
-              <p className="note">Nothing waiting to be started.</p>
-            )}
-          </section>
         </>
       )}
 

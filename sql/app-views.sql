@@ -24,7 +24,8 @@ CREATE SCHEMA IF NOT EXISTS app;
 -- ║                series_log                                    ║
 -- ║  ONE ROW PER   season being watched (Ongoing or On-Hold)     ║
 -- ║  SHOWS         progress, percent complete, platform, On-Hold ║
--- ║                or rewatch, poster and synopsis               ║
+-- ║                or rewatch, poster, synopsis and when it was  ║
+-- ║                last updated                                  ║
 -- ║  SORTED BY     percent complete, then title                  ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
@@ -45,7 +46,8 @@ SELECT
     sl.start_date,
     w.device,
     sm.poster_path,
-    sm.synopsis
+    sm.synopsis,
+    sl.last_updated
 FROM watchlogs.v_series_watchlist AS w
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = w.series_id
 INNER JOIN watchlogs.series_log AS sl ON sl.log_id = w.log_id
@@ -57,11 +59,11 @@ COMMENT ON VIEW app.now_watching_series IS 'Seasons you are in the middle of rig
 -- ║  app.now_watching_movies                                     ║
 -- ║  Movies you are watching right now                           ║
 -- ╠══════════════════════════════════════════════════════════════╣
--- ║  READS FROM    v_movie_watchlist, movie_metadata             ║
+-- ║  READS FROM    v_movie_watchlist, movie_metadata, movie_log  ║
 -- ║  ONE ROW PER   movie log with the status Ongoing             ║
 -- ║  SHOWS         movie code, year, country, runtime, start     ║
--- ║                date, rewatch flag, device, poster and        ║
--- ║                synopsis                                      ║
+-- ║                date, rewatch flag, device, poster, synopsis  ║
+-- ║                and when it was last updated                  ║
 -- ║  SORTED BY     newest start date, then title                 ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
@@ -77,9 +79,11 @@ SELECT
     w.is_rewatch,
     w.device,
     mm.poster_path,
-    mm.synopsis
+    mm.synopsis,
+    ml.last_updated
 FROM watchlogs.v_movie_watchlist AS w
 INNER JOIN registry.movie_metadata AS mm ON mm.movie_id = w.movie_id
+INNER JOIN watchlogs.movie_log AS ml ON ml.log_id = w.log_id
 ORDER BY w.start_date DESC, w.title;
 
 COMMENT ON VIEW app.now_watching_movies IS 'Movies you are watching right now';

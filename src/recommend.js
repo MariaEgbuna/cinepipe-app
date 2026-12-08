@@ -74,11 +74,11 @@ export function toContinue(series, watches, watchingCodes = []) {
     )
 }
 
-// "1 / 4" (seasons finished / total) -> "Season 2 of 4"
+// "1 / 4" (seasons finished / total) -> "Season 2"
 export function nextSeason(progress) {
   const found = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(progress ?? '')
   if (!found) return progress ?? ''
   const done = Number(found[1])
   const total = Number(found[2])
-  return done < total ? `Season ${done + 1} of ${total}` : progress
+  return done < total ? `Season ${done + 1}` : progress
 }

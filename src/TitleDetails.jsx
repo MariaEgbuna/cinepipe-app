@@ -73,6 +73,9 @@ function Watch({ watch, onEdit }) {
   )
 }
 
+// "1 / 4" from the database reads "Watched 1 of 4"
+const watched = (progress) => progress && `Watched ${progress.replace(' / ', ' of ')}`
+
 // The synopsis shows three lines first. "Read more" appears only when the
 // text is longer than that, and it re-checks when the window changes size.
 function Synopsis({ text }) {
@@ -164,33 +167,21 @@ function SeasonRatings({ rows }) {
   )
 }
 
-// How many genres show on a phone before the "+N" pill
-const MAX_PHONE_GENRES = 3
-
-// The details of a title as a full page, for phones
-function PageDetails({ item, isMovie, children }) {
-  // Phones show the first 3 genres, and a "+N" pill opens up the rest
-  const [showAllGenres, setShowAllGenres] = useState(false)
-  const genres = item.genres ?? []
-  const shownGenres = showAllGenres ? genres : genres.slice(0, MAX_PHONE_GENRES)
-  const hiddenGenres = genres.length - shownGenres.length
+// The details of a title as a full page, for phones.
+// actions are the logging buttons; children go under the synopsis.
+function PageDetails({ item, isMovie, actions, children }) {
   // A pending movie reads "Unwatched"
   const statusText = statusLabel(item.watch_status, isMovie)
-  const hasStatus =
-    (item.watch_status && item.watch_status !== 'Pre-Watched') ||
-    (isMovie && item.seen_before_logging)
 
   const meta = [
     item.year_released,
     item.country,
-    isMovie
-      ? formatRuntime(item.runtime_mins)
-      : item.progress && `${item.progress} seasons`,
+    isMovie ? formatRuntime(item.runtime_mins) : watched(item.progress),
   ]
     .filter(Boolean)
     .join(' \u00b7 ')
   const by = isMovie ? item.director : item.platform
-  // Movies show a "Pre-logged" pill instead, so no extra line
+  // Movies show "Pre-logged" beside the status instead
   const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
 
   return (
@@ -207,40 +198,23 @@ function PageDetails({ item, isMovie, children }) {
               {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
             </p>
           )}
-          {genres.length > 0 && (
-            <ul className="title-chips">
-              {shownGenres.map((g) => (
-                <li key={g}>{g}</li>
-              ))}
-              {hiddenGenres > 0 && (
-                <li>
-                  <button
-                    type="button"
-                    className="genre-more"
-                    onClick={() => setShowAllGenres(true)}
-                    aria-label={`Show ${hiddenGenres} more genres`}
-                  >
-                    +{hiddenGenres}
-                  </button>
-                </li>
-              )}
-            </ul>
+          {item.genres?.length > 0 && (
+            <p className="title-by">{item.genres.join(', ')}</p>
           )}
-          {hasStatus && (
-            <ul className="title-chips">
-              {/* Skip empty statuses, and skip Pre-Watched: the pill says it */}
-              {item.watch_status && item.watch_status !== 'Pre-Watched' && (
-                <li className={statusClass(statusText)}>{statusText}</li>
-              )}
-              {/* Comes from the flag, so it stays after a watch is logged */}
-              {isMovie && item.seen_before_logging && (
-                <li className={statusClass('Pre-logged')}>Pre-logged</li>
-              )}
-            </ul>
-          )}
+          <p className="title-statuses">
+            {/* Skip empty statuses, and skip Pre-Watched: "Pre-logged" says it */}
+            {item.watch_status && item.watch_status !== 'Pre-Watched' && (
+              <span className={statusClass(statusText)}>{statusText}</span>
+            )}
+            {/* Comes from the flag, so it stays after a watch is logged */}
+            {isMovie && item.seen_before_logging && (
+              <span className={statusClass('Pre-logged')}>Pre-logged</span>
+            )}
+          </p>
         </div>
         <Poster path={item.poster_path} title={item.title} className="title-poster" />
       </div>
+      {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
       {extra && <p className="detail title-extra">{extra}</p>}
       {children}
@@ -363,8 +337,7 @@ export default function TitleDetails({ type, code, onClose }) {
           ]
         : [
             ['Genres', item.genres?.join(', ')],
-            ['Seasons watched', item.progress],
-            ['Total seasons', item.total_seasons],
+            ['Watched', item.progress?.replace(' / ', ' of ')],
             ['Show status', item.show_status],
           ]
       ).filter(([, value]) => value !== null && value !== undefined && value !== '')
@@ -419,7 +392,7 @@ export default function TitleDetails({ type, code, onClose }) {
         ) : (
           <button
             type="button"
-            className={seen ? 'log-btn log-btn-quiet' : 'log-btn'}
+            className="log-btn"
             onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
             {seen ? 'Watch again' : 'Log'}
@@ -471,11 +444,10 @@ export default function TitleDetails({ type, code, onClose }) {
         {error && <p className="note note-error">{error}</p>}
 
         {item && isPage && (
-          <PageDetails key={code} item={item} isMovie={isMovie}>
-            {actions}
+          <PageDetails key={code} item={item} isMovie={isMovie} actions={actions}>
             {rows.some((r) => r.rating !== null) && (
               <section>
-                <h3 className="title-label">My rating</h3>
+                <h3 className="section-title">My rating</h3>
                 {isMovie ? <MovieRating rows={rows} /> : <SeasonRatings rows={rows} />}
               </section>
             )}

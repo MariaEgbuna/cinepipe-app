@@ -1,29 +1,74 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
 import Poster from './Poster'
-import { formatRuntime } from './format'
+import { recommendationPool } from './recommend'
+import { dailyPick } from './dailyPick'
+import { useWatchChanges } from './logWatch'
 
-// Today's recommendation: the poster, with the synopsis beside it
-export default function DailyPick({ item, onClick }) {
-  const seasons = item.total_seasons
-  const length =
-    item.type === 'movie'
-      ? formatRuntime(item.runtime_mins)
-      : seasons && `${seasons} ${Number(seasons) === 1 ? 'season' : 'seasons'}`
+// Today's recommendation. It loads by itself, and shows nothing if there
+// is nothing to start or it could not load.
+export default function DailyPick({ active, hidden, onOpen }) {
+  const [pick, setPick] = useState(null)
+  const [visited, setVisited] = useState(active)
+  const changes = useWatchChanges()
+
+  if (active && !visited) setVisited(true)
+
+  useEffect(() => {
+    if (!visited || !supabase) return
+    let cancelled = false
+    async function load() {
+      const results = await Promise.all([
+        // every column: the choice also depends on genres and length
+        supabase.from('library_movies').select('*'),
+        supabase.from('library_series').select('*'),
+        supabase.from('genre_ratings').select('*'),
+      ])
+      if (cancelled || results.some((r) => r.error)) return
+      const [movieRows, seriesRows, genreRatings] = results.map((r) => r.data)
+      const movies = movieRows.map((m) => ({
+        ...m,
+        type: 'movie',
+        code: m.movie_code,
+        key: `movie:${m.movie_code}`,
+      }))
+      const series = seriesRows.map((s) => ({
+        ...s,
+        type: 'series',
+        code: s.series_code,
+        key: `series:${s.series_code}`,
+      }))
+      // Recommendations only come from things you haven't started
+      const { pool } = recommendationPool(
+        movies.filter((m) => m.watch_status === 'Pending'),
+        series.filter((s) => s.watch_status === 'Not Started'),
+        genreRatings,
+      )
+      const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
+      setPick(dailyPick(pool, titles))
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [visited, changes])
+
+  if (!pick || hidden) return null
+  const open = () => onOpen({ type: pick.type, code: pick.code })
+
   return (
-    <button type="button" className="daily-pick" aria-haspopup="dialog" onClick={onClick}>
-      <Poster path={item.poster_path} title={item.title} />
-      <span className="daily-info">
-        <span className="daily-type">
-          {item.type === 'series' ? 'Series' : 'Movie'}
-        </span>
-        <span className="daily-title">{item.title}</span>
-        <span className="tile-sub">
-          {[item.year_released, length].filter(Boolean).join(' \u00b7 ')}
-        </span>
-        {item.genres?.length > 0 && (
-          <span className="tile-sub">{item.genres.slice(0, 2).join(', ')}</span>
-        )}
-        {item.synopsis && <span className="daily-synopsis">{item.synopsis}</span>}
-      </span>
-    </button>
+    <div className="daily-pick">
+      <Poster path={pick.poster_path} title={pick.title} />
+      <div className="daily-info">
+        <p className="daily-label">
+          Today’s Pick · {pick.type === 'series' ? 'Series' : 'Movie'}
+        </p>
+        <h2 className="daily-title">{pick.title}</h2>
+        <p className="detail">{pick.year_released}</p>
+      </div>
+      <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
+        View
+      </button>
+    </div>
   )
 }

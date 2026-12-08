@@ -1,5 +1,4 @@
 import { TABS } from './nav'
-import Brand from './Brand'
 import AccountMenu from './AccountMenu'
 
 // The tabs here are for wider screens. Phones use BottomNav.
@@ -7,9 +6,7 @@ export default function Header({ tab, onTab, email, onAbout, onSignOut }) {
   return (
     <header className="header">
       <div className="header-inner">
-        <p className="brand">
-          <Brand />
-        </p>
+        <img className="logo" src="/favicon.svg" alt="CinePipe" width="32" height="32" />
         <nav className="nav" aria-label="Main">
           {TABS.map((t) => (
             <button

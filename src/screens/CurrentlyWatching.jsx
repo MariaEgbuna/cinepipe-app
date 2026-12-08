@@ -1,74 +1,138 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import { formatRuntime, statusClass } from '../format'
+import { formatDate, formatRuntime } from '../format'
 import { PosterButton } from '../Poster'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
-import { useWatchChanges } from '../logWatch'
+import { holdSeason, showToast, useWatchChanges } from '../logWatch'
 
-// One block per episode. Very long seasons get a single bar instead.
-function Episodes({ watched, total }) {
-  const count = Number(total)
-  if (!Number.isInteger(count) || count <= 0) return null
-  const done = Math.min(count, Math.max(0, Number(watched) || 0))
-  const label = `${done} of ${count} episodes watched`
+const joined = (parts) => parts.filter(Boolean).join(' · ')
+const season = (n) => `S${String(n).padStart(2, '0')}`
 
-  if (count > 24) {
-    return (
-      <span className="episode-bar" role="img" aria-label={label}>
-        <span style={{ width: `${(done / count) * 100}%` }} />
-      </span>
-    )
-  }
+// "7 Dec", with the year only if it isn't this one
+function shortDate(iso) {
+  const text = formatDate(iso)
+  return text?.replace(` ${new Date().getFullYear()}`, '')
+}
 
-  return (
-    <div
-      className="episodes"
-      style={{ '--count': count }}
-      role="img"
-      aria-label={label}
-    >
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className={i < done ? 'episode done' : 'episode'} />
-      ))}
-    </div>
+// What you touched last comes first, and seasons on hold go to the end.
+// Until app-views.sql has been run there is no last_updated, so the start
+// date decides instead.
+function inOrder(series, movies) {
+  const items = [
+    ...series.map((s) => ({ ...s, type: 'series', code: s.series_code })),
+    ...movies.map((m) => ({ ...m, type: 'movie', code: m.movie_code })),
+  ]
+  const held = (item) => Number(item.watch_status === 'On-Hold')
+  const time = (item) => Date.parse(item.last_updated ?? item.start_date) || 0
+  return items.sort(
+    (a, b) => held(a) - held(b) || time(b) - time(a) || b.log_id - a.log_id,
   )
 }
 
-const joined = (parts) => parts.filter(Boolean).join(' · ')
+function Card({ item, onOpen, onMain, onMore }) {
+  const isMovie = item.type === 'movie'
+  const total = Number(item.season_episodes)
+  const done = Number(item.episodes_watched) || 0
+  const onHold = item.watch_status === 'On-Hold'
+  const facts = isMovie
+    ? joined([
+        formatRuntime(item.runtime_mins),
+        item.start_date && `Started ${shortDate(item.start_date)}`,
+        item.is_rewatch && 'Rewatch',
+      ])
+    : joined([
+        season(item.season_no),
+        `${done} of ${item.season_episodes ?? '?'}`,
+        item.is_rewatch && 'Rewatch',
+        onHold && 'On hold',
+      ])
 
-function Card({ item, meta, progress, onOpen, children }) {
   return (
-    <li className="watching-card">
+    <li className="now-card">
       <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
-      <div className="watching-info">
-        <div>
-          <h3 className="watching-title">{item.title}</h3>
-          <p className="detail">{meta}</p>
-          {item.watch_status && item.watch_status !== 'Ongoing' && (
-            <span className={statusClass(item.watch_status)}>
-              {item.watch_status}
-            </span>
-          )}
-        </div>
-        <div>
-          {progress && <p className="watching-progress">{progress}</p>}
-          {children}
+      <div className="now-info">
+        <span className={`type-tag type-${item.type}`}>
+          {isMovie ? 'Movie' : 'Series'}
+        </span>
+        <h3 className="now-title">{item.title}</h3>
+        <p className="now-facts">{facts}</p>
+        {!isMovie && total > 0 && (
+          <div
+            className="now-bar"
+            role="img"
+            aria-label={`${done} of ${total} episodes watched`}
+          >
+            <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
+          </div>
+        )}
+        <div className="now-actions">
+          <button type="button" className="now-main" onClick={onMain}>
+            {isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
+          </button>
+          <button
+            type="button"
+            className="now-more"
+            aria-label={`More for ${item.title}`}
+            aria-haspopup="dialog"
+            onClick={onMore}
+          >
+            {'⋯'}
+          </button>
         </div>
       </div>
     </li>
   )
 }
 
+// The choices behind the three dots
+function MoreSheet({ item, onHold, onDrop, onEdit, onClose }) {
+  const dialog = useRef(null)
+
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="log-sheet"
+      aria-label={item.title}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+    >
+      <div className="log-body">
+        <div className="log-grip" aria-hidden="true" />
+        <h2 className="log-title">{item.title}</h2>
+        <div className="log-links">
+          {item.type === 'series' && item.watch_status !== 'On-Hold' && (
+            <button type="button" onClick={onHold}>
+              Put on hold
+            </button>
+          )}
+          <button type="button" onClick={onEdit}>
+            Edit
+          </button>
+          <button type="button" className="log-delete" onClick={onDrop}>
+            Drop
+          </button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
 export default function CurrentlyWatching({ onOpen }) {
-  const [series, setSeries] = useState([])
-  const [movies, setMovies] = useState([])
+  const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [sheet, setSheet] = useState(null)
+  const [more, setMore] = useState(null)
+  const [position, setPosition] = useState(1)
+  const list = useRef(null)
   const changes = useWatchChanges()
 
-  // Runs when the app opens, and again after a watch is logged: asks Supabase for both lists
+  // Runs when the app opens, and again after a watch is logged
   useEffect(() => {
     async function load() {
       if (!supabase) {
@@ -77,132 +141,106 @@ export default function CurrentlyWatching({ onOpen }) {
         return
       }
       const [seriesRes, moviesRes] = await Promise.all([
-        supabase
-          .from('now_watching_series')
-          .select(
-            'log_id, series_code, title, year_released, country, platform, season_no, episodes_watched, season_episodes, start_date, is_rewatch, watch_status, device, poster_path',
-          ),
-        supabase
-          .from('now_watching_movies')
-          .select(
-            'log_id, movie_code, title, year_released, country, runtime_mins, start_date, is_rewatch, poster_path',
-          ),
+        supabase.from('now_watching_series').select('*'),
+        supabase.from('now_watching_movies').select('*'),
       ])
       const failed = seriesRes.error || moviesRes.error
       if (failed) {
         setError(failed.message)
       } else {
-        setSeries(seriesRes.data)
-        setMovies(moviesRes.data)
+        setItems(inOrder(seriesRes.data, moviesRes.data))
+        // the card you changed moves to the front, so show the front
+        list.current?.scrollTo({ left: 0 })
+        setPosition(1)
       }
       setLoading(false)
     }
     load()
   }, [changes])
 
-  function openSheet(item, kind) {
-    setSheet({
-      movie: { code: item.movie_code, title: item.title, year: item.year_released },
-      kind,
-      watch: item,
-    })
+  // The card nearest the left edge, for "2 of 4"
+  function onScroll() {
+    const el = list.current
+    const cards = [...el.children]
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+    const width = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1
+    setPosition(atEnd ? cards.length : Math.round(el.scrollLeft / width) + 1)
   }
 
-  function openSeries(item, kind) {
-    setSheet({
-      series: { code: item.series_code, title: item.title, year: item.year_released },
-      kind,
-      watch: item,
-    })
+  // A sheet for this watch. watch is the row it starts from.
+  function openSheet(item, kind, watch = item) {
+    const title = { code: item.code, title: item.title, year: item.year_released }
+    setSheet(
+      item.type === 'movie'
+        ? { movie: title, kind, watch }
+        : { series: title, kind, watch },
+    )
+  }
+
+  // Editing needs the saved watch, with its rating, review and the rest
+  async function edit(item) {
+    setMore(null)
+    const { data, error: failed } = await supabase
+      .from('watch_history')
+      .select('*')
+      .eq('media_type', item.type)
+      .eq('log_id', item.log_id)
+      .single()
+    if (failed) showToast(failed.message)
+    else openSheet(item, 'edit', data)
+  }
+
+  async function hold(item) {
+    setMore(null)
+    const { error: failed } = await holdSeason(item.log_id)
+    showToast(failed ?? `${season(item.season_no)} is on hold.`)
   }
 
   return (
     <section className="home-section">
       <div className="home-head">
-        <h2>Currently watching</h2>
+        <h2 className="home-lead">Currently Watching</h2>
+        {items.length > 1 && (
+          <p className="now-position">
+            {Math.min(position, items.length)} of {items.length}
+          </p>
+        )}
       </div>
 
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
-      {!loading && !error && series.length + movies.length === 0 && (
+      {!loading && !error && items.length === 0 && (
         <p className="note">Nothing in progress right now.</p>
       )}
 
-      {series.length > 0 && (
-        <ul className="watching">
-          {series.map((item) => (
+      {items.length > 0 && (
+        <ul className="now-list" ref={list} onScroll={onScroll}>
+          {items.map((item) => (
             <Card
-              key={item.log_id}
+              key={`${item.type}-${item.log_id}`}
               item={item}
-              meta={joined([item.year_released, item.country, item.platform])}
-              progress={joined([
-                `S${String(item.season_no).padStart(2, '0')}`,
-                `${item.episodes_watched}/${item.season_episodes ?? '?'} episodes`,
-                item.is_rewatch ? 'Rewatch' : null,
-              ])}
-              onOpen={() => onOpen({ type: 'series', code: item.series_code })}
-            >
-              <Episodes watched={item.episodes_watched} total={item.season_episodes} />
-              <div className="log-actions">
-                <button
-                  type="button"
-                  className="log-btn"
-                  onClick={() => openSeries(item, 'progress')}
-                >
-                  {item.watch_status === 'On-Hold' ? 'Resume' : 'Update'}
-                </button>
-                <button
-                  type="button"
-                  className="log-btn log-btn-quiet"
-                  onClick={() => openSeries(item, 'drop')}
-                >
-                  Drop
-                </button>
-              </div>
-            </Card>
+              onOpen={() => onOpen({ type: item.type, code: item.code })}
+              onMain={() =>
+                openSheet(item, item.type === 'movie' ? 'finish' : 'progress')
+              }
+              onMore={() => setMore(item)}
+            />
           ))}
         </ul>
       )}
 
-      {/* only there when a movie is in progress */}
-      {movies.length > 0 && (
-        <>
-          <h3 className="watching-label">Movies</h3>
-          <ul className="watching">
-            {movies.map((item) => (
-              <Card
-                key={item.log_id}
-                item={item}
-                meta={joined([
-                  item.year_released,
-                  item.country,
-                  formatRuntime(item.runtime_mins),
-                ])}
-                progress={item.is_rewatch ? 'Rewatch' : null}
-                onOpen={() => onOpen({ type: 'movie', code: item.movie_code })}
-              >
-                <div className="log-actions">
-                  <button
-                    type="button"
-                    className="log-btn"
-                    onClick={() => openSheet(item, 'finish')}
-                  >
-                    Finish
-                  </button>
-                  <button
-                    type="button"
-                    className="log-btn log-btn-quiet"
-                    onClick={() => openSheet(item, 'drop')}
-                  >
-                    Drop
-                  </button>
-                </div>
-              </Card>
-            ))}
-          </ul>
-        </>
+      {more && (
+        <MoreSheet
+          item={more}
+          onHold={() => hold(more)}
+          onEdit={() => edit(more)}
+          onDrop={() => {
+            setMore(null)
+            openSheet(more, 'drop')
+          }}
+          onClose={() => setMore(null)}
+        />
       )}
-
       {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}
       {sheet?.movie && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </section>

@@ -13,10 +13,7 @@ export default function ContinueWatching({ series, onOpen }) {
   return (
     <section className="home-section">
       <div className="home-head">
-        <div>
-          <h2>Continue Watching</h2>
-          <p className="home-note">Shows waiting for you</p>
-        </div>
+        <h2>Pick up where you left off</h2>
         {series.length > PHONE && (
           <button
             type="button"
@@ -26,7 +23,7 @@ export default function ContinueWatching({ series, onOpen }) {
             aria-expanded={all}
             onClick={() => setAll(!all)}
           >
-            {all ? 'Show less' : `Show all ${series.length}`}
+            {all ? 'Show less' : `See all ${series.length}`}
           </button>
         )}
       </div>

@@ -6,6 +6,7 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
+import DailyPick from '../DailyPick'
 
 const GROUPS = [
   { id: 'Not Started', label: 'Not started' },
@@ -21,7 +22,8 @@ export default function Watchlist({ active }) {
   const [series, setSeries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [selectedCode, setSelectedCode] = useState(null)
+  // the title whose details are open: { type, code }
+  const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
   const changes = useWatchChanges()
   const [choosing, setChoosing] = useState(false)
@@ -71,6 +73,7 @@ export default function Watchlist({ active }) {
   return (
     <section className="library">
       <h1 className="sr-only">Watchlist</h1>
+      <DailyPick active={active} hidden={pages.page !== 1} onOpen={setOpen} />
       <div className="library-row">
         <Toggle
           view={view}
@@ -128,13 +131,8 @@ export default function Watchlist({ active }) {
         </>
       )}
 
-      {selectedCode && (
-        <TitleDetails
-          key={selectedCode}
-          type={isMovies ? 'movie' : 'series'}
-          code={selectedCode}
-          onClose={() => setSelectedCode(null)}
-        />
+      {open && (
+        <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />
       )}
 
       {loading && <p className="note">Loading...</p>}
@@ -150,7 +148,9 @@ export default function Watchlist({ active }) {
                   type="button"
                   className="tile"
                   aria-haspopup="dialog"
-                  onClick={() => setSelectedCode(item[codeKey])}
+                  onClick={() =>
+                    setOpen({ type: isMovies ? 'movie' : 'series', code: item[codeKey] })
+                  }
                 >
                   <Poster path={item.poster_path} title={item.title} />
                   <span className="tile-title">{item.title}</span>

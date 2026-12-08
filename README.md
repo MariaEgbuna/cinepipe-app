@@ -8,18 +8,18 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | What I'm watching, the month's totals, recently finished, Continue, Today's Pick and On this day |
+| **Home** | Currently Watching, the month's totals, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month switcher, ratings and reviews |
 | **Library** | Poster grid with search, filters and sorting |
-| **Watchlist** | Movies and series not started, and series with more seasons to catch up on |
+| **Watchlist** | Today's Pick, movies and series not started, and series with more seasons to catch up on |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
 - Click a poster or a Diary entry for its details, watches and reviews.
 - Posters come from TMDB. A title without one shows its name.
-- Phones show Home, Diary and Library along the bottom, with the rest under **More**.
-- **Sign out** and **About & credits** are under the round button at the top right.
-- Watches are logged in the app: tap + on a poster, or Log on the title page. For a series you pick a season, then start it or add it as already watched. Home has Update, Resume and Drop for seasons in progress.
+- Phones show Home, Diary, Library and Watchlist along the bottom, with the rest under **More**.
+- **Sign out** and **About & credits** are under the button at the top right.
+- Watches are logged in the app: tap + on a poster, or Log on the title page. For a series you pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
 
 ## Look
 
@@ -112,7 +112,8 @@ src/
 ## How things are counted
 
 **Home**
-- Continue lists series with seasons left, most recently watched first. Anything under Currently watching is left out.
+- Currently Watching shows what was updated last first, with anything on hold at the end.
+- Pick up where you left off lists series with seasons left, most recently watched first. Anything under Currently Watching is left out.
 - Month totals show last month's until I finish or start something this month. "Started" goes by start date.
 - On this day shows up to three titles finished on today's date in earlier years.
 
@@ -121,7 +122,7 @@ src/
 - Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
 - Weekdays get movies of up to two hours. Weekends get series and longer movies.
 - A title sits out for 14 days where there are enough others.
-- It changes after midnight (your time), the next time Home loads.
+- It sits on the first page of the Watchlist, and changes after midnight (your time), the next time the app loads it.
 
 **Stats**
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.

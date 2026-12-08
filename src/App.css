@@ -33,6 +33,10 @@
   min-height: 68px;
 }
 
+.logo {
+  display: block;
+}
+
 .brand {
   margin: 0;
   font-family: var(--font-heading);
@@ -88,7 +92,7 @@
   background: var(--blue);
   color: var(--bg);
   border: 3px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   font-family: var(--font-heading);
   font-weight: 700;
   cursor: pointer;
@@ -279,7 +283,7 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   background: #27272f;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 .poster img {
@@ -325,8 +329,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  margin-bottom: 12px;
+  min-height: 32px;
+  margin-bottom: 8px;
 }
 
 .home-head h2 {
@@ -334,15 +338,9 @@
   font-size: 1.375rem;
 }
 
-.home-note {
-  margin: 2px 0 0;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
 .home-link {
-  min-height: 44px;
+  flex-shrink: 0;
+  min-height: 32px;
   padding: 0;
   background: none;
   color: var(--muted);
@@ -356,172 +354,264 @@
   color: var(--text);
 }
 
-.daily-pick {
+/* Currently Watching: cards you swipe through */
+.page .home-head .home-lead {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.now-position {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.now-list {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 14px;
-  align-items: start;
-  width: 100%;
-  max-width: 560px;
+  padding: 14px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
+}
+
+.now-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.type-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-control);
+  color: #111;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.type-series {
+  background: var(--yellow);
+}
+
+.type-movie {
+  background: var(--blue);
+}
+
+.page .now-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.now-facts {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.now-bar {
+  align-self: stretch;
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 3px;
+}
+
+.now-bar span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+
+.now-actions {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+@media (min-width: 601px) {
+  .now-position {
+    display: none;
+  }
+}
+
+/* the one small yellow button, also on Today's Pick */
+.now-main {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 18px;
+  background: var(--yellow);
+  color: #111;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.now-more {
+  width: 40px;
+  height: 36px;
   padding: 0;
   background: none;
-  color: inherit;
+  color: var(--muted);
   border: 0;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+
+.month-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.month-strip li {
+  min-width: 0;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.month-strip li + li {
+  border-left: 1px solid var(--line);
+}
+
+.month-strip strong {
+  display: block;
+  color: var(--yellow);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.memories {
+  max-width: 560px;
+}
+
+.memories-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--card);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-panel);
   text-align: left;
   cursor: pointer;
 }
 
-.daily-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.memories-line .poster {
+  flex: 0 0 28px;
+  border-radius: 4px;
 }
 
-.daily-type {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border: 1px solid var(--yellow);
-  border-radius: var(--radius-control);
+.memories-line .poster-fallback {
+  display: none;
+}
+
+.memories-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.9375rem;
+}
+
+.memories-text span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.memories-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memories-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: none;
+  color: var(--text);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  cursor: pointer;
+}
+
+.memories-list .detail {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Today's Pick, on top of the Watchlist */
+.daily-pick {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin-bottom: 16px;
+  padding: 10px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
+}
+
+.daily-pick .poster-fallback {
+  display: none;
+}
+
+.daily-label {
+  margin: 0;
   color: var(--yellow);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
 
-.daily-title {
-  font-family: var(--font-heading);
+.page .daily-title {
+  margin: 4px 0 0;
   font-size: 1.125rem;
-  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.daily-synopsis {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--soft);
-}
-
-.watching {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
-}
-
-.watching-label {
-  margin: 20px 0 10px;
-  font-size: 1rem;
-}
-
-.watching-card {
-  --accent: var(--blue);
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 14px;
-  padding: 16px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.watching-card:nth-child(even) {
-  --accent: var(--yellow);
-}
-
-.watching-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.watching-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.watching-info .detail {
-  margin: 4px 0 6px;
-}
-
-.watching-progress {
-  margin: 0 0 6px;
-  font-size: 0.75rem;
-  color: var(--accent);
-  text-transform: uppercase;
-}
-
-.episodes {
-  display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-  gap: 3px;
-}
-
-.episode {
-  height: 18px;
-  background: var(--line);
-  border-radius: 3px;
-}
-
-.episode.done {
-  background: var(--accent);
-}
-
-.episode-bar {
-  display: block;
-  height: 18px;
-  overflow: hidden;
-  background: var(--line);
-  border-radius: 3px;
-}
-
-.episode-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
-.month-figures {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-}
-
-/* the number sits above its label */
-.month-figures div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 18px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.month-figures dt {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.month-figures dd {
-  margin: 0;
-  font-size: 2.25rem;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--yellow);
+.daily-info .detail {
+  margin-top: 2px;
 }
 
 .home-row {
@@ -623,7 +713,7 @@
 }
 
 .entry .poster {
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
 .entry .poster-fallback {
@@ -690,7 +780,7 @@
   background: none;
   color: inherit;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -736,7 +826,7 @@ body:has(.details[open]) {
 }
 
 .details-poster {
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
 /* room so a long title never runs under the close button */
@@ -1109,7 +1199,6 @@ h3,
 .tile-title,
 .entry-title,
 .home-title,
-.month-figures dd,
 .entry-rating,
 .watch-rating strong {
   font-family: var(--font-heading);
@@ -1120,8 +1209,6 @@ h3,
 .tile-sub,
 .entry-facts,
 .month-title span,
-.home-note,
-.watching-progress,
 .watch-heading {
   font-family: var(--font-mono);
 }
@@ -1159,10 +1246,6 @@ html {
     min-height: 64px;
   }
 
-  .brand {
-    font-size: 1.3125rem;
-  }
-
   /* room so the bottom bar never covers the end of a page */
   .page {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
@@ -1180,7 +1263,7 @@ html {
 
   .bottom-bar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0 max(8px, env(safe-area-inset-right))
       max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     background: #121215;
@@ -1256,10 +1339,6 @@ html {
     display: inline-block;
   }
 
-  .home-link-wide {
-    display: none;
-  }
-
   .more-shade {
     position: fixed;
     inset: 0;
@@ -1302,52 +1381,37 @@ html {
     margin-top: 28px;
   }
 
-  .home-head h2 {
-    font-size: 1.125rem;
+  .page .home-head h2 {
+    font-size: 1.0625rem;
   }
 
-  .home-note {
-    font-size: 0.6875rem;
+  .page .home-head .home-lead {
+    font-size: 1.5rem;
   }
 
-  .watching {
-    gap: 10px;
+  /* one card at a time, with the next one peeking in from the edge */
+  .now-list {
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% - 32px);
+    grid-template-columns: none;
+    margin-right: -16px;
+    padding-right: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .watching-card {
-    grid-template-columns: 64px minmax(0, 1fr);
-    padding: 12px;
+  .now-list:has(> :only-child) {
+    grid-auto-columns: 100%;
   }
 
-  .watching-title {
-    font-size: 1rem;
+  .now-card {
+    min-width: 0;
+    scroll-snap-align: start;
   }
 
-  .watching-info .detail,
-  .watching-progress {
-    font-size: 0.6875rem;
-  }
-
-  .episode,
-  .episode-bar {
-    height: 14px;
-  }
-
-  .month-figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .month-figures div {
-    padding: 12px;
-  }
-
-  .month-figures dt {
-    font-size: 0.75rem;
-  }
-
-  .month-figures dd {
-    font-size: 1.625rem;
+  .now-list button:focus-visible {
+    outline-offset: -3px;
   }
 
   .home-title {
@@ -1643,7 +1707,7 @@ html {
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .diary .toggle-btn.active {
@@ -1671,7 +1735,7 @@ html {
   padding: 10px;
   background: var(--card);
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
 }
 
 .diary .entry-review {
@@ -1701,7 +1765,7 @@ html {
   min-height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .filters-icon,
@@ -1732,7 +1796,7 @@ html {
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .library .toggle-btn.active {
@@ -1757,7 +1821,7 @@ html {
     background: var(--card);
     color: var(--text);
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-control);
     cursor: pointer;
   }
 
@@ -1790,7 +1854,7 @@ html {
     margin: 0;
     padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
     background: var(--card);
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   }
 
   .library .filters-done {
@@ -1800,7 +1864,7 @@ html {
     background: var(--yellow);
     color: #111;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     font-weight: 600;
     cursor: pointer;
   }
@@ -1814,7 +1878,7 @@ html {
   gap: 0;
   margin: 24px auto 0;
   background: var(--card);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .pager button,
@@ -1822,7 +1886,7 @@ html {
   min-height: 40px;
   background: transparent;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .pager button {
@@ -1862,7 +1926,7 @@ html {
   background: none;
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1886,7 +1950,7 @@ html {
 .rw-card {
   padding: 10px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
 }
 
 .rw-main {
@@ -1995,7 +2059,7 @@ html {
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
   overflow-y: auto;
   background: var(--card);
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 
 .rw-sheet .filter {
@@ -2007,7 +2071,7 @@ html {
   background: var(--yellow);
   color: #111;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   font-weight: 600;
   cursor: pointer;
 }
@@ -2032,7 +2096,7 @@ html {
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .stats .toggle-btn.active {
@@ -2045,7 +2109,7 @@ html {
   padding: 10px 14px;
   border-spacing: 0 6px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   text-align: right;
 }
 
@@ -2170,7 +2234,7 @@ html {
   margin-top: 8px;
   padding: 18px 14px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   text-align: center;
 }
 
@@ -2241,7 +2305,7 @@ html {
   background: none;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -2339,7 +2403,7 @@ html {
     background: rgb(0 0 0 / 0.6);
     color: #fff;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-control);
     font-size: 1.75rem;
     line-height: 1;
     cursor: pointer;
@@ -2382,7 +2446,7 @@ html {
 
   .title-poster {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-control);
   }
 
   .page .title-name {
@@ -2402,30 +2466,28 @@ html {
     color: var(--text);
   }
 
-  .title-chips {
+  /* the status as coloured text with a dot, not a pill */
+  .title-statuses {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0 0;
-    padding: 0;
-    list-style: none;
+    gap: 12px;
+    margin: 8px 0 0;
+    font-weight: 600;
   }
 
-  .title-chips li:not(.chip) {
-    padding: 2px 10px;
-    background: var(--card);
-    border-radius: 12px;
-    color: var(--soft);
-    font-size: 0.75rem;
-  }
-
-  .genre-more {
+  .title-statuses .chip {
     padding: 0;
     border: 0;
-    background: none;
-    color: var(--blue);
-    font: inherit;
-    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .title-statuses .chip::before {
+    content: '\25CF  ';
+  }
+
+  /* the logging buttons sit above the synopsis */
+  .title-page .log-actions {
+    margin: 0 0 14px;
   }
 
   .title-page .synopsis {
@@ -2445,16 +2507,36 @@ html {
     margin: 8px 0 0;
   }
 
-  .page .title-label {
-    margin: 18px 0 8px;
+  .page .title-page .section-title {
+    margin: 20px 0 10px;
     padding-top: 14px;
     border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 400;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    font-size: 1.0625rem;
+  }
+
+  /* each watch is its own card */
+  .title-page .history li {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 0;
+    border-radius: var(--radius-panel);
+  }
+
+  .title-page .history .watch-edit {
+    margin-right: -10px;
+  }
+
+  .title-page .review {
+    font-style: italic;
+  }
+
+  .title-page .review::before {
+    content: open-quote;
+  }
+
+  .title-page .review::after {
+    content: close-quote;
   }
 
   .my-rating {
