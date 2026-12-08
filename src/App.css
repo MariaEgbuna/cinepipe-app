@@ -8,7 +8,7 @@
 .page,
 .footer-inner {
   width: 100%;
-  max-width: 1160px;
+  max-width: 1040px;
   margin: 0 auto;
   padding-left: max(32px, env(safe-area-inset-left));
   padding-right: max(32px, env(safe-area-inset-right));
@@ -30,7 +30,7 @@
   display: flex;
   align-items: center;
   gap: 32px;
-  min-height: 68px;
+  min-height: 60px;
 }
 
 .logo {
@@ -378,7 +378,7 @@
 
 .now-card {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 80px minmax(0, 1fr);
   gap: 14px;
   padding: 14px;
   background: var(--card);
@@ -968,7 +968,7 @@ body:has(.details[open]) {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 24px 20px;
 }
 
@@ -1230,6 +1230,7 @@ h3,
 
 html {
   scroll-padding-top: 84px;
+  font-size: 50%;
 }
 
 @media (max-width: 760px) {
@@ -1594,7 +1595,7 @@ html {
    root size shrinks it all together. */
 @media (max-width: 600px) {
   html {
-    font-size: 87.5%;
+    font-size: 81.25%;
   }
 
   .toggle-btn,
