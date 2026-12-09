@@ -1,10 +1,7 @@
 import { useState } from 'react'
 
-// five rows of three on a phone
 const PAGE_SIZE = 15
 
-// Splits a list into pages. When resetKey changes (a new search,
-// or Movies / Series), you start again on page 1.
 export function usePages(items, resetKey) {
   const [state, setState] = useState({ key: resetKey, page: 1 })
   if (state.key !== resetKey) setState({ key: resetKey, page: 1 })
