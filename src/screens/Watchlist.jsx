@@ -5,8 +5,7 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import PosterGrid from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
-import DailyPick from '../DailyPick'
-import { SearchRow, FilterSheet } from '../Filters'
+import { FilterButton, FilterSheet } from '../Filters'
 import { usePages } from '../usePages'
 import {
   NO_FILTERS,
@@ -25,10 +24,10 @@ const GROUPS = [
 
 // Things you haven't started: movies marked Pending, and series marked
 // Not Started. "Catch up" are series you're partway through.
-export default function Watchlist({ active }) {
+// search is the text typed in the search box in the header
+export default function Watchlist({ active, search }) {
   const [view, setView] = useState('movies')
   const [group, setGroup] = useState('Not Started')
-  const [search, setSearch] = useState('')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
   const [choosing, setChoosing] = useState(false)
@@ -123,19 +122,6 @@ export default function Watchlist({ active }) {
   return (
     <section className="library">
       <h1 className="sr-only">Watchlist</h1>
-      {/* only above the plain first page, not over search or filter results */}
-      <DailyPick
-        active={active}
-        hidden={pages.page !== 1 || filtered || search.trim() !== ''}
-        onOpen={setOpen}
-      />
-      <SearchRow
-        search={search}
-        onSearch={setSearch}
-        placeholder={loading ? 'Search' : `Search ${items.length} ${view}`}
-        filtered={filtered}
-        onFilter={() => setChoosing(true)}
-      />
       <div className="library-row">
         <Toggle
           view={view}
@@ -148,11 +134,14 @@ export default function Watchlist({ active }) {
             { id: 'series', label: 'Series' },
           ]}
         />
-        {!loading && !error && (
-          <p className="library-count" aria-live="polite">
-            {count}
-          </p>
-        )}
+        <div className="library-tools">
+          {!loading && !error && (
+            <p className="library-count" aria-live="polite">
+              {count}
+            </p>
+          )}
+          <FilterButton filtered={filtered} onClick={() => setChoosing(true)} />
+        </div>
       </div>
 
       {choosing && (

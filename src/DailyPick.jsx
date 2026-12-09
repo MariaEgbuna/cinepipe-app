@@ -7,15 +7,12 @@ import { useWatchChanges } from './logWatch'
 
 // Today's recommendation. It loads by itself, and shows nothing if there
 // is nothing to start or it could not load.
-export default function DailyPick({ active, hidden, onOpen }) {
+export default function DailyPick({ onOpen }) {
   const [pick, setPick] = useState(null)
-  const [visited, setVisited] = useState(active)
   const changes = useWatchChanges()
 
-  if (active && !visited) setVisited(true)
-
   useEffect(() => {
-    if (!visited || !supabase) return
+    if (!supabase) return
     let cancelled = false
     async function load() {
       const results = await Promise.all([
@@ -51,13 +48,13 @@ export default function DailyPick({ active, hidden, onOpen }) {
     return () => {
       cancelled = true
     }
-  }, [visited, changes])
+  }, [changes])
 
-  if (!pick || hidden) return null
+  if (!pick) return null
   const open = () => onOpen({ type: pick.type, code: pick.code })
 
   return (
-    <div className="daily-pick">
+    <section className="home-section daily-pick">
       <Poster path={pick.poster_path} title={pick.title} />
       <div className="daily-info">
         <p className="daily-label">
@@ -69,6 +66,6 @@ export default function DailyPick({ active, hidden, onOpen }) {
       <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
         View
       </button>
-    </div>
+    </section>
   )
 }

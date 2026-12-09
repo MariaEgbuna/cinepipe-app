@@ -28,6 +28,11 @@ function tabFromAddress() {
 export default function App({ email, onSignOut }) {
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
+  // the search box in the header: one for the Library, one for the Watchlist
+  const [searches, setSearches] = useState({
+    library: { open: false, text: '' },
+    watchlist: { open: false, text: '' },
+  })
 
   // keep the tab in the address, so a refresh stays on it. Going back from a
   // title page can restore an older address, so write it again then.
@@ -47,6 +52,20 @@ export default function App({ email, onSignOut }) {
     window.scrollTo({ top: 0 })
   }
 
+  const searchable = tab in searches
+  const search = searchable
+    ? {
+        ...searches[tab],
+        onText: (text) => setSearches({ ...searches, [tab]: { open: true, text } }),
+        // opening shows the box. Closing it clears the search.
+        onToggle: () =>
+          setSearches({
+            ...searches,
+            [tab]: { open: !searches[tab].open, text: '' },
+          }),
+      }
+    : null
+
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
     <div className="app">
@@ -56,6 +75,7 @@ export default function App({ email, onSignOut }) {
         email={email}
         onAbout={() => setAbout(true)}
         onSignOut={onSignOut}
+        search={search}
       />
 
       <main className="page">
@@ -66,10 +86,10 @@ export default function App({ email, onSignOut }) {
           <Diary active={tab === 'diary'} />
         </div>
         <div hidden={tab !== 'library'}>
-          <Library />
+          <Library search={searches.library.text} />
         </div>
         <div hidden={tab !== 'watchlist'}>
-          <Watchlist active={tab === 'watchlist'} />
+          <Watchlist active={tab === 'watchlist'} search={searches.watchlist.text} />
         </div>
         <div hidden={tab !== 'rewatch'}>
           <Rewatch />

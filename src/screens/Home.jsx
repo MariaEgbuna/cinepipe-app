@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
+import DailyPick from '../DailyPick'
 import { fetchAll } from '../fetchAll'
 import { monthSummary, onThisDay, watchDate } from '../homeData'
 import { toContinue } from '../recommend'
@@ -11,15 +12,11 @@ import ContinueWatching from './ContinueWatching'
 
 const plural = (n, one) => (n === 1 ? one : `${one}s`)
 
-// The month in one strip. Early in a month it shows the one before.
-function MonthStrip({ summary, onStats }) {
+// The month in one card: hours first, split into movies and seasons.
+// Early in a month it shows the one before.
+function MonthCard({ summary, onStats }) {
   const name = summary.month.split(' ')[0]
-  const figures = [
-    [summary.movies, plural(summary.movies, 'movie')],
-    [summary.seasons, plural(summary.seasons, 'season')],
-    [`${summary.hours}h`, 'watched'],
-    [summary.started, 'started'],
-  ]
+  const total = summary.movieMins + summary.seasonMins
   return (
     <section className="home-section">
       <div className="home-head">
@@ -28,13 +25,32 @@ function MonthStrip({ summary, onStats }) {
           Stats
         </button>
       </div>
-      <ul className="month-strip">
-        {figures.map(([value, label]) => (
-          <li key={label}>
-            <strong>{value}</strong> {label}
-          </li>
-        ))}
-      </ul>
+      <div className="month-card">
+        <p className="month-top">
+          <span>
+            <strong className="month-hours">{summary.hours}h</strong> watched
+          </span>
+          <span>{summary.started} started</span>
+        </p>
+        {total > 0 && (
+          <div className="month-split" role="img" aria-label="Movie hours and season hours">
+            <span style={{ flex: summary.movieMins }} />
+            <span style={{ flex: summary.seasonMins }} />
+          </div>
+        )}
+        <p className="month-kinds">
+          <span>
+            <i style={{ background: 'var(--blue)' }} />
+            <strong>{summary.movies}</strong> {plural(summary.movies, 'movie')} {'·'}{' '}
+            {summary.movieHours}h
+          </span>
+          <span>
+            <i style={{ background: 'var(--yellow)' }} />
+            <strong>{summary.seasons}</strong> {plural(summary.seasons, 'season')} {'·'}{' '}
+            {summary.seasonHours}h
+          </span>
+        </p>
+      </div>
     </section>
   )
 }
@@ -93,8 +109,8 @@ function OnThisDay({ memories, titles, onOpen }) {
   )
 }
 
-// What's in progress, how the month is going, shows to pick up again,
-// and anything finished on this date in earlier years
+// What's in progress, how the month is going, today's pick, shows to pick
+// up again, and anything finished on this date in earlier years
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -162,10 +178,11 @@ export default function Home({ onTab }) {
 
       {data && (
         <>
-          <MonthStrip
+          <MonthCard
             summary={monthSummary(data.watches, data.minutes)}
             onStats={() => onTab('stats')}
           />
+          <DailyPick onOpen={setOpen} />
           <ContinueWatching series={data.continuing} onOpen={setOpen} />
           {/* only appears on days with something to look back on */}
           {memories.length > 0 && (

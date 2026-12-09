@@ -28,23 +28,6 @@ export function FilterButton({ filtered, onClick }) {
   )
 }
 
-// A search box with the filter button beside it
-export function SearchRow({ search, onSearch, placeholder, filtered, onFilter }) {
-  return (
-    <div className="search-row">
-      <input
-        className="search"
-        type="search"
-        aria-label="Search by title"
-        placeholder={placeholder}
-        value={search}
-        onChange={(e) => onSearch(e.target.value)}
-      />
-      <FilterButton filtered={filtered} onClick={onFilter} />
-    </div>
-  )
-}
-
 // The panel of dropdowns that slides up from the bottom. Changes apply
 // straight away. Each field is { label, value, onChange, choices }.
 export function FilterSheet({ fields, onClear, onClose }) {

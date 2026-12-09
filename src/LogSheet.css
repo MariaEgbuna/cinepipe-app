@@ -279,7 +279,7 @@
 .toast {
   position: fixed;
   right: 16px;
-  bottom: calc(72px + env(safe-area-inset-bottom));
+  bottom: calc(66px + env(safe-area-inset-bottom));
   left: 16px;
   z-index: 40;
   max-width: 480px;

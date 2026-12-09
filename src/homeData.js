@@ -30,17 +30,23 @@ export function monthSummary(watches, minutes, today = new Date()) {
   }
 
   const rows = finishedIn(date)
-  const mins = rows.reduce(
-    (sum, w) => sum + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0),
-    0,
-  )
+  const minsOf = (kind) =>
+    rows
+      .filter((w) => w.media_type === kind)
+      .reduce((sum, w) => sum + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0), 0)
+  const movieMins = minsOf('movie')
+  const seasonMins = minsOf('series')
 
   return {
     title,
     month: date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
     movies: rows.filter((w) => w.media_type === 'movie').length,
     seasons: rows.filter((w) => w.media_type === 'series').length,
-    hours: Math.round(mins / 60),
+    hours: Math.round((movieMins + seasonMins) / 60),
+    movieHours: Math.round(movieMins / 60),
+    seasonHours: Math.round(seasonMins / 60),
+    movieMins,
+    seasonMins,
     started: startedIn(date).length,
   }
 }

@@ -4,7 +4,7 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import PosterGrid from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
-import { SearchRow, FilterSheet } from '../Filters'
+import { FilterButton, FilterSheet } from '../Filters'
 import { usePages } from '../usePages'
 import {
   NO_FILTERS,
@@ -17,12 +17,9 @@ import {
 import { statusLabel } from '../format'
 import { useWatchChanges } from '../logWatch'
 
-// Not watched yet: these get a dashed edge
-const UNSEEN = ['Pending', 'Not Started']
-
-export default function Library() {
+// search is the text typed in the search box in the header
+export default function Library({ search }) {
   const [view, setView] = useState('movies')
-  const [search, setSearch] = useState('')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
   const [choosing, setChoosing] = useState(false)
@@ -107,13 +104,6 @@ export default function Library() {
   return (
     <section className="library">
       <h1 className="sr-only">Library</h1>
-      <SearchRow
-        search={search}
-        onSearch={setSearch}
-        placeholder={loading ? 'Search' : `Search ${items.length} ${view}`}
-        filtered={Object.values(filters).some(Boolean)}
-        onFilter={() => setChoosing(true)}
-      />
       <div className="library-row">
         <Toggle
           view={view}
@@ -123,13 +113,19 @@ export default function Library() {
             { id: 'series', label: 'Series' },
           ]}
         />
-        {!loading && !error && (
-          <p className="library-count" aria-live="polite">
-            {narrowed
-              ? `${shown.length} of ${items.length}`
-              : SORTS.find((s) => s.id === sort).short}
-          </p>
-        )}
+        <div className="library-tools">
+          {!loading && !error && (
+            <p className="library-count" aria-live="polite">
+              {narrowed
+                ? `${shown.length} of ${items.length}`
+                : SORTS.find((s) => s.id === sort).short}
+            </p>
+          )}
+          <FilterButton
+            filtered={Object.values(filters).some(Boolean)}
+            onClick={() => setChoosing(true)}
+          />
+        </div>
       </div>
 
       {choosing && (
@@ -164,7 +160,6 @@ export default function Library() {
             items={pages.pageItems}
             codeKey={isMovie ? 'movie_code' : 'series_code'}
             sub={(item) => item.year_released}
-            unseen={(item) => UNSEEN.includes(item.watch_status)}
             onSelect={setSelectedCode}
           />
           <Pager {...pages} />
