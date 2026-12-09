@@ -12,12 +12,13 @@ import About from './About'
 import TmdbCredit from './TmdbCredit'
 import Brand from './Brand'
 import Toast from './Toast'
+import SearchPage from './SearchPage'
 import './App.css'
 
 // we place the scroll ourselves, so going back must not move the list
 window.history.scrollRestoration = 'manual'
 // after a reload no title page is open, so forget that one was
-if (window.history.state?.details) window.history.replaceState(null, '')
+if (window.history.state?.details || window.history.state?.search) window.history.replaceState(null, '')
 
 // the tab named in the address, like #library, or Home
 function tabFromAddress() {
@@ -28,11 +29,7 @@ function tabFromAddress() {
 export default function App({ email, onSignOut }) {
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
-  // the search box in the header: one for the Library, one for the Watchlist
-  const [searches, setSearches] = useState({
-    library: { open: false, text: '' },
-    watchlist: { open: false, text: '' },
-  })
+  const [searching, setSearching] = useState(false)
 
   // keep the tab in the address, so a refresh stays on it. Going back from a
   // title page can restore an older address, so write it again then.
@@ -52,19 +49,11 @@ export default function App({ email, onSignOut }) {
     window.scrollTo({ top: 0 })
   }
 
-  const searchable = tab in searches
-  const search = searchable
-    ? {
-        ...searches[tab],
-        onText: (text) => setSearches({ ...searches, [tab]: { open: true, text } }),
-        // opening shows the box. Closing it clears the search.
-        onToggle: () =>
-          setSearches({
-            ...searches,
-            [tab]: { open: !searches[tab].open, text: '' },
-          }),
-      }
-    : null
+  // the search page is one step in the history, so the back button closes it
+  function openSearch() {
+    window.history.pushState({ search: 1 }, '')
+    setSearching(true)
+  }
 
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
@@ -75,7 +64,7 @@ export default function App({ email, onSignOut }) {
         email={email}
         onAbout={() => setAbout(true)}
         onSignOut={onSignOut}
-        search={search}
+        onSearch={tab === 'home' ? null : openSearch}
       />
 
       <main className="page">
@@ -86,10 +75,10 @@ export default function App({ email, onSignOut }) {
           <Diary active={tab === 'diary'} />
         </div>
         <div hidden={tab !== 'library'}>
-          <Library search={searches.library.text} />
+          <Library />
         </div>
         <div hidden={tab !== 'watchlist'}>
-          <Watchlist active={tab === 'watchlist'} search={searches.watchlist.text} />
+          <Watchlist active={tab === 'watchlist'} />
         </div>
         <div hidden={tab !== 'rewatch'}>
           <Rewatch />
@@ -113,6 +102,7 @@ export default function App({ email, onSignOut }) {
 
       <BottomNav tab={tab} onTab={openTab} />
       <Toast />
+      {searching && <SearchPage onClose={() => setSearching(false)} />}
       {about && <About onClose={() => setAbout(false)} />}
     </div>
   )

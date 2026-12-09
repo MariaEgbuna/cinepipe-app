@@ -35,11 +35,9 @@ export const choices = (all, values, label = String) => [
   ...values.map((v) => ({ id: String(v), label: label(v) })),
 ]
 
-export function filterItems(items, { genre, year, status }, search = '') {
-  const term = search.trim().toLowerCase()
+export function filterItems(items, { genre, year, status }) {
   return items.filter(
     (i) =>
-      (!term || i.title.toLowerCase().includes(term)) &&
       (!genre || (i.genres ?? []).includes(genre)) &&
       (!year || String(i.year_released) === year) &&
       (!status || i.watch_status === status),

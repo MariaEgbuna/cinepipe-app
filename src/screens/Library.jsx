@@ -17,8 +17,7 @@ import {
 import { statusLabel } from '../format'
 import { useWatchChanges } from '../logWatch'
 
-// search is the text typed in the search box in the header
-export default function Library({ search }) {
+export default function Library() {
   const [view, setView] = useState('movies')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
@@ -67,14 +66,14 @@ export default function Library({ search }) {
     setFilters(NO_FILTERS)
   }
 
-  // The search box and filters narrow the list, then it is sorted
+  // The filters narrow the list, then it is sorted
   const isMovie = view === 'movies'
   const items = isMovie ? movies : series
-  const shown = sortItems(filterItems(items, filters, search), sort)
+  const shown = sortItems(filterItems(items, filters), sort)
   const narrowed = shown.length !== items.length
   const pages = usePages(
     shown,
-    [view, search.trim().toLowerCase(), ...Object.values(filters), sort].join('|'),
+    [view, ...Object.values(filters), sort].join('|'),
   )
 
   const options = filterOptions(items, isMovie)
@@ -154,7 +153,7 @@ export default function Library({ search }) {
       {!loading && !error && (
         <>
           {narrowed && shown.length === 0 && (
-            <p className="note">Nothing matches. Try changing the search or filters.</p>
+            <p className="note">Nothing matches the filters.</p>
           )}
           <PosterGrid
             items={pages.pageItems}

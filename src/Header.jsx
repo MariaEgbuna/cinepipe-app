@@ -2,8 +2,8 @@ import { TABS } from './nav'
 import AccountMenu from './AccountMenu'
 
 // The tabs here are for wider screens. Phones use BottomNav.
-// search is { open, text, onText, onToggle } on the Library and Watchlist, else null
-export default function Header({ tab, onTab, email, onAbout, onSignOut, search }) {
+// onSearch opens the search page. It is null on Home, which has no search icon.
+export default function Header({ tab, onTab, email, onAbout, onSignOut, onSearch }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -22,13 +22,12 @@ export default function Header({ tab, onTab, email, onAbout, onSignOut, search }
           ))}
         </nav>
         <div className="header-actions">
-          {search && (
+          {onSearch && (
             <button
               type="button"
-              className={search.open ? 'header-search on' : 'header-search'}
-              aria-label={search.open ? 'Close search' : 'Search'}
-              aria-expanded={search.open}
-              onClick={search.onToggle}
+              className="header-search"
+              aria-label="Search"
+              onClick={onSearch}
             >
               <svg
                 aria-hidden="true"
@@ -48,23 +47,6 @@ export default function Header({ tab, onTab, email, onAbout, onSignOut, search }
           <AccountMenu email={email} onAbout={onAbout} onSignOut={onSignOut} />
         </div>
       </div>
-      {search?.open && (
-        <div className="search-bar">
-          <input
-            className="search"
-            type="search"
-            aria-label="Search by title"
-            placeholder="Search by title"
-            autoFocus
-            value={search.text}
-            onChange={(e) => search.onText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && search.onToggle()}
-          />
-          <button type="button" className="search-cancel" onClick={search.onToggle}>
-            Cancel
-          </button>
-        </div>
-      )}
     </header>
   )
 }

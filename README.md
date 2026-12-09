@@ -10,12 +10,13 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 |---|---|
 | **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month switcher, ratings and reviews |
-| **Library** | Poster grid with filters and sorting; search is the icon in the header |
-| **Watchlist** | Movies and series not started or to catch up on, with filters and the same search icon |
+| **Library** | Poster grid with filters and sorting |
+| **Watchlist** | Movies and series not started or to catch up on, with filters |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
 - Click a poster or a Diary entry for its details, watches and reviews.
+- The search icon at the top (every screen except Home) opens a search page: recent searches, recently opened titles, then Movies and Series results from the whole library.
 - Posters come from TMDB. A title without one shows its name.
 - Phones show Home, Diary, Library and Watchlist along the bottom, with the rest under **More**.
 - **Sign out** and **About & credits** are under the button at the top right.

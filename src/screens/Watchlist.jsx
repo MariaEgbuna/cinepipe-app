@@ -24,8 +24,7 @@ const GROUPS = [
 
 // Things you haven't started: movies marked Pending, and series marked
 // Not Started. "Catch up" are series you're partway through.
-// search is the text typed in the search box in the header
-export default function Watchlist({ active, search }) {
+export default function Watchlist({ active }) {
   const [view, setView] = useState('movies')
   const [group, setGroup] = useState('Not Started')
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -79,12 +78,12 @@ export default function Watchlist({ active, search }) {
   const isMovies = view === 'movies'
   const catchUp = !isMovies && group === 'Pending'
   const items = isMovies ? movies : series.filter((s) => s.watch_status === group)
-  const shown = sortItems(filterItems(items, filters, search), sort)
+  const shown = sortItems(filterItems(items, filters), sort)
   const narrowed = shown.length !== items.length
   const filtered = catchUp || Object.values(filters).some(Boolean)
   const pages = usePages(
     shown,
-    [view, group, search.trim().toLowerCase(), ...Object.values(filters), sort].join('|'),
+    [view, group, ...Object.values(filters), sort].join('|'),
   )
 
   const options = filterOptions(items, isMovies)
@@ -167,7 +166,7 @@ export default function Watchlist({ active, search }) {
           {shown.length === 0 && (
             <p className="note">
               {narrowed
-                ? 'Nothing matches. Try changing the search or filters.'
+                ? 'Nothing matches the filters.'
                 : 'Nothing waiting here.'}
             </p>
           )}

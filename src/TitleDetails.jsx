@@ -6,6 +6,7 @@ import CloseButton from './CloseButton'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import { useWatchChanges } from './logWatch'
+import { rememberOpened } from './recent'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
 function watchDates({ start_date, end_date }) {
@@ -261,7 +262,8 @@ function usePageHistory(isPage, onClose) {
 // The details window (a full page on phones). It looks the title up by its code,
 // so it works the same from Home, Library and Rewatch.
 // Give it key={code} so each title starts fresh.
-export default function TitleDetails({ type, code, onClose }) {
+// over puts the page above the search page, covering the bottom tabs too
+export default function TitleDetails({ type, code, onClose, over = false }) {
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
@@ -294,6 +296,14 @@ export default function TitleDetails({ type, code, onClose }) {
           .eq('code', code),
       ])
       if (cancelled) return
+      if (info.data) {
+        rememberOpened({
+          type,
+          code,
+          title: info.data.title,
+          poster_path: info.data.poster_path,
+        })
+      }
       // newest first
       const rows = [...(history.data ?? [])].sort(
         (a, b) =>
@@ -425,7 +435,7 @@ export default function TitleDetails({ type, code, onClose }) {
   return (
     <dialog
       ref={dialog}
-      className={isPage ? 'details title-page' : 'details'}
+      className={isPage ? (over ? 'details title-page over' : 'details title-page') : 'details'}
       aria-label={item ? item.title : 'Title details'}
       onClose={onClose}
       // a click on the dimmed area outside the window closes it
