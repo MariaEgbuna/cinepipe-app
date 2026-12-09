@@ -8,10 +8,10 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 
 | Screen | What it shows |
 |---|---|
-| **Home** | Currently Watching, the month's totals, shows to pick up again and On this day |
+| **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month switcher, ratings and reviews |
-| **Library** | Poster grid with search, filters and sorting. A dashed edge marks what I haven't watched |
-| **Watchlist** | Today's Pick, then movies and series not started or to catch up on, with search and filters |
+| **Library** | Poster grid with filters and sorting; search is the icon in the header |
+| **Watchlist** | Movies and series not started or to catch up on, with filters and the same search icon |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
@@ -122,7 +122,7 @@ src/
 - Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
 - Weekdays get movies of up to two hours. Weekends get series and longer movies.
 - A title sits out for 14 days where there are enough others.
-- It sits on the first page of the Watchlist (not while searching or filtering), and changes after midnight (your time), the next time the app loads it.
+- It sits on Home, and changes after midnight (your time), the next time the app loads it.
 
 **Stats**
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
