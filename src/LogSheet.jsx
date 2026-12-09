@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from './supabaseClient'
 import { formatDate } from './format'
 import {
   todayLagos,
@@ -87,7 +86,6 @@ export function Devices({ value, onChange }) {
 
 // The bottom sheet for logging a movie. kind says where it starts:
 //   log      "Start watching" or "Already watched"
-//   ongoing  "Finish" or "Drop" for the movie in progress
 //   finish, drop   straight to that form (watch = the watch in progress)
 //   edit     change a saved watch (watch = a row from watch_history)
 // movie is { code, title, year }. rewatch only adds a line of text.
@@ -95,7 +93,8 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   const dialog = useRef(null)
   const today = todayLagos()
   const [step, setStep] = useState(kind)
-  const [ongoing, setOngoing] = useState(kind === 'edit' ? null : watch)
+  // the watch in progress, for finish and drop
+  const ongoing = kind === 'edit' ? null : watch
   const [start, setStart] = useState(kind === 'edit' ? day(watch.start_date) : today)
   const [end, setEnd] = useState(kind === 'edit' ? day(watch.end_date) : today)
   const [rating, setRating] = useState(
@@ -109,25 +108,6 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
   }, [])
-
-  // From the Library the sheet only knows the movie, so find its watch
-  useEffect(() => {
-    if (kind !== 'ongoing' || watch) return
-    let cancelled = false
-    supabase
-      .from('now_watching_movies')
-      .select('log_id, start_date, is_rewatch')
-      .eq('movie_code', movie.code)
-      .limit(1)
-      .then(({ data, error: err }) => {
-        if (cancelled) return
-        if (err || !data?.length) setError(err?.message ?? 'No watch in progress was found.')
-        else setOngoing(data[0])
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [kind, watch, movie.code])
 
   const editing = kind === 'edit'
   const status = editing ? watch.watch_status : null
@@ -175,7 +155,6 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   const title = {
     log: rewatch ? `Watch ${movie.title} again` : `Log ${movie.title}`,
     start: `Start ${movie.title}`,
-    ongoing: movie.title,
     new: rewatch ? 'Log a rewatch' : 'Log a finished watch',
     finish: `Finish ${movie.title}`,
     drop: `Drop ${movie.title}`,
@@ -246,35 +225,6 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
                 onClick={() => dialog.current.close()}
               >
                 Cancel
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 'ongoing' && (
-          <>
-            {ongoing && (
-              <p className="log-sub">
-                Started {formatDate(ongoing.start_date)}
-                {ongoing.is_rewatch ? ' · Rewatch' : ''}
-              </p>
-            )}
-            <div className="log-row">
-              <button
-                type="button"
-                className="log-btn"
-                disabled={!ongoing}
-                onClick={() => setStep('finish')}
-              >
-                Finish
-              </button>
-              <button
-                type="button"
-                className="log-btn log-btn-quiet"
-                disabled={!ongoing}
-                onClick={() => setStep('drop')}
-              >
-                Drop
               </button>
             </div>
           </>

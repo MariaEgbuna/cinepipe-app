@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-const PAGE_SIZE = 24
+// five rows of three on a phone
+const PAGE_SIZE = 15
 
 // Splits a list into pages. When resetKey changes (a new search,
 // or Movies / Series), you start again on page 1.

@@ -10,8 +10,8 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 |---|---|
 | **Home** | Currently Watching, the month's totals, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month switcher, ratings and reviews |
-| **Library** | Poster grid with search, filters and sorting |
-| **Watchlist** | Today's Pick, movies and series not started, and series with more seasons to catch up on |
+| **Library** | Poster grid with search, filters and sorting. A dashed edge marks what I haven't watched |
+| **Watchlist** | Today's Pick, then movies and series not started or to catch up on, with search and filters |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
@@ -19,7 +19,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 - Posters come from TMDB. A title without one shows its name.
 - Phones show Home, Diary, Library and Watchlist along the bottom, with the rest under **More**.
 - **Sign out** and **About & credits** are under the button at the top right.
-- Watches are logged in the app: tap + on a poster, or Log on the title page. For a series you pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
+- Watches are logged in the app: open a title and tap Log. For a series you pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
 
 ## Look
 
@@ -122,7 +122,7 @@ src/
 - Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
 - Weekdays get movies of up to two hours. Weekends get series and longer movies.
 - A title sits out for 14 days where there are enough others.
-- It sits on the first page of the Watchlist, and changes after midnight (your time), the next time the app loads it.
+- It sits on the first page of the Watchlist (not while searching or filtering), and changes after midnight (your time), the next time the app loads it.
 
 **Stats**
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.

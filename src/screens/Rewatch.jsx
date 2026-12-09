@@ -7,6 +7,7 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
+import { FilterButton, FilterSheet } from '../Filters'
 import {
   FILTERS,
   SORTS,
@@ -16,25 +17,17 @@ import {
   sortItems,
 } from '../rewatchData'
 
-// "7.3 → 8.3" on the left, "▲ +1.0" on the right
-function Trail({ trail, change, outcome, dropped }) {
-  const mark = outcome === 'up' ? '\u25B2 ' : outcome === 'down' ? '\u25BC ' : ''
+// A line from 0 to 10: the ring is the first rating, the dot the latest
+function Slider({ first, now }) {
+  const at = (rating) => `${rating * 10}%`
   return (
-    <span className="rw-trail">
-      <span>
-        {trail.map((rating, i) => (
-          <span key={i}>
-            {i > 0 && ' \u2192 '}
-            <span className={i === trail.length - 1 ? 'rw-latest' : undefined}>
-              {formatRating(rating)}
-            </span>
-          </span>
-        ))}
-      </span>
-      <span className={`rw-change rw-${outcome}`}>
-        {change !== null && `${mark}${formatChange(change)}`}
-        {dropped && ' Dropped'}
-      </span>
+    <span className="rw-slider" aria-hidden="true">
+      <span
+        className="rw-span"
+        style={{ left: at(Math.min(first, now)), width: at(Math.abs(now - first)) }}
+      />
+      <span className="rw-dot" style={{ left: at(now) }} />
+      <span className="rw-ring" style={{ left: at(first) }} />
     </span>
   )
 }
@@ -47,8 +40,13 @@ function Card({ item, seasons, onDetails }) {
   const word = isSeries ? 'season' : 'rewatch'
   const plural = isSeries ? 'seasons' : 'rewatches'
 
+  // the first and latest rating. With only one there is nothing to compare.
+  const { trail, change, outcome, dropped } = item
+  const first = trail[0]
+  const now = trail.length > 1 ? trail.at(-1) : null
+
   return (
-    <li className="rw-card">
+    <li className={`rw-card rw-${outcome}`}>
       <div className="rw-main">
         <PosterButton
           path={item.poster_path}
@@ -61,14 +59,25 @@ function Card({ item, seasons, onDetails }) {
           aria-expanded={isSeries ? open : undefined}
           onClick={isSeries ? () => setOpen(!open) : onDetails}
         >
-          <span className="rw-title">{item.title}</span>
+          <span className="rw-head">
+            <span className="rw-title">{item.title}</span>
+            <span className="rw-change">
+              {[change !== null && formatChange(change), dropped && 'Dropped']
+                .filter(Boolean)
+                .join(' ')}
+            </span>
+          </span>
           <span className="rw-meta">
             {[item.year, `${count} ${count === 1 ? word : plural}`]
               .filter(Boolean)
               .join(' \u00b7 ')}
             {isSeries && (open ? ' \u25B4' : ' \u25BE')}
           </span>
-          <Trail {...item} />
+          {now !== null && <Slider first={first} now={now} />}
+          <span className="rw-ends">
+            {first !== undefined && <span>First {formatRating(first)}</span>}
+            {now !== null && <span className="rw-now">Now {formatRating(now)}</span>}
+          </span>
         </button>
       </div>
 
@@ -147,52 +156,24 @@ export default function Rewatch() {
             { id: 'series', label: 'Series' },
           ]}
         />
-        <button
-          type="button"
-          className="rw-choice"
-          aria-label={`Filter and sort, showing ${current.label}`}
-          aria-expanded={choosing}
-          onClick={() => setChoosing(!choosing)}
-        >
-          {current.label} {'\u25BE'}
-        </button>
+        <FilterButton filtered={filter !== 'changed'} onClick={() => setChoosing(true)} />
       </div>
+      <p className="rw-showing" aria-live="polite">
+        Showing {current.showing}
+      </p>
 
       {choosing && (
-        <>
-          <div className="rw-shade" onClick={() => setChoosing(false)} />
-          <div
-            className="rw-sheet"
-            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
-          >
-            <div className="rw-filters" role="group" aria-label="Filter by outcome">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={filter === f.id ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={filter === f.id}
-                  onClick={() => setFilter(f.id)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <label className="filter">
-              Sort by
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                {SORTS.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
-              Done
-            </button>
-          </div>
-        </>
+        <FilterSheet
+          fields={[
+            { label: 'Show', value: filter, onChange: setFilter, choices: FILTERS },
+            { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
+          ]}
+          onClear={() => {
+            setFilter('changed')
+            setSort('default')
+          }}
+          onClose={() => setChoosing(false)}
+        />
       )}
 
       {detail && (

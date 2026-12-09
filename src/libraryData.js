@@ -1,13 +1,14 @@
-// Filtering and sorting for the Library
+// Filtering and sorting for the Library and Watchlist
 
 import { statusLabel } from './format'
 
 export const NO_FILTERS = { genre: '', year: '', status: '' }
 
+// short is shown beside the Movies / Series switch
 export const SORTS = [
-  { id: 'title', label: 'Title A to Z' },
-  { id: 'newest', label: 'Year: newest first' },
-  { id: 'oldest', label: 'Year: oldest first' },
+  { id: 'title', label: 'Title A to Z', short: 'A to Z' },
+  { id: 'newest', label: 'Year: newest first', short: 'Newest first' },
+  { id: 'oldest', label: 'Year: oldest first', short: 'Oldest first' },
 ]
 
 const unique = (values) => [
@@ -27,6 +28,12 @@ export function filterOptions(items, isMovie = false) {
     ),
   }
 }
+
+// The choices for a dropdown, starting with one that means "no filter"
+export const choices = (all, values, label = String) => [
+  { id: '', label: all },
+  ...values.map((v) => ({ id: String(v), label: label(v) })),
+]
 
 export function filterItems(items, { genre, year, status }, search = '') {
   const term = search.trim().toLowerCase()

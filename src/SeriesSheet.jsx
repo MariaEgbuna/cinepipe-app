@@ -77,7 +77,7 @@ function seasonState(row) {
 //   drop      straight to the drop form
 //   edit      change a saved season (watch = a row from watch_history)
 // series is { code, title, year, seasons }. For progress and drop, watch is the
-// season from now_watching_series; from the Library it is looked up here.
+// season in progress.
 export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const dialog = useRef(null)
   const today = todayLagos()
@@ -125,31 +125,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       cancelled = true
     }
   }, [kind, series.code])
-
-  // From the Library the sheet only knows the series, so find its season in progress
-  useEffect(() => {
-    if (kind !== 'progress' || watch) return
-    let cancelled = false
-    supabase
-      .from('now_watching_series')
-      .select('log_id, season_no, episodes_watched, season_episodes, watch_status, start_date, is_rewatch, device')
-      .eq('series_code', series.code)
-      .eq('watch_status', 'Ongoing')
-      .limit(1)
-      .then(({ data, error: err }) => {
-        if (cancelled) return
-        if (err || !data?.length) {
-          setError(err?.message ?? 'No season in progress was found.')
-          return
-        }
-        setCurrent(data[0])
-        setSeason(data[0].season_no)
-        setDone(String(data[0].episodes_watched))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [kind, watch, series.code])
 
   // now_watching_series calls the season size season_episodes
   const size = current ? (current.total_episodes ?? current.season_episodes) : null

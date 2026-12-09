@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
-import Poster from '../Poster'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
-import { usePages } from '../usePages'
+import PosterGrid from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
 import DailyPick from '../DailyPick'
+import { SearchRow, FilterSheet } from '../Filters'
+import { usePages } from '../usePages'
+import {
+  NO_FILTERS,
+  SORTS,
+  choices,
+  filterOptions,
+  filterItems,
+  sortItems,
+} from '../libraryData'
 
+// Which series to show
 const GROUPS = [
   { id: 'Not Started', label: 'Not started' },
   { id: 'Pending', label: 'Catch up' },
@@ -18,6 +28,10 @@ const GROUPS = [
 export default function Watchlist({ active }) {
   const [view, setView] = useState('movies')
   const [group, setGroup] = useState('Not Started')
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [sort, setSort] = useState('title')
+  const [choosing, setChoosing] = useState(false)
   const [movies, setMovies] = useState([])
   const [series, setSeries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -26,7 +40,6 @@ export default function Watchlist({ active }) {
   const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
   const changes = useWatchChanges()
-  const [choosing, setChoosing] = useState(false)
 
   if (active && !visited) setVisited(true)
 
@@ -41,12 +54,14 @@ export default function Watchlist({ active }) {
       const [moviesRes, seriesRes] = await Promise.all([
         supabase
           .from('library_movies')
-          .select('movie_code, title, year_released, poster_path')
+          .select('movie_code, title, year_released, genres, poster_path')
           .eq('watch_status', 'Pending')
           .order('title'),
         supabase
           .from('library_series')
-          .select('series_code, title, year_released, progress, watch_status, poster_path')
+          .select(
+            'series_code, title, year_released, genres, progress, watch_status, poster_path',
+          )
           .in('watch_status', ['Not Started', 'Pending'])
           .order('title'),
       ])
@@ -63,72 +78,92 @@ export default function Watchlist({ active }) {
   }, [visited, changes])
 
   const isMovies = view === 'movies'
+  const catchUp = !isMovies && group === 'Pending'
   const items = isMovies ? movies : series.filter((s) => s.watch_status === group)
-  const codeKey = isMovies ? 'movie_code' : 'series_code'
-  const pages = usePages(items, `${view}-${group}`)
-  const countOf = (status) => series.filter((s) => s.watch_status === status).length
+  const shown = sortItems(filterItems(items, filters, search), sort)
+  const narrowed = shown.length !== items.length
+  const filtered = catchUp || Object.values(filters).some(Boolean)
+  const pages = usePages(
+    shown,
+    [view, group, search.trim().toLowerCase(), ...Object.values(filters), sort].join('|'),
+  )
 
-  const current = GROUPS.find((g) => g.id === group)
+  const options = filterOptions(items, isMovies)
+  const set = (name) => (value) => setFilters({ ...filters, [name]: value })
+  // Each list has its own genres and years, so changing list clears them
+  function changeGroup(next) {
+    setGroup(next)
+    setFilters(NO_FILTERS)
+  }
+  const fields = [
+    ...(isMovies
+      ? []
+      : [{ label: 'Show', value: group, onChange: changeGroup, choices: GROUPS }]),
+    {
+      label: 'Genre',
+      value: filters.genre,
+      onChange: set('genre'),
+      choices: choices('All genres', options.genres),
+    },
+    {
+      label: 'Year',
+      value: filters.year,
+      onChange: set('year'),
+      choices: choices('All years', options.years),
+    },
+    { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
+  ]
+
+  const count = narrowed
+    ? `${shown.length} of ${items.length}`
+    : catchUp
+      ? `${items.length} to catch up`
+      : `${items.length} ${view}`
 
   return (
     <section className="library">
       <h1 className="sr-only">Watchlist</h1>
-      <DailyPick active={active} hidden={pages.page !== 1} onOpen={setOpen} />
+      {/* only above the plain first page, not over search or filter results */}
+      <DailyPick
+        active={active}
+        hidden={pages.page !== 1 || filtered || search.trim() !== ''}
+        onOpen={setOpen}
+      />
+      <SearchRow
+        search={search}
+        onSearch={setSearch}
+        placeholder={loading ? 'Search' : `Search ${items.length} ${view}`}
+        filtered={filtered}
+        onFilter={() => setChoosing(true)}
+      />
       <div className="library-row">
         <Toggle
           view={view}
           onChange={(next) => {
             setView(next)
-            setChoosing(false)
+            setFilters(NO_FILTERS)
           }}
           options={[
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
           ]}
         />
-        {!loading && !error && isMovies && (
+        {!loading && !error && (
           <p className="library-count" aria-live="polite">
-            {items.length} movies
+            {count}
           </p>
-        )}
-        {!loading && !error && !isMovies && (
-          <button
-            type="button"
-            className="rw-choice"
-            aria-label={`Showing ${current.label}, ${items.length} series`}
-            aria-expanded={choosing}
-            onClick={() => setChoosing(!choosing)}
-          >
-            {current.label} {items.length} {'\u25BE'}
-          </button>
         )}
       </div>
 
-      {choosing && !isMovies && (
-        <>
-          <div className="rw-shade" onClick={() => setChoosing(false)} />
-          <div
-            className="rw-sheet"
-            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
-          >
-            <div className="rw-filters" role="group" aria-label="Which series">
-              {GROUPS.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  className={group === g.id ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={group === g.id}
-                  onClick={() => {
-                    setGroup(g.id)
-                    setChoosing(false)
-                  }}
-                >
-                  {g.label} {countOf(g.id)}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
+      {choosing && (
+        <FilterSheet
+          fields={fields}
+          onClear={() => {
+            changeGroup('Not Started')
+            setSort('title')
+          }}
+          onClose={() => setChoosing(false)}
+        />
       )}
 
       {open && (
@@ -140,29 +175,23 @@ export default function Watchlist({ active }) {
 
       {!loading && !error && (
         <>
-          {items.length === 0 && <p className="note">Nothing waiting here.</p>}
-          <ul className="grid">
-            {pages.pageItems.map((item) => (
-              <li key={item[codeKey]}>
-                <button
-                  type="button"
-                  className="tile"
-                  aria-haspopup="dialog"
-                  onClick={() =>
-                    setOpen({ type: isMovies ? 'movie' : 'series', code: item[codeKey] })
-                  }
-                >
-                  <Poster path={item.poster_path} title={item.title} />
-                  <span className="tile-title">{item.title}</span>
-                  <span className="tile-sub">
-                    {[item.year_released, !isMovies && item.progress]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {shown.length === 0 && (
+            <p className="note">
+              {narrowed
+                ? 'Nothing matches. Try changing the search or filters.'
+                : 'Nothing waiting here.'}
+            </p>
+          )}
+          <PosterGrid
+            items={pages.pageItems}
+            codeKey={isMovies ? 'movie_code' : 'series_code'}
+            sub={(item) =>
+              [item.year_released, catchUp && item.progress?.replace(' / ', ' of ')]
+                .filter(Boolean)
+                .join(' · ')
+            }
+            onSelect={(code) => setOpen({ type: isMovies ? 'movie' : 'series', code })}
+          />
           <Pager {...pages} />
         </>
       )}

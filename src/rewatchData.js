@@ -1,11 +1,12 @@
 // Grouping, filters and sorting for the Rewatch screen
 
+// showing is the line above the list
 export const FILTERS = [
-  { id: 'changed', label: 'Changed', outcomes: ['up', 'down'] },
-  { id: 'up', label: '▲ Up', outcomes: ['up'] },
-  { id: 'down', label: '▼ Down', outcomes: ['down'] },
-  { id: 'same', label: 'Same', outcomes: ['same'] },
-  { id: 'none', label: 'No comparison', outcomes: ['none'] },
+  { id: 'changed', label: 'Changed', showing: 'changed ratings', outcomes: ['up', 'down'] },
+  { id: 'up', label: 'Up', showing: 'ratings that went up', outcomes: ['up'] },
+  { id: 'down', label: 'Down', showing: 'ratings that went down', outcomes: ['down'] },
+  { id: 'same', label: 'Same', showing: 'ratings that stayed the same', outcomes: ['same'] },
+  { id: 'none', label: 'No comparison', showing: 'titles with no comparison', outcomes: ['none'] },
 ]
 
 export const SORTS = [

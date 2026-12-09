@@ -262,39 +262,6 @@
   margin-top: 14px;
 }
 
-/* the small + or play button over a poster in the Library */
-.tile-wrap {
-  position: relative;
-}
-
-.log-fab {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.log-fab span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  /* dark enough to read on a bright poster */
-  background: rgb(9 9 11 / 0.88);
-  color: var(--yellow);
-  border: 2px solid var(--yellow);
-  border-radius: var(--radius-control);
-}
-
 /* the three dots beside a watch */
 .watch-edit {
   flex-shrink: 0;
@@ -330,11 +297,6 @@
   .toast {
     bottom: 24px;
   }
-}
-
-/* the title under a poster in the Library */
-.tile-wrap + .tile {
-  margin-top: 8px;
 }
 
 /* ---- logging a series season ---- */
