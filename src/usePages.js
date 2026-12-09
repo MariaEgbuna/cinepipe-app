@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const PAGE_SIZE = 15
+const PAGE_SIZE = 18
 
 export function usePages(items, resetKey) {
   const [state, setState] = useState({ key: resetKey, page: 1 })
