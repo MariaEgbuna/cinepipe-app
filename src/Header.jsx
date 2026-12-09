@@ -2,7 +2,7 @@ import { TABS } from './nav'
 import AccountMenu from './AccountMenu'
 
 // The tabs here are for wider screens. Phones use BottomNav.
-// onSearch opens the search page. It is null on Home, which has no search icon.
+// onSearch opens the search page. It is null except on the Library and Watchlist.
 export default function Header({ tab, onTab, email, onAbout, onSignOut, onSearch }) {
   return (
     <header className="header">

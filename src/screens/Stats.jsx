@@ -23,36 +23,52 @@ const FULL_DAYS = [
 ]
 const TOP_GENRES = 5
 
+// The hours first, then a card each for movies and series
 function Totals({ totals }) {
-  const rows = [
-    ['Titles', 'unique_watch'],
-    ['Watches', 'total_logged'],
-    ['Rewatches', 'rewatches'],
-    ['Hours', 'hours'],
+  // the database says "Movies" and "Series"
+  const find = (kind) =>
+    totals.find((t) => String(t.media_type).toLowerCase().startsWith(kind)) ?? {}
+  const number = (t, field) => Number(t[field]) || 0
+  const kinds = [
+    { label: 'Movies', colour: 'var(--blue)', t: find('movie') },
+    { label: 'Series', colour: 'var(--yellow)', t: find('series') },
   ]
+  const hours = kinds.reduce((sum, k) => sum + number(k.t, 'hours'), 0)
+
   return (
-    <table className="totals">
-      <thead>
-        <tr>
-          <td />
-          {totals.map((t) => (
-            <th key={t.media_type} scope="col">
-              {t.media_type}
-            </th>
+    <>
+      <div className="total-card">
+        <p className="total-hours">
+          <strong>{Math.round(hours)}</strong> hours watched
+        </p>
+        <div className="split-bar" role="img" aria-label="Movie hours and series hours">
+          {kinds.map((k) => (
+            <span key={k.label} style={{ flex: number(k.t, 'hours') }} />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, field]) => (
-          <tr key={field}>
-            <th scope="row">{label}</th>
-            {totals.map((t) => (
-              <td key={t.media_type}>{t[field] ?? 0}</td>
-            ))}
-          </tr>
+        </div>
+      </div>
+      <div className="kind-cards">
+        {kinds.map(({ label, colour, t }) => (
+          <div key={label} className="kind-card">
+            <p className="kind-name">
+              <i style={{ background: colour }} />
+              {label}
+            </p>
+            <p className="kind-count">
+              <strong>{number(t, 'unique_watch')}</strong> titles
+            </p>
+            <dl>
+              <dt>Watches</dt>
+              <dd>{number(t, 'total_logged')}</dd>
+              <dt>Rewatches</dt>
+              <dd>{number(t, 'rewatches')}</dd>
+              <dt>Hours</dt>
+              <dd>{number(t, 'hours')}</dd>
+            </dl>
+          </div>
         ))}
-      </tbody>
-    </table>
+      </div>
+    </>
   )
 }
 

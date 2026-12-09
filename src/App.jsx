@@ -18,7 +18,7 @@ import './App.css'
 // we place the scroll ourselves, so going back must not move the list
 window.history.scrollRestoration = 'manual'
 // after a reload no title page is open, so forget that one was
-if (window.history.state?.details || window.history.state?.search) window.history.replaceState(null, '')
+if (window.history.state?.details || window.history.state?.search || window.history.state?.recap) window.history.replaceState(null, '')
 
 // the tab named in the address, like #library, or Home
 function tabFromAddress() {
@@ -64,7 +64,7 @@ export default function App({ email, onSignOut }) {
         email={email}
         onAbout={() => setAbout(true)}
         onSignOut={onSignOut}
-        onSearch={tab === 'home' ? null : openSearch}
+        onSearch={tab === 'library' || tab === 'watchlist' ? openSearch : null}
       />
 
       <main className="page">

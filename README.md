@@ -9,14 +9,14 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | Screen | What it shows |
 |---|---|
 | **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
-| **Diary** | Watches by day, a month switcher, ratings and reviews |
+| **Diary** | Watches by day, a month switcher, ratings and reviews. A dashed edge marks a watch in progress |
 | **Library** | Poster grid with filters and sorting |
 | **Watchlist** | Movies and series not started or to catch up on, with filters |
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
 - Click a poster or a Diary entry for its details, watches and reviews.
-- The search icon at the top (every screen except Home) opens a search page: recent searches, recently opened titles, then Movies and Series results from the whole library.
+- The search icon at the top (Library and Watchlist) opens a search page: recent searches, recently opened titles, then Movies and Series results from the whole library.
 - Posters come from TMDB. A title without one shows its name.
 - Phones show Home, Diary, Library and Watchlist along the bottom, with the rest under **More**.
 - **Sign out** and **About & credits** are under the button at the top right.
@@ -129,6 +129,7 @@ src/
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
 - Hours count finished watches only. Series hours are episodes times average episode length.
 - Rankings shows your best or worst 10, using each movie or season's latest rating; a series gets the average of its seasons. Picking a year looks only at that year's watches. Rewatches are left out unless you include them. Ratings are coloured by score verdict. The share button makes a picture of the list.
+- Year in review lists your years. Tap one for its recap, with a Share image button.
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
 

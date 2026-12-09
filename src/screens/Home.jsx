@@ -33,7 +33,7 @@ function MonthCard({ summary, onStats }) {
           <span>{summary.started} started</span>
         </p>
         {total > 0 && (
-          <div className="month-split" role="img" aria-label="Movie hours and season hours">
+          <div className="split-bar" role="img" aria-label="Movie hours and season hours">
             <span style={{ flex: summary.movieMins }} />
             <span style={{ flex: summary.seasonMins }} />
           </div>

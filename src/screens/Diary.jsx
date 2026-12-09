@@ -112,11 +112,19 @@ function byDay(watches) {
   return days
 }
 
-// "Wednesday 2"
+// "Wednesday 2" for screen readers, and the pieces for the date beside the day
 function dayName(isoDate) {
   const date = toDate(isoDate)
   const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
   return `${weekday} ${date.getDate()}`
+}
+
+function dayParts(isoDate) {
+  const date = toDate(isoDate)
+  return {
+    number: date.getDate(),
+    weekday: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+  }
 }
 
 // Newest first, split into months
@@ -166,7 +174,7 @@ function Entry({ watch, title, onOpen }) {
     <li>
       <button
         type="button"
-        className="entry"
+        className={watch.watch_status === 'Ongoing' ? 'entry ongoing' : 'entry'}
         aria-haspopup="dialog"
         onClick={onOpen}
       >
@@ -327,9 +335,13 @@ export default function Diary({ active }) {
               </span>
             </h2>
             {byDay(month.watches).map((day) => (
-              <div key={day.date}>
+              <div key={day.date} className="day">
                 <h3 className="day-title">
-                  <time dateTime={day.date}>{dayName(day.date)}</time>
+                  <time dateTime={day.date}>
+                    <span className="sr-only">{dayName(day.date)}</span>
+                    <b aria-hidden="true">{dayParts(day.date).number}</b>
+                    <span aria-hidden="true">{dayParts(day.date).weekday}</span>
+                  </time>
                 </h3>
                 <ul className="entries">
                   {day.watches.map((w) => (

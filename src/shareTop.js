@@ -1,15 +1,14 @@
-// Draws your top or bottom 10 as a picture, then opens the phone's share menu.
-// Where there is no share menu (or the site is not on HTTPS), the picture
-// is downloaded instead.
+// Draws your top or bottom 10 as a picture: the best one large, the next two
+// side by side, then the rest as a list.
 
-const WIDTH = 360
-const SCALE = 3
-const ROW = 58
-const TOP = 96
+import {
+  BODY, HEADING, MONO, WIDTH,
+  box, drawBrand, fit, loadFonts, newCanvas, sendPicture, text, wrap,
+} from './shareImage'
 
-const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
-const BODY = "'Inter', system-ui, sans-serif"
-const MONO = "'IBM Plex Mono', ui-monospace, monospace"
+const PAD = 22
+const HEAD = 92
+const SMALL_ROW = 38
 
 // A poster that can be drawn into a picture, or null if it will not load.
 // The '?share' keeps the browser from reusing the copy already on screen,
@@ -27,142 +26,103 @@ function loadPoster(path) {
     img.crossOrigin = 'anonymous'
     img.onload = () => done(img)
     img.onerror = () => done(null)
-    img.src = `https://image.tmdb.org/t/p/w154${path}?share`
+    img.src = `https://image.tmdb.org/t/p/w342${path}?share`
   })
 }
 
-// Splits text into at most two lines, ending with ... if it needs more
-function wrap(ctx, text, width) {
-  const words = text.split(' ')
-  let first = words.shift()
-  while (words.length && ctx.measureText(`${first} ${words[0]}`).width <= width) {
-    first += ` ${words.shift()}`
+function poster(ctx, img, x, y, w, h) {
+  if (img) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, 4)
+    ctx.clip()
+    ctx.drawImage(img, x, y, w, h)
+    ctx.restore()
+  } else {
+    box(ctx, x, y, w, h, '#27272a')
   }
-  const lines = [first, words.join(' ')].filter(Boolean)
-  return lines.map((line) => {
-    if (ctx.measureText(line).width <= width) return line
-    let short = line
-    while (short && ctx.measureText(`${short}...`).width > width) {
-      short = short.slice(0, -1)
-    }
-    return `${short.trimEnd()}...`
-  })
 }
 
-function box(ctx, x, y, w, h, colour) {
-  ctx.fillStyle = colour
-  ctx.beginPath()
-  ctx.roundRect(x, y, w, h, 4)
-  ctx.fill()
+function chip(ctx, row, right, middle) {
+  box(ctx, right - 38, middle - 10, 38, 20, row.colour)
+  text(ctx, row.rating, right - 19, middle + 1, `600 12px ${MONO}`, '#111111', 'center')
 }
 
-async function drawTop(heading, rows) {
-  const [posters] = await Promise.all([
-    Promise.all(rows.map((r) => loadPoster(r.poster))),
-    // the fonts have to be ready before the canvas can use them
-    Promise.allSettled(
-      [`800 22px ${HEADING}`, `600 13px ${HEADING}`, `14px ${BODY}`, `600 12px ${MONO}`].map((f) =>
-        document.fonts.load(f),
-      ),
-    ),
-  ])
-
-  const height = TOP + rows.length * ROW + 40
-  const canvas = document.createElement('canvas')
-  canvas.width = WIDTH * SCALE
-  canvas.height = height * SCALE
-  const ctx = canvas.getContext('2d')
-  ctx.scale(SCALE, SCALE)
-  ctx.textBaseline = 'middle'
-
-  ctx.fillStyle = '#09090b'
-  ctx.fillRect(0, 0, WIDTH, height)
-
-  ctx.font = `800 22px ${HEADING}`
-  ctx.fillStyle = '#f4f4f5'
-  ctx.fillText('Cine', 22, 40)
-  const cine = ctx.measureText('Cine').width
-  ctx.fillStyle = '#ffd23f'
-  ctx.fillText('Pipe', 22 + cine, 40)
-  ctx.font = `14px ${BODY}`
-  ctx.fillStyle = '#a1a1aa'
-  ctx.fillText(heading, 22, 68)
-
-  rows.forEach((row, i) => {
-    const y = TOP + i * ROW
-    const middle = y + 26
-
-    ctx.font = `12px ${MONO}`
-    ctx.fillStyle = '#a1a1aa'
-    ctx.fillText(String(i + 1), 22, middle)
-
-    if (posters[i]) ctx.drawImage(posters[i], 44, y, 35, 52)
-    else box(ctx, 44, y, 35, 52, '#27272a')
-
-    // the name and the seasons, centred beside the poster
-    ctx.font = `600 13px ${HEADING}`
-    const names = wrap(ctx, row.name, 204).map((text) => ({
-      text,
-      font: `600 13px ${HEADING}`,
-      colour: '#f4f4f5',
-    }))
-    ctx.font = `10px ${MONO}`
-    const seasons = row.seasons
-      ? wrap(ctx, row.seasons, 204).map((text) => ({
-          text,
-          font: `10px ${MONO}`,
-          colour: '#a1a1aa',
-        }))
-      : []
-    const lines = [...names, ...seasons]
-    lines.forEach((line, n) => {
-      ctx.font = line.font
-      ctx.fillStyle = line.colour
-      ctx.fillText(line.text, 87, middle + (n - (lines.length - 1) / 2) * 15)
-    })
-
-    box(ctx, 300, middle - 10, 38, 20, row.colour)
-    ctx.font = `600 12px ${MONO}`
-    ctx.fillStyle = '#111111'
-    ctx.textAlign = 'center'
-    ctx.fillText(row.rating, 319, middle + 1)
-    ctx.textAlign = 'left'
-  })
-
-  ctx.font = `9px ${BODY}`
-  ctx.fillStyle = '#71717a'
-  ctx.fillText('Posters from TMDB', 22, height - 18)
-
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('No picture'))),
-      'image/png',
-    ),
+// the name, then the seasons, centred on the given height
+function nameLines(ctx, row, x, middle, width, size, maxLines) {
+  ctx.font = `600 ${size}px ${HEADING}`
+  const lines = wrap(ctx, row.name, width, maxLines).map((t) => ({
+    t,
+    font: `600 ${size}px ${HEADING}`,
+    colour: '#f4f4f5',
+  }))
+  ctx.font = `10px ${MONO}`
+  if (row.seasons) {
+    wrap(ctx, row.seasons, width, 1).forEach((t) =>
+      lines.push({ t, font: `10px ${MONO}`, colour: '#a1a1aa' }),
+    )
+  }
+  const gap = size + 3
+  lines.forEach((line, n) =>
+    text(ctx, line.t, x, middle + (n - (lines.length - 1) / 2) * gap, line.font, line.colour),
   )
 }
 
-function download(file) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = file.name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+async function draw(heading, rows) {
+  const [posters] = await Promise.all([
+    Promise.all(rows.map((r) => loadPoster(r.poster))),
+    loadFonts(),
+  ])
+  const [first, ...rest] = rows
+  const pair = rest.slice(0, 2)
+  const list = rest.slice(2)
+
+  const FIRST_H = 198
+  const PAIR_H = 93
+  const height =
+    HEAD + FIRST_H + (pair.length ? PAIR_H + 20 : 0) + list.length * SMALL_ROW + 20 + 40
+  const { canvas, ctx } = newCanvas(height)
+
+  drawBrand(ctx, PAD, 40)
+  text(ctx, heading, PAD, 68, `14px ${BODY}`, '#a1a1aa')
+
+  // the best one, large
+  let y = HEAD
+  poster(ctx, posters[0], PAD, y, 132, FIRST_H)
+  const textX = PAD + 132 + 16
+  const textWidth = WIDTH - PAD - textX
+  text(ctx, '1', textX, y + 28, `800 40px ${HEADING}`, '#ffd23f')
+  nameLines(ctx, first, textX, y + 98, textWidth, 16, 3)
+  chip(ctx, first, textX + 38, y + FIRST_H - 14)
+  y += FIRST_H + 20
+
+  // the next two, side by side
+  pair.forEach((row, i) => {
+    const x = PAD + i * 158
+    poster(ctx, posters[i + 1], x, y, 62, PAIR_H)
+    text(ctx, String(i + 2), x + 72, y + 12, `600 12px ${MONO}`, '#a1a1aa')
+    nameLines(ctx, row, x + 72, y + 46, 82, 12, 2)
+    chip(ctx, row, x + 72 + 38, y + PAIR_H - 12)
+  })
+  if (pair.length) y += PAIR_H + 20
+
+  // the rest as a list
+  list.forEach((row, i) => {
+    const top = y + i * SMALL_ROW
+    const middle = top + 17
+    text(ctx, String(i + 4), PAD, middle, `12px ${MONO}`, '#a1a1aa')
+    poster(ctx, posters[i + 3], 46, top, 22, 33)
+    ctx.font = `600 12px ${HEADING}`
+    text(ctx, fit(ctx, row.name, 206), 78, middle, `600 12px ${HEADING}`, '#f4f4f5')
+    chip(ctx, row, WIDTH - PAD, middle)
+  })
+
+  text(ctx, 'CinePipe', PAD, height - 18, `800 11px ${HEADING}`, '#a1a1aa')
+  text(ctx, 'Posters from TMDB', WIDTH - PAD, height - 18, `9px ${BODY}`, '#71717a', 'right')
+  return canvas
 }
 
 // Returns 'shared', 'cancelled' or 'saved'
 export async function shareTop({ heading, rows, fileName }) {
-  const blob = await drawTop(heading, rows)
-  const file = new File([blob], fileName, { type: 'image/png' })
-
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] })
-      return 'shared'
-    } catch (error) {
-      // closing the share menu is not a failure
-      if (error.name === 'AbortError') return 'cancelled'
-    }
-  }
-  download(file)
-  return 'saved'
+  return sendPicture(await draw(heading, rows), fileName)
 }
