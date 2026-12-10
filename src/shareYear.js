@@ -7,7 +7,7 @@ import {
 } from './shareImage'
 
 const PAD = 22
-const HEIGHT = 616 // without the rewatch box
+const HEIGHT = 636 // without the rewatch box
 const LETTERS = 'JFMAMJJASOND'
 const LINE = 20 // height of one line of text in the rewatch box
 const GAP = 16 // space between the rewatch box and the rating box
@@ -20,6 +20,25 @@ export function rewatchParts(s) {
     { n: s.movieRewatches, words: s.movieRewatches === 1 ? 'movie rewatch' : 'movie rewatches' },
     { n: s.seriesRewatched, words: 'series rewatched' },
   ].filter((part) => part.n > 0)
+}
+
+// The busiest month's split as pieces of text, e.g.
+// "20 movies · 25 seasons (12 shows)". A piece with a tone is a number,
+// coloured like its part of the bars. A part that is 0 is left out.
+export function splitPieces({ movies, seasons, shows }) {
+  const pieces = []
+  if (movies > 0) {
+    pieces.push({ text: String(movies), tone: 'movies' })
+    pieces.push({ text: movies === 1 ? ' movie' : ' movies' })
+  }
+  if (seasons > 0) {
+    if (movies > 0) pieces.push({ text: ' \u00b7 ' })
+    pieces.push({ text: String(seasons), tone: 'seasons' })
+    pieces.push({
+      text: ` ${seasons === 1 ? 'season' : 'seasons'} (${shows} ${shows === 1 ? 'show' : 'shows'})`,
+    })
+  }
+  return pieces
 }
 
 const PLAIN_FONT = `13px ${BODY}`
@@ -108,36 +127,14 @@ async function draw(year, s, colours) {
 
   // the months (also moved down by `extra`)
   const m = 418 + extra
-  box(ctx, PAD, m, inner, 170, '#18181b', 8)
+  box(ctx, PAD, m, inner, 190, '#18181b', 8)
   const busy = s.busiest.length ? `${s.busiest.join(', ')} (${s.busiestCount})` : '-'
   text(ctx, 'Busiest month', PAD + 14, m + 22, `13px ${BODY}`, '#a1a1aa')
   text(ctx, busy, WIDTH - PAD - 14, m + 22, `600 12px ${HEADING}`, '#f4f4f5', 'right')
 
-  // "20 movies, 25 seasons", lined up on the right edge, numbers in colour
-  if (s.busiestSplit) {
-    const { movies, seasons } = s.busiestSplit
-    const pieces = [
-      [String(movies), colours[0], true],
-      [movies === 1 ? ' movie, ' : ' movies, ', '#a1a1aa', false],
-      [String(seasons), colours[1], true],
-      [seasons === 1 ? ' season' : ' seasons', '#a1a1aa', false],
-    ]
-    const font = (bold) => (bold ? `600 11px ${BODY}` : `11px ${BODY}`)
-    // measure the whole line first, so it can start where it will end on the right
-    const width = pieces.reduce((sum, [str, , bold]) => {
-      ctx.font = font(bold)
-      return sum + ctx.measureText(str).width
-    }, 0)
-    let x = WIDTH - PAD - 14 - width
-    for (const [str, colour, bold] of pieces) {
-      text(ctx, str, x, m + 40, font(bold), colour)
-      x += ctx.measureText(str).width
-    }
-  }
-
   // one stacked bar per month: movies (blue) at the bottom, seasons (yellow) above
   const step = (inner - 28) / 12
-  const letters = m + 130 // the row the month letters sit on
+  const letters = m + 114 // the row the month letters sit on
   const bottom = letters - 14 // where every bar starts
   const part = (n) => Math.max(2, (n / s.busiestCount) * BAR)
   s.months.forEach((month, i) => {
@@ -160,12 +157,24 @@ async function draw(year, s, colours) {
   })
 
   // the colour key
-  const legend = m + 152
+  const legend = m + 136
   let lx = PAD + 14
-  for (const [label, colour] of [['Movies', colours[0]], ['Series seasons', colours[1]]]) {
+  for (const [label, colour] of [['Movies', colours[0]], ['Seasons', colours[1]]]) {
     box(ctx, lx, legend - 4, 8, 8, colour, 2)
     text(ctx, label, lx + 13, legend, `11px ${BODY}`, '#a1a1aa')
     lx += 13 + ctx.measureText(label).width + 14
+  }
+
+  // the busiest month's split under a thin divider, numbers in their bar colours
+  if (s.busiestSplit) {
+    box(ctx, PAD + 14, m + 154, inner - 28, 1, '#2a2a2f', 0)
+    let x = PAD + 14
+    for (const piece of splitPieces(s.busiestSplit)) {
+      const colour =
+        piece.tone === 'movies' ? colours[0] : piece.tone === 'seasons' ? colours[1] : '#a1a1aa'
+      text(ctx, piece.text, x, m + 172, piece.tone ? `600 12px ${BODY}` : `12px ${BODY}`, colour)
+      x += ctx.measureText(piece.text).width
+    }
   }
 
   text(ctx, 'CinePipe', PAD, HEIGHT + extra - 14, `800 11px ${HEADING}`, '#a1a1aa')

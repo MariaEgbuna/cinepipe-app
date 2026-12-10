@@ -2500,13 +2500,14 @@ html {
   background: #3a3a44;
 }
 
-/* "20 movies, 25 seasons" under the busiest month.
+/* "20 movies · 25 seasons (12 shows)" at the bottom of the busiest month card.
    ".recap" in front so it wins over the ".recap p { margin: 0 }" rule */
 .recap .recap-split {
-  margin-top: 2px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.6875rem;
-  text-align: right;
+  font-size: 0.75rem;
 }
 
 .recap-split b {

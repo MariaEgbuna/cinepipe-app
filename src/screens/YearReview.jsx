@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Brand from '../Brand'
-import { rewatchParts, shareYear } from '../shareYear'
+import { rewatchParts, shareYear, splitPieces } from '../shareYear'
 
 // A watch belongs to the year and month it finished
 // (or started, if there is no finish date)
@@ -8,6 +8,17 @@ const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 
 const monthName = (month) =>
   new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', { month: 'long' })
+
+// One month's movies and seasons, plus how many different shows the seasons
+// came from (three seasons of one show is 3 seasons but 1 show)
+function splitOf(finished, month, months) {
+  const shows = new Set(
+    finished
+      .filter((w) => w.media_type === 'series' && watchDate(w).slice(5, 7) === month)
+      .map((w) => w.code),
+  )
+  return { ...months[Number(month) - 1], shows: shows.size }
+}
 
 function summarise(watches, minutes) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
@@ -49,7 +60,7 @@ function summarise(watches, minutes) {
     busiest: busiestMonths.map(monthName),
     busiestCount: most,
     // the movie and season split, only when one month is the busiest
-    busiestSplit: busiestMonths.length === 1 ? months[Number(busiestMonths[0]) - 1] : null,
+    busiestSplit: busiestMonths.length === 1 ? splitOf(finished, busiestMonths[0], months) : null,
     months,
   }
 }
@@ -151,14 +162,6 @@ function Recap({ year, s, onBack }) {
             {s.busiestCount ? ` (${s.busiestCount})` : ''}
           </strong>
         </p>
-        {s.busiestSplit && (
-          <p className="recap-split">
-            <b style={{ color: TILES[0] }}>{s.busiestSplit.movies}</b>{' '}
-            {s.busiestSplit.movies === 1 ? 'movie' : 'movies'},{' '}
-            <b style={{ color: TILES[1] }}>{s.busiestSplit.seasons}</b>{' '}
-            {s.busiestSplit.seasons === 1 ? 'season' : 'seasons'}
-          </p>
-        )}
         <div className="recap-months" style={{ height: `${BAR_HEIGHT + 20}px` }}>
           {s.months.map((m, i) => (
             <span key={i} title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}>
@@ -183,9 +186,23 @@ function Recap({ year, s, onBack }) {
           </span>
           <span>
             <i style={{ background: TILES[1] }} />
-            Series seasons
+            Seasons
           </span>
         </p>
+        {/* the busiest month's split, e.g. "20 movies · 25 seasons (12 shows)" */}
+        {s.busiestSplit && (
+          <p className="recap-split">
+            {splitPieces(s.busiestSplit).map((piece, i) =>
+              piece.tone ? (
+                <b key={i} style={{ color: piece.tone === 'movies' ? TILES[0] : TILES[1] }}>
+                  {piece.text}
+                </b>
+              ) : (
+                <span key={i}>{piece.text}</span>
+              ),
+            )}
+          </p>
+        )}
       </div>
     </div>
   )
