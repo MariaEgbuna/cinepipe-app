@@ -1,7 +1,3 @@
-// What the share pictures have in common. They are drawn on a canvas, then the
-// phone's share menu opens. Where there is no share menu (or the site is not
-// on HTTPS), the picture is downloaded instead.
-
 export const WIDTH = 360
 const SCALE = 3
 
@@ -14,6 +10,7 @@ export function loadFonts() {
   const fonts = [
     `800 40px ${HEADING}`,
     `800 22px ${HEADING}`,
+    `700 16px ${HEADING}`,
     `600 13px ${HEADING}`,
     `14px ${BODY}`,
     `600 12px ${MONO}`,
@@ -56,6 +53,25 @@ export function drawBrand(ctx, x, y) {
   const cine = ctx.measureText('Cine').width
   ctx.fillStyle = '#ffd23f'
   ctx.fillText('Pipe', x + cine, y)
+}
+
+// The CinePipe logo (the same shapes as public/favicon.svg), `size` pixels wide
+export function drawLogo(ctx, x, y, size) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(size / 64, size / 64)
+  box(ctx, 0, 0, 64, 64, '#ffc72c', 14)
+  ctx.strokeStyle = '#0b0b0f'
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 9
+  ctx.stroke(new Path2D('M44 20 A17 17 0 1 0 44 44'))
+  ctx.lineWidth = 2
+  ctx.fillStyle = '#0b0b0f'
+  const play = new Path2D('M28 24 L42 32 L28 40 Z')
+  ctx.fill(play)
+  ctx.stroke(play)
+  ctx.restore()
 }
 
 // Cuts a line short with ... if it is wider than the space

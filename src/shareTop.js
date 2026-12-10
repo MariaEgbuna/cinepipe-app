@@ -1,13 +1,10 @@
-// Draws your top or bottom 10 as a picture: the best one large, the next two
-// side by side, then the rest as a list.
-
 import {
   BODY, HEADING, MONO, WIDTH,
-  box, drawBrand, fit, loadFonts, newCanvas, sendPicture, text, wrap,
+  box, drawLogo, fit, loadFonts, newCanvas, sendPicture, text, wrap,
 } from './shareImage'
 
 const PAD = 22
-const HEAD = 92
+const HEAD = 74
 const SMALL_ROW = 38
 
 // A poster that can be drawn into a picture, or null if it will not load.
@@ -83,8 +80,8 @@ async function draw(heading, rows) {
     HEAD + FIRST_H + (pair.length ? PAIR_H + 20 : 0) + list.length * SMALL_ROW + 20 + 40
   const { canvas, ctx } = newCanvas(height)
 
-  drawBrand(ctx, PAD, 40)
-  text(ctx, heading, PAD, 68, `14px ${BODY}`, '#a1a1aa')
+  drawLogo(ctx, PAD, 18, 30)
+  text(ctx, heading, PAD + 40, 33, `700 16px ${HEADING}`, '#f4f4f5')
 
   // the best one, large
   let y = HEAD
@@ -117,7 +114,6 @@ async function draw(heading, rows) {
     chip(ctx, row, WIDTH - PAD, middle)
   })
 
-  text(ctx, 'CinePipe', PAD, height - 18, `800 11px ${HEADING}`, '#a1a1aa')
   text(ctx, 'Posters from TMDB', WIDTH - PAD, height - 18, `9px ${BODY}`, '#71717a', 'right')
   return canvas
 }
