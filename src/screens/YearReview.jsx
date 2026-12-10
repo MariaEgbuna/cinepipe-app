@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Brand from '../Brand'
-import { shareYear } from '../shareYear'
+import { rewatchParts, shareYear } from '../shareYear'
 
 // A watch belongs to the year and month it finished
 // (or started, if there is no finish date)
@@ -17,44 +17,58 @@ function summarise(watches, minutes) {
     0,
   )
 
-  const perMonth = new Map()
+  // finished movies and finished seasons in each month, January first
+  const months = Array.from({ length: 12 }, () => ({ movies: 0, seasons: 0 }))
   for (const w of finished) {
-    const m = watchDate(w).slice(5, 7)
-    perMonth.set(m, (perMonth.get(m) ?? 0) + 1)
+    const month = months[Number(watchDate(w).slice(5, 7)) - 1]
+    if (w.media_type === 'movie') month.movies += 1
+    else month.seasons += 1
   }
-  const most = Math.max(0, ...perMonth.values())
-  const months = Array.from({ length: 12 }, (_, i) => perMonth.get(String(i + 1).padStart(2, '0')) ?? 0)
+  const totals = months.map((m) => m.movies + m.seasons)
+  const most = Math.max(0, ...totals)
+  // the busiest month (or months, if there is a tie), as two-digit numbers
+  const busiestMonths = most
+    ? totals.flatMap((n, i) => (n === most ? [String(i + 1).padStart(2, '0')] : []))
+    : []
 
   return {
     movies: finished.filter((w) => w.media_type === 'movie').length,
     // different series, however many of their seasons you finished
     series: new Set(finished.filter((w) => w.media_type === 'series').map((w) => w.code))
       .size,
-    rewatches: finished.filter((w) => w.is_rewatch).length,
+    // movie rewatches count each watch, like the Movies tile
+    movieRewatches: finished.filter((w) => w.media_type === 'movie' && w.is_rewatch).length,
+    // rewatched series count each show once, like the Series tile
+    seriesRewatched: new Set(
+      finished.filter((w) => w.media_type === 'series' && w.is_rewatch).map((w) => w.code),
+    ).size,
     hours: Math.round(mins / 60),
     average: rated.length
       ? rated.reduce((sum, w) => sum + Number(w.rating), 0) / rated.length
       : null,
-    busiest: [...perMonth]
-      .filter(([, n]) => n === most)
-      .map(([m]) => m)
-      .sort()
-      .map(monthName),
+    busiest: busiestMonths.map(monthName),
     busiestCount: most,
+    // the movie and season split, only when one month is the busiest
+    busiestSplit: busiestMonths.length === 1 ? months[Number(busiestMonths[0]) - 1] : null,
     months,
   }
 }
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
-// movies blue, series yellow, rewatches pink
+// movies blue, series yellow, and pink for the rewatch numbers
 const TILES = ['#8ea2ff', '#ffd23f', '#ff8fb1']
 const LETTERS = 'JFMAMJJASOND'
+const BAR_HEIGHT = 64 // height in pixels of the busiest month's bar
+
+// height of one part of a bar, never thinner than 2px so it stays visible
+const barPart = (n, most) => `${Math.max(2, (n / most) * BAR_HEIGHT)}px`
 
 // One year, as a page you can share as a picture
 function Recap({ year, s, onBack }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
+  const rewatches = rewatchParts(s)
 
   async function share() {
     setSharing(true)
@@ -98,7 +112,6 @@ function Recap({ year, s, onBack }) {
         {[
           ['Movies', s.movies],
           ['Series', s.series],
-          ['Rewatches', s.rewatches],
         ].map(([label, n], i) => (
           <div key={label} style={{ background: TILES[i] }}>
             <strong>{n}</strong>
@@ -106,6 +119,19 @@ function Recap({ year, s, onBack }) {
           </div>
         ))}
       </div>
+
+      {/* the rewatches are already in the tiles above, so this says "including" */}
+      {rewatches.length > 0 && (
+        <p className="recap-card recap-rewatches">
+          Including{' '}
+          {rewatches.map((part, i) => (
+            <span key={part.words}>
+              {i > 0 && ' and '}
+              <strong style={{ color: TILES[2] }}>{part.n}</strong> {part.words}
+            </span>
+          ))}
+        </p>
+      )}
 
       <div className="recap-card">
         <p className="recap-row">
@@ -125,18 +151,41 @@ function Recap({ year, s, onBack }) {
             {s.busiestCount ? ` (${s.busiestCount})` : ''}
           </strong>
         </p>
-        <div className="recap-months">
-          {s.months.map((n, i) => (
-            <span
-              key={i}
-              className={n > 0 && n === s.busiestCount ? 'top' : undefined}
-              title={String(n)}
-            >
-              <i style={{ height: s.busiestCount ? `${Math.max(3, (n / s.busiestCount) * 40)}px` : '3px' }} />
+        {s.busiestSplit && (
+          <p className="recap-split">
+            <b style={{ color: TILES[0] }}>{s.busiestSplit.movies}</b>{' '}
+            {s.busiestSplit.movies === 1 ? 'movie' : 'movies'},{' '}
+            <b style={{ color: TILES[1] }}>{s.busiestSplit.seasons}</b>{' '}
+            {s.busiestSplit.seasons === 1 ? 'season' : 'seasons'}
+          </p>
+        )}
+        <div className="recap-months" style={{ height: `${BAR_HEIGHT + 20}px` }}>
+          {s.months.map((m, i) => (
+            <span key={i} title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}>
+              {/* one bar: seasons (yellow) stacked on movies (blue) */}
+              <i aria-hidden="true">
+                {m.seasons > 0 && (
+                  <b style={{ height: barPart(m.seasons, s.busiestCount), background: TILES[1] }} />
+                )}
+                {m.movies > 0 && (
+                  <b style={{ height: barPart(m.movies, s.busiestCount), background: TILES[0] }} />
+                )}
+                {m.movies + m.seasons === 0 && <b className="recap-empty" />}
+              </i>
               {LETTERS[i]}
             </span>
           ))}
         </div>
+        <p className="recap-legend">
+          <span>
+            <i style={{ background: TILES[0] }} />
+            Movies
+          </span>
+          <span>
+            <i style={{ background: TILES[1] }} />
+            Series seasons
+          </span>
+        </p>
       </div>
     </div>
   )
@@ -184,7 +233,6 @@ export default function YearReview({ watches, minutes }) {
               {[
                 count(s.movies, 'movie', 'movies'),
                 count(s.series, 'series', 'series'),
-                count(s.rewatches, 'rewatch', 'rewatches'),
               ].join(' \u00b7 ')}
             </span>
             <span className="year-hours">

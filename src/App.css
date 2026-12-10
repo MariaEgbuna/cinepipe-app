@@ -2401,7 +2401,7 @@ html {
 
 .recap-tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2421,6 +2421,17 @@ html {
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.1;
+}
+
+/* the "Including ... rewatches" line under the tiles */
+.recap-rewatches {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* the numbers in that line (their pink comes from TILES in YearReview.jsx) */
+.recap-rewatches strong {
+  font-weight: 600;
 }
 
 .recap-row {
@@ -2470,14 +2481,57 @@ html {
   font-size: 0.625rem;
 }
 
+/* one month's bar: its parts stack from the bottom up */
 .recap-months i {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   width: 100%;
-  background: #3a3a44;
+}
+
+.recap-months b {
+  display: block;
   border-radius: 2px;
 }
 
-.recap-months .top i {
-  background: var(--yellow);
+/* a month with nothing finished still shows a thin grey line */
+.recap-months .recap-empty {
+  height: 3px;
+  background: #3a3a44;
+}
+
+/* "20 movies, 25 seasons" under the busiest month.
+   ".recap" in front so it wins over the ".recap p { margin: 0 }" rule */
+.recap .recap-split {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  text-align: right;
+}
+
+.recap-split b {
+  font-weight: 600;
+}
+
+/* the colour key under the bars */
+.recap .recap-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.recap-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.recap-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
 }
 
 .rank-list {
