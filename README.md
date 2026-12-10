@@ -1,6 +1,6 @@
 # CinePipe App
 
-My personal movie and series journal, a bit like my own Letterboxd, live at [cinepipe-app.vercel.app](https://cinepipe-app.vercel.app/) (owner sign-in only). It's a web app for the [CinePipe database](https://github.com/MariaEgbuna/cinepipe), built with React, Vite and Supabase.
+My personal movie and series journal, a bit like my own Letterboxd, live at [cinepipe-app.vercel.app](https://cinepipe-app.vercel.app/) (owner sign-in only). A web app for the [CinePipe database](https://github.com/MariaEgbuna/cinepipe), built with React, Vite and Supabase.
 
 > **Private by design.** The app needs a sign-in, and the database returns data only to the one account named as owner. Run the login setup below, and its checks, before putting the app online.
 
@@ -15,17 +15,15 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | **Rewatch** | How each media type's rating changed, with filters and sorting |
 | **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
 
-- Click a poster or a Diary entry for its details, watches and reviews.
-- The search icon at the top (Library and Watchlist) opens a search page: recent searches, recently opened titles, then Movies and Series results from the whole library.
+- Tap a poster or a Diary entry for its details, watches and reviews.
+- The search icon (Library and Watchlist only) opens a search page with recent searches and recently opened titles, then Movies and Series results from the whole library.
 - Posters come from TMDB. A title without one shows its name.
-- Phones show Home, Diary, Library and Watchlist along the bottom, with the rest under **More**.
-- **Sign out** and **About & credits** are under the button at the top right.
-- Watches are logged in the app: open a title and tap Log. For a series you pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
-
-## Look
+- On phones, Home, Diary, Library and Watchlist sit along the bottom, with the rest under **More**. **Sign out** and **About & credits** are under the button at the top right.
+- Watches are logged in the app: open a title and tap Log. For a series, pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
 
 ![CinePipe Homepage](public/cinepipe.png)
-Dark theme. Fonts (Plus Jakarta Sans, Inter, IBM Plex Mono), colours and corner sizes are set in `src/index.css`.
+
+Dark theme. Fonts, colours and corner sizes are set in `src/index.css`.
 
 ## Setup
 
@@ -95,7 +93,7 @@ Open `http://localhost:5173/`, or the address shown in the terminal.
 
 ## TMDB credit
 
-Posters come from TMDB, so the app shows their notice in **About & credits**, and in the footer on wider screens. They also ask for one of their approved logos ([TMDB API FAQ](https://developer.themoviedb.org/docs/faq)). Download one from TMDB's logos and attribution page, don't change it, and save it as `public/tmdb-logo.svg`.
+Posters come from TMDB, so the app shows their notice in **About & credits**, and in the footer on wider screens. TMDB also asks for one of their approved logos ([TMDB API FAQ](https://developer.themoviedb.org/docs/faq)): download one, don't change it, and save it as `public/tmdb-logo.svg`.
 
 ## Project structure
 
@@ -147,8 +145,3 @@ The app is live on Vercel. To set it up again, only after the login setup and ch
 - **Android:** open the site in Chrome, open the menu, then choose **Add to Home screen** or **Install app**.
 
 It still needs an internet connection. The icons are in `public/`, described by `public/manifest.webmanifest`.
-
-## Next
-
-- [x] Put the app online so I can use it on my phone
-- [x] Log watches, ratings and reviews from the app

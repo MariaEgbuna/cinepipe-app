@@ -3,7 +3,7 @@
 const STORE = 'cinepipe-daily-pick'
 
 // "2026-12-03", in your own time zone
-export function dayKey(date = new Date()) {
+function dayKey(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${date.getFullYear()}-${month}-${day}`
@@ -54,7 +54,7 @@ function lowestFor(list, day) {
 // Works through every day up to this one, so a title picked in the last 14
 // days is skipped. The same day and pool give the same title on any device.
 // With too few titles to choose from, the one picked longest ago comes back.
-export function pickForDay(pool, day) {
+function pickForDay(pool, day) {
   const lastPicked = new Map()
   const date = new Date(`${FIRST_DAY}T12:00:00Z`)
   const end = new Date(`${day}T12:00:00Z`)
