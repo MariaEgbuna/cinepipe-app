@@ -2513,27 +2513,6 @@ h3,
 }
 
 /* hours by year: stacked columns */
-.chart-key {
-  display: flex;
-  gap: 16px;
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
-
-.chart-key span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chart-key i {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-}
-
 .year-bars,
 .spread-bars {
   display: flex;
@@ -2576,14 +2555,6 @@ h3,
   cursor: pointer;
 }
 
-.year-value {
-  color: var(--soft);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-align: center;
-  white-space: nowrap;
-}
-
 .year-stack {
   display: flex;
   flex-direction: column;
@@ -2593,7 +2564,6 @@ h3,
 }
 
 /* the year described in the line above the chart */
-.year-bar[aria-pressed='true'] .year-value,
 .year-bar[aria-pressed='true'] .year-name-label {
   color: var(--text);
 }
@@ -2603,9 +2573,26 @@ h3,
   outline-offset: 2px;
 }
 
-.years-line {
-  margin-bottom: 4px;
-  font-size: 1rem;
+/* "You watched 1,253h in 2026" over its movie and series split */
+.years-summary {
+  margin: 6px 0 4px;
+}
+
+.years-lead {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.years-lead b {
+  color: var(--yellow);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.years-split {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
 }
 
 .year-name-label {
@@ -3302,31 +3289,12 @@ h3,
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {
-  /* six numbers have to fit side by side on a phone */
-  .year-bars {
-    gap: 6px;
-  }
-
-  .year-value {
-    font-size: 0.75rem;
-  }
-
   .year-bars {
     height: 150px;
   }
 
   .year-bars li {
     max-width: 64px;
-  }
-
-  /* "finished watches" goes under the title instead of wrapping beside it */
-  .years-card .card-label-soft {
-    display: block;
-    margin: 2px 0 0;
-  }
-
-  .years-line {
-    font-size: 0.9375rem;
   }
 
   html {

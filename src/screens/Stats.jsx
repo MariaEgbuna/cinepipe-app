@@ -199,7 +199,7 @@ function Binges({ binges }) {
 }
 
 // Hours of finished watches each year, movies in blue under series in yellow.
-// Each column shows its total; tap one to see its movie and series hours.
+// The line above describes one year; tap a column to switch to it.
 function HoursByYear({ watches, minutes }) {
   const [picked, setPicked] = useState(null)
   const years = new Map()
@@ -230,32 +230,26 @@ function HoursByYear({ watches, minutes }) {
 
   return (
     <div className="card years-card">
-      <div className="card-head">
-        {/* like Total time, only finished watches count, so a show you are
-            partway through adds its hours when you finish it */}
-        <h2 className="card-label">
-          Hours by year{' '}
-          <span className="card-label-soft">
-            finished watches{capped && ' \u00b7 last 6 years'}
-          </span>
-        </h2>
-        <p className="chart-key" aria-hidden="true">
-          <span>
-            <i style={{ background: 'var(--blue)' }} /> Movies
-          </span>
-          <span>
-            <i style={{ background: 'var(--yellow)' }} /> Series
-          </span>
-        </p>
-      </div>
+      {/* older years are left out, so say so; hidden until then */}
+      <h2 className="card-label">
+        Hours by year
+        {capped && <span className="card-label-soft">last 6 years</span>}
+      </h2>
       {shown.length === 0 ? (
         <p className="note">Nothing finished yet.</p>
       ) : (
         <>
-          <p className="stats-line years-line" aria-live="polite">
-            {chosen[0]}: <b>{grouped(parts.total)}h</b> {'\u00b7'} {grouped(parts.movie)}h
-            movies {'\u00b7'} {grouped(parts.series)}h series
-          </p>
+          {/* the coloured words double as the key for the bars */}
+          <div className="years-summary" aria-live="polite">
+            <p className="years-lead">
+              You watched <b>{grouped(parts.total)}h</b> in {chosen[0]}
+            </p>
+            <p className="years-split">
+              <span style={{ color: 'var(--blue)' }}>{grouped(parts.movie)}h movies</span>
+              {' \u00b7 '}
+              <span style={{ color: 'var(--yellow)' }}>{grouped(parts.series)}h series</span>
+            </p>
+          </div>
           <ul className="year-bars">
             {shown.map(([year, y]) => {
               const { total, movie, series } = split(y)
@@ -268,13 +262,10 @@ function HoursByYear({ watches, minutes }) {
                     aria-pressed={chosen[0] === year}
                     onClick={() => setPicked(year)}
                   >
-                    <span className="year-value" aria-hidden="true">
-                      {grouped(total)}h
-                    </span>
-                    {/* scaled inside the room left by the two labels */}
+                    {/* scaled inside the room left by the year label */}
                     <span
                       className="year-stack"
-                      style={{ height: `calc((100% - 56px) * ${(y.movie + y.series) / most})` }}
+                      style={{ height: `calc((100% - 28px) * ${(y.movie + y.series) / most})` }}
                     >
                       <span style={{ flex: y.series, background: 'var(--yellow)' }} />
                       <span style={{ flex: y.movie, background: 'var(--blue)' }} />
