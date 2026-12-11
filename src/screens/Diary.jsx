@@ -355,12 +355,19 @@ function Calendar({ monthKey, days }) {
   )
 }
 
-function MonthTotals({ watches, single }) {
+// type is the Movies / Series filter, named in the label so the
+// numbers say what they count
+function MonthTotals({ watches, single, type }) {
   const finished = watches.filter((w) => w.watch_status === 'Finished').length
   const rewatches = watches.filter((w) => w.is_rewatch).length
   return (
     <div className="card rail-totals">
-      <p className="card-label">{single ? 'This month' : 'This period'}</p>
+      <p className="card-label">
+        {single ? 'This month' : 'This period'}
+        {type !== 'all' && (
+          <span className="card-label-soft">{type === 'movie' ? 'movies' : 'series'}</span>
+        )}
+      </p>
       <dl>
         <dt>Logged</dt>
         <dd>{watches.length}</dd>
@@ -410,6 +417,9 @@ export default function Diary({ active, onSearch }) {
       watches: m.watches.filter((w) => type === 'all' || w.media_type === type),
     }))
     .filter((m) => m.watches.length > 0)
+  // The rail describes the entries on screen, so the calendar and the totals
+  // both follow Movies / Series too
+  const shownWatches = shown.flatMap((m) => m.watches)
 
   // Runs the first time you open the Diary
   useEffect(() => {
@@ -530,10 +540,10 @@ export default function Diary({ active, onSearch }) {
             {single && (
               <Calendar
                 monthKey={`${year}-${month}`}
-                days={byDay(shown.flatMap((m) => m.watches))}
+                days={byDay(shownWatches)}
               />
             )}
-            <MonthTotals watches={periodWatches} single={single} />
+            <MonthTotals watches={shownWatches} single={single} type={type} />
           </aside>
         </div>
       )}
