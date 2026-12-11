@@ -2609,7 +2609,7 @@ h3,
 }
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
 
-.review {
+.year-review {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2661,7 +2661,8 @@ h3,
   min-width: 0;
 }
 
-.review p {
+/* :where keeps this at zero weight, so the margins set on the paragraphs below still apply */
+:where(.year-review) p {
   margin: 0;
 }
 
@@ -2674,13 +2675,20 @@ h3,
   text-align: center;
 }
 
-.recap-brand {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 800;
+/* the logo, with the year beside it */
+.recap-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-.recap-year,
+.recap-year {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
 .recap-label {
   color: var(--muted);
   font-size: 0.8125rem;
@@ -2763,6 +2771,64 @@ h3,
   font-size: 0.8125rem;
 }
 
+/* Favorites of the year: the best movie and the best series, side by side */
+.recap-favs {
+  text-align: left;
+}
+
+.recap-favs ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-favs li {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.recap-favs .poster {
+  flex: none;
+  width: 40px;
+}
+
+.recap-favs li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.75rem;
+}
+
+.recap-favs strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fav-movie {
+  color: var(--blue);
+}
+
+.fav-series,
+.fav-rating {
+  color: var(--yellow);
+}
+
+.fav-rating {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
 /* the colour key beside "By month" */
 .recap-legend {
   display: flex;
@@ -2843,6 +2909,54 @@ h3,
 
 .review-split b {
   font-weight: 500;
+}
+
+/* Compared with last year: three numbers, each with its change */
+.review-compare {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.review-compare p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: var(--radius-control);
+}
+
+.review-compare span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.review-compare strong {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.review-compare b {
+  margin-left: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.review-compare .up {
+  color: var(--green);
+}
+
+.review-compare .down {
+  color: var(--red);
+}
+
+.review-sentence {
+  margin-top: 12px;
+  color: var(--soft);
 }
 
 /* below this width the two columns are too tight, so they stack */

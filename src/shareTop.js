@@ -10,7 +10,7 @@ const SMALL_ROW = 38
 // A poster that can be drawn into a picture, or null if it will not load.
 // The '?share' keeps the browser from reusing the copy already on screen,
 // which was not loaded with permission to draw it.
-function loadPoster(path) {
+export function loadPoster(path) {
   if (!path) return Promise.resolve(null)
   return new Promise((resolve) => {
     const img = new Image()
@@ -27,7 +27,7 @@ function loadPoster(path) {
   })
 }
 
-function poster(ctx, img, x, y, w, h) {
+export function poster(ctx, img, x, y, w, h) {
   if (img) {
     ctx.save()
     ctx.beginPath()

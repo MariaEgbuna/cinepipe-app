@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import Brand from '../Brand'
 import Icon from '../Icon'
+import Poster from '../Poster'
 import Toggle from '../Toggle'
+import { formatRating } from '../format'
+import { topRated } from '../topRated'
 import { rewatchParts, shareYear, splitPieces } from '../shareYear'
 
 // A watch belongs to the year and month it finished
@@ -11,18 +13,38 @@ const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 const monthName = (month) =>
   new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', { month: 'long' })
 
-// One month's movies and seasons, plus how many different shows the seasons
-// came from (three seasons of one show is 3 seasons but 1 show)
+// One month's movies and seasons, plus how many different series the seasons
+// came from (three seasons of one series is 3 seasons but 1 series)
 function splitOf(finished, month, months) {
-  const shows = new Set(
+  const series = new Set(
     finished
       .filter((w) => w.media_type === 'series' && watchDate(w).slice(5, 7) === month)
       .map((w) => w.code),
   )
-  return { ...months[Number(month) - 1], shows: shows.size }
+  return { ...months[Number(month) - 1], series: series.size }
 }
 
-function summarise(watches, minutes) {
+// The best movie and the best series of the year, picked the way Rankings
+// does it for that year: rewatches left out, a series rated by the average
+// of its seasons, and a tie going to the most recent watch.
+function favourites(watches, titles) {
+  const firsts = watches.filter((w) => !w.is_rewatch)
+  return ['movie', 'series'].flatMap((type) => {
+    const [best] = topRated(firsts, type, false, 1)
+    if (!best) return []
+    const t = titles.get(`${type}:${best.watch.code}`)
+    return [
+      {
+        type,
+        name: t?.title ?? best.watch.code,
+        poster: t?.poster_path,
+        rating: formatRating(best.rating),
+      },
+    ]
+  })
+}
+
+function summarise(watches, minutes, titles) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
   const rated = watches.filter((w) => w.rating !== null)
   const mins = finished.reduce(
@@ -64,6 +86,7 @@ function summarise(watches, minutes) {
     // the movie and season split, only when one month is the busiest
     busiestSplit: busiestMonths.length === 1 ? splitOf(finished, busiestMonths[0], months) : null,
     months,
+    favourites: favourites(watches, titles),
   }
 }
 
@@ -72,9 +95,8 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 // 1,248 rather than 1248, as on All time
 const grouped = (n) => n.toLocaleString('en-GB')
 
-// movies blue, series yellow, and pink for the rewatch numbers in the
-// share picture (the page itself shows them in white)
-const TILES = ['#8ea2ff', '#ffd23f', '#ff8fb1']
+// movies blue, series yellow, in the tiles, the bars and the picture
+const TILES = ['#8ea2ff', '#ffd23f']
 const LETTERS = 'JFMAMJJASOND'
 
 // The year as a card: the same pieces as the share picture
@@ -82,10 +104,8 @@ function RecapCard({ year, s }) {
   const rewatches = rewatchParts(s)
   return (
     <div className="card recap-main">
-      <div>
-        <p className="recap-brand">
-          <Brand />
-        </p>
+      <div className="recap-head">
+        <img src="/favicon.svg" alt="" width="30" height="30" />
         <p className="recap-year">{year} in review</p>
       </div>
 
@@ -128,6 +148,26 @@ function RecapCard({ year, s }) {
           <span style={{ width: `${(s.average ?? 0) * 10}%` }} />
         </div>
       </div>
+
+      {s.favourites.length > 0 && (
+        <div className="recap-favs">
+          <p className="recap-label">Favorites of the year</p>
+          <ul>
+            {s.favourites.map((f) => (
+              <li key={f.type}>
+                <Poster path={f.poster} title={f.name} />
+                <span>
+                  <span className={f.type === 'movie' ? 'fav-movie' : 'fav-series'}>
+                    {f.type === 'movie' ? 'Movie' : 'Series'}
+                  </span>
+                  <strong>{f.name}</strong>
+                  <span className="fav-rating">{f.rating}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {s.busiest.length > 0 && (
         <p className="recap-busiest">Busiest month: {s.busiest.join(', ')}</p>
@@ -206,9 +246,59 @@ function MonthsCard({ s }) {
   )
 }
 
+const signed = (n) => (n > 0 ? `+${n}` : String(n))
+const tone = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
+const capital = (text) => text[0].toUpperCase() + text.slice(1)
+
+// A sentence about the movies and the hours, against the year before
+function sentence(movies, hours) {
+  if (!movies && !hours) return 'The same number of movies and hours as last year.'
+  const moreOrFewer = (n, thing) => `${n > 0 ? 'more' : 'fewer'} ${thing}`
+  if (!movies) {
+    return `${capital(moreOrFewer(hours, 'hours'))} than last year, with the same number of movies.`
+  }
+  if (!hours) {
+    return `${capital(moreOrFewer(movies, 'movies'))} than last year, with the same hours.`
+  }
+  // movies and hours going opposite ways shows where the time went
+  if (movies * hours < 0) {
+    return `${capital(moreOrFewer(movies, 'movies'))} than last year, but ${moreOrFewer(hours, 'hours')} overall, so series took up ${hours > 0 ? 'more' : 'less'} of your time.`
+  }
+  return `${capital(moreOrFewer(movies, 'movies'))} and ${moreOrFewer(hours, 'hours')} than last year.`
+}
+
+// The year against the one before it
+function CompareCard({ s, before, last }) {
+  const rows = [
+    ['Hours', s.hours, before.hours],
+    ['Movies', s.movies, before.movies],
+    ['Series', s.series, before.series],
+  ]
+  return (
+    <div className="card">
+      <h2 className="card-label">Compared with {last}</h2>
+      <div className="review-compare">
+        {rows.map(([label, now, was]) => (
+          <p key={label}>
+            <span>{label}</span>
+            <strong>
+              {grouped(now)}
+              <b className={tone(now - was)}>{signed(now - was)}</b>
+            </strong>
+          </p>
+        ))}
+      </div>
+      <p className="review-sentence">
+        {sentence(s.movies - before.movies, s.hours - before.hours)}
+      </p>
+    </div>
+  )
+}
+
 // Opens on your latest year. The chips switch years, and the share button
-// turns the year into a picture.
-export default function YearReview({ watches, minutes }) {
+// turns the year into a picture. The comparison needs the year before, so
+// your first year has none.
+export default function YearReview({ watches, minutes, titles }) {
   const [picked, setPicked] = useState(null)
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
@@ -217,10 +307,15 @@ export default function YearReview({ watches, minutes }) {
   if (years.length === 0) return <p className="note">No watches logged yet.</p>
 
   const year = years.includes(picked) ? picked : years[0]
-  const s = summarise(
-    watches.filter((w) => watchDate(w).startsWith(year)),
-    minutes,
-  )
+  const last = String(Number(year) - 1)
+  const summary = (y) =>
+    summarise(
+      watches.filter((w) => watchDate(w).startsWith(y)),
+      minutes,
+      titles,
+    )
+  const s = summary(year)
+  const before = years.includes(last) ? summary(last) : null
 
   function pick(next) {
     setPicked(next)
@@ -241,7 +336,7 @@ export default function YearReview({ watches, minutes }) {
   }
 
   return (
-    <div className="review">
+    <div className="year-review">
       <div className="review-top">
         <Toggle
           segmented
@@ -264,6 +359,7 @@ export default function YearReview({ watches, minutes }) {
         <RecapCard year={year} s={s} />
         <div className="review-side">
           <MonthsCard s={s} />
+          {before && <CompareCard s={s} before={before} last={last} />}
         </div>
       </div>
     </div>

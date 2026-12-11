@@ -45,16 +45,6 @@ export function text(ctx, string, x, y, font, colour, align = 'left') {
   ctx.textAlign = 'left'
 }
 
-// "CinePipe" with Pipe in yellow
-export function drawBrand(ctx, x, y) {
-  ctx.font = `800 22px ${HEADING}`
-  ctx.fillStyle = '#f4f4f5'
-  ctx.fillText('Cine', x, y)
-  const cine = ctx.measureText('Cine').width
-  ctx.fillStyle = '#ffd23f'
-  ctx.fillText('Pipe', x + cine, y)
-}
-
 // The CinePipe logo (the same shapes as public/favicon.svg), `size` pixels wide
 export function drawLogo(ctx, x, y, size) {
   ctx.save()
