@@ -62,6 +62,8 @@ const PATHS = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  // an arrow out of a tray, as on the Rankings share button
+  share: <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />,
 }
 
 export default function Icon({ name, size = 20 }) {

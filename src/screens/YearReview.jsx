@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Brand from '../Brand'
+import Icon from '../Icon'
+import Toggle from '../Toggle'
 import { rewatchParts, shareYear, splitPieces } from '../shareYear'
 
 // A watch belongs to the year and month it finished
@@ -67,55 +69,28 @@ function summarise(watches, minutes) {
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
-// movies blue, series yellow, and pink for the rewatch numbers
+// 1,248 rather than 1248, as on All time
+const grouped = (n) => n.toLocaleString('en-GB')
+
+// movies blue, series yellow, and pink for the rewatch numbers in the
+// share picture (the page itself shows them in white)
 const TILES = ['#8ea2ff', '#ffd23f', '#ff8fb1']
 const LETTERS = 'JFMAMJJASOND'
-const BAR_HEIGHT = 64 // height in pixels of the busiest month's bar
 
-// height of one part of a bar, never thinner than 2px so it stays visible
-const barPart = (n, most) => `${Math.max(2, (n / most) * BAR_HEIGHT)}px`
-
-// One year, as a page you can share as a picture
-function Recap({ year, s, onBack }) {
-  const [sharing, setSharing] = useState(false)
-  const [note, setNote] = useState('')
+// The year as a card: the same pieces as the share picture
+function RecapCard({ year, s }) {
   const rewatches = rewatchParts(s)
-
-  async function share() {
-    setSharing(true)
-    setNote('')
-    try {
-      if ((await shareYear(year, s, TILES)) === 'saved') {
-        setNote('Picture saved to your downloads.')
-      }
-    } catch {
-      setNote('Could not make the picture. Please try again.')
-    }
-    setSharing(false)
-  }
-
   return (
-    <div className="recap">
-      <div className="recap-top">
-        <button type="button" className="recap-back" onClick={onBack}>
-          {'\u2039'} Years
-        </button>
-        <button type="button" className="recap-share" disabled={sharing} onClick={share}>
-          Share image
-        </button>
-      </div>
-      {note && (
-        <p className="note" role="status">
-          {note}
-        </p>
-      )}
-
-      <div className="recap-logo">
+    <div className="card recap-main">
+      <div>
         <p className="recap-brand">
           <Brand />
         </p>
         <p className="recap-year">{year} in review</p>
-        <p className="recap-hours">{s.hours}</p>
+      </div>
+
+      <div>
+        <p className="recap-hours">{grouped(s.hours)}</p>
         <p className="recap-label">hours watched</p>
       </div>
 
@@ -133,18 +108,18 @@ function Recap({ year, s, onBack }) {
 
       {/* the rewatches are already in the tiles above, so this says "including" */}
       {rewatches.length > 0 && (
-        <p className="recap-card recap-rewatches">
+        <p className="recap-rewatches">
           Including{' '}
           {rewatches.map((part, i) => (
             <span key={part.words}>
               {i > 0 && ' and '}
-              <strong style={{ color: TILES[2] }}>{part.n}</strong> {part.words}
+              <strong>{part.n}</strong> {part.words}
             </span>
           ))}
         </p>
       )}
 
-      <div className="recap-card">
+      <div>
         <p className="recap-row">
           Average rating
           <strong>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
@@ -154,32 +129,21 @@ function Recap({ year, s, onBack }) {
         </div>
       </div>
 
-      <div className="recap-card">
-        <p className="recap-row">
-          Busiest month
-          <strong>
-            {s.busiest.join(', ') || '-'}
-            {s.busiestCount ? ` (${s.busiestCount})` : ''}
-          </strong>
-        </p>
-        <div className="recap-months" style={{ height: `${BAR_HEIGHT + 20}px` }}>
-          {s.months.map((m, i) => (
-            <span key={i} title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}>
-              {/* one bar: seasons (yellow) stacked on movies (blue) */}
-              <i aria-hidden="true">
-                {m.seasons > 0 && (
-                  <b style={{ height: barPart(m.seasons, s.busiestCount), background: TILES[1] }} />
-                )}
-                {m.movies > 0 && (
-                  <b style={{ height: barPart(m.movies, s.busiestCount), background: TILES[0] }} />
-                )}
-                {m.movies + m.seasons === 0 && <b className="recap-empty" />}
-              </i>
-              {LETTERS[i]}
-            </span>
-          ))}
-        </div>
-        <p className="recap-legend">
+      {s.busiest.length > 0 && (
+        <p className="recap-busiest">Busiest month: {s.busiest.join(', ')}</p>
+      )}
+    </div>
+  )
+}
+
+// Finished movies and seasons in each month as stacked bars. The busiest
+// month stays bright and the rest are dimmed, so the chart points at it.
+function MonthsCard({ s }) {
+  return (
+    <div className="card months-card">
+      <div className="card-head">
+        <h2 className="card-label">By month</h2>
+        <p className="recap-legend" aria-hidden="true">
           <span>
             <i style={{ background: TILES[0] }} />
             Movies
@@ -189,10 +153,45 @@ function Recap({ year, s, onBack }) {
             Seasons
           </span>
         </p>
-        {/* the busiest month's split, e.g. "20 movies · 25 seasons (12 shows)" */}
-        {s.busiestSplit && (
-          <p className="recap-split">
-            {splitPieces(s.busiestSplit).map((piece, i) =>
+      </div>
+
+      <div className="review-months">
+        {s.months.map((m, i) => {
+          const total = m.movies + m.seasons
+          const busy = s.busiest.includes(monthName(i + 1))
+          return (
+            <span
+              key={i}
+              className={busy ? 'busy' : undefined}
+              title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}
+            >
+              {total === 0 ? (
+                // nothing finished: a thin grey line
+                <i className="recap-empty" aria-hidden="true" />
+              ) : (
+                // seasons (yellow) stacked on movies (blue), scaled to the busiest month
+                <i
+                  aria-hidden="true"
+                  style={{ height: `calc((100% - 28px) * ${total / s.busiestCount})` }}
+                >
+                  {m.seasons > 0 && <b style={{ flex: m.seasons, background: TILES[1] }} />}
+                  {m.movies > 0 && <b style={{ flex: m.movies, background: TILES[0] }} />}
+                </i>
+              )}
+              {LETTERS[i]}
+            </span>
+          )
+        })}
+      </div>
+
+      {/* "Busiest: March · 23 movies · 22 seasons (15 shows)". With a tie
+          there is no single month to split, so only the names show. */}
+      {s.busiest.length > 0 && (
+        <p className="review-split">
+          Busiest: <span className="review-split-month">{s.busiest.join(', ')}</span>
+          {s.busiestSplit && ' \u00b7 '}
+          {s.busiestSplit &&
+            splitPieces(s.busiestSplit).map((piece, i) =>
               piece.tone ? (
                 <b key={i} style={{ color: piece.tone === 'movies' ? TILES[0] : TILES[1] }}>
                   {piece.text}
@@ -201,63 +200,72 @@ function Recap({ year, s, onBack }) {
                 <span key={i}>{piece.text}</span>
               ),
             )}
-          </p>
-        )}
-      </div>
+        </p>
+      )}
     </div>
   )
 }
 
-// One card for each year you logged something, newest first. Tap one for the
-// recap. It is one step in the history, so the phone's back button closes it.
+// Opens on your latest year. The chips switch years, and the share button
+// turns the year into a picture.
 export default function YearReview({ watches, minutes }) {
   const [picked, setPicked] = useState(null)
+  const [sharing, setSharing] = useState(false)
+  const [note, setNote] = useState('')
   const years = [...new Set(watches.map((w) => watchDate(w).slice(0, 4)))].sort().reverse()
-
-  useEffect(() => {
-    if (!picked) return
-    const close = () => setPicked(null)
-    window.addEventListener('popstate', close)
-    return () => window.removeEventListener('popstate', close)
-  }, [picked])
-
-  function open(year) {
-    window.history.pushState({ recap: true }, '')
-    setPicked(year)
-    window.scrollTo({ top: 0 })
-  }
 
   if (years.length === 0) return <p className="note">No watches logged yet.</p>
 
-  const summary = (year) =>
-    summarise(
-      watches.filter((w) => watchDate(w).startsWith(year)),
-      minutes,
-    )
+  const year = years.includes(picked) ? picked : years[0]
+  const s = summarise(
+    watches.filter((w) => watchDate(w).startsWith(year)),
+    minutes,
+  )
 
-  if (picked) {
-    return <Recap year={picked} s={summary(picked)} onBack={() => window.history.back()} />
+  function pick(next) {
+    setPicked(next)
+    setNote('')
+  }
+
+  async function share() {
+    setSharing(true)
+    setNote('')
+    try {
+      if ((await shareYear(year, s, TILES)) === 'saved') {
+        setNote('Picture saved to your downloads.')
+      }
+    } catch {
+      setNote('Could not make the picture. Please try again.')
+    }
+    setSharing(false)
   }
 
   return (
-    <div className="year-list">
-      {years.map((year) => {
-        const s = summary(year)
-        return (
-          <button key={year} type="button" className="year-card" onClick={() => open(year)}>
-            <span className="year-name">{year}</span>
-            <span className="year-facts">
-              {[
-                count(s.movies, 'movie', 'movies'),
-                count(s.series, 'series', 'series'),
-              ].join(' \u00b7 ')}
-            </span>
-            <span className="year-hours">
-              <strong>{s.hours}</strong> hours
-            </span>
-          </button>
-        )
-      })}
+    <div className="review">
+      <div className="review-top">
+        <Toggle
+          segmented
+          view={year}
+          onChange={pick}
+          options={years.map((y) => ({ id: y, label: y }))}
+        />
+        <button type="button" className="review-share" disabled={sharing} onClick={share}>
+          <Icon name="share" size={16} />
+          Share image
+        </button>
+      </div>
+      {note && (
+        <p className="note" role="status">
+          {note}
+        </p>
+      )}
+
+      <div className="review-layout">
+        <RecapCard year={year} s={s} />
+        <div className="review-side">
+          <MonthsCard s={s} />
+        </div>
+      </div>
     </div>
   )
 }

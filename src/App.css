@@ -2608,102 +2608,70 @@ h3,
   color: var(--yellow);
   font-weight: 500;
 }
-.year-list {
+/* ---- Year in review: year chips, then the card beside the month chart ---- */
+
+.review {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 480px;
+  gap: 16px;
 }
 
-.year-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--card);
-  color: var(--text);
-  border: 0;
-  border-radius: var(--radius-panel);
-  text-align: left;
-  cursor: pointer;
-}
-
-.year-name {
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 800;
-}
-
-.year-facts {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.year-hours {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.year-hours strong {
-  color: var(--yellow);
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-}
-
-/* ---- one year's recap ---- */
-
-.recap {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 480px;
-}
-
-.recap-top {
+.review-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
-.recap-back {
-  padding: 0;
-  background: none;
-  color: var(--muted);
-  border: 0;
-  font-size: 0.875rem;
-  cursor: pointer;
+.review-top .toggle-btn {
+  font-family: var(--font-mono);
 }
 
-.recap-share {
-  min-height: 32px;
+.review-share {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
   padding: 0 14px;
-  background: var(--yellow);
-  color: var(--bg);
+  background: var(--raised);
+  color: var(--text);
   border: 0;
   border-radius: var(--radius-control);
+  font: inherit;
   font-weight: 600;
-  font-size: 0.8125rem;
   cursor: pointer;
 }
 
-.recap-share:disabled {
+.review-share:disabled {
   opacity: 0.5;
 }
 
-.recap p {
+/* the card keeps the share picture's narrow shape; the chart takes the rest */
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.review-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.review p {
   margin: 0;
 }
 
-.recap-logo,
-.recap-card {
-  padding: 12px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.recap-logo {
-  padding: 16px 12px;
+/* the year card, outlined like the picture it turns into */
+.recap-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--line);
   text-align: center;
 }
 
@@ -2720,12 +2688,11 @@ h3,
 }
 
 .recap-hours {
-  margin-top: 8px;
   color: var(--yellow);
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .recap-tiles {
@@ -2741,7 +2708,7 @@ h3,
   padding: 12px 4px;
   color: #111;
   border-radius: var(--radius-panel);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -2752,14 +2719,14 @@ h3,
   line-height: 1.1;
 }
 
-/* the "Including ... rewatches" line under the tiles */
+/* "Including 30 movie rewatches and 20 series rewatched" */
 .recap-rewatches {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
-/* the numbers in that line (their pink comes from TILES in YearReview.jsx) */
 .recap-rewatches strong {
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -2768,7 +2735,7 @@ h3,
   justify-content: space-between;
   gap: 8px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .recap-row strong {
@@ -2791,77 +2758,116 @@ h3,
   background: var(--yellow);
 }
 
-.recap-months {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: end;
-  gap: 4px;
-  margin-top: 10px;
-}
-
-.recap-months span {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+.recap-busiest {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
-/* one month's bar: its parts stack from the bottom up */
-.recap-months i {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  width: 100%;
-}
-
-.recap-months b {
-  display: block;
-  border-radius: 2px;
-}
-
-/* a month with nothing finished still shows a thin grey line */
-.recap-months .recap-empty {
-  height: 3px;
-  background: #3a3a44;
-}
-
-/* "20 movies · 25 seasons (12 shows)" at the bottom of the busiest month card.
-   ".recap" in front so it wins over the ".recap p { margin: 0 }" rule */
-.recap .recap-split {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.recap-split b {
-  font-weight: 600;
-}
-
-/* the colour key under the bars */
-.recap .recap-legend {
+/* the colour key beside "By month" */
+.recap-legend {
   display: flex;
   gap: 14px;
-  margin-top: 12px;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
 }
 
 .recap-legend span {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .recap-legend i {
-  width: 8px;
-  height: 8px; 
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
+}
+
+/* one column per month: the bar, then its letter */
+.review-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  height: 200px;
+  margin-top: 16px;
+}
+
+.review-months span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* a bar's parts stack from the bottom up */
+.review-months i {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+}
+
+/* every month but the busiest is dimmed */
+.review-months span:not(.busy) i {
+  opacity: 0.45;
+}
+
+.review-months .busy {
+  color: var(--text);
+}
+
+/* a month with nothing finished still shows a thin grey line */
+.review-months .recap-empty {
+  height: 3px;
+  background: #3a3a44;
+}
+
+/* "Busiest: March · 23 movies · 22 seasons (15 shows)" */
+.review-split {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.review-split-month {
+  color: var(--text);
+}
+
+.review-split b {
+  font-weight: 500;
+}
+
+/* below this width the two columns are too tight, so they stack */
+@media (max-width: 1100px) {
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .review-months {
+    gap: 4px;
+    height: 140px;
+  }
+
+  .review-months span {
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+
+  .recap-legend {
+    gap: 10px;
+    font-size: 0.75rem;
+  }
 }
 
 .rank-list {
