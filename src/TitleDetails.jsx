@@ -8,6 +8,7 @@ import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
+import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
 function watchDates({ start_date, end_date }) {
@@ -225,8 +226,6 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
   )
 }
 
-const PHONE = '(max-width: 760px)'
-
 // On a phone the details are a page, so the phone's back button has to
 // close it. Opening adds a step to the browser history, and going back
 // removes it. Tapping a bottom tab sends 'close-details'.
@@ -260,9 +259,6 @@ function usePageHistory(isPage, onClose) {
 
   return back
 }
-
-// Wide enough for the Library's side panel
-const PANEL = '(min-width: 1180px)'
 
 // The details window (a full page on phones). It looks the title up by its code,
 // so it works the same from Home, Library and Rewatch.

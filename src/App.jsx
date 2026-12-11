@@ -64,8 +64,8 @@ export default function App({ email, onSignOut }) {
 
       <main className="page">
         <div hidden={tab !== 'home'}>
-          <Header {...account} onSearch={openSearch} />
-          <Home onTab={openTab} onSearch={openSearch} />
+          <Header {...account} />
+          <Home onTab={openTab} />
         </div>
         <div hidden={tab !== 'diary'}>
           <Diary active={tab === 'diary'} onSearch={openSearch} />

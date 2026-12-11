@@ -164,6 +164,7 @@ export default function Library({ onSearch }) {
               tone={(item) => statusTone(item.watch_status, isMovie)}
               selected={selectedCode}
               onSelect={setSelectedCode}
+              panel
             />
             <div className="grid-foot">
               <DotKey />

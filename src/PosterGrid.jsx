@@ -1,9 +1,14 @@
 import Poster from './Poster'
+import { opensAsDialog } from './detailsLayout'
 
 // The poster grid of the Library and Watchlist. sub gives the line under a
 // title. tone, if given, puts a status dot in the corner (see statusTone).
 // selected outlines the title whose details are open beside the grid.
-export default function PosterGrid({ items, codeKey, sub, tone, selected, onSelect }) {
+// panel says the details can open beside the grid (the Library).
+export default function PosterGrid({ items, codeKey, sub, tone, selected, onSelect, panel = false }) {
+  // Only a pop-up window is announced as one. A phone page or the side
+  // panel is not a pop-up, so screen readers should not call it that.
+  const dialog = opensAsDialog(panel)
   return (
     <ul className="grid">
       {items.map((item) => (
@@ -11,7 +16,7 @@ export default function PosterGrid({ items, codeKey, sub, tone, selected, onSele
           <button
             type="button"
             className={item[codeKey] === selected ? 'tile selected' : 'tile'}
-            aria-haspopup="dialog"
+            aria-haspopup={dialog ? 'dialog' : undefined}
             aria-current={item[codeKey] === selected ? 'true' : undefined}
             onClick={() => onSelect(item[codeKey])}
           >

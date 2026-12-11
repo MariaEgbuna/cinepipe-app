@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Poster from '../Poster'
 import Icon from '../Icon'
-import PageBar from '../PageBar'
 import TitleDetails from '../TitleDetails'
 import DailyPick from '../DailyPick'
 import { fetchAll } from '../fetchAll'
@@ -108,7 +107,7 @@ function OnThisDay({ memories, titles, onOpen }) {
 
 // What's in progress, how the month is going, today's pick, shows to pick
 // up again, and anything finished on this date in earlier years
-export default function Home({ onTab, onSearch }) {
+export default function Home({ onTab }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
@@ -164,7 +163,6 @@ export default function Home({ onTab, onSearch }) {
   return (
     <section className="home">
       <h1 className="sr-only">Home</h1>
-      <PageBar title="Home" onSearch={onSearch} />
       <CurrentlyWatching onOpen={setOpen} />
 
       {error && (

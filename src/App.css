@@ -205,42 +205,7 @@
   display: none;
 }
 
-/* ---- the bar at the top of a page: its name, search and + Log ---- */
-
-.page-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 68px;
-  margin-bottom: 28px;
-  padding: 10px 12px 10px 22px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
-}
-
-.page-bar-title {
-  flex: 1;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.search-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: min(340px, 40%);
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--bg);
-  color: var(--faint);
-  border: 0;
-  border-radius: var(--radius-control);
-  font-size: 1rem;
-  cursor: text;
-}
+/* ---- + Log, opening the search page ---- */
 
 .log-button {
   display: inline-flex;
@@ -2272,15 +2237,13 @@ h3,
   gap: 16px;
 }
 
+/* Total time leads at half the row; Movies and Series share the rest
+   equally, so neither card is squeezed */
 .total-card {
-  grid-column: span 5;
+  grid-column: span 6;
 }
 
 .kind-card {
-  grid-column: span 4;
-}
-
-.kind-card + .kind-card {
   grid-column: span 3;
 }
 
@@ -3307,8 +3270,7 @@ h3,
     padding: 0;
   }
 
-  .sidebar,
-  .page-bar {
+  .sidebar {
     display: none;
   }
 
