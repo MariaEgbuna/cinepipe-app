@@ -8,6 +8,7 @@ import Icon from '../Icon'
 import { watchDate } from '../homeData'
 import YearReview from './YearReview'
 import TopRated from './TopRated'
+import { topRated } from '../topRated'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const dayIndex = (day) => DAYS.indexOf(String(day).trim().slice(0, 3))
@@ -197,8 +198,10 @@ function Binges({ binges }) {
   )
 }
 
-// Hours of finished watches each year, movies in blue under series in yellow
+// Hours of finished watches each year, movies in blue under series in yellow.
+// Each column shows its total; tap one to see its movie and series hours.
 function HoursByYear({ watches, minutes }) {
+  const [picked, setPicked] = useState(null)
   const years = new Map()
   for (const w of watches) {
     if (w.watch_status !== 'Finished') continue
@@ -207,14 +210,35 @@ function HoursByYear({ watches, minutes }) {
     years.get(year)[w.media_type] += minutes.get(`${w.media_type}-${w.log_id}`) ?? 0
   }
   // the last six years with anything, oldest first
-  const shown = [...years].sort(([a], [b]) => a.localeCompare(b)).slice(-6)
+  const all = [...years].sort(([a], [b]) => a.localeCompare(b))
+  const shown = all.slice(-6)
+  // older years are left out, so say so
+  const capped = all.length > shown.length
   const most = Math.max(1, ...shown.map(([, y]) => y.movie + y.series))
-  const hours = (mins) => Math.round(mins / 60)
+
+  // Whole hours. Series hours are the total minus movie hours, so the two
+  // parts always add up to the number on the column.
+  const split = (y) => {
+    const total = Math.round((y.movie + y.series) / 60)
+    const movie = Math.round(y.movie / 60)
+    return { total, movie, series: total - movie }
+  }
+
+  // the latest year is described until you tap another
+  const chosen = shown.find(([year]) => year === picked) ?? shown.at(-1)
+  const parts = chosen && split(chosen[1])
 
   return (
     <div className="card years-card">
       <div className="card-head">
-        <h2 className="card-label">Hours by year</h2>
+        {/* like Total time, only finished watches count, so a show you are
+            partway through adds its hours when you finish it */}
+        <h2 className="card-label">
+          Hours by year{' '}
+          <span className="card-label-soft">
+            finished watches{capped && ' \u00b7 last 6 years'}
+          </span>
+        </h2>
         <p className="chart-key" aria-hidden="true">
           <span>
             <i style={{ background: 'var(--blue)' }} /> Movies
@@ -227,31 +251,61 @@ function HoursByYear({ watches, minutes }) {
       {shown.length === 0 ? (
         <p className="note">Nothing finished yet.</p>
       ) : (
-        <ul className="year-bars">
-          {shown.map(([year, y]) => (
-            <li
-              key={year}
-              aria-label={`${year}: ${hours(y.movie)} movie hours, ${hours(y.series)} series hours`}
-            >
-              <span className="year-stack" style={{ height: `${((y.movie + y.series) / most) * 100}%` }}>
-                <span style={{ flex: y.series, background: 'var(--yellow)' }} />
-                <span style={{ flex: y.movie, background: 'var(--blue)' }} />
-              </span>
-              <span className="year-name-label">{year}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="stats-line years-line" aria-live="polite">
+            {chosen[0]}: <b>{grouped(parts.total)}h</b> {'\u00b7'} {grouped(parts.movie)}h
+            movies {'\u00b7'} {grouped(parts.series)}h series
+          </p>
+          <ul className="year-bars">
+            {shown.map(([year, y]) => {
+              const { total, movie, series } = split(y)
+              return (
+                <li key={year}>
+                  <button
+                    type="button"
+                    className="year-bar"
+                    aria-label={`${year}: ${total} hours, ${movie} movie hours, ${series} series hours`}
+                    aria-pressed={chosen[0] === year}
+                    onClick={() => setPicked(year)}
+                  >
+                    <span className="year-value" aria-hidden="true">
+                      {grouped(total)}h
+                    </span>
+                    {/* scaled inside the room left by the two labels */}
+                    <span
+                      className="year-stack"
+                      style={{ height: `calc((100% - 56px) * ${(y.movie + y.series) / most})` }}
+                    >
+                      <span style={{ flex: y.series, background: 'var(--yellow)' }} />
+                      <span style={{ flex: y.movie, background: 'var(--blue)' }} />
+                    </span>
+                    <span className="year-name-label" aria-hidden="true">
+                      {year}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
     </div>
   )
 }
 
-// How many watches got each rating, rounded to a whole number from 1 to 10
+// Every title once, scored the same way as Rankings: the latest rating of
+// each movie or season, and a series gets the average of its seasons
+function titleRatings(watches) {
+  return ['movie', 'series'].flatMap((type) =>
+    topRated(watches, type, false, Infinity).map((t) => t.average),
+  )
+}
+
+// How many titles got each rating, rounded to a whole number from 1 to 10
 function RatingSpread({ watches }) {
   const counts = Array(10).fill(0)
-  for (const w of watches) {
-    if (w.rating === null || w.rating === undefined) continue
-    const at = Math.min(10, Math.max(1, Math.round(Number(w.rating))))
+  for (const rating of titleRatings(watches)) {
+    const at = Math.min(10, Math.max(1, Math.round(rating)))
     counts[at - 1] += 1
   }
   const most = Math.max(...counts)

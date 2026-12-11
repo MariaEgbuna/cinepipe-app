@@ -2545,23 +2545,67 @@ h3,
   list-style: none;
 }
 
+/* columns keep a set width, so two years don't stretch into two slabs */
+.year-bars {
+  justify-content: space-around;
+}
+
 .year-bars li {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 88px;
+  height: 100%;
+}
+
+/* a column you can tap: its hours on top, the bar, then the year */
+.year-bar {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
-  gap: 10px;
+  gap: 6px;
+  min-width: 0;
   height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.year-value {
+  color: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .year-stack {
   display: flex;
   flex-direction: column;
-  max-height: calc(100% - 28px);
   min-height: 4px;
   overflow: hidden;
   border-radius: 4px 4px 0 0;
+}
+
+/* the year described in the line above the chart */
+.year-bar[aria-pressed='true'] .year-value,
+.year-bar[aria-pressed='true'] .year-name-label {
+  color: var(--text);
+}
+
+.year-bar[aria-pressed='true'] .year-stack {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.years-line {
+  margin-bottom: 4px;
+  font-size: 1rem;
 }
 
 .year-name-label {
@@ -3258,6 +3302,33 @@ h3,
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {
+  /* six numbers have to fit side by side on a phone */
+  .year-bars {
+    gap: 6px;
+  }
+
+  .year-value {
+    font-size: 0.75rem;
+  }
+
+  .year-bars {
+    height: 150px;
+  }
+
+  .year-bars li {
+    max-width: 64px;
+  }
+
+  /* "finished watches" goes under the title instead of wrapping beside it */
+  .years-card .card-label-soft {
+    display: block;
+    margin: 2px 0 0;
+  }
+
+  .years-line {
+    font-size: 0.9375rem;
+  }
+
   html {
     font-size: 87.5%;
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
