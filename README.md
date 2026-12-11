@@ -11,15 +11,14 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month picker, ratings and reviews, with a calendar and the month's totals beside them on wide screens |
 | **Library** | Poster grid with a status dot on each poster, filters and sorting. Details open beside the grid on wide screens |
-| **Watchlist** | Movies and series not started or to catch up on, with filters |
 | **Rewatch** | How each title's rating changed, on a 0 to 10 line, with totals, filters and sorting |
 | **Stats** | All time totals, top genres, binge days, hours by year and rating spread, Year in review, and Rankings |
 
 - Tap a poster or a Diary entry for its details, watches and reviews.
-- Search opens a page with recent searches and recently opened titles, then Movies and Series results from the whole library. It opens from the search box on Home, the search icon in Library and Watchlist, and **+ Log** (pick a title, then tap Log).
+- Search opens a page with recent searches and recently opened titles, then Movies and Series results from the whole library. It opens from the search box on Home, the search icon in Library, and **+ Log** (pick a title, then tap Log).
 - Posters come from TMDB. A title without one shows its name.
 - On wider screens the menu runs down the left. **Sign out** is under **Your profile**, and **About & credits** is at the bottom.
-- On phones, Home, Diary, Library and Watchlist sit along the bottom, with the rest under **More**. **Sign out** and **About & credits** are under your initial at the top right of Home.
+- On phones, all five tabs sit along the bottom. **Sign out** and **About & credits** are under your initial at the top right of Home.
 - Watches are logged in the app: open a title and tap Log. For a series, pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
 
 ![CinePipe Homepage](public/cinepipe.png)

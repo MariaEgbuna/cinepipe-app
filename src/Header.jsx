@@ -1,7 +1,7 @@
 import AccountMenu from './AccountMenu'
 
 // The bar across the top of Home on phones. Wider screens use the Sidebar.
-// Search lives in the Library and Watchlist, so the header only has the account.
+// Search lives in the Library, so the header only has the account.
 export default function Header({ email, onAbout, onSignOut }) {
   return (
     <header className="header">

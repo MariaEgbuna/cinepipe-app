@@ -20,7 +20,6 @@ const PATHS = {
       <path d="m15.3 5.2 3.8-1 3 15.4-3.8 1z" />
     </>
   ),
-  watchlist: <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" />,
   rewatch: (
     <>
       <path d="M4 11V9a3 3 0 0 1 3-3h12" />
@@ -37,7 +36,6 @@ const PATHS = {
       <rect x="15" y="14" width="3.5" height="6" rx="0.5" />
     </>
   ),
-  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
   search: (
     <>
       <circle cx="11" cy="11" r="6" />

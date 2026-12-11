@@ -8,7 +8,7 @@ export const PHONE = '(max-width: 760px)'
 export const PANEL = '(min-width: 1180px)'
 
 // True when the details open as a pop-up window. panel says whether the
-// screen offers the side panel (the Library does, the Watchlist does not).
+// screen offers the side panel (only the Library does).
 export function opensAsDialog(panel = false) {
   if (window.matchMedia(PHONE).matches) return false
   return !(panel && window.matchMedia(PANEL).matches)

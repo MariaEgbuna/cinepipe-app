@@ -3,7 +3,6 @@ import { TABS } from './nav'
 import Home from './screens/Home'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
-import Watchlist from './screens/Watchlist'
 import Stats from './screens/Stats'
 import Rewatch from './screens/Rewatch'
 import Header from './Header'
@@ -72,9 +71,6 @@ export default function App({ email, onSignOut }) {
         </div>
         <div hidden={tab !== 'library'}>
           <Library onSearch={openSearch} />
-        </div>
-        <div hidden={tab !== 'watchlist'}>
-          <Watchlist active={tab === 'watchlist'} onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'rewatch'}>
           <Rewatch />

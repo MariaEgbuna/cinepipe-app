@@ -1,7 +1,7 @@
 import Poster from './Poster'
 import { opensAsDialog } from './detailsLayout'
 
-// The poster grid of the Library and Watchlist. sub gives the line under a
+// The poster grid of the Library. sub gives the line under a
 // title. tone, if given, puts a status dot in the corner (see statusTone).
 // selected outlines the title whose details are open beside the grid.
 // panel says the details can open beside the grid (the Library).

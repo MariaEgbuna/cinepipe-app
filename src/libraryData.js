@@ -1,4 +1,4 @@
-// Filtering and sorting for the Library and Watchlist
+// Filtering and sorting for the Library
 
 import { statusLabel } from './format'
 
