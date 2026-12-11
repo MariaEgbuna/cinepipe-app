@@ -7,10 +7,9 @@ import Watchlist from './screens/Watchlist'
 import Stats from './screens/Stats'
 import Rewatch from './screens/Rewatch'
 import Header from './Header'
+import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
 import About from './About'
-import TmdbCredit from './TmdbCredit'
-import Brand from './Brand'
 import Toast from './Toast'
 import SearchPage from './SearchPage'
 import './App.css'
@@ -49,36 +48,33 @@ export default function App({ email, onSignOut }) {
     window.scrollTo({ top: 0 })
   }
 
-  // the search page is one step in the history, so the back button closes it
+  // the search page is one step in the history, so the back button closes it.
+  // "+ Log" opens it too: you log a title from its page.
   function openSearch() {
     window.history.pushState({ search: 1 }, '')
     setSearching(true)
   }
 
+  const account = { email, onAbout: () => setAbout(true), onSignOut }
+
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
     <div className="app">
-      <Header
-        tab={tab}
-        onTab={openTab}
-        email={email}
-        onAbout={() => setAbout(true)}
-        onSignOut={onSignOut}
-        onSearch={tab === 'library' || tab === 'watchlist' ? openSearch : null}
-      />
+      <Sidebar tab={tab} onTab={openTab} {...account} />
 
       <main className="page">
         <div hidden={tab !== 'home'}>
-          <Home onTab={openTab} />
+          <Header {...account} onSearch={openSearch} />
+          <Home onTab={openTab} onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'diary'}>
-          <Diary active={tab === 'diary'} />
+          <Diary active={tab === 'diary'} onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'library'}>
-          <Library />
+          <Library onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'watchlist'}>
-          <Watchlist active={tab === 'watchlist'} />
+          <Watchlist active={tab === 'watchlist'} onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'rewatch'}>
           <Rewatch />
@@ -87,18 +83,6 @@ export default function App({ email, onSignOut }) {
           <Stats active={tab === 'stats'} />
         </div>
       </main>
-
-      <footer className="footer">
-        <div className="footer-inner">
-          <p className="footer-line">
-            <strong>
-              <Brand />
-            </strong>{' '}
-            {'\u00b7'} My own movie journal
-          </p>
-          <TmdbCredit />
-        </div>
-      </footer>
 
       <BottomNav tab={tab} onTab={openTab} />
       <Toast />

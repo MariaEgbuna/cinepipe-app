@@ -54,7 +54,7 @@ export default function DailyPick({ onOpen }) {
   const open = () => onOpen({ type: pick.type, code: pick.code })
 
   return (
-    <section className="home-section daily-pick">
+    <div className="card daily-pick">
       <Poster path={pick.poster_path} title={pick.title} />
       <div className="daily-info">
         <p className="daily-label">
@@ -66,6 +66,6 @@ export default function DailyPick({ onOpen }) {
       <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
         View
       </button>
-    </section>
+    </div>
   )
 }

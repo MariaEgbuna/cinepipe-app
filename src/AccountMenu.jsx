@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
 
-// The round button in the header, with About & credits and Sign out
-export default function AccountMenu({ email, onAbout, onSignOut }) {
+// Your initial in a circle, with About & credits and Sign out behind it.
+// wide is the sidebar version, a row that reads "Your profile".
+export default function AccountMenu({ email, onAbout, onSignOut, wide = false }) {
   const [open, setOpen] = useState(false)
   const area = useRef(null)
   const trigger = useRef(null)
@@ -16,20 +17,26 @@ export default function AccountMenu({ email, onAbout, onSignOut }) {
     action()
   }
 
+  const initial = email?.[0]?.toUpperCase() ?? '?'
+
   return (
-    <div className="account" ref={area}>
+    <div className={wide ? 'account account-wide' : 'account'} ref={area}>
       <button
         ref={trigger}
         type="button"
         className="account-button"
-        aria-label="Account menu"
+        aria-label={wide ? undefined : 'Account menu'}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span aria-hidden="true">{email?.[0]?.toUpperCase() ?? '?'}</span>
+        <span className="avatar" aria-hidden="true">
+          {initial}
+        </span>
+        {wide && <span>Your profile</span>}
       </button>
       {open && (
         <div className="account-menu">
+          {email && <p className="account-email">{email}</p>}
           <button type="button" onClick={() => choose(onAbout)}>
             About &amp; credits
           </button>

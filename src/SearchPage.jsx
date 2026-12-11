@@ -208,6 +208,7 @@ export default function SearchPage({ onClose }) {
                   onChange={setPicked}
                   movies={found.movies.length}
                   series={found.series.length}
+                  segmented
                 />
                 {rows.length === 0 ? (
                   <p className="note">

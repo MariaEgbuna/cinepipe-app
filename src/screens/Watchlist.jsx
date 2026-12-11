@@ -5,7 +5,8 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import PosterGrid from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
-import { FilterButton, FilterSheet } from '../Filters'
+import { FilterButton, FilterChips, FilterSheet } from '../Filters'
+import Icon from '../Icon'
 import { usePages } from '../usePages'
 import {
   NO_FILTERS,
@@ -24,7 +25,7 @@ const GROUPS = [
 
 // Things you haven't started: movies marked Pending, and series marked
 // Not Started. "Catch up" are series you're partway through.
-export default function Watchlist({ active }) {
+export default function Watchlist({ active, onSearch }) {
   const [view, setView] = useState('movies')
   const [group, setGroup] = useState('Not Started')
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -132,16 +133,21 @@ export default function Watchlist({ active }) {
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
           ]}
+          segmented
         />
+        <FilterChips fields={fields} />
         <div className="library-tools">
-          {!loading && !error && (
-            <p className="library-count" aria-live="polite">
-              {count}
-            </p>
-          )}
+          <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
+            <Icon name="search" size={18} />
+          </button>
           <FilterButton filtered={filtered} onClick={() => setChoosing(true)} />
         </div>
       </div>
+      {!loading && !error && (
+        <p className="library-count" aria-live="polite">
+          {count} {'\u00b7'} {SORTS.find((s) => s.id === sort).short}
+        </p>
+      )}
 
       {choosing && (
         <FilterSheet

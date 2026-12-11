@@ -1,6 +1,6 @@
 import Poster from './Poster'
 
-// A poster with its title and a line or two underneath, for the Home rows
+// A poster with its title over the bottom, and a line underneath, for Home
 export default function HomeTile({ title, poster, sub, onClick }) {
   return (
     <li>
@@ -10,8 +10,10 @@ export default function HomeTile({ title, poster, sub, onClick }) {
         aria-haspopup="dialog"
         onClick={onClick}
       >
-        <Poster path={poster} title={title} />
-        <span className="home-title">{title}</span>
+        <span className="tile-cover">
+          <Poster path={poster} title={title} />
+          <span className="tile-over">{title}</span>
+        </span>
         <span className="tile-sub">{sub}</span>
       </button>
     </li>

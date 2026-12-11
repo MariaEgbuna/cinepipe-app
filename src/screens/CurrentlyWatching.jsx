@@ -52,7 +52,7 @@ function Card({ item, onOpen, onMain, onMore }) {
     <li className="now-card">
       <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
       <div className="now-info">
-        <span className={`type-tag type-${item.type}`}>
+        <span className={`type-label type-${item.type}`}>
           {isMovie ? 'Movie' : 'Series'}
         </span>
         <h3 className="now-title">{item.title}</h3>
@@ -198,11 +198,19 @@ export default function CurrentlyWatching({ onOpen }) {
 
   return (
     <section className="home-section">
-      <div className="home-head">
-        <h2 className="home-lead">Currently Watching</h2>
-        {items.length > 1 && (
-          <p className="now-position">
-            {Math.min(position, items.length)} of {items.length}
+      <div className="section-head">
+        <h2>Currently watching</h2>
+        {items.length > 0 && (
+          <p className="head-count">
+            {/* phones show the card you're on, wider screens the total */}
+            {items.length > 1 && (
+              <span className="now-position">
+                {Math.min(position, items.length)} of {items.length}
+              </span>
+            )}
+            <span className="now-total">
+              {items.length} {items.length === 1 ? 'title' : 'titles'}
+            </span>
           </p>
         )}
       </div>

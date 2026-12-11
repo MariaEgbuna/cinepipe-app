@@ -4,6 +4,8 @@ import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
 import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
+import Icon from '../Icon'
+import { watchDate } from '../homeData'
 import YearReview from './YearReview'
 import TopRated from './TopRated'
 
@@ -23,12 +25,15 @@ const FULL_DAYS = [
 ]
 const TOP_GENRES = 5
 
+const number = (t, field) => Number(t[field]) || 0
+const grouped = (n, digits = 0) =>
+  n.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
 // The hours first, then a card each for movies and series
 function Totals({ totals }) {
   // the database says "Movies" and "Series"
   const find = (kind) =>
     totals.find((t) => String(t.media_type).toLowerCase().startsWith(kind)) ?? {}
-  const number = (t, field) => Number(t[field]) || 0
   const kinds = [
     { label: 'Movies', colour: 'var(--blue)', t: find('movie') },
     { label: 'Series', colour: 'var(--yellow)', t: find('series') },
@@ -37,37 +42,43 @@ function Totals({ totals }) {
 
   return (
     <>
-      <div className="total-card">
+      <div className="card total-card">
+        <p className="card-label">Total time</p>
         <p className="total-hours">
-          <strong>{Math.round(hours)}</strong> hours watched
+          <strong>{grouped(Math.round(hours))}</strong> hours
         </p>
         <div className="split-bar" role="img" aria-label="Movie hours and series hours">
           {kinds.map((k) => (
             <span key={k.label} style={{ flex: number(k.t, 'hours') }} />
           ))}
         </div>
+        <p className="month-kinds">
+          {kinds.map((k) => (
+            <span key={k.label}>
+              {k.label} {grouped(number(k.t, 'hours'), 1)}h
+            </span>
+          ))}
+        </p>
       </div>
-      <div className="kind-cards">
-        {kinds.map(({ label, colour, t }) => (
-          <div key={label} className="kind-card">
-            <p className="kind-name">
-              <i style={{ background: colour }} />
-              {label}
-            </p>
-            <p className="kind-count">
-              <strong>{number(t, 'unique_watch')}</strong> titles
-            </p>
-            <dl>
-              <dt>Watches</dt>
-              <dd>{number(t, 'total_logged')}</dd>
-              <dt>Rewatches</dt>
-              <dd>{number(t, 'rewatches')}</dd>
-              <dt>Hours</dt>
-              <dd>{number(t, 'hours')}</dd>
-            </dl>
-          </div>
-        ))}
-      </div>
+      {kinds.map(({ label, colour, t }) => (
+        <div key={label} className="card kind-card">
+          <p className="card-label kind-name">
+            <i style={{ background: colour }} />
+            {label}
+          </p>
+          <p className="kind-count">
+            <strong>{grouped(number(t, 'unique_watch'))}</strong> titles
+          </p>
+          <dl>
+            <dt>Watches</dt>
+            <dd>{grouped(number(t, 'total_logged'))}</dd>
+            <dt>Rewatches</dt>
+            <dd>{grouped(number(t, 'rewatches'))}</dd>
+            <dt>Hours</dt>
+            <dd>{grouped(number(t, 'hours'), 1)}</dd>
+          </dl>
+        </div>
+      ))}
     </>
   )
 }
@@ -84,23 +95,20 @@ function Genres({ genres }) {
   const shown = all ? ranked : ranked.slice(0, TOP_GENRES)
 
   return (
-    <>
-      <div className="stats-head">
-        <h2>Top genres</h2>
-        {(ranked.length > TOP_GENRES || few.length > 0) && (
-          <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
-            {all ? 'Show less' : 'Show all'}
-          </button>
-        )}
+    <div className="card genres-card">
+      <div className="card-head">
+        <h2 className="card-label">
+          Top genres <span className="card-label-soft">by avg rating</span>
+        </h2>
+        <Toggle
+          view={type}
+          onChange={setType}
+          options={[
+            { id: 'Movie', label: 'Movies' },
+            { id: 'Series', label: 'Series' },
+          ]}
+        />
       </div>
-      <Toggle
-        view={type}
-        onChange={setType}
-        options={[
-          { id: 'Movie', label: 'Movies' },
-          { id: 'Series', label: 'Series' },
-        ]}
-      />
       {ranked.length === 0 && <p className="note">Not enough ratings yet.</p>}
       <ul className="genre-list">
         {shown.map((g) => (
@@ -121,7 +129,18 @@ function Genres({ genres }) {
           Too few to rank: {few.map((g) => `${g.genre} (${g.total_rated})`).join(', ')}
         </p>
       )}
-    </>
+      {(ranked.length > TOP_GENRES || few.length > 0) && (
+        <button
+          type="button"
+          className="more-link"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          {all ? 'Show fewer' : 'Show all genres'}
+          <Icon name={all ? 'chevronDown' : 'chevronRight'} size={16} />
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -135,21 +154,23 @@ function Binges({ binges }) {
     .map((d) => FULL_DAYS[dayIndex(d.day_short)])
   const chosen = days.find((d) => d.day_short === picked)
 
-  let line = `You start most binges on ${busiest.join(' and ')}.`
+  let line = (
+    <>
+      You start most binges on <b>{busiest.join(' and ')}</b>
+    </>
+  )
   if (chosen) {
     line = `${FULL_DAYS[dayIndex(chosen.day_short)]}: ${chosen.binge_count} (${Math.round(chosen.share_pct)}%)`
   }
 
   return (
-    <>
-      <div className="stats-head">
-        <h2>Binge habits</h2>
-      </div>
+    <div className="card binge-card">
+      <h2 className="card-label">Binge habits</h2>
       {most === 0 ? (
         <p className="note">No binges logged yet.</p>
       ) : (
         <>
-          <p className="note" aria-live="polite">
+          <p className="stats-line" aria-live="polite">
             {line}
           </p>
           <div className="binge-chart">
@@ -164,25 +185,119 @@ function Binges({ binges }) {
               >
                 <span
                   className="binge-column"
-                  style={{ height: `${(Number(d.binge_count) / most) * 72}px` }}
+                  style={{ height: `${(Number(d.binge_count) / most) * 100}%` }}
                 />
-                {d.day_short}
+                {d.day_short[0]}
               </button>
             ))}
           </div>
         </>
       )}
-    </>
+    </div>
   )
 }
 
-function AllTime({ totals, genres, binges }) {
+// Hours of finished watches each year, movies in blue under series in yellow
+function HoursByYear({ watches, minutes }) {
+  const years = new Map()
+  for (const w of watches) {
+    if (w.watch_status !== 'Finished') continue
+    const year = watchDate(w).slice(0, 4)
+    if (!years.has(year)) years.set(year, { movie: 0, series: 0 })
+    years.get(year)[w.media_type] += minutes.get(`${w.media_type}-${w.log_id}`) ?? 0
+  }
+  // the last six years with anything, oldest first
+  const shown = [...years].sort(([a], [b]) => a.localeCompare(b)).slice(-6)
+  const most = Math.max(1, ...shown.map(([, y]) => y.movie + y.series))
+  const hours = (mins) => Math.round(mins / 60)
+
   return (
-    <>
+    <div className="card years-card">
+      <div className="card-head">
+        <h2 className="card-label">Hours by year</h2>
+        <p className="chart-key" aria-hidden="true">
+          <span>
+            <i style={{ background: 'var(--blue)' }} /> Movies
+          </span>
+          <span>
+            <i style={{ background: 'var(--yellow)' }} /> Series
+          </span>
+        </p>
+      </div>
+      {shown.length === 0 ? (
+        <p className="note">Nothing finished yet.</p>
+      ) : (
+        <ul className="year-bars">
+          {shown.map(([year, y]) => (
+            <li
+              key={year}
+              aria-label={`${year}: ${hours(y.movie)} movie hours, ${hours(y.series)} series hours`}
+            >
+              <span className="year-stack" style={{ height: `${((y.movie + y.series) / most) * 100}%` }}>
+                <span style={{ flex: y.series, background: 'var(--yellow)' }} />
+                <span style={{ flex: y.movie, background: 'var(--blue)' }} />
+              </span>
+              <span className="year-name-label">{year}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+// How many watches got each rating, rounded to a whole number from 1 to 10
+function RatingSpread({ watches }) {
+  const counts = Array(10).fill(0)
+  for (const w of watches) {
+    if (w.rating === null || w.rating === undefined) continue
+    const at = Math.min(10, Math.max(1, Math.round(Number(w.rating))))
+    counts[at - 1] += 1
+  }
+  const most = Math.max(...counts)
+  const usual = counts.indexOf(most) + 1
+
+  return (
+    <div className="card spread-card">
+      <h2 className="card-label">Rating spread</h2>
+      {most === 0 ? (
+        <p className="note">No ratings yet.</p>
+      ) : (
+        <>
+          <ul className="spread-bars">
+            {counts.map((n, i) => (
+              <li
+                key={i}
+                className={n === most ? 'top' : undefined}
+                aria-label={`Rated ${i + 1}: ${n}`}
+              >
+                <span style={{ height: `${Math.max(4, (n / most) * 100)}%` }} />
+              </li>
+            ))}
+          </ul>
+          <p className="spread-axis" aria-hidden="true">
+            <span>1</span>
+            <span>5</span>
+            <span>10</span>
+          </p>
+          <p className="spread-line">
+            You rate most titles around <b>{usual}</b>
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
+function AllTime({ totals, genres, binges, watches, minutes }) {
+  return (
+    <div className="stats-grid">
       <Totals totals={totals} />
       <Genres genres={genres} />
       <Binges binges={binges} />
-    </>
+      <HoursByYear watches={watches} minutes={minutes} />
+      <RatingSpread watches={watches} />
+    </div>
   )
 }
 

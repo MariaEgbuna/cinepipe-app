@@ -42,8 +42,16 @@ export function statusLabel(status, isMovie) {
   return status
 }
 
-export function statusClass(status) {
-  return `chip chip-${String(status).toLowerCase().replace(/\s+/g, '-')}`
+// The colour of a status dot: finished in green, watching in blue, not
+// started in grey
+export function statusTone(status, isMovie) {
+  if (['Finished', 'Caught Up', 'Pre-Watched'].includes(status)) return 'done'
+  if (['Watching', 'Ongoing', 'Rewatching'].includes(status)) return 'watching'
+  // for a series, Pending means seasons are left to catch up on
+  if (status === 'Pending' && !isMovie) return 'watching'
+  if (status === 'Dropped') return 'dropped'
+  if (status === 'On-Hold') return 'hold'
+  return 'unseen'
 }
 
 // 9.5 -> "9.5", 9 -> "9.0", 9.25 -> "9.25", null -> "-"

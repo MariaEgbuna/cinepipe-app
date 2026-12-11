@@ -1,16 +1,21 @@
 :root {
   color-scheme: dark;
-  --bg: #09090b;
-  --card: #18181b;
-  --line: #303036;
+  --bg: #0e0e10;
+  --side: #151518; /* the sidebar and the bottom tabs */
+  --card: #18181c;
+  --raised: #222227; /* chips, fields and buttons sitting on a card */
+  --line: #2c2c33;
   --text: #f4f4f5;
   --soft: #d4d4d8;
-  --muted: #a1a1aa;
-  --blue: #8ea2ff;
-  --yellow: #ffd23f;
+  --muted: #9a9aa3;
+  --faint: #6b6b74;
+  --blue: #8b9cff;
+  --yellow: #ffc72c; /* the same yellow as the logo */
+  --green: #5fd3a5; /* finished, and ratings that went up */
+  --red: #f4977a; /* ratings that went down */
   /* corners: change these to make everything sharper or rounder */
-  --radius-control: 6px; /* buttons, fields, switches, labels and posters */
-  --radius-panel: 8px; /* cards, menus and windows */
+  --radius-control: 8px; /* buttons, fields, switches, labels and posters */
+  --radius-panel: 12px; /* cards, menus and windows */
   --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   /* the typewriter accent: dates, years, runtimes and episode counts */

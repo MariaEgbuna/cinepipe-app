@@ -7,7 +7,7 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
-import { FilterButton, FilterSheet } from '../Filters'
+import { FilterChips } from '../Filters'
 import {
   FILTERS,
   SORTS,
@@ -32,8 +32,9 @@ function Slider({ first, now }) {
   )
 }
 
-// One title. A movie opens its details; a series shows its seasons.
-function Card({ item, seasons, onDetails }) {
+// One title as a row: its name, the line from first to latest rating, and
+// the change. A movie opens its details; a series shows its seasons.
+function Row({ item, seasons, onDetails }) {
   const [open, setOpen] = useState(false)
   const isSeries = Boolean(seasons)
   const count = isSeries ? item.seasons : item.rewatches
@@ -46,40 +47,37 @@ function Card({ item, seasons, onDetails }) {
   const now = trail.length > 1 ? trail.at(-1) : null
 
   return (
-    <li className={`rw-card rw-${outcome}`}>
-      <div className="rw-main">
-        <PosterButton
-          path={item.poster_path}
-          title={item.title}
-          onClick={onDetails}
-        />
-        <button
-          type="button"
-          className="rw-body"
-          aria-expanded={isSeries ? open : undefined}
-          onClick={isSeries ? () => setOpen(!open) : onDetails}
-        >
-          <span className="rw-head">
-            <span className="rw-title">{item.title}</span>
-            <span className="rw-change">
-              {[change !== null && formatChange(change), dropped && 'Dropped']
-                .filter(Boolean)
-                .join(' ')}
-            </span>
-          </span>
-          <span className="rw-meta">
-            {[item.year, `${count} ${count === 1 ? word : plural}`]
-              .filter(Boolean)
-              .join(' \u00b7 ')}
-            {isSeries && (open ? ' \u25B4' : ' \u25BE')}
-          </span>
-          {now !== null && <Slider first={first} now={now} />}
-          <span className="rw-ends">
-            {first !== undefined && <span>First {formatRating(first)}</span>}
-            {now !== null && <span className="rw-now">Now {formatRating(now)}</span>}
-          </span>
-        </button>
-      </div>
+    <li className={`rw-row rw-${outcome}`}>
+      <PosterButton path={item.poster_path} title={item.title} onClick={onDetails} />
+      <button
+        type="button"
+        className="rw-name"
+        aria-expanded={isSeries ? open : undefined}
+        onClick={isSeries ? () => setOpen(!open) : onDetails}
+      >
+        <span className="rw-title">{item.title}</span>
+        <span className="rw-meta">
+          {[item.year, `${count} ${count === 1 ? word : plural}`]
+            .filter(Boolean)
+            .join(' \u00b7 ')}
+          {isSeries && (open ? ' \u25B4' : ' \u25BE')}
+        </span>
+      </button>
+      {now !== null ? <Slider first={first} now={now} /> : <span className="rw-slider-empty" />}
+      <span className="rw-ends">
+        {first !== undefined && formatRating(first)}
+        {now !== null && (
+          <>
+            {' \u2192 '}
+            <span className="rw-now">{formatRating(now)}</span>
+          </>
+        )}
+      </span>
+      <span className="rw-change">
+        {[change !== null && formatChange(change), dropped && 'Dropped']
+          .filter(Boolean)
+          .join(' ')}
+      </span>
 
       {open && (
         <ul className="rw-seasons">
@@ -100,6 +98,43 @@ function Card({ item, seasons, onDetails }) {
   )
 }
 
+// How many went up and down, and the biggest rise, over the whole list
+function Summary({ items }) {
+  const up = items.filter((i) => i.outcome === 'up')
+  const down = items.filter((i) => i.outcome === 'down')
+  const best = [...up].sort((a, b) => b.change - a.change)[0]
+  return (
+    <>
+      <div className="rw-summary">
+        <div className="card">
+          <p className="card-label">Changed</p>
+          <p className="rw-big">{up.length + down.length}</p>
+        </div>
+        <div className="card">
+          <p className="card-label">Went up</p>
+          <p className="rw-big rw-big-up">{up.length}</p>
+        </div>
+        <div className="card">
+          <p className="card-label">Went down</p>
+          <p className="rw-big rw-big-down">{down.length}</p>
+        </div>
+        <div className="card">
+          <p className="card-label">Biggest rise</p>
+          <p className="rw-best">
+            {best ? `${best.title} ${formatChange(best.change)}` : 'None yet'}
+          </p>
+        </div>
+      </div>
+      {/* the same, in one line on phones */}
+      <p className="rw-showing">
+        {up.length + down.length} changed {'\u00b7'}{' '}
+        <span className="rw-big-up">{up.length} up</span> {'\u00b7'}{' '}
+        <span className="rw-big-down">{down.length} down</span>
+      </p>
+    </>
+  )
+}
+
 export default function Rewatch() {
   const [view, setView] = useState('movies')
   const [movies, setMovies] = useState([])
@@ -110,7 +145,6 @@ export default function Rewatch() {
   const [detail, setDetail] = useState(null)
   const [filter, setFilter] = useState('changed')
   const [sort, setSort] = useState('default')
-  const [choosing, setChoosing] = useState(false)
   const changes = useWatchChanges()
 
   // Runs once when the app opens: asks Supabase for all three lists
@@ -142,12 +176,11 @@ export default function Rewatch() {
   const items = view === 'movies' ? groupMovies(movies) : seriesItems(series)
   const shown = sortItems(filterItems(items, filter), sort)
   const pages = usePages(shown, `${view}|${filter}|${sort}`)
-  const current = FILTERS.find((f) => f.id === filter)
 
   return (
     <section className="library rewatch">
       <h1 className="sr-only">Rewatch</h1>
-      <div className="library-row">
+      <div className="library-row rw-row-top">
         <Toggle
           view={view}
           onChange={setView}
@@ -155,26 +188,15 @@ export default function Rewatch() {
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
           ]}
+          segmented
         />
-        <FilterButton filtered={filter !== 'changed'} onClick={() => setChoosing(true)} />
+        <div className="rw-filters-row">
+          <Toggle view={filter} onChange={setFilter} options={FILTERS} />
+        </div>
+        <FilterChips
+          fields={[{ label: 'Sort by', value: sort, onChange: setSort, choices: SORTS }]}
+        />
       </div>
-      <p className="rw-showing" aria-live="polite">
-        Showing {current.showing}
-      </p>
-
-      {choosing && (
-        <FilterSheet
-          fields={[
-            { label: 'Show', value: filter, onChange: setFilter, choices: FILTERS },
-            { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
-          ]}
-          onClear={() => {
-            setFilter('changed')
-            setSort('default')
-          }}
-          onClose={() => setChoosing(false)}
-        />
-      )}
 
       {detail && (
         <TitleDetails key={detail.code} {...detail} onClose={() => setDetail(null)} />
@@ -185,27 +207,53 @@ export default function Rewatch() {
 
       {!loading && !error && (
         <>
+          <Summary items={items} />
           {shown.length === 0 && <p className="note">Nothing here.</p>}
-          <ul className="rw-list">
-            {pages.pageItems.map((item) => (
-              <Card
-                key={`${view}-${item.code}`}
-                item={item}
-                seasons={
-                  view === 'series'
-                    ? seasons.filter((s) => s.series_code === item.code)
-                    : undefined
-                }
-                onDetails={() =>
-                  setDetail({
-                    type: view === 'series' ? 'series' : 'movie',
-                    code: item.code,
-                  })
-                }
-              />
-            ))}
-          </ul>
-          <Pager {...pages} />
+          {shown.length > 0 && (
+            <div className="rw-table">
+              <div className="rw-header" aria-hidden="true">
+                <span />
+                <span>Title</span>
+                <span className="rw-axis">
+                  <span>0</span>
+                  <span>5</span>
+                  <span>10</span>
+                </span>
+                <span>First {'\u2192'} now</span>
+                <span />
+              </div>
+              <ul className="rw-list">
+                {pages.pageItems.map((item) => (
+                  <Row
+                    key={`${view}-${item.code}`}
+                    item={item}
+                    seasons={
+                      view === 'series'
+                        ? seasons.filter((s) => s.series_code === item.code)
+                        : undefined
+                    }
+                    onDetails={() =>
+                      setDetail({
+                        type: view === 'series' ? 'series' : 'movie',
+                        code: item.code,
+                      })
+                    }
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="grid-foot">
+            <p className="dot-key" aria-hidden="true">
+              <span>
+                <i className="rw-key-ring" /> First watch
+              </span>
+              <span>
+                <i className="rw-key-dot" /> Latest rating
+              </span>
+            </p>
+            <Pager {...pages} />
+          </div>
         </>
       )}
     </section>

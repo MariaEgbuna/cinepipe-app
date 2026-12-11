@@ -2,14 +2,22 @@ import { useState } from 'react'
 
 const TMDB_IMAGES = 'https://image.tmdb.org/t/p/w342'
 
-// A TMDB poster, or the title on a plain block if there is no picture.
+// A dark colour picked from the title, so a title without a picture still
+// gets its own block, and the same one every time
+function tint(title = '') {
+  let hash = 0
+  for (const char of String(title)) hash = (hash * 31 + char.codePointAt(0)) % 360
+  return `hsl(${hash} 28% 22%)`
+}
+
+// A TMDB poster, or the title on a coloured block if there is no picture.
 // Pictures only load as you scroll near them.
 export default function Poster({ path, title, className = '' }) {
   const [failedPath, setFailedPath] = useState(null)
   const showImage = path && failedPath !== path
 
   return (
-    <span className={`poster ${className}`}>
+    <span className={`poster ${className}`} style={{ backgroundColor: tint(title) }}>
       {showImage ? (
         <img
           src={`${TMDB_IMAGES}${path}`}

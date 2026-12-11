@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
-import PosterGrid from '../PosterGrid'
+import PosterGrid, { DotKey } from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
-import { FilterButton, FilterSheet } from '../Filters'
+import { FilterButton, FilterChips, FilterSheet } from '../Filters'
+import Icon from '../Icon'
 import { usePages } from '../usePages'
 import {
   NO_FILTERS,
@@ -14,10 +15,10 @@ import {
   filterItems,
   sortItems,
 } from '../libraryData'
-import { statusLabel } from '../format'
+import { statusLabel, statusTone } from '../format'
 import { useWatchChanges } from '../logWatch'
 
-export default function Library() {
+export default function Library({ onSearch }) {
   const [view, setView] = useState('movies')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
@@ -63,6 +64,7 @@ export default function Library() {
   // so switching between them clears the filters
   function changeView(next) {
     setView(next)
+    setSelectedCode(null)
     setFilters(NO_FILTERS)
   }
 
@@ -100,6 +102,9 @@ export default function Library() {
     { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
   ]
 
+  const sortName = SORTS.find((s) => s.id === sort).short
+  const kind = isMovie ? 'movies' : 'series'
+
   return (
     <section className="library">
       <h1 className="sr-only">Library</h1>
@@ -111,21 +116,26 @@ export default function Library() {
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
           ]}
+          segmented
         />
+        <FilterChips fields={fields} />
         <div className="library-tools">
-          {!loading && !error && (
-            <p className="library-count" aria-live="polite">
-              {narrowed
-                ? `${shown.length} of ${items.length}`
-                : SORTS.find((s) => s.id === sort).short}
-            </p>
-          )}
+          <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
+            <Icon name="search" size={18} />
+          </button>
           <FilterButton
             filtered={Object.values(filters).some(Boolean)}
             onClick={() => setChoosing(true)}
           />
         </div>
       </div>
+      {!loading && !error && (
+        <p className="library-count" aria-live="polite">
+          {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
+          {' \u00b7 '}
+          {sortName}
+        </p>
+      )}
 
       {choosing && (
         <FilterSheet
@@ -138,31 +148,38 @@ export default function Library() {
         />
       )}
 
-      {selectedCode && (
-        <TitleDetails
-          key={selectedCode}
-          type={isMovie ? 'movie' : 'series'}
-          code={selectedCode}
-          onClose={() => setSelectedCode(null)}
-        />
-      )}
-
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
       {!loading && !error && (
-        <>
-          {narrowed && shown.length === 0 && (
-            <p className="note">Nothing matches the filters.</p>
+        <div className={selectedCode ? 'library-layout with-panel' : 'library-layout'}>
+          <div className="library-main">
+            {narrowed && shown.length === 0 && (
+              <p className="note">Nothing matches the filters.</p>
+            )}
+            <PosterGrid
+              items={pages.pageItems}
+              codeKey={isMovie ? 'movie_code' : 'series_code'}
+              sub={(item) => item.year_released}
+              tone={(item) => statusTone(item.watch_status, isMovie)}
+              selected={selectedCode}
+              onSelect={setSelectedCode}
+            />
+            <div className="grid-foot">
+              <DotKey />
+              <Pager {...pages} />
+            </div>
+          </div>
+          {selectedCode && (
+            <TitleDetails
+              key={selectedCode}
+              type={isMovie ? 'movie' : 'series'}
+              code={selectedCode}
+              panel
+              onClose={() => setSelectedCode(null)}
+            />
           )}
-          <PosterGrid
-            items={pages.pageItems}
-            codeKey={isMovie ? 'movie_code' : 'series_code'}
-            sub={(item) => item.year_released}
-            onSelect={setSelectedCode}
-          />
-          <Pager {...pages} />
-        </>
+        </div>
       )}
     </section>
   )

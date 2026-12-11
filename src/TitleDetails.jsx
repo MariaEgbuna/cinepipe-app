@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { formatRuntime, formatDateRange, formatRating, statusClass, statusLabel } from './format'
+import { formatRuntime, formatDateRange, formatRating, statusLabel, statusTone } from './format'
 import Poster from './Poster'
 import CloseButton from './CloseButton'
+import Icon from './Icon'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import { useWatchChanges } from './logWatch'
@@ -19,12 +20,12 @@ function Watch({ watch, onEdit }) {
   const heading = [
     isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
     watchDates(watch),
+    watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status,
   ]
     .filter(Boolean)
     .join(' \u00b7 ')
 
   const info = [
-    watch.watch_status,
     watch.is_rewatch ? 'Rewatch' : null,
     isSeason && watch.watch_status !== 'Finished'
       ? `${watch.episodes_watched} of ${watch.total_episodes} episodes`
@@ -38,13 +39,10 @@ function Watch({ watch, onEdit }) {
       <div className="watch-top">
         <div>
           <p className="watch-heading">{heading}</p>
-          <p className="detail">{info}</p>
+          {info && <p className="detail">{info}</p>}
         </div>
         {watch.rating !== null && (
-          <p className="watch-rating">
-            <strong>{formatRating(watch.rating)}</strong>
-            {watch.score_verdict && <span>{watch.score_verdict}</span>}
-          </p>
+          <p className="watch-rating">{formatRating(watch.rating)}</p>
         )}
         {onEdit && (
           <button
@@ -131,16 +129,17 @@ function Synopsis({ text }) {
 // Rows arrive newest first.
 function MovieRating({ rows }) {
   const [latest, before] = rows.filter((r) => r.rating !== null)
+  if (!latest) return null
   return (
-    <div className="my-rating">
+    <p className="td-rating">
       <strong>{formatRating(latest.rating)}</strong>
       {latest.score_verdict && <span>{latest.score_verdict}</span>}
-      {before && (
-        <span className="my-rating-change">
-          {formatRating(before.rating)} {'\u2192'} {formatRating(latest.rating)}
+      {before && Number(before.rating) !== Number(latest.rating) && (
+        <span className="td-rating-change">
+          was {formatRating(before.rating)}
         </span>
       )}
-    </div>
+    </p>
   )
 }
 
@@ -168,12 +167,11 @@ function SeasonRatings({ rows }) {
   )
 }
 
-// The details of a title as a full page, for phones.
+// The same layout in the side panel, the window and the phone page.
 // actions are the logging buttons; children go under the synopsis.
-function PageDetails({ item, isMovie, actions, children }) {
+function DetailsBody({ item, rows, isMovie, actions, children }) {
   // A pending movie reads "Unwatched"
   const statusText = statusLabel(item.watch_status, isMovie)
-
   const meta = [
     item.year_released,
     item.country,
@@ -182,42 +180,46 @@ function PageDetails({ item, isMovie, actions, children }) {
     .filter(Boolean)
     .join(' \u00b7 ')
   const by = isMovie ? item.director : item.platform
+  const genres = item.genres?.length > 0 ? item.genres.join(', ') : null
   // Movies show "Pre-logged" beside the status instead
   const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
 
   return (
     <>
-      <div className="title-banner" aria-hidden="true">
-        {item.poster_path && <Poster path={item.poster_path} title="" />}
-      </div>
-      <div className="title-head">
-        <div>
-          <h2 className="title-name">{item.title}</h2>
-          <p className="detail">{meta}</p>
-          {by && (
-            <p className="title-by">
-              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
-            </p>
-          )}
-          {item.genres?.length > 0 && (
-            <p className="title-by">{item.genres.join(', ')}</p>
-          )}
-          <p className="title-statuses">
+      <div className="td-head">
+        <Poster path={item.poster_path} title={item.title} className="td-poster" />
+        <div className="td-info">
+          <h2 className="td-title">{item.title}</h2>
+          {meta && <p className="td-meta">{meta}</p>}
+          <p className="td-statuses">
             {/* Skip empty statuses, and skip Pre-Watched: "Pre-logged" says it */}
             {item.watch_status && item.watch_status !== 'Pre-Watched' && (
-              <span className={statusClass(statusText)}>{statusText}</span>
+              <span className={`td-status tone-${statusTone(item.watch_status, isMovie)}`}>
+                {statusText}
+              </span>
             )}
             {/* Comes from the flag, so it stays after a watch is logged */}
             {isMovie && item.seen_before_logging && (
-              <span className={statusClass('Pre-logged')}>Pre-logged</span>
+              <span className="td-status tone-pre">Pre-logged</span>
             )}
           </p>
+          {isMovie && rows && <MovieRating rows={rows} />}
         </div>
-        <Poster path={item.poster_path} title={item.title} className="title-poster" />
       </div>
+      {(by || genres) && (
+        <p className="td-by">
+          {by && (
+            <>
+              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
+            </>
+          )}
+          {by && genres && <br />}
+          {genres}
+        </p>
+      )}
       {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
-      {extra && <p className="detail title-extra">{extra}</p>}
+      {extra && <p className="td-by">{extra}</p>}
       {children}
     </>
   )
@@ -259,25 +261,30 @@ function usePageHistory(isPage, onClose) {
   return back
 }
 
+// Wide enough for the Library's side panel
+const PANEL = '(min-width: 1180px)'
+
 // The details window (a full page on phones). It looks the title up by its code,
 // so it works the same from Home, Library and Rewatch.
 // Give it key={code} so each title starts fresh.
-// over puts the page above the search page, covering the bottom tabs too
-export default function TitleDetails({ type, code, onClose, over = false }) {
+// over puts the page above the search page, covering the bottom tabs too.
+// panel shows it beside the list on wide screens, as the Library does.
+export default function TitleDetails({ type, code, onClose, over = false, panel = false }) {
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
   const changes = useWatchChanges()
   const isMovie = type === 'movie'
   const [isPage] = useState(() => window.matchMedia(PHONE).matches)
+  const [isPanel] = useState(() => panel && window.matchMedia(PANEL).matches)
   const back = usePageHistory(isPage, onClose)
 
   useEffect(() => {
     if (dialog.current.open) return
-    // the page is not modal, so the bottom tabs still work
-    if (isPage) dialog.current.show()
+    // the page and the panel are not modal, so the rest still works
+    if (isPage || isPanel) dialog.current.show()
     else dialog.current.showModal()
-  }, [isPage])
+  }, [isPage, isPanel])
 
   useEffect(() => {
     let cancelled = false
@@ -324,34 +331,6 @@ export default function TitleDetails({ type, code, onClose, over = false }) {
   }, [type, code, isMovie, changes])
 
   const { loading, item, rows, error, historyError } = result
-
-  // A pending movie reads "Unwatched"
-  const statusText = statusLabel(item?.watch_status, isMovie)
-
-  // the basics go in one line under the title
-  const basics = item
-    ? [
-        item.year_released,
-        item.country,
-        isMovie ? formatRuntime(item.runtime_mins) : item.platform,
-      ]
-        .filter(Boolean)
-        .join(' \u00b7 ')
-    : ''
-
-  const facts = item
-    ? (isMovie
-        ? [
-            ['Director', item.director],
-            ['Genres', item.genres?.join(', ')],
-          ]
-        : [
-            ['Genres', item.genres?.join(', ')],
-            ['Watched', item.progress?.replace(' / ', ' of ')],
-            ['Show status', item.show_status],
-          ]
-      ).filter(([, value]) => value !== null && value !== undefined && value !== '')
-    : []
 
   // Movies and series can be logged here. A movie in progress is finished or
   // dropped. A season in progress gets its episodes updated, or is dropped.
@@ -413,7 +392,9 @@ export default function TitleDetails({ type, code, onClose, over = false }) {
 
   const watches = (
     <section>
-      <h3 className="section-title">My watches</h3>
+      <h3 className="section-title">
+        My watches{rows?.length > 0 && ` \u00b7 ${rows.length}`}
+      </h3>
       {historyError ? (
         <p className="note note-error">Could not load your watches: {historyError}</p>
       ) : rows?.length === 0 ? (
@@ -432,19 +413,23 @@ export default function TitleDetails({ type, code, onClose, over = false }) {
     </section>
   )
 
+  let className = 'details'
+  if (isPage) className = over ? 'details title-page over' : 'details title-page'
+  else if (isPanel) className = 'details details-panel'
+
   return (
     <dialog
       ref={dialog}
-      className={isPage ? (over ? 'details title-page over' : 'details title-page') : 'details'}
+      className={className}
       aria-label={item ? item.title : 'Title details'}
       onClose={onClose}
       // a click on the dimmed area outside the window closes it
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onClick={(e) => !isPanel && e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="details-body">
         {isPage ? (
           <button type="button" className="title-back" aria-label="Back" onClick={back}>
-            <span aria-hidden="true">{'\u2039'}</span>
+            <Icon name="chevronLeft" size={24} />
           </button>
         ) : (
           <CloseButton onClick={() => dialog.current.close()} />
@@ -453,57 +438,16 @@ export default function TitleDetails({ type, code, onClose, over = false }) {
         {loading && <p className="note">Loading...</p>}
         {error && <p className="note note-error">{error}</p>}
 
-        {item && isPage && (
-          <PageDetails key={code} item={item} isMovie={isMovie} actions={actions}>
-            {rows.some((r) => r.rating !== null) && (
+        {item && (
+          <DetailsBody key={code} item={item} rows={rows} isMovie={isMovie} actions={actions}>
+            {!isMovie && rows.some((r) => r.rating !== null) && (
               <section>
                 <h3 className="section-title">My rating</h3>
-                {isMovie ? <MovieRating rows={rows} /> : <SeasonRatings rows={rows} />}
+                <SeasonRatings rows={rows} />
               </section>
             )}
             {watches}
-          </PageDetails>
-        )}
-
-        {item && !isPage && (
-          <>
-            <div className="details-main">
-              <Poster path={item.poster_path} title={item.title} className="details-poster" />
-              <div>
-                <h2 className="details-title">{item.title}</h2>
-                <p className="detail details-basics">{basics}</p>
-                <div className="details-chips">
-                  {/* Skip empty statuses, and skip Pre-Watched: the pill says it */}
-                  {item.watch_status && item.watch_status !== 'Pre-Watched' && (
-                    <span className={statusClass(statusText)}>{statusText}</span>
-                  )}
-                  {/* Comes from the flag, so it stays after a watch is logged */}
-                  {isMovie && item.seen_before_logging && (
-                    <span className={statusClass('Pre-logged')}>Pre-logged</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <dl className="facts">
-              {facts.map(([label, value]) => (
-                <div key={label} className={label === 'Genres' ? 'fact-wide' : undefined}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {item.synopsis && (
-              <section>
-                <h3 className="section-title">Synopsis</h3>
-                <Synopsis text={item.synopsis} />
-              </section>
-            )}
-
-            {actions}
-            {watches}
-          </>
+          </DetailsBody>
         )}
       </div>
       {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}

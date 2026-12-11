@@ -1,28 +1,18 @@
 import { useEffect, useRef } from 'react'
 import './LogSheet.css'
+import Icon from './Icon'
 
 // The button that opens the filters. The dot shows that something is filtered.
 export function FilterButton({ filtered, onClick }) {
   return (
     <button
       type="button"
-      className="filters-icon"
+      className="icon-button filters-icon"
       aria-label={filtered ? 'Filter and sort (filtered)' : 'Filter and sort'}
       aria-haspopup="dialog"
       onClick={onClick}
     >
-      <svg
-        aria-hidden="true"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      >
-        <path d="M4 7h16M7 12h10M10 17h4" />
-      </svg>
+      <Icon name="filter" size={18} />
       {filtered && <span className="filters-dot" />}
     </button>
   )
@@ -76,5 +66,44 @@ export function FilterSheet({ fields, onClear, onClose }) {
         </button>
       </div>
     </dialog>
+  )
+}
+
+// The dropdowns as a row of chips, for wider screens. The last field is
+// the sorting, shown on the right. A chip with a filter set is outlined.
+export function FilterChips({ fields }) {
+  const sort = fields.at(-1)
+  const filters = fields.slice(0, -1)
+  const chip = (field, icon) => (
+    <label
+      key={field.label}
+      className={[
+        'chip-select',
+        icon && 'chip-sort',
+        field.value && field !== sort && 'set',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <span className="sr-only">{field.label}</span>
+      {icon}
+      <select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+        {field.choices.map((c) => (
+          <option key={c.id} value={c.id}>
+            {/* "Any status" reads "Status" while nothing is picked */}
+            {c.id === '' ? field.label : (c.short ?? c.label)}
+          </option>
+        ))}
+      </select>
+      {!icon && <Icon name="chevronDown" size={16} />}
+    </label>
+  )
+  return (
+    <div className="filter-chips">
+      {filters.map((f) => chip(f))}
+      <span className="filter-chips-end">
+        {chip(sort, <span className="chip-icon"><Icon name="sort" size={16} /></span>)}
+      </span>
+    </div>
   )
 }

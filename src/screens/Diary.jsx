@@ -1,32 +1,144 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
-import { formatRating, statusClass } from '../format'
+import { formatRating } from '../format'
 import Poster from '../Poster'
+import Icon from '../Icon'
 import TitleDetails from '../TitleDetails'
+import { LogButton } from '../PageBar'
 import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
 
 // The finish date if there is one, otherwise the start date
 const diaryDate = (watch) => String(watch.end_date || watch.start_date).slice(0, 10)
 
+const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
+
 function toDate(isoDate) {
   const [y, m, d] = isoDate.split('-').map(Number)
   return new Date(y, m - 1, d)
 }
 
-function monthName(month) {
-  return new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', {
-    month: 'long',
-  })
+// spelled out, as some browsers write "Sept"
+const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const monthShort = (month) => SHORT[Number(month) - 1]
+
+const monthLong = (key) =>
+  toDate(`${key}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+
+// "2026-12" for today
+function thisMonth() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+}
+
+// The sheet behind the month name: a year, then one of its months.
+// Months with nothing logged can't be picked.
+function MonthPicker({ months, year, month, onPick, onClose }) {
+  const dialog = useRef(null)
+  const years = [...new Set(months.map((m) => m.key.slice(0, 4)))].sort()
+  const [shownYear, setShownYear] = useState(year === 'all' ? years.at(-1) : year)
+  const [chosen, setChosen] = useState(month)
+  const count = (key) => months.find((m) => m.key === key)?.watches.length ?? 0
+  const latest = months.find((m) => m.key <= thisMonth()) ?? months[0]
+
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal()
+  }, [])
+
+  function pick(next) {
+    onPick(next)
+    dialog.current.close()
+  }
+
+  const chosenKey = chosen !== 'all' ? `${shownYear}-${chosen}` : null
+  const chosenCount = chosenKey ? count(chosenKey) : 0
+
+  return (
+    <dialog
+      ref={dialog}
+      className="log-sheet month-sheet"
+      aria-labelledby="month-sheet-title"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+    >
+      <div className="log-body">
+        <div className="log-grip" aria-hidden="true" />
+        <div className="month-sheet-head">
+          <h2 id="month-sheet-title">Jump to month</h2>
+          {latest && (
+            <button
+              type="button"
+              className="head-link"
+              onClick={() => pick({ year: latest.key.slice(0, 4), month: latest.key.slice(5) })}
+            >
+              This month
+            </button>
+          )}
+        </div>
+
+        <p className="sheet-label">Year</p>
+        <div className="year-chips">
+          {years.map((y) => (
+            <button
+              key={y}
+              type="button"
+              className={y === shownYear ? 'year-chip active' : 'year-chip'}
+              aria-pressed={y === shownYear}
+              onClick={() => {
+                setShownYear(y)
+                setChosen('all')
+              }}
+            >
+              {y}
+            </button>
+          ))}
+        </div>
+
+        <div className="sheet-label-row">
+          <p className="sheet-label">Month</p>
+          <button
+            type="button"
+            className="head-link"
+            onClick={() => pick({ year: shownYear, month: 'all' })}
+          >
+            All of {shownYear}
+          </button>
+        </div>
+        <div className="month-grid">
+          {MONTHS.map((m) => {
+            const key = `${shownYear}-${m}`
+            const empty = count(key) === 0
+            return (
+              <button
+                key={m}
+                type="button"
+                className={chosen === m && !empty ? 'month-cell active' : 'month-cell'}
+                disabled={empty}
+                onClick={() => {
+                  setChosen(m)
+                  pick({ year: shownYear, month: m })
+                }}
+              >
+                {monthShort(m)}
+              </button>
+            )
+          })}
+        </div>
+        <p className="month-sheet-foot">
+          {chosenKey
+            ? `${monthLong(chosenKey)} · ${chosenCount} ${chosenCount === 1 ? 'log' : 'logs'}`
+            : `${shownYear}`}
+        </p>
+      </div>
+    </dialog>
+  )
 }
 
 // "‹ December 2026 ›". The arrows step through months with watches, and
-// tapping the name opens the Year and Month pickers.
-function MonthSwitcher({ months, year, month, onPick, onYear }) {
+// tapping the name opens the month picker.
+function MonthSwitcher({ months, year, month, onPick }) {
   const [choosing, setChoosing] = useState(false)
-  const years = [...new Set(months.map((m) => m.key.slice(0, 4)))]
-  const inYear = months.filter((m) => m.key.startsWith(`${year}-`))
   // months are newest first, so the older one comes after
   const index = months.findIndex((m) => m.key === `${year}-${month}`)
   const older = index >= 0 ? months[index + 1] : undefined
@@ -39,63 +151,41 @@ function MonthSwitcher({ months, year, month, onPick, onYear }) {
 
   return (
     <div className="switcher">
-      <div className="switcher-row">
-        <button
-          type="button"
-          className="switcher-arrow"
-          aria-label="Older month"
-          disabled={!older}
-          onClick={() => go(older)}
-        >
-          &#8249;
-        </button>
-        <button
-          type="button"
-          className="switcher-label"
-          aria-expanded={choosing}
-          onClick={() => setChoosing(!choosing)}
-        >
-          {label} <span aria-hidden="true">&#9662;</span>
-        </button>
-        <button
-          type="button"
-          className="switcher-arrow"
-          aria-label="Newer month"
-          disabled={!newer}
-          onClick={() => go(newer)}
-        >
-          &#8250;
-        </button>
-      </div>
+      <button
+        type="button"
+        className="switcher-arrow"
+        aria-label="Older month"
+        disabled={!older}
+        onClick={() => go(older)}
+      >
+        <Icon name="chevronLeft" />
+      </button>
+      <button
+        type="button"
+        className="switcher-label"
+        aria-haspopup="dialog"
+        onClick={() => setChoosing(true)}
+      >
+        {label}
+        <Icon name="chevronDown" size={16} />
+      </button>
+      <button
+        type="button"
+        className="switcher-arrow"
+        aria-label="Newer month"
+        disabled={!newer}
+        onClick={() => go(newer)}
+      >
+        <Icon name="chevronRight" />
+      </button>
       {choosing && (
-        <div className="switcher-panel">
-          <label className="filter">
-            Year
-            <select value={year} onChange={(e) => onYear(e.target.value)}>
-              <option value="all">All years</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="filter">
-            Month
-            <select
-              value={month}
-              disabled={year === 'all'}
-              onChange={(e) => onPick({ year, month: e.target.value })}
-            >
-              <option value="all">All months</option>
-              {inYear.map((m) => (
-                <option key={m.key} value={m.key.slice(5)}>
-                  {monthName(m.key.slice(5))}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <MonthPicker
+          months={months}
+          year={year}
+          month={month}
+          onPick={onPick}
+          onClose={() => setChoosing(false)}
+        />
       )}
     </div>
   )
@@ -113,17 +203,18 @@ function byDay(watches) {
 }
 
 // "Wednesday 2" for screen readers, and the pieces for the date beside the day
-function dayName(isoDate) {
-  const date = toDate(isoDate)
-  const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
-  return `${weekday} ${date.getDate()}`
-}
-
 function dayParts(isoDate) {
   const date = toDate(isoDate)
   return {
+    full: `${date.toLocaleDateString('en-GB', { weekday: 'long' })} ${date.getDate()}`,
     number: date.getDate(),
     weekday: date.toLocaleDateString('en-GB', { weekday: 'short' }),
+    // "Thu 10 Dec", the heading on phones
+    short: date.toLocaleDateString('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    }),
   }
 }
 
@@ -138,75 +229,152 @@ function byMonth(watches) {
   const months = []
   for (const watch of sorted) {
     const key = diaryDate(watch).slice(0, 7)
-    if (months.at(-1)?.key !== key) {
-      const label = toDate(`${key}-01`).toLocaleDateString('en-GB', {
-        month: 'long',
-        year: 'numeric',
-      })
-      months.push({ key, label, watches: [] })
-    }
+    if (months.at(-1)?.key !== key) months.push({ key, label: monthLong(key), watches: [] })
     months.at(-1).watches.push(watch)
   }
   return months
 }
 
-// "S03 · 2/8 episodes · In progress" (shown in capitals)
-function entryFacts(watch) {
-  const isSeason = watch.season_no !== null
-  const status =
-    watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status
-  return [
-    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
-    isSeason && watch.watch_status !== 'Finished'
-      ? `${watch.episodes_watched}/${watch.total_episodes ?? '?'} episodes`
-      : null,
-    watch.is_rewatch ? 'Rewatch' : null,
-  ]
-    .filter(Boolean)
-    .concat(status ? [{ status }] : [])
-}
+const STATUS_WORDS = { Ongoing: 'In progress', 'On-Hold': 'On hold' }
 
 function Entry({ watch, title, onOpen }) {
-  const facts = entryFacts(watch)
   const name = title?.title ?? watch.code
+  const isSeason = watch.season_no !== null
+  const ongoing = watch.watch_status === 'Ongoing'
+  const total = Number(watch.total_episodes)
+  const done = Number(watch.episodes_watched) || 0
+  const status = STATUS_WORDS[watch.watch_status] ?? watch.watch_status
+
+  // "S03 · 3/13 eps" while in progress, "S07 · Rewatch · Finished" after
+  const facts = [
+    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
+    isSeason && watch.watch_status !== 'Finished'
+      ? `${watch.episodes_watched}/${watch.total_episodes ?? '?'} eps`
+      : null,
+    watch.is_rewatch ? 'rewatch' : null,
+    ongoing ? null : status,
+  ].filter(Boolean)
 
   return (
     <li>
-      <button
-        type="button"
-        className={watch.watch_status === 'Ongoing' ? 'entry ongoing' : 'entry'}
-        aria-haspopup="dialog"
-        onClick={onOpen}
-      >
+      <button type="button" className="entry" aria-haspopup="dialog" onClick={onOpen}>
         <Poster path={title?.poster_path} title={name} />
         <span className="entry-text">
-          <span className="entry-title">{name}</span>
+          <span className="entry-top">
+            <span className="entry-title">{name}</span>
+            {watch.rating !== null ? (
+              <span className="entry-rating">{formatRating(watch.rating)}</span>
+            ) : (
+              ongoing && <span className="entry-progress">{status}</span>
+            )}
+          </span>
           <span className="entry-facts">
             {facts.map((fact, i) => (
-              <span key={i}>
-                {i > 0 && ' \u00b7 '}
-                {fact.status ? (
-                  <span className={`entry-status ${statusClass(watch.watch_status)}`}>
-                    {fact.status}
-                  </span>
+              <span key={fact}>
+                {i > 0 && ' · '}
+                {fact === 'rewatch' ? (
+                  <>
+                    <Icon name="rewatch" size={14} /> Rewatch
+                  </>
                 ) : (
                   fact
                 )}
               </span>
             ))}
           </span>
+          {ongoing && isSeason && total > 0 && (
+            <span
+              className="now-bar entry-bar"
+              role="img"
+              aria-label={`${done} of ${total} episodes watched`}
+            >
+              <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
+            </span>
+          )}
           {watch.review && <span className="entry-review">{watch.review}</span>}
-        </span>
-        <span className="entry-rating">
-          {watch.rating !== null && formatRating(watch.rating)}
         </span>
       </button>
     </li>
   )
 }
 
+// The month as a calendar. Days with watches are marked, and tapping one
+// scrolls to it. Today is yellow.
+function Calendar({ monthKey, days }) {
+  const first = toDate(`${monthKey}-01`)
+  const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  // Monday first
+  const blanks = (first.getDay() + 6) % 7
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const logged = new Set(days.map((d) => d.date))
+
+  return (
+    <div className="card calendar">
+      <p className="card-label">{first.toLocaleDateString('en-GB', { month: 'long' })}</p>
+      <div className="cal-grid">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <span key={i} className="cal-head" aria-hidden="true">
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: blanks }, (_, i) => (
+          <span key={`b${i}`} />
+        ))}
+        {Array.from({ length }, (_, i) => {
+          const date = `${monthKey}-${String(i + 1).padStart(2, '0')}`
+          const className = [
+            'cal-day',
+            logged.has(date) && 'logged',
+            date === today && 'today',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return logged.has(date) ? (
+            <button
+              key={date}
+              type="button"
+              className={className}
+              aria-label={`Go to ${dayParts(date).full}`}
+              onClick={() =>
+                document
+                  .getElementById(`day-${date}`)
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+            >
+              {i + 1}
+            </button>
+          ) : (
+            <span key={date} className={className}>
+              {i + 1}
+            </span>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function MonthTotals({ watches, single }) {
+  const finished = watches.filter((w) => w.watch_status === 'Finished').length
+  const rewatches = watches.filter((w) => w.is_rewatch).length
+  return (
+    <div className="card rail-totals">
+      <p className="card-label">{single ? 'This month' : 'This period'}</p>
+      <dl>
+        <dt>Logged</dt>
+        <dd>{watches.length}</dd>
+        <dt>Finished</dt>
+        <dd>{finished}</dd>
+        <dt>Rewatches</dt>
+        <dd>{rewatches}</dd>
+      </dl>
+    </div>
+  )
+}
+
 // active is true while the Diary tab is showing
-export default function Diary({ active }) {
+export default function Diary({ active, onSearch }) {
   const [watches, setWatches] = useState([])
   const [titles, setTitles] = useState(new Map())
   const [loading, setLoading] = useState(true)
@@ -227,6 +395,7 @@ export default function Diary({ active }) {
     year: latest?.slice(0, 4) ?? 'all',
     month: latest?.slice(5) ?? 'all',
   }
+  const single = year !== 'all' && month !== 'all'
   const inPeriod = months.filter(
     (m) =>
       (year === 'all' || m.key.startsWith(`${year}-`)) &&
@@ -241,12 +410,6 @@ export default function Diary({ active }) {
       watches: m.watches.filter((w) => type === 'all' || w.media_type === type),
     }))
     .filter((m) => m.watches.length > 0)
-
-  // Picking a year jumps to its latest month
-  function pickYear(next) {
-    const first = months.find((m) => m.key.startsWith(`${next}-`))
-    setPicked({ year: next, month: first ? first.key.slice(5) : 'all' })
-  }
 
   // Runs the first time you open the Diary
   useEffect(() => {
@@ -279,20 +442,16 @@ export default function Diary({ active }) {
     load()
   }, [visited, changes])
 
+  const ready = !loading && !error && months.length > 0
+
   return (
     <section className="diary">
-      <div className="diary-head">
-        <h1 className="sr-only">Diary</h1>
-        {!loading && !error && months.length > 0 && (
-          <MonthSwitcher
-            months={months}
-            year={year}
-            month={month}
-            onPick={setPicked}
-            onYear={pickYear}
-          />
+      <h1 className="sr-only">Diary</h1>
+      <div className="diary-bar">
+        {ready && (
+          <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
         )}
-        {!loading && !error && months.length > 0 && (
+        {ready && (
           <Toggle
             view={type}
             onChange={setType}
@@ -303,6 +462,7 @@ export default function Diary({ active }) {
             ]}
           />
         )}
+        <LogButton onSearch={onSearch} />
       </div>
 
       {open && (
@@ -316,47 +476,67 @@ export default function Diary({ active }) {
         <p className="note">No watches logged yet.</p>
       )}
 
-      {!loading && !error && watches.length > 0 && shown.length === 0 && (
-        <p className="note">
-          No {type === 'movie' ? 'movies' : 'series'} in this period.
-        </p>
-      )}
-
-      {!loading &&
-        !error &&
-        shown.map((month) => (
-          <div key={month.key} className="month">
-            {/* the switcher already names a single month */}
-            <h2 className={shown.length > 1 || year === 'all' ? 'month-title' : 'sr-only'}>
-              {month.label}
-              <span>
-                {month.watches.length}{' '}
-                {month.watches.length === 1 ? 'entry' : 'entries'}
-              </span>
-            </h2>
-            {byDay(month.watches).map((day) => (
-              <div key={day.date} className="day">
-                <h3 className="day-title">
-                  <time dateTime={day.date}>
-                    <span className="sr-only">{dayName(day.date)}</span>
-                    <b aria-hidden="true">{dayParts(day.date).number}</b>
-                    <span aria-hidden="true">{dayParts(day.date).weekday}</span>
-                  </time>
-                </h3>
-                <ul className="entries">
-                  {day.watches.map((w) => (
-                    <Entry
-                      key={`${w.media_type}-${w.log_id}`}
-                      watch={w}
-                      title={titles.get(`${w.media_type}:${w.code}`)}
-                      onOpen={() => setOpen({ type: w.media_type, code: w.code })}
-                    />
-                  ))}
-                </ul>
+      {ready && (
+        <div className="diary-layout">
+          <div className="diary-list">
+            {shown.length === 0 && (
+              <p className="note">
+                No {type === 'movie' ? 'movies' : 'series'} in this period.
+              </p>
+            )}
+            {shown.map((m) => (
+              <div key={m.key} className="month">
+                {/* the switcher already names a single month */}
+                <h2 className={single ? 'sr-only' : 'month-title'}>
+                  {m.label}
+                  <span>
+                    {m.watches.length} {m.watches.length === 1 ? 'entry' : 'entries'}
+                  </span>
+                </h2>
+                {byDay(m.watches).map((day) => {
+                  const parts = dayParts(day.date)
+                  return (
+                    <div key={day.date} id={`day-${day.date}`} className="day">
+                      <h3 className="day-title">
+                        <time dateTime={day.date}>
+                          <span className="sr-only">{parts.full}</span>
+                          <b aria-hidden="true">{parts.number}</b>
+                          <span className="day-weekday" aria-hidden="true">
+                            {parts.weekday}
+                          </span>
+                          <span className="day-short" aria-hidden="true">
+                            {parts.short}
+                          </span>
+                        </time>
+                      </h3>
+                      <ul className="entries">
+                        {day.watches.map((w) => (
+                          <Entry
+                            key={`${w.media_type}-${w.log_id}`}
+                            watch={w}
+                            title={titles.get(`${w.media_type}:${w.code}`)}
+                            onOpen={() => setOpen({ type: w.media_type, code: w.code })}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                })}
               </div>
             ))}
           </div>
-        ))}
+
+          <aside className="diary-rail" aria-label="Month at a glance">
+            {single && (
+              <Calendar
+                monthKey={`${year}-${month}`}
+                days={byDay(shown.flatMap((m) => m.watches))}
+              />
+            )}
+            <MonthTotals watches={periodWatches} single={single} />
+          </aside>
+        </div>
+      )}
     </section>
   )
 }

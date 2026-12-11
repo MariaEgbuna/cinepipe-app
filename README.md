@@ -9,21 +9,22 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 | Screen | What it shows |
 |---|---|
 | **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
-| **Diary** | Watches by day, a month switcher, ratings and reviews. A dashed edge marks a watch in progress |
-| **Library** | Poster grid with filters and sorting |
+| **Diary** | Watches by day, a month picker, ratings and reviews, with a calendar and the month's totals beside them on wide screens |
+| **Library** | Poster grid with a status dot on each poster, filters and sorting. Details open beside the grid on wide screens |
 | **Watchlist** | Movies and series not started or to catch up on, with filters |
-| **Rewatch** | How each media type's rating changed, with filters and sorting |
-| **Stats** | All time totals, top genres and binge days, Year in review, and Rankings |
+| **Rewatch** | How each title's rating changed, on a 0 to 10 line, with totals, filters and sorting |
+| **Stats** | All time totals, top genres, binge days, hours by year and rating spread, Year in review, and Rankings |
 
 - Tap a poster or a Diary entry for its details, watches and reviews.
-- The search icon (Library and Watchlist only) opens a search page with recent searches and recently opened titles, then Movies and Series results from the whole library.
+- Search opens a page with recent searches and recently opened titles, then Movies and Series results from the whole library. It opens from the search box on Home, the search icon in Library and Watchlist, and **+ Log** (pick a title, then tap Log).
 - Posters come from TMDB. A title without one shows its name.
-- On phones, Home, Diary, Library and Watchlist sit along the bottom, with the rest under **More**. **Sign out** and **About & credits** are under the button at the top right.
+- On wider screens the menu runs down the left. **Sign out** is under **Your profile**, and **About & credits** is at the bottom.
+- On phones, Home, Diary, Library and Watchlist sit along the bottom, with the rest under **More**. **Sign out** and **About & credits** are under your initial at the top right of Home.
 - Watches are logged in the app: open a title and tap Log. For a series, pick a season, then start it or add it as already watched. On Home, each card has Update, Resume or Finish, and ⋯ for hold, edit and drop.
 
 ![CinePipe Homepage](public/cinepipe.png)
 
-Dark theme. Fonts, colours and corner sizes are set in `src/index.css`.
+Dark theme. Fonts, colours and corner sizes are set in `src/index.css`. Titles without a poster get a dark block in a colour picked from the title.
 
 ## Setup
 
@@ -93,7 +94,7 @@ Open `http://localhost:5173/`, or the address shown in the terminal.
 
 ## TMDB credit
 
-Posters come from TMDB, so the app shows their notice in **About & credits**, and in the footer on wider screens. TMDB also asks for one of their approved logos ([TMDB API FAQ](https://developer.themoviedb.org/docs/faq)): download one, don't change it, and save it as `public/tmdb-logo.svg`.
+Posters come from TMDB, so the app shows their notice in **About & credits**, and at the bottom of the menu on wider screens. TMDB also asks for one of their approved logos ([TMDB API FAQ](https://developer.themoviedb.org/docs/faq)): download one, don't change it, and save it as `public/tmdb-logo.svg`.
 
 ## Project structure
 
@@ -101,7 +102,7 @@ Posters come from TMDB, so the app shows their notice in **About & credits**, an
 sql/            Views, logging functions and access rules for this app
 src/
   screens/      The screens and their larger sections
-  *.jsx         Shared components, header, navigation and sign-in
+  *.jsx         Shared components, sidebar, header, navigation, icons and sign-in
   *.js          Data rules, formatting and the Supabase connection
   App.css       Styles
   LogSheet.css  Styles for the logging sheets
@@ -130,6 +131,8 @@ src/
 - Year in review lists your years. Tap one for its recap, with a Share image button.
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
+- Hours by year shows the last six years, counting finished watches only.
+- Rating spread rounds every rated watch to a whole number from 1 to 10. Rewatches count too.
 
 ## Deploying (Vercel)
 

@@ -12,13 +12,13 @@ export default function ContinueWatching({ series, onOpen }) {
 
   return (
     <section className="home-section">
-      <div className="home-head">
+      <div className="section-head">
         <h2>Pick up where you left off</h2>
         {series.length > PHONE && (
           <button
             type="button"
             className={
-              series.length > WIDE ? 'home-link' : 'home-link home-link-narrow'
+              series.length > WIDE ? 'head-link' : 'head-link head-link-narrow'
             }
             aria-expanded={all}
             onClick={() => setAll(!all)}

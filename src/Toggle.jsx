@@ -1,11 +1,12 @@
 // A two-way switch. Without options, it is the Movies / Series one.
-export default function Toggle({ view, onChange, movies, series, options }) {
+// segmented is the white, joined-up look; otherwise each choice is a chip.
+export default function Toggle({ view, onChange, movies, series, options, segmented = false }) {
   const choices = options ?? [
     { id: 'movies', label: 'Movies', count: movies },
     { id: 'series', label: 'Series', count: series },
   ]
   return (
-    <div className="toggle">
+    <div className={segmented ? 'toggle segmented' : 'toggle'}>
       {choices.map((o) => (
         <button
           key={o.id}
@@ -14,7 +15,8 @@ export default function Toggle({ view, onChange, movies, series, options }) {
           aria-pressed={view === o.id}
           onClick={() => onChange(o.id)}
         >
-          {o.label} {o.count}
+          {o.label}
+          {o.count !== undefined && ` ${o.count}`}
         </button>
       ))}
     </div>

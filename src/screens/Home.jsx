@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Poster from '../Poster'
+import Icon from '../Icon'
+import PageBar from '../PageBar'
 import TitleDetails from '../TitleDetails'
 import DailyPick from '../DailyPick'
 import { fetchAll } from '../fetchAll'
@@ -14,48 +16,38 @@ const plural = (n, one) => (n === 1 ? one : `${one}s`)
 
 // The month in one card: hours first, split into movies and seasons.
 // Early in a month it shows the one before.
-function MonthCard({ summary, onStats }) {
+function MonthCard({ summary }) {
   const name = summary.month.split(' ')[0]
   const total = summary.movieMins + summary.seasonMins
   return (
-    <section className="home-section">
-      <div className="home-head">
-        <h2>{summary.title === 'This month' ? `${name} so far` : name}</h2>
-        <button type="button" className="home-link" onClick={onStats}>
-          Stats
-        </button>
-      </div>
-      <div className="month-card">
-        <p className="month-top">
-          <span>
-            <strong className="month-hours">{summary.hours}h</strong> watched
-          </span>
-          <span>{summary.started} started</span>
-        </p>
+    <div className="card month-card">
+      <p className="month-top">
+        <span>
+          <strong className="month-hours">{summary.hours}h</strong> watched in {name}
+        </span>
+        <span className="month-started">{summary.started} started</span>
+      </p>
+      <div className="split-bar" role="img" aria-label="Movie hours and season hours">
         {total > 0 && (
-          <div className="split-bar" role="img" aria-label="Movie hours and season hours">
+          <>
             <span style={{ flex: summary.movieMins }} />
             <span style={{ flex: summary.seasonMins }} />
-          </div>
+          </>
         )}
-        <p className="month-kinds">
-          <span>
-            <i style={{ background: 'var(--blue)' }} />
-            <strong>{summary.movies}</strong> {plural(summary.movies, 'movie')} {'·'}{' '}
-            {summary.movieHours}h
-          </span>
-          <span>
-            <i style={{ background: 'var(--yellow)' }} />
-            <strong>{summary.seasons}</strong> {plural(summary.seasons, 'season')} {'·'}{' '}
-            {summary.seasonHours}h
-          </span>
-        </p>
       </div>
-    </section>
+      <p className="month-kinds">
+        <span>
+          {summary.movies} {plural(summary.movies, 'movie')} {'·'} {summary.movieHours}h
+        </span>
+        <span>
+          {summary.seasons} {plural(summary.seasons, 'season')} {'·'} {summary.seasonHours}h
+        </span>
+      </p>
+    </div>
   )
 }
 
-// A slim line that opens into what you finished on this date before
+// A card that opens into what you finished on this date before
 function OnThisDay({ memories, titles, onOpen }) {
   const [open, setOpen] = useState(false)
   const found = memories.map((w) => {
@@ -73,23 +65,28 @@ function OnThisDay({ memories, titles, onOpen }) {
   const years = [...new Set(found.map((m) => m.year))]
 
   return (
-    <section className="home-section memories">
+    <div className="card memories">
       <button
         type="button"
         className="memories-line"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {found.map((m) => (
-          <Poster key={m.key} path={m.poster} title="" />
-        ))}
+        <span className="memories-posters">
+          {found.map((m) => (
+            <Poster key={m.key} path={m.poster} title={m.title} />
+          ))}
+        </span>
         <span className="memories-text">
           <strong>On this day</strong>
           <span>
-            {found.length} finished in {years.length === 1 ? years[0] : 'earlier years'}
+            {found.length} {plural(found.length, 'title')} finished in{' '}
+            {years.length === 1 ? years[0] : 'earlier years'}
           </span>
         </span>
-        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        <span className={open ? 'chevron open' : 'chevron'}>
+          <Icon name="chevronRight" size={18} />
+        </span>
       </button>
       {open && (
         <ul className="memories-list">
@@ -105,13 +102,13 @@ function OnThisDay({ memories, titles, onOpen }) {
           ))}
         </ul>
       )}
-    </section>
+    </div>
   )
 }
 
 // What's in progress, how the month is going, today's pick, shows to pick
 // up again, and anything finished on this date in earlier years
-export default function Home({ onTab }) {
+export default function Home({ onTab, onSearch }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
@@ -162,11 +159,12 @@ export default function Home({ onTab }) {
   }, [changes])
 
   const memories = data ? onThisDay(data.watches) : []
+  const summary = data ? monthSummary(data.watches, data.minutes) : null
 
   return (
-    <section>
-      {/* the tab already says Home, so this is only for screen readers */}
+    <section className="home">
       <h1 className="sr-only">Home</h1>
+      <PageBar title="Home" onSearch={onSearch} />
       <CurrentlyWatching onOpen={setOpen} />
 
       {error && (
@@ -178,16 +176,25 @@ export default function Home({ onTab }) {
 
       {data && (
         <>
-          <MonthCard
-            summary={monthSummary(data.watches, data.minutes)}
-            onStats={() => onTab('stats')}
-          />
-          <DailyPick onOpen={setOpen} />
           <ContinueWatching series={data.continuing} onOpen={setOpen} />
-          {/* only appears on days with something to look back on */}
-          {memories.length > 0 && (
-            <OnThisDay memories={memories} titles={data.titles} onOpen={setOpen} />
-          )}
+          <section className="home-section">
+            <div className="section-head">
+              <h2>{summary.title}</h2>
+              <button type="button" className="head-link" onClick={() => onTab('stats')}>
+                Stats
+              </button>
+            </div>
+            <div className="home-bottom">
+              <MonthCard summary={summary} />
+              <div className="home-side">
+                <DailyPick onOpen={setOpen} />
+                {/* only appears on days with something to look back on */}
+                {memories.length > 0 && (
+                  <OnThisDay memories={memories} titles={data.titles} onOpen={setOpen} />
+                )}
+              </div>
+            </div>
+          </section>
         </>
       )}
 
