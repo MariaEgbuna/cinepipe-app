@@ -20,10 +20,9 @@ export default function RankedList({ entries, titles, onOpen }) {
               <span className="rank-no">{i + 1}</span>
               <Poster path={t?.poster_path} title={name} />
               <span className="rank-name">
-                {name}
-                {seasons.length > 0 && (
-                  <span className="rank-seasons">{seasonList(seasons)}</span>
-                )}
+                <span className="rank-title">{name}</span>
+                {/* kept when empty, so the top three line up */}
+                <span className="rank-seasons">{seasonList(seasons)}</span>
               </span>
               <span className="rank-rating" style={{ color: ratingColour(rating) }}>{formatRating(rating)}</span>
             </button>

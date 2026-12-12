@@ -370,8 +370,12 @@ export default function Stats({ active }) {
         supabase.from('binge_patterns').select('*'),
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        supabase.from('library_movies').select('movie_code, title, poster_path'),
-        supabase.from('library_series').select('series_code, title, poster_path'),
+        supabase
+          .from('library_movies')
+          .select('movie_code, title, poster_path, year_released, country, runtime_mins'),
+        supabase
+          .from('library_series')
+          .select('series_code, title, poster_path, year_released, country, total_seasons'),
       ])
       const failed = results.find((r) => r.error)
       if (failed) {

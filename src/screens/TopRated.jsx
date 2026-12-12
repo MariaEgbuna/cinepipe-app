@@ -1,10 +1,31 @@
 import { useState } from 'react'
+import Icon from '../Icon'
 import RankedList from '../RankedList'
 import Toggle from '../Toggle'
 import { topRated, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
-import { MAX_ROWS, shareTop } from '../shareTop'
+import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
+// the newest review written for each title, among the watches being counted
+function latestReviews(watches) {
+  const reviews = new Map()
+  const newest = [...watches].sort(
+    (a, b) => watchDate(b).localeCompare(watchDate(a)) || b.log_id - a.log_id,
+  )
+  for (const w of newest) {
+    const key = `${w.media_type}:${w.code}`
+    if (w.review && !reviews.has(key)) reviews.set(key, w.review)
+  }
+  return reviews
+}
+
+const KINDS = [
+  { type: 'movie', kind: 'movies', label: 'Movies' },
+  { type: 'series', kind: 'series', label: 'Series' },
+]
+
+// Movies and series side by side on wide screens. Narrower screens show one
+// at a time, picked with the switch.
 export default function TopRated({ watches, titles, onOpen }) {
   const [type, setType] = useState('movie')
   // an empty year means all time
@@ -15,28 +36,32 @@ export default function TopRated({ watches, titles, onOpen }) {
   const [sharing, setSharing] = useState(false)
   const [shareNote, setShareNote] = useState('')
   const counted = rewatches ? watches : watches.filter((w) => !w.is_rewatch)
-  const top = topRated(inYear(counted, year), type, worst)
+  const inPicked = inYear(counted, year)
   const side = worst ? 'Bottom' : 'Top'
   const choices = ['', ...ratedYears(watches)]
   const label = (y) => y || 'All time'
 
-  async function share() {
+  async function share({ type, kind }, top) {
     setSharing(true)
     setShareNote('')
-    const kind = type === 'movie' ? 'movies' : 'series'
-    const rows = top.slice(0, MAX_ROWS).map(({ watch, rating, seasons }) => {
-      const t = titles.get(`${watch.media_type}:${watch.code}`)
+    const reviews = latestReviews(inPicked)
+    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating, seasons }) => {
+      const key = `${watch.media_type}:${watch.code}`
+      const t = titles.get(key)
       return {
         name: t?.title ?? watch.code,
         seasons: seasonList(seasons),
         poster: t?.poster_path,
         rating: formatRating(rating),
         colour: ratingColour(rating),
+        review: reviews.get(key),
       }
     })
     try {
       const result = await shareTop({
-        heading: `${side} ${rows.length} ${kind} · ${label(year)}`,
+        type,
+        worst,
+        kicker: `${side} ${rows.length} ${kind} \u00b7 ${label(year)}`,
         rows,
         fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}.png`,
       })
@@ -48,15 +73,12 @@ export default function TopRated({ watches, titles, onOpen }) {
   }
 
   return (
-    <>
+    <div className="rankings">
       <div className="top-row">
         <Toggle
           view={type}
           onChange={setType}
-          options={[
-            { id: 'movie', label: 'Movies' },
-            { id: 'series', label: 'Series' },
-          ]}
+          options={KINDS.map((k) => ({ id: k.type, label: k.label }))}
         />
         <div className="top-actions">
           <button
@@ -68,27 +90,6 @@ export default function TopRated({ watches, titles, onOpen }) {
           >
             {worst ? 'Worst \u00B7 ' : ''}
             {label(year)} {'\u25BE'}
-          </button>
-          <button
-            type="button"
-            className="share-button"
-            aria-label={`Share ${side.toLowerCase()} ${MAX_ROWS}`}
-            disabled={sharing || top.length === 0}
-            onClick={share}
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />
-            </svg>
           </button>
         </div>
       </div>
@@ -155,11 +156,43 @@ export default function TopRated({ watches, titles, onOpen }) {
         </p>
       )}
 
-      {top.length === 0 ? (
-        <p className="note">Nothing rated yet.</p>
-      ) : (
-        <RankedList entries={top} titles={titles} onOpen={onOpen} />
-      )}
-    </>
+      <div className="rank-columns">
+        {KINDS.map((k) => {
+          const top = topRated(inPicked, k.type, worst)
+          return (
+            <section
+              key={k.type}
+              className={`card rank-card rank-${k.type}${k.type === type ? ' picked' : ''}`}
+            >
+              <div className="rank-head">
+                <h2 className="card-label">
+                  <i aria-hidden="true" />
+                  {side} 10 {k.kind}
+                </h2>
+                <button
+                  type="button"
+                  className="share-button"
+                  aria-label={`Share ${side.toLowerCase()} ${SHARE_ROWS[k.type]} ${k.kind}`}
+                  disabled={sharing || top.length === 0}
+                  onClick={() => share(k, top)}
+                >
+                  <Icon name="share" size={16} />
+                </button>
+              </div>
+              {top.length === 0 ? (
+                <p className="note">Nothing rated yet.</p>
+              ) : (
+                <RankedList entries={top} titles={titles} onOpen={onOpen} />
+              )}
+            </section>
+          )
+        })}
+      </div>
+    </div>
   )
+}
+
+// A watch is dated by its finish date, or its start date if it has none
+function watchDate(w) {
+  return String(w.end_date || w.start_date).slice(0, 10)
 }
