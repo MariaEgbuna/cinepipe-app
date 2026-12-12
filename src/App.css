@@ -868,6 +868,19 @@
 
 /* ---- Diary: the bar, days down the left, the calendar on the right ---- */
 
+.month-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.month-share-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .diary-bar {
   display: flex;
   align-items: center;
@@ -3836,9 +3849,47 @@ h3,
     display: none;
   }
 
+  .month-head {
+    justify-content: center;
+    width: 100%;
+  }
+
   .switcher {
     justify-content: space-between;
+    flex: 1;
+  }
+
+  /* a space as wide as the share button, so the month stays in the middle */
+  .month-head.has-share {
+    gap: 0;
+  }
+
+  .month-head.has-share::before {
+    content: '';
+    width: 32px;
+  }
+
+  /* tighter, so the longest month still fits on one line */
+  .month-head.has-share .switcher {
+    min-width: 0;
+    gap: 0;
+  }
+
+  .month-head.has-share .switcher-arrow {
+    width: 28px;
+  }
+
+  .month-head.has-share .switcher-label {
+    gap: 4px;
+    padding: 0;
+    font-size: 1.125rem;
+    white-space: nowrap;
+  }
+
+  .month-share-note {
+    order: 1;
     width: 100%;
+    text-align: center;
   }
 
   .switcher-label {

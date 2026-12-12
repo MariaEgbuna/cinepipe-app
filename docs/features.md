@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, and filter by All, Movies or Series. Wide screens add a calendar and the month's totals.
+Watches by day, with ratings and reviews. Pick a month, and filter by All, Movies or Series. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture.
 
 <img src="screenshots/diary-light.png" alt="Diary in light mode">
 
@@ -57,6 +57,7 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 | Movies | 10 posters, ratings and reviews |
 | Series | 5 posters, seasons, ratings and reviews |
 | Year | Hours, totals, favorites and the months |
+| Month | A wall of posters with ratings and the best of the month. Four titles or fewer are listed with reviews |
 
 The pictures use the theme on screen, light or dark.
 

@@ -8,6 +8,8 @@ import TitleDetails from '../TitleDetails'
 import { LogButton } from '../PageBar'
 import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
+import { monthDump } from '../monthDump'
+import { shareMonth } from '../shareMonth'
 
 // The finish date if there is one, otherwise the start date
 const diaryDate = (watch) => String(watch.end_date || watch.start_date).slice(0, 10)
@@ -380,10 +382,51 @@ function MonthTotals({ watches, single, type }) {
   )
 }
 
+// Turns the month on screen into a picture to share
+function MonthShare({ label, monthKey, dump }) {
+  const [sharing, setSharing] = useState(false)
+  const [note, setNote] = useState('')
+
+  async function share() {
+    setSharing(true)
+    setNote('')
+    try {
+      const fileName = `cinepipe-${monthKey}.png`
+      if ((await shareMonth({ fileName, label, dump })) === 'saved') {
+        setNote('Picture saved to your downloads.')
+      }
+    } catch {
+      setNote('Could not make the picture. Please try again.')
+    }
+    setSharing(false)
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="share-button month-share"
+        aria-label={`Share ${label}`}
+        title="Share this month"
+        disabled={sharing}
+        onClick={share}
+      >
+        <Icon name="share" size={16} />
+      </button>
+      {note && (
+        <p className="month-share-note" role="status">
+          {note}
+        </p>
+      )}
+    </>
+  )
+}
+
 // active is true while the Diary tab is showing
 export default function Diary({ active, onSearch }) {
   const [watches, setWatches] = useState([])
   const [titles, setTitles] = useState(new Map())
+  const [minutes, setMinutes] = useState(new Map())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
@@ -430,10 +473,12 @@ export default function Diary({ active, onSearch }) {
         setLoading(false)
         return
       }
-      const [history, movies, series] = await Promise.all([
+      const [history, movies, series, lengths] = await Promise.all([
         fetchAll('watch_history'),
         supabase.from('library_movies').select('movie_code, title, poster_path'),
         supabase.from('library_series').select('series_code, title, poster_path'),
+        // only the share picture needs these, so the Diary opens without them
+        fetchAll('watch_minutes'),
       ])
       const failed = history.error || movies.error || series.error
       if (failed) {
@@ -446,6 +491,14 @@ export default function Diary({ active, onSearch }) {
           ]),
         )
         setWatches(history.data)
+        setMinutes(
+          new Map(
+            (lengths.data ?? []).map((m) => [
+              `${m.media_type}-${m.log_id}`,
+              Number(m.minutes) || 0,
+            ]),
+          ),
+        )
       }
       setLoading(false)
     }
@@ -454,12 +507,27 @@ export default function Diary({ active, onSearch }) {
 
   const ready = !loading && !error && months.length > 0
 
+  // the picture covers the whole month, whatever the filter shows
+  const dump = ready && single ? monthDump(watches, `${year}-${month}`, minutes, titles) : null
+  const canShare = dump !== null && dump.items.length > 0
+
   return (
     <section className="diary">
       <h1 className="sr-only">Diary</h1>
       <div className="diary-bar">
         {ready && (
-          <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
+          <div className={canShare ? 'month-head has-share' : 'month-head'}>
+            <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
+            {canShare && (
+              <MonthShare
+                // a new month starts without the last one's message
+                key={`${year}-${month}`}
+                label={monthLong(`${year}-${month}`)}
+                monthKey={`${year}-${month}`}
+                dump={dump}
+              />
+            )}
+          </div>
         )}
         {ready && (
           <Toggle
