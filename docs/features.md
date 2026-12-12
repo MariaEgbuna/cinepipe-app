@@ -14,21 +14,27 @@
 
 Watches by day, with ratings and reviews. Pick a month, and filter by All, Movies or Series. Wide screens add a calendar and the month's totals.
 
-<img src="screenshots/diary-phone.png" alt="Diary on a phone" width="300">
+<img src="screenshots/diary-light.png" alt="Diary in light mode">
 
 ## Library
 
 A poster grid with a status dot on each poster. Filter by status, genre and year, and sort it. A series part way through shows how far, like "2 of 5". On wide screens the details open beside the grid.
 
+<img src="screenshots/library-light.png" alt="Library in light mode">
+
 ## Rewatch
 
 How each title's rating changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+
+<img src="screenshots/rewatch-stats.png" alt="Rewatch in light mode">
 
 ## Stats
 
 ### All time
 
 Total hours, top genres, binge habits, hours by year and rating spread.
+
+<img src="screenshots/all-time.png" alt="All time stats in dark mode">
 
 ### Year in review
 
