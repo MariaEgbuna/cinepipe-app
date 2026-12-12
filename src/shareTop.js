@@ -1,6 +1,6 @@
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, loadFonts, newCanvas, sendPicture, text, wrap,
+  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 
 const PAD = 20
@@ -50,13 +50,14 @@ export function poster(ctx, img, x, y, w, h) {
     ctx.drawImage(img, x, y, w, h)
     ctx.restore()
   } else {
-    box(ctx, x, y, w, h, '#27272a')
+    box(ctx, x, y, w, h, pictureColours().placeholder)
   }
 }
 
 // The lines of one row's title, seasons and review, and the height they need.
 // Nothing is cut unless a row is given a limit on its review lines.
 function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
+  const c = pictureColours()
   const lines = []
   const add = (string, font, colour, height) =>
     lines.push({ string, font, colour, height, x: 0 })
@@ -64,7 +65,7 @@ function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
   const titleFont = `700 ${size.title}px ${HEADING}`
   ctx.font = titleFont
   wrap(ctx, row.name, width, Infinity).forEach((t) =>
-    add(t, titleFont, '#f4f4f5', size.title + 2.5),
+    add(t, titleFont, c.text, size.title + 2.5),
   )
 
   // the seasons go after the title if there is room, or else under it
@@ -77,7 +78,7 @@ function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
       last.seasons = { string: row.seasons, font, x: used }
     } else {
       wrap(ctx, row.seasons, width, Infinity).forEach((t) =>
-        add(t, font, '#71717a', size.review + 2.5),
+        add(t, font, c.faint, size.review + 2.5),
       )
     }
   }
@@ -87,7 +88,7 @@ function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
     const font = `${reviewSize}px ${BODY}`
     ctx.font = font
     wrap(ctx, review, width, maxLines).forEach((t) =>
-      add(t, font, '#a1a1aa', reviewSize + 2.5),
+      add(t, font, c.muted, reviewSize + 2.5),
     )
   }
 
@@ -123,13 +124,14 @@ async function draw({ type, worst, kicker, rows }) {
       .catch(() => {}),
   ])
   const size = LAYOUT[type]
+  const c = pictureColours()
   const { canvas, ctx } = newCanvas()
 
   // the logo, with what the list is beside it
   drawLogo(ctx, PAD, TOP, 44)
   const headX = PAD + 56
-  text(ctx, kicker.toUpperCase().split('').join('\u200a'), headX, TOP + 8, `600 10px ${MONO}`, worst ? '#fb7b7b' : '#ffc72c')
-  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', headX, TOP + 30, `800 28px ${HEADING}`, '#f4f4f5')
+  text(ctx, kicker.toUpperCase().split('').join('\u200a'), headX, TOP + 8, `600 10px ${MONO}`, worst ? c.worst : c.best)
+  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', headX, TOP + 30, `800 28px ${HEADING}`, c.text)
 
   const posterH = size.posterW * 1.5
   const posterX = PAD + 24
@@ -145,7 +147,7 @@ async function draw({ type, worst, kicker, rows }) {
   rows.forEach((row, i) => {
     const { lines, height, textHeight } = list[i]
     const middle = y + height / 2
-    text(ctx, String(i + 1), PAD, middle, `600 11px ${MONO}`, '#71717a')
+    text(ctx, String(i + 1), PAD, middle, `600 11px ${MONO}`, c.faint)
     poster(ctx, posters[i], posterX, middle - posterH / 2, size.posterW, posterH)
 
     let top = middle - textHeight / 2
@@ -153,7 +155,7 @@ async function draw({ type, worst, kicker, rows }) {
       const at = top + line.height / 2
       text(ctx, line.string, textX, at, line.font, line.colour)
       if (line.seasons) {
-        text(ctx, line.seasons.string, textX + line.seasons.x, at, line.seasons.font, '#71717a')
+        text(ctx, line.seasons.string, textX + line.seasons.x, at, line.seasons.font, c.faint)
       }
       top += line.height
     }
@@ -162,7 +164,7 @@ async function draw({ type, worst, kicker, rows }) {
     y += height + gap
   })
 
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, '#71717a', 'right')
+  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, c.faint, 'right')
   return canvas
 }
 

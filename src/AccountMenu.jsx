@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
+import ThemeSwitch from './ThemeSwitch'
 
-// Your initial in a circle, with About & credits and Sign out behind it.
+// Your initial in a circle, with the theme switch, About & credits and Sign out behind it.
 // wide is the sidebar version, a row that reads "Your profile".
 export default function AccountMenu({ email, onAbout, onSignOut, wide = false }) {
   const [open, setOpen] = useState(false)
@@ -37,6 +38,7 @@ export default function AccountMenu({ email, onAbout, onSignOut, wide = false })
       {open && (
         <div className="account-menu">
           {email && <p className="account-email">{email}</p>}
+          <ThemeSwitch />
           <button type="button" onClick={() => choose(onAbout)}>
             About &amp; credits
           </button>

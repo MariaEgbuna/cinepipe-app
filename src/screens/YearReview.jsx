@@ -188,7 +188,7 @@ function MonthBars({ s }) {
 function SplitText({ split }) {
   return splitPieces(split).map((piece, i) =>
     piece.tone ? (
-      <b key={i} style={{ color: piece.tone === 'movies' ? TILES[0] : TILES[1] }}>
+      <b key={i} style={{ color: piece.tone === 'movies' ? 'var(--split-movie)' : 'var(--split-series)' }}>
         {piece.text}
       </b>
     ) : (

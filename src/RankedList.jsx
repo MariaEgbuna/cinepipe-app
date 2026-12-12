@@ -1,6 +1,6 @@
 import Poster from './Poster'
 import { formatRating } from './format'
-import { seasonList, ratingColour } from './topRated'
+import { seasonList, ratingThemeColour } from './topRated'
 
 // A numbered list. A series shows the seasons behind its rating.
 export default function RankedList({ entries, titles, onOpen }) {
@@ -24,7 +24,7 @@ export default function RankedList({ entries, titles, onOpen }) {
                 {/* kept when empty, so the top three line up */}
                 <span className="rank-seasons">{seasonList(seasons)}</span>
               </span>
-              <span className="rank-rating" style={{ color: ratingColour(rating) }}>{formatRating(rating)}</span>
+              <span className="rank-rating" style={{ color: ratingThemeColour(rating) }}>{formatRating(rating)}</span>
             </button>
           </li>
         )

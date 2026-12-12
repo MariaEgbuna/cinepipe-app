@@ -52,6 +52,8 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 | Series | 5 posters, seasons, ratings and reviews |
 | Year | Hours, totals, favorites and the months |
 
+The pictures use the theme on screen, light or dark.
+
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
 ## Logging and search
@@ -60,5 +62,7 @@ Long reviews are shown in smaller text, and only trimmed if they still don't fit
 - Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened titles and results from the whole library.
 
 ## Getting around
+
+The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows your phone or computer.
 
 Wide screens have the menu down the left, with **Sign out** under **Your profile**. Phones have five tabs along the bottom, with **Sign out** and **About & credits** under your initial on Home.

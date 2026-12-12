@@ -245,9 +245,9 @@ function HoursByYear({ watches, minutes }) {
               You watched <b>{grouped(parts.total)}h</b> in {chosen[0]}
             </p>
             <p className="years-split">
-              <span style={{ color: 'var(--blue)' }}>{grouped(parts.movie)}h movies</span>
+              <span style={{ color: 'var(--blue-text)' }}>{grouped(parts.movie)}h movies</span>
               {' \u00b7 '}
-              <span style={{ color: 'var(--yellow)' }}>{grouped(parts.series)}h series</span>
+              <span style={{ color: 'var(--yellow-text)' }}>{grouped(parts.series)}h series</span>
             </p>
           </div>
           <ul className="year-bars">

@@ -1,3 +1,5 @@
+import { currentTheme } from './theme'
+
 export const WIDTH = 360
 const SCALE = 3
 
@@ -9,6 +11,27 @@ export const HEIGHT = 640
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
 export const MONO = "'IBM Plex Mono', ui-monospace, monospace"
+
+// A canvas cannot read the page's CSS colours, so the pictures have their own.
+// movie and series are for words and numbers; the filled blocks and bars keep
+// the colours passed in by the page.
+const PALETTES = {
+  dark: {
+    bg: '#09090b', card: '#18181b', text: '#f4f4f5', muted: '#a1a1aa', faint: '#71717a',
+    placeholder: '#27272a', track: '#303036', emptyBar: '#3a3a44',
+    movie: '#8ea2ff', series: '#ffd23f', best: '#ffc72c', worst: '#fb7b7b', barFade: 0.4,
+  },
+  light: {
+    bg: '#f6f6f7', card: '#ffffff', text: '#18181b', muted: '#55555e', faint: '#66666f',
+    placeholder: '#e4e4e7', track: '#dcdce1', emptyBar: '#d4d4d8',
+    movie: '#4453c9', series: '#855900', best: '#855900', worst: '#bd2626', barFade: 0.65,
+  },
+}
+
+// Read when a picture is made, so it matches what is on screen
+export function pictureColours() {
+  return PALETTES[currentTheme()]
+}
 
 // the fonts have to be ready before the canvas can use them
 export function loadFonts() {
@@ -30,7 +53,7 @@ export function newCanvas() {
   const ctx = canvas.getContext('2d')
   ctx.scale(SCALE, SCALE)
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#09090b'
+  ctx.fillStyle = pictureColours().bg
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
   return { canvas, ctx }
 }

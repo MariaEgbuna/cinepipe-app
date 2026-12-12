@@ -7,6 +7,21 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0e0e10" />
+    <!-- Apply the saved theme before anything is drawn, to avoid a dark flash -->
+    <script>
+      try {
+        // Nothing saved means dark. "system" follows the device.
+        const saved = localStorage.getItem('cinepipe-theme')
+        const deviceLight = window.matchMedia('(prefers-color-scheme: light)').matches
+        if (saved === 'light' || (saved === 'system' && deviceLight)) {
+          document.documentElement.dataset.theme = 'light'
+          // the colour of the phone's top bar
+          document.querySelector('meta[name="theme-color"]').content = '#f6f6f7'
+        }
+      } catch {
+        // storage can be blocked: stay dark
+      }
+    </script>
     <meta name="apple-mobile-web-app-title" content="CinePipe" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

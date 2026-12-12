@@ -106,7 +106,7 @@
 }
 
 .brand-accent {
-  color: var(--yellow);
+  color: var(--yellow-text);
 }
 
 /* ---- your account: the round initial, or "Your profile" in the sidebar ---- */
@@ -165,7 +165,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  box-shadow: 0 16px 40px var(--shadow);
 }
 
 .account-wide .account-menu {
@@ -196,6 +196,21 @@
 
 .account-menu button:hover {
   background: var(--raised);
+}
+
+/* System / Light / Dark: equal parts across the menu */
+.theme-switch {
+  margin-bottom: 4px;
+}
+
+.theme-switch .segmented {
+  background: var(--raised);
+}
+
+.theme-switch .toggle-btn {
+  flex: 1;
+  padding: 0 4px;
+  text-align: center;
 }
 
 /* the phone bar on Home and the bottom tabs are only shown in the phone rules */
@@ -343,7 +358,7 @@
 
 .segmented .toggle-btn.active {
   background: var(--text);
-  color: #141414;
+  color: var(--on-text);
 }
 
 /* a native dropdown dressed as a chip: Status, Genre, Year, sorting */
@@ -368,7 +383,7 @@
 
 .chip-select.set select {
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--yellow);
+  box-shadow: inset 0 0 0 1px var(--yellow-text);
 }
 
 .chip-select > .icon {
@@ -410,7 +425,7 @@
 }
 
 .note-error {
-  color: #ff8a80;
+  color: var(--error);
 }
 
 .sr-only {
@@ -512,11 +527,11 @@
 }
 
 .type-series {
-  color: var(--yellow);
+  color: var(--yellow-text);
 }
 
 .type-movie {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 
 .page .now-title {
@@ -627,6 +642,7 @@
   left: 0;
   padding: 36px 12px 12px;
   overflow: hidden;
+  color: var(--on-image);
   background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
   border-radius: 0 0 var(--radius-control) var(--radius-control);
   font-size: 1rem;
@@ -668,7 +684,7 @@
 
 .month-hours {
   margin-right: 4px;
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-heading);
   font-size: 2.5rem;
   font-weight: 500;
@@ -807,7 +823,7 @@
 
 .daily-label {
   margin: 0;
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-size: 0.8125rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1025,7 +1041,7 @@
 }
 
 .entry:hover {
-  background: #1d1d22;
+  background: var(--hover);
 }
 
 .entry .poster-fallback {
@@ -1053,14 +1069,14 @@
 
 .entry-rating {
   flex-shrink: 0;
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-mono);
   font-size: 1.25rem;
 }
 
 .entry-progress {
   flex-shrink: 0;
-  color: var(--blue);
+  color: var(--blue-text);
   font-size: 1rem;
 }
 
@@ -1137,7 +1153,7 @@ button.cal-day {
 }
 
 .cal-day.logged {
-  background: #2c3354;
+  background: var(--cal-logged);
   color: var(--text);
 }
 
@@ -1242,7 +1258,7 @@ button.cal-day {
 }
 
 .month-cell:disabled {
-  background: #1c1c20;
+  background: var(--disabled);
   color: var(--faint);
   cursor: default;
 }
@@ -1344,7 +1360,7 @@ button.cal-day {
 }
 
 .tile.selected .poster {
-  box-shadow: 0 0 0 2px var(--yellow);
+  box-shadow: 0 0 0 2px var(--yellow-text);
 }
 
 .tile-title {
@@ -1381,22 +1397,27 @@ button.cal-day {
 
 .tone-done {
   --tone: var(--green);
+  --tone-text: var(--green-text);
 }
 
 .tone-watching {
   --tone: var(--blue);
+  --tone-text: var(--blue-text);
 }
 
 .tone-dropped {
   --tone: var(--red);
+  --tone-text: var(--red-text);
 }
 
 .tone-hold {
   --tone: var(--yellow);
+  --tone-text: var(--yellow-text);
 }
 
 .tone-pre {
-  --tone: #c79bff;
+  --tone: var(--tone-purple);
+  --tone-text: var(--tone-purple);
 }
 
 .status-dot[class*='tone-'] {
@@ -1635,7 +1656,7 @@ body:has(.details[open]:modal) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--tone, var(--muted));
+  color: var(--tone-text, var(--muted));
   font-size: 0.9375rem;
 }
 
@@ -1657,7 +1678,7 @@ body:has(.details[open]:modal) {
 }
 
 .td-rating strong {
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-mono);
   font-size: 2rem;
   font-weight: 500;
@@ -1716,7 +1737,7 @@ body:has(.details[open]:modal) {
   padding: 6px 0;
   background: none;
   border: 0;
-  color: var(--blue);
+  color: var(--blue-text);
   font-size: 0.9375rem;
   cursor: pointer;
 }
@@ -1763,7 +1784,7 @@ body:has(.details[open]:modal) {
 
 .watch-rating {
   margin: 0;
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-mono);
   font-size: 1.0625rem;
   line-height: 1.2;
@@ -1841,7 +1862,7 @@ body:has(.details[open]:modal) {
   font-size: 1rem;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid #52525b;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
 }
 
@@ -1930,8 +1951,8 @@ h3,
 }
 
 .rw-pill.active {
-  color: var(--yellow);
-  border-color: var(--yellow);
+  color: var(--yellow-text);
+  border-color: var(--yellow-text);
 }
 
 /* ---- Rewatch: totals, then a row per title on a 0 to 10 line ---- */
@@ -1948,6 +1969,7 @@ h3,
 
 .rw-filters-row .toggle-btn.active {
   background: var(--text);
+  color: var(--on-text);
 }
 
 .rewatch .filter-chips {
@@ -1974,11 +1996,11 @@ h3,
 }
 
 .rw-big-up {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .rw-big-down {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .rw-best {
@@ -2047,10 +2069,12 @@ h3,
 
 .rw-up {
   --tone: var(--green);
+  --tone-text: var(--green-text);
 }
 
 .rw-down {
   --tone: var(--red);
+  --tone-text: var(--red-text);
 }
 
 .rw-row .poster-fallback {
@@ -2130,11 +2154,11 @@ h3,
 }
 
 .rw-now {
-  color: var(--yellow);
+  color: var(--yellow-text);
 }
 
 .rw-change {
-  color: var(--tone);
+  color: var(--tone-text);
   font-family: var(--font-mono);
   font-size: 1rem;
   text-align: right;
@@ -2305,7 +2329,7 @@ h3,
 
 .total-hours strong {
   margin-right: 4px;
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 500;
@@ -2426,7 +2450,7 @@ h3,
 }
 
 .stats-line b {
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-weight: 500;
 }
 
@@ -2546,7 +2570,7 @@ h3,
 }
 
 .years-lead b {
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-mono);
   font-weight: 500;
 }
@@ -2604,7 +2628,7 @@ h3,
 }
 
 .spread-line b {
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-weight: 500;
 }
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
@@ -2695,7 +2719,7 @@ h3,
 }
 
 .recap-hours {
-  color: var(--yellow);
+  color: var(--yellow-text);
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 800;
@@ -2816,12 +2840,12 @@ h3,
 }
 
 .fav-movie {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 
 .fav-series,
 .fav-rating {
-  color: var(--yellow);
+  color: var(--yellow-text);
 }
 
 .fav-rating {
@@ -2882,7 +2906,7 @@ h3,
 
 /* every month but the busiest is dimmed */
 .review-months span:not(.busy) i {
-  opacity: 0.45;
+  opacity: var(--bar-fade);
 }
 
 .review-months .busy {
@@ -2892,7 +2916,7 @@ h3,
 /* a month with nothing finished still shows a thin grey line */
 .review-months .recap-empty {
   height: 3px;
-  background: #3a3a44;
+  background: var(--empty-bar);
 }
 
 /* "Busiest: March · 23 movies · 22 seasons (15 shows)" */
@@ -2947,11 +2971,11 @@ h3,
 }
 
 .review-compare .up {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .review-compare .down {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .review-sentence {
@@ -3185,7 +3209,7 @@ h3,
 }
 
 .rank-rating {
-  color: var(--yellow);
+  color: var(--yellow-text);
 }
 
 .rank-list .poster {
@@ -3294,7 +3318,7 @@ h3,
     left: 8px;
     padding: 2px 8px;
     background: var(--bg);
-    color: var(--yellow);
+    color: var(--yellow-text);
     border-radius: 6px;
   }
 
@@ -3415,7 +3439,7 @@ h3,
 .recent-list li {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--divider);
 }
 
 .recent-text {
@@ -3482,7 +3506,7 @@ h3,
   background: none;
   color: var(--text);
   border: 0;
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--divider);
   text-align: left;
   cursor: pointer;
 }
@@ -3704,7 +3728,7 @@ h3,
   }
 
   .bottom-tab.active {
-    color: var(--yellow);
+    color: var(--yellow-text);
   }
 
   .bottom-tab:focus-visible {

@@ -1,3 +1,5 @@
+import { currentTheme } from './theme'
+
 // Your best and worst rated movies and series.
 // Each movie or season counts once, with the latest rating you gave it.
 // A series gets the average of its seasons.
@@ -67,11 +69,38 @@ export function seasonList(seasons) {
     .join(', ')
 }
 
-// The colour of a rating, on the same bands as the database's score verdict
+// Which band a rating falls in, matching the database's score verdict
+function ratingBand(rating) {
+  if (rating >= 8.5) return 'excellent'
+  if (rating >= 7) return 'good'
+  if (rating >= 5) return 'average'
+  if (rating >= 3) return 'subpar'
+  return 'poor'
+}
+
+// Colours for the share picture, which follows the theme on screen
+const PICTURE_COLOURS = {
+  dark: {
+    excellent: '#4ade80',
+    good: '#bef264',
+    average: '#facc15',
+    subpar: '#fb923c',
+    poor: '#f87171',
+  },
+  light: {
+    excellent: '#157536',
+    good: '#4a6b0c',
+    average: '#855900',
+    subpar: '#b0480a',
+    poor: '#bd2626',
+  },
+}
+
 export function ratingColour(rating) {
-  if (rating >= 8.5) return '#4ade80' // Excellent
-  if (rating >= 7) return '#bef264' // Good
-  if (rating >= 5) return '#facc15' // Average
-  if (rating >= 3) return '#fb923c' // Subpar
-  return '#f87171' // Poor
+  return PICTURE_COLOURS[currentTheme()][ratingBand(rating)]
+}
+
+// The on-screen list follows the theme (colours are set in index.css)
+export function ratingThemeColour(rating) {
+  return `var(--rating-${ratingBand(rating)})`
 }

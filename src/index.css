@@ -13,6 +13,36 @@
   --yellow: #ffc72c; /* the same yellow as the logo */
   --green: #5fd3a5; /* finished, and ratings that went up */
   --red: #f4977a; /* ratings that went down */
+  /* the accents when used as text or thin outlines */
+  --yellow-text: var(--yellow);
+  --blue-text: var(--blue);
+  --green-text: var(--green);
+  --red-text: var(--red);
+  --link: #8ea2ff; /* text links in the log sheet */
+  --error: #ff8a80; /* error and delete text */
+  --tone-purple: #c79bff; /* the "pre" status */
+  /* the movie and series words in Year in review */
+  --split-movie: #8ea2ff;
+  --split-series: #ffd23f;
+  /* rating numbers in the on-screen rankings */
+  --rating-excellent: #4ade80;
+  --rating-good: #bef264;
+  --rating-average: #facc15;
+  --rating-subpar: #fb923c;
+  --rating-poor: #f87171;
+  /* surfaces and borders */
+  --hover: #1d1d22; /* a diary entry under the mouse */
+  --cal-logged: #2c3354; /* calendar days with a watch */
+  --disabled: #1c1c20; /* months you cannot pick */
+  --empty-bar: #3a3a44; /* a month with nothing finished */
+  --divider: #27272a; /* lines between search results */
+  --border-strong: #52525b; /* fields and quiet buttons */
+  --border-sheet: #3f3f46; /* the edge of the log sheet */
+  --shadow: rgb(0 0 0 / 0.5); /* under the account menu */
+  /* text on special backgrounds */
+  --on-text: #141414; /* on a --text coloured switch */
+  --on-image: #f4f4f5; /* over a poster's dark fade */
+  --bar-fade: 0.45; /* months other than the busiest in the chart */
   /* corners: change these to make everything sharper or rounder */
   --radius-control: 8px; /* buttons, fields, switches, labels and posters */
   --radius-panel: 12px; /* cards, menus and windows */
@@ -20,6 +50,47 @@
   --font-body: 'Inter', system-ui, sans-serif;
   /* the typewriter accent: dates, years, runtimes and episode counts */
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Light theme: the same names with new values, used when
+   <html> has data-theme="light". Dark stays the default. */
+:root[data-theme='light'] {
+  color-scheme: light; /* native menus, date pickers and scrollbars */
+  --bg: #f6f6f7;
+  --side: #ffffff;
+  --card: #ffffff;
+  --raised: #ececef;
+  --line: #dcdce1;
+  --text: #18181b;
+  --soft: #3f3f46;
+  --muted: #55555e;
+  --faint: #66666f;
+  /* darker accents so they show up on white; --yellow stays bright
+     because it sits behind dark text on buttons */
+  --blue: #4453c9;
+  --green: #0f7a55;
+  --red: #b4401f;
+  --yellow-text: #855900;
+  --link: #4453c9;
+  --error: #b42318;
+  --tone-purple: #7c3aad;
+  --split-movie: #4453c9;
+  --split-series: #855900;
+  --rating-excellent: #157536;
+  --rating-good: #4a6b0c;
+  --rating-average: #855900;
+  --rating-subpar: #b0480a;
+  --rating-poor: #bd2626;
+  --hover: #ececef;
+  --cal-logged: #dde1fb;
+  --disabled: #efeff1;
+  --empty-bar: #d4d4d8;
+  --divider: #e4e4e7;
+  --border-strong: #8a8a94;
+  --border-sheet: #dcdce1;
+  --shadow: rgb(0 0 0 / 0.15);
+  --on-text: #ffffff;
+  --bar-fade: 0.7;
 }
 
 * {
