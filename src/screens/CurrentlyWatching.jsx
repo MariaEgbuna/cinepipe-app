@@ -196,21 +196,27 @@ export default function CurrentlyWatching({ onOpen }) {
     showToast(failed ?? `${season(item.season_no)} is on hold.`)
   }
 
+  // "2 series · 1 movie", leaving out a kind with none
+  const seriesCount = items.filter((i) => i.type === 'series').length
+  const movieCount = items.length - seriesCount
+  const breakdown = joined([
+    seriesCount && `${seriesCount} series`,
+    movieCount && `${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`,
+  ])
+
   return (
     <section className="home-section">
       <div className="section-head">
         <h2>Currently watching</h2>
         {items.length > 0 && (
           <p className="head-count">
-            {/* phones show the card you're on, wider screens the total */}
+            {/* phones show the card you're on, wider screens what's in progress */}
             {items.length > 1 && (
               <span className="now-position">
                 {Math.min(position, items.length)} of {items.length}
               </span>
             )}
-            <span className="now-total">
-              {items.length} {items.length === 1 ? 'title' : 'titles'}
-            </span>
+            <span className="now-total">{breakdown}</span>
           </p>
         )}
       </div>

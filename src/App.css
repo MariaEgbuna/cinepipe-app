@@ -4259,3 +4259,32 @@ h3,
     min-height: 200px;
   }
 }
+
+/* Home on wide screens: the month, Today's Pick and On this day in one row */
+@media (min-width: 1200px) {
+  .home-bottom {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .home-side {
+    display: contents;
+  }
+
+  /* all the same height, until On this day is opened and grows on its own */
+  .home-bottom {
+    align-items: stretch;
+  }
+
+  .home-bottom:has(.memories-line[aria-expanded='true']) {
+    align-items: start;
+  }
+
+  .home-bottom > .month-card,
+  .home-side > .memories {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
