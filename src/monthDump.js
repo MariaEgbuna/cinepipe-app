@@ -31,6 +31,7 @@ export function monthDump(watches, month, minutes, titles) {
       ? values.reduce((sum, r) => sum + r, 0) / values.length
       : null
     return {
+      key,
       type: rows[0].media_type,
       name: title?.title ?? rows[0].code,
       poster: title?.poster_path,
@@ -46,6 +47,19 @@ export function monthDump(watches, month, minutes, titles) {
   // unrated titles go last; equal ratings keep the newest first
   items.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
 
+  // the best of the month is one movie or one season, not a series average.
+  // A tie goes to the most recent.
+  let top = null
+  for (const w of finished) {
+    if (w.rating !== null && (!top || Number(w.rating) > Number(top.rating))) top = w
+  }
+  const best = top && {
+    ...items.find((item) => item.key === `${top.media_type}:${top.code}`),
+    season: top.season_no,
+    rating: Number(top.rating),
+    review: top.review,
+  }
+
   const mins = finished.reduce(
     (sum, w) => sum + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0),
     0,
@@ -53,7 +67,9 @@ export function monthDump(watches, month, minutes, titles) {
   return {
     hours: Math.round(mins / 60),
     movies: finished.filter((w) => w.media_type === 'movie').length,
-    seasons: finished.filter((w) => w.media_type === 'series').length,
+    // different series, however many of their seasons were finished
+    series: items.filter((item) => item.type === 'series').length,
     items,
+    best,
   }
 }

@@ -44,7 +44,7 @@ function header(ctx, label, dump) {
   const facts = [
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
-    dump.seasons ? count(dump.seasons, 'season', 'seasons') : null,
+    dump.series ? count(dump.series, 'series', 'series') : null,
   ].filter(Boolean)
   text(ctx, facts.join(' · '), PAD + 56, TOP + 35, `12px ${BODY}`, c.muted)
 }
@@ -70,7 +70,10 @@ function bestCard(ctx, item) {
   const width = WIDTH - PAD - 10 - textX
   ctx.font = `700 13px ${HEADING}`
   const ratingSpace = 36
-  const name = fit(ctx, item.name, width - ratingSpace)
+  // "S4" stays in full; a long name is what gets shortened
+  const season = item.season === null ? '' : ` · S${item.season}`
+  const seasonSpace = ctx.measureText(season).width
+  const name = fit(ctx, item.name, width - ratingSpace - seasonSpace) + season
   const review = tidy(item.review)
   const fitted = review ? fitReview(ctx, review, width, 92, 9.5) : null
   const textHeight = 32 + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
@@ -109,14 +112,14 @@ function wallLayout(tiles, height) {
   return best
 }
 
-function drawWall(ctx, dump, posters) {
+function drawWall(ctx, dump, posters, bestPoster) {
   const c = pictureColours()
   const { items } = dump
   const shown = items.length > WALL_MAX ? items.slice(0, WALL_MAX - 1) : items
   const more = items.length - shown.length
 
-  const top = items[0].rating === null ? null : items[0]
-  const card = top && bestCard(ctx, top)
+  const { best } = dump
+  const card = best && bestCard(ctx, best)
   const bottom = card ? BODY_BOTTOM - card.height - 10 : BODY_BOTTOM
   const { width, cols, rows } = wallLayout(shown.length + (more ? 1 : 0), bottom - BODY_TOP)
 
@@ -148,7 +151,7 @@ function drawWall(ctx, dump, posters) {
     text(ctx, 'more', x + width / 2, y + posterH / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
-  if (card) drawBest(ctx, top, posters[0], card, BODY_BOTTOM - card.height)
+  if (card) drawBest(ctx, best, bestPoster, card, BODY_BOTTOM - card.height)
 }
 
 function drawList(ctx, dump, posters) {
@@ -193,8 +196,10 @@ function drawList(ctx, dump, posters) {
 }
 
 async function draw(label, dump) {
-  const [posters] = await Promise.all([
+  const [posters, bestPoster] = await Promise.all([
     Promise.all(dump.items.slice(0, WALL_MAX).map((item) => loadPoster(item.poster))),
+    // the best of the month may not be among the posters on the wall
+    loadPoster(dump.best?.poster),
     // text must be measured in its own font
     loadFonts()
       .then(() => document.fonts.load(`700 13px ${HEADING}`))
@@ -202,7 +207,7 @@ async function draw(label, dump) {
   ])
   const { canvas, ctx } = newCanvas()
   header(ctx, label, dump)
-  if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters)
+  if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster)
   else drawList(ctx, dump, posters)
   text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, pictureColours().faint, 'right')
   return canvas
