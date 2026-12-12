@@ -155,6 +155,13 @@ SELECT
     mm.runtime_mins,
     mm.genres,
     CASE
+        -- Dropping a rewatch is not a drop: the movie keeps the status
+        -- it had before
+        WHEN nl.watch_status = 'Dropped' AND EXISTS (
+            SELECT 1 FROM watchlogs.movie_log AS done
+            WHERE done.movie_id = mm.movie_id AND done.watch_status = 'Finished'
+        ) THEN 'Finished'
+        WHEN nl.watch_status = 'Dropped' AND mm.watched_pre_log THEN 'Pre-Watched'
         WHEN nl.watch_status IS NOT NULL THEN nl.watch_status
         WHEN mm.watched_pre_log IS TRUE THEN 'Pre-Watched'
         WHEN mm.log_status = 'Backlog' THEN 'Pending'
