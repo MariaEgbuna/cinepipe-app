@@ -5,8 +5,8 @@ My personal movie and series journal, a bit like my own Letterboxd.
 [Live app](https://cinepipe-app.vercel.app/) (owner sign-in only) · [CinePipe database](https://github.com/MariaEgbuna/cinepipe) · [Docs](docs/README.md)
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home on PC" width="79.8%">
-  <img src="docs/screenshots/diary-phone.png" alt="Diary on a phone" width="19.2%">
+  <img src="docs/screenshots/home.png" alt="Home on PC" width="78%">
+  <img src="docs/screenshots/diary-phone.png" alt="Diary on a phone" width="18.8%">
 </p>
 <p align="center"><sub>Home on PC · Diary on phone</sub></p>
 
@@ -22,8 +22,8 @@ Built with React, Vite and Supabase, and hosted on Vercel.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/rankings.png" alt="Rankings" width="48.4%">
-  <img src="docs/screenshots/year-in-review.png" alt="Year in review" width="50.6%">
+  <img src="docs/screenshots/rankings.png" alt="Rankings" width="47.5%">
+  <img src="docs/screenshots/year-in-review.png" alt="Year in review" width="49.6%">
 </p>
 <p align="center"><sub>Rankings · Year in review</sub></p>
 
