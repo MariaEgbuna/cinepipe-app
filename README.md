@@ -10,7 +10,7 @@ My personal movie and series journal, a bit like my own Letterboxd, live at [cin
 |---|---|
 | **Home** | Currently Watching, the month's totals, Today's Pick, shows to pick up again and On this day |
 | **Diary** | Watches by day, a month picker, ratings and reviews, with a calendar and the month's totals beside them on wide screens |
-| **Library** | Poster grid with a status dot on each poster, filters and sorting. Details open beside the grid on wide screens |
+| **Library** | Poster grid with a status dot on each poster, filters and sorting. A series part way through shows how far, like "2 of 5". Details open beside the grid on wide screens |
 | **Rewatch** | How each title's rating changed, on a 0 to 10 line, with totals, filters and sorting |
 | **Stats** | All time totals, top genres, binge days, hours by year and rating spread, Year in review, and Rankings |
 

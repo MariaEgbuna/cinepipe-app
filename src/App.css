@@ -2983,6 +2983,106 @@ h3,
   }
 }
 
+/* ---- Year in review on phones: separate cards, like the picture you share ---- */
+
+.recap-phone {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* the wide card and the full month chart give way to the phone cards */
+  .recap-main,
+  .months-card {
+    display: none;
+  }
+
+  .recap-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .recap-phone .recap-head {
+    justify-content: flex-start;
+    margin-bottom: 4px;
+  }
+
+  .recap-box,
+  .recap-phone .recap-favs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    background: var(--card);
+    border-radius: var(--radius-panel);
+  }
+
+  .recap-hours-box {
+    align-items: center;
+    padding: 18px 12px;
+  }
+
+  /* the big numbers are in the mono font, as in the picture */
+  .recap-phone .recap-hours,
+  .recap-phone .recap-tiles strong {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  .recap-phone .recap-hours {
+    font-size: 2.75rem;
+  }
+
+  .recap-phone .recap-tiles strong {
+    font-size: 1.5rem;
+  }
+
+  .recap-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Rewatches and Avg rating: the number, then what it is made of */
+  .recap-value {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .recap-value strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .recap-phone .recap-bar {
+    margin-top: 4px;
+  }
+
+  .recap-busy .recap-row strong {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+  }
+
+  .recap-busy .review-months {
+    height: 110px;
+    margin-top: 8px;
+  }
+
+  .recap-split {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .recap-split b {
+    font-weight: 600;
+  }
+}
+
 .rank-list {
   max-width: 480px;
   margin: 0;

@@ -4,7 +4,7 @@ import Poster from '../Poster'
 import Toggle from '../Toggle'
 import { formatRating } from '../format'
 import { topRated } from '../topRated'
-import { rewatchParts, shareYear, splitPieces } from '../shareYear'
+import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
 
 // A watch belongs to the year and month it finished
 // (or started, if there is no finish date)
@@ -99,32 +99,117 @@ const grouped = (n) => n.toLocaleString('en-GB')
 const TILES = ['#8ea2ff', '#ffd23f']
 const LETTERS = 'JFMAMJJASOND'
 
-// The year as a card: the same pieces as the share picture
+// The logo with the year beside it
+function YearHead({ year }) {
+  return (
+    <div className="recap-head">
+      <img src="/favicon.svg" alt="" width="30" height="30" />
+      <p className="recap-year">{year} in review</p>
+    </div>
+  )
+}
+
+function Tiles({ s }) {
+  return (
+    <div className="recap-tiles">
+      {[
+        ['Movies', s.movies],
+        ['Series', s.series],
+      ].map(([label, n], i) => (
+        <div key={label} style={{ background: TILES[i] }}>
+          <strong>{n}</strong>
+          {label}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// The best movie and the best series of the year, each with its poster
+function Favourites({ s }) {
+  if (s.favourites.length === 0) return null
+  return (
+    <div className="recap-favs">
+      <p className="recap-label">Favorites of the year</p>
+      <ul>
+        {s.favourites.map((f) => (
+          <li key={f.type}>
+            <Poster path={f.poster} title={f.name} />
+            <span>
+              <span className={f.type === 'movie' ? 'fav-movie' : 'fav-series'}>
+                {f.type === 'movie' ? 'Movie' : 'Series'}
+              </span>
+              <strong>{f.name}</strong>
+              <span className="fav-rating">{f.rating}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// One stacked bar for each month: seasons (yellow) on top of movies (blue),
+// scaled to the busiest month. The busiest month stays bright and the rest
+// are dimmed, so the chart points at it.
+function MonthBars({ s }) {
+  return (
+    <div className="review-months">
+      {s.months.map((m, i) => {
+        const total = m.movies + m.seasons
+        const busy = s.busiest.includes(monthName(i + 1))
+        return (
+          <span
+            key={i}
+            className={busy ? 'busy' : undefined}
+            title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}
+          >
+            {total === 0 ? (
+              // nothing finished: a thin grey line
+              <i className="recap-empty" aria-hidden="true" />
+            ) : (
+              <i
+                aria-hidden="true"
+                style={{ height: `calc((100% - 28px) * ${total / s.busiestCount})` }}
+              >
+                {m.seasons > 0 && <b style={{ flex: m.seasons, background: TILES[1] }} />}
+                {m.movies > 0 && <b style={{ flex: m.movies, background: TILES[0] }} />}
+              </i>
+            )}
+            {LETTERS[i]}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+// "23 movies · 22 seasons (15 series)", the numbers in their bar colours
+function SplitText({ split }) {
+  return splitPieces(split).map((piece, i) =>
+    piece.tone ? (
+      <b key={i} style={{ color: piece.tone === 'movies' ? TILES[0] : TILES[1] }}>
+        {piece.text}
+      </b>
+    ) : (
+      <span key={i}>{piece.text}</span>
+    ),
+  )
+}
+
+// The year as a card on wide screens: the same pieces as the share picture
 function RecapCard({ year, s }) {
   const rewatches = rewatchParts(s)
   return (
     <div className="card recap-main">
-      <div className="recap-head">
-        <img src="/favicon.svg" alt="" width="30" height="30" />
-        <p className="recap-year">{year} in review</p>
-      </div>
+      <YearHead year={year} />
 
       <div>
         <p className="recap-hours">{grouped(s.hours)}</p>
         <p className="recap-label">hours watched</p>
       </div>
 
-      <div className="recap-tiles">
-        {[
-          ['Movies', s.movies],
-          ['Series', s.series],
-        ].map(([label, n], i) => (
-          <div key={label} style={{ background: TILES[i] }}>
-            <strong>{n}</strong>
-            {label}
-          </div>
-        ))}
-      </div>
+      <Tiles s={s} />
 
       {/* the rewatches are already in the tiles above, so this says "including" */}
       {rewatches.length > 0 && (
@@ -149,25 +234,7 @@ function RecapCard({ year, s }) {
         </div>
       </div>
 
-      {s.favourites.length > 0 && (
-        <div className="recap-favs">
-          <p className="recap-label">Favorites of the year</p>
-          <ul>
-            {s.favourites.map((f) => (
-              <li key={f.type}>
-                <Poster path={f.poster} title={f.name} />
-                <span>
-                  <span className={f.type === 'movie' ? 'fav-movie' : 'fav-series'}>
-                    {f.type === 'movie' ? 'Movie' : 'Series'}
-                  </span>
-                  <strong>{f.name}</strong>
-                  <span className="fav-rating">{f.rating}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <Favourites s={s} />
 
       {s.busiest.length > 0 && (
         <p className="recap-busiest">Busiest month: {s.busiest.join(', ')}</p>
@@ -176,8 +243,62 @@ function RecapCard({ year, s }) {
   )
 }
 
-// Finished movies and seasons in each month as stacked bars. The busiest
-// month stays bright and the rest are dimmed, so the chart points at it.
+// The year on phones: separate cards, like the picture you share
+function PhoneCard({ year, s }) {
+  const rewatches = rewatchText(s)
+  const busiest = s.busiest.join(', ')
+  return (
+    <div className="recap-phone">
+      <YearHead year={year} />
+
+      <div className="recap-box recap-hours-box">
+        <p className="recap-hours">{grouped(s.hours)}</p>
+        <p className="recap-label">hours watched</p>
+      </div>
+
+      <Tiles s={s} />
+
+      <div className="recap-pair">
+        <div className="recap-box">
+          <p className="recap-label">Rewatches</p>
+          <p className="recap-value">
+            <strong>{rewatches.total}</strong>
+            <span>{rewatches.detail}</span>
+          </p>
+        </div>
+        <div className="recap-box">
+          <p className="recap-label">Avg rating</p>
+          <p className="recap-value">
+            <strong>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
+          </p>
+          <div className="recap-bar" aria-hidden="true">
+            <span style={{ width: `${(s.average ?? 0) * 10}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <Favourites s={s} />
+
+      <div className="recap-box recap-busy">
+        <p className="recap-row">
+          <span className="recap-label">Busiest month</span>
+          <strong>
+            {busiest || '-'}
+            {s.busiestCount ? ` · ${count(s.busiestCount, 'title', 'titles')}` : ''}
+          </strong>
+        </p>
+        <MonthBars s={s} />
+        {s.busiestSplit && (
+          <p className="recap-split">
+            In {busiest}: <SplitText split={s.busiestSplit} />
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Wide screens: the months in full
 function MonthsCard({ s }) {
   return (
     <div className="card months-card">
@@ -195,51 +316,15 @@ function MonthsCard({ s }) {
         </p>
       </div>
 
-      <div className="review-months">
-        {s.months.map((m, i) => {
-          const total = m.movies + m.seasons
-          const busy = s.busiest.includes(monthName(i + 1))
-          return (
-            <span
-              key={i}
-              className={busy ? 'busy' : undefined}
-              title={`${count(m.movies, 'movie', 'movies')}, ${count(m.seasons, 'season', 'seasons')}`}
-            >
-              {total === 0 ? (
-                // nothing finished: a thin grey line
-                <i className="recap-empty" aria-hidden="true" />
-              ) : (
-                // seasons (yellow) stacked on movies (blue), scaled to the busiest month
-                <i
-                  aria-hidden="true"
-                  style={{ height: `calc((100% - 28px) * ${total / s.busiestCount})` }}
-                >
-                  {m.seasons > 0 && <b style={{ flex: m.seasons, background: TILES[1] }} />}
-                  {m.movies > 0 && <b style={{ flex: m.movies, background: TILES[0] }} />}
-                </i>
-              )}
-              {LETTERS[i]}
-            </span>
-          )
-        })}
-      </div>
+      <MonthBars s={s} />
 
-      {/* "Busiest: March · 23 movies · 22 seasons (15 shows)". With a tie
+      {/* "Busiest: March · 23 movies · 22 seasons (15 series)". With a tie
           there is no single month to split, so only the names show. */}
       {s.busiest.length > 0 && (
         <p className="review-split">
           Busiest: <span className="review-split-month">{s.busiest.join(', ')}</span>
-          {s.busiestSplit && ' \u00b7 '}
-          {s.busiestSplit &&
-            splitPieces(s.busiestSplit).map((piece, i) =>
-              piece.tone ? (
-                <b key={i} style={{ color: piece.tone === 'movies' ? TILES[0] : TILES[1] }}>
-                  {piece.text}
-                </b>
-              ) : (
-                <span key={i}>{piece.text}</span>
-              ),
-            )}
+          {s.busiestSplit && ' · '}
+          {s.busiestSplit && <SplitText split={s.busiestSplit} />}
         </p>
       )}
     </div>
@@ -357,6 +442,7 @@ export default function YearReview({ watches, minutes, titles }) {
 
       <div className="review-layout">
         <RecapCard year={year} s={s} />
+        <PhoneCard year={year} s={s} />
         <div className="review-side">
           <MonthsCard s={s} />
           {before && <CompareCard s={s} before={before} last={last} />}

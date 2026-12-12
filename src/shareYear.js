@@ -29,7 +29,7 @@ export function rewatchParts(s) {
 // The rewatch box in the picture: the total, then what it is made of, e.g.
 // 50 and "(30 movies, 20 series)". With only one kind there is nothing to
 // split, so the detail is just its name.
-function rewatchText(s) {
+export function rewatchText(s) {
   const movies = s.movieRewatches
   const series = s.seriesRewatched
   const movieWord = movies === 1 ? 'movie' : 'movies'

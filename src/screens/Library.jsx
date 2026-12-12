@@ -45,7 +45,7 @@ export default function Library({ onSearch }) {
           .order('title'),
         supabase
           .from('library_series')
-          .select('series_code, title, year_released, genres, watch_status, poster_path')
+          .select('series_code, title, year_released, genres, watch_status, progress, poster_path')
           .order('title'),
       ])
       const failed = moviesRes.error || seriesRes.error
@@ -160,7 +160,15 @@ export default function Library({ onSearch }) {
             <PosterGrid
               items={pages.pageItems}
               codeKey={isMovie ? 'movie_code' : 'series_code'}
-              sub={(item) => item.year_released}
+              sub={(item) =>
+                [
+                  item.year_released,
+                  // a series part way through shows how far, like "2 of 5"
+                  item.watch_status === 'Pending' && item.progress?.replace(' / ', ' of '),
+                ]
+                  .filter(Boolean)
+                  .join(' \u00b7 ')
+              }
               tone={(item) => statusTone(item.watch_status, isMovie)}
               selected={selectedCode}
               onSelect={setSelectedCode}
