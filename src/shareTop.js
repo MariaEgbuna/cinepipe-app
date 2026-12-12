@@ -1,11 +1,16 @@
 import {
-  BODY, HEADING, MONO, WIDTH,
+  BODY, HEADING, MONO, SAFE_BOTTOM, SAFE_TOP, WIDTH,
   box, drawLogo, fit, loadFonts, newCanvas, sendPicture, text, wrap,
 } from './shareImage'
 
 const PAD = 22
-const HEAD = 74
-const SMALL_ROW = 38
+const SMALL_ROW = 36
+const FIRST_H = 156
+const PAIR_H = 88
+
+// How many titles fit between the safe lines: the best one large, the next
+// two side by side, then four in a list
+export const MAX_ROWS = 7
 
 // A poster that can be drawn into a picture, or null if it will not load.
 // The '?share' keeps the browser from reusing the copy already on screen,
@@ -73,48 +78,46 @@ async function draw(heading, rows) {
   const [first, ...rest] = rows
   const pair = rest.slice(0, 2)
   const list = rest.slice(2)
+  const { canvas, ctx } = newCanvas()
 
-  const FIRST_H = 198
-  const PAIR_H = 93
-  const height =
-    HEAD + FIRST_H + (pair.length ? PAIR_H + 20 : 0) + list.length * SMALL_ROW + 20 + 40
-  const { canvas, ctx } = newCanvas(height)
-
-  drawLogo(ctx, PAD, 18, 30)
-  text(ctx, heading, PAD + 40, 33, `700 16px ${HEADING}`, '#f4f4f5')
+  let y = SAFE_TOP
+  drawLogo(ctx, PAD, y, 30)
+  text(ctx, heading, PAD + 40, y + 15, `700 16px ${HEADING}`, '#f4f4f5')
+  y += 42
 
   // the best one, large
-  let y = HEAD
-  poster(ctx, posters[0], PAD, y, 132, FIRST_H)
-  const textX = PAD + 132 + 16
+  const posterW = Math.round((FIRST_H * 2) / 3)
+  poster(ctx, posters[0], PAD, y, posterW, FIRST_H)
+  const textX = PAD + posterW + 14
   const textWidth = WIDTH - PAD - textX
-  text(ctx, '1', textX, y + 28, `800 40px ${HEADING}`, '#ffd23f')
-  nameLines(ctx, first, textX, y + 98, textWidth, 16, 3)
+  text(ctx, '1', textX, y + 22, `800 34px ${HEADING}`, '#ffd23f')
+  nameLines(ctx, first, textX, y + 80, textWidth, 15, 3)
   chip(ctx, first, textX + 38, y + FIRST_H - 14)
-  y += FIRST_H + 20
+  y += FIRST_H + 12
 
   // the next two, side by side
+  const pairW = Math.round((PAIR_H * 2) / 3)
   pair.forEach((row, i) => {
     const x = PAD + i * 158
-    poster(ctx, posters[i + 1], x, y, 62, PAIR_H)
-    text(ctx, String(i + 2), x + 72, y + 12, `600 12px ${MONO}`, '#a1a1aa')
-    nameLines(ctx, row, x + 72, y + 46, 82, 12, 2)
-    chip(ctx, row, x + 72 + 38, y + PAIR_H - 12)
+    poster(ctx, posters[i + 1], x, y, pairW, PAIR_H)
+    text(ctx, String(i + 2), x + pairW + 10, y + 10, `600 12px ${MONO}`, '#a1a1aa')
+    nameLines(ctx, row, x + pairW + 10, y + 38, 90, 11, 2)
+    chip(ctx, row, x + pairW + 10 + 38, y + PAIR_H - 10)
   })
-  if (pair.length) y += PAIR_H + 20
+  if (pair.length) y += PAIR_H + 12
 
   // the rest as a list
   list.forEach((row, i) => {
     const top = y + i * SMALL_ROW
-    const middle = top + 17
+    const middle = top + 16
     text(ctx, String(i + 4), PAD, middle, `12px ${MONO}`, '#a1a1aa')
     poster(ctx, posters[i + 3], 46, top, 22, 33)
     ctx.font = `600 12px ${HEADING}`
-    text(ctx, fit(ctx, row.name, 206), 78, middle, `600 12px ${HEADING}`, '#f4f4f5')
+    text(ctx, fit(ctx, row.name, 204), 80, middle, `600 12px ${HEADING}`, '#f4f4f5')
     chip(ctx, row, WIDTH - PAD, middle)
   })
 
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, height - 18, `9px ${BODY}`, '#71717a', 'right')
+  text(ctx, 'Posters from TMDB', WIDTH - PAD, SAFE_BOTTOM - 6, `9px ${BODY}`, '#71717a', 'right')
   return canvas
 }
 

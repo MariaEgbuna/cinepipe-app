@@ -2,7 +2,7 @@ import { useState } from 'react'
 import RankedList from '../RankedList'
 import Toggle from '../Toggle'
 import { topRated, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
-import { shareTop } from '../shareTop'
+import { MAX_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
 export default function TopRated({ watches, titles, onOpen }) {
@@ -24,7 +24,7 @@ export default function TopRated({ watches, titles, onOpen }) {
     setSharing(true)
     setShareNote('')
     const kind = type === 'movie' ? 'movies' : 'series'
-    const rows = top.map(({ watch, rating, seasons }) => {
+    const rows = top.slice(0, MAX_ROWS).map(({ watch, rating, seasons }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
         name: t?.title ?? watch.code,
@@ -72,7 +72,7 @@ export default function TopRated({ watches, titles, onOpen }) {
           <button
             type="button"
             className="share-button"
-            aria-label={`Share ${side.toLowerCase()} 10`}
+            aria-label={`Share ${side.toLowerCase()} ${MAX_ROWS}`}
             disabled={sharing || top.length === 0}
             onClick={share}
           >

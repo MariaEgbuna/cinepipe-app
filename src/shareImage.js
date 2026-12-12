@@ -1,6 +1,15 @@
 export const WIDTH = 360
 const SCALE = 3
 
+// Every picture is 360 x 640, which at 3x is 1080 x 1920: an Instagram story.
+// Instagram covers about the top 250px and bottom 340px of a story with its
+// own bars (83px and 113px here; the margins are a little tighter than that
+// so there is room, since the bars only cover the very edges), so text and posters stay between SAFE_TOP
+// and SAFE_BOTTOM. Only the dark background runs to the edges.
+export const HEIGHT = 640
+export const SAFE_TOP = 76
+export const SAFE_BOTTOM = 548
+
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
 export const MONO = "'IBM Plex Mono', ui-monospace, monospace"
@@ -18,15 +27,15 @@ export function loadFonts() {
   return Promise.allSettled(fonts.map((f) => document.fonts.load(f)))
 }
 
-export function newCanvas(height) {
+export function newCanvas() {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * SCALE
-  canvas.height = height * SCALE
+  canvas.height = HEIGHT * SCALE
   const ctx = canvas.getContext('2d')
   ctx.scale(SCALE, SCALE)
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#09090b'
-  ctx.fillRect(0, 0, WIDTH, height)
+  ctx.fillRect(0, 0, WIDTH, HEIGHT)
   return { canvas, ctx }
 }
 
