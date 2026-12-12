@@ -284,7 +284,7 @@ function PhoneCard({ year, s }) {
           <span className="recap-label">Busiest month</span>
           <strong>
             {busiest || '-'}
-            {s.busiestCount ? ` · ${count(s.busiestCount, 'title', 'titles')}` : ''}
+            {s.busiestCount ? ` · ${s.busiestCount} finished` : ''}
           </strong>
         </p>
         <MonthBars s={s} />

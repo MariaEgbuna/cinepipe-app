@@ -4154,3 +4154,108 @@ h3,
     font-size: 1.375rem;
   }
 }
+
+/* Year in review on wide screens: the page fills the screen, and the year
+   chips and share button sit on the same line as the tabs */
+@media (min-width: 1101px) {
+  .page:has(> div:not([hidden]) .year-review) {
+    max-width: none;
+    padding-bottom: 0;
+  }
+
+  .stats:has(.year-review) {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    column-gap: 26px;
+  }
+
+  .stats:has(.year-review) > .screen-head {
+    margin-bottom: 16px;
+  }
+
+  .year-review {
+    display: contents;
+  }
+
+  .review-top {
+    flex: 1;
+    margin-bottom: 16px;
+  }
+
+  .year-review > .note {
+    flex-basis: 100%;
+  }
+
+  .review-layout {
+    flex-basis: 100%;
+    grid-template-columns: minmax(340px, 520px) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: calc(100dvh - 96px);
+  }
+
+  .recap-main {
+    justify-content: space-between;
+    padding: 28px;
+  }
+
+  /* the months card beside it already says this */
+  .recap-busiest {
+    display: none;
+  }
+
+  .recap-head img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .recap-year {
+    font-size: 1.75rem;
+  }
+
+  .recap-main .recap-hours {
+    font-size: 5.5rem;
+  }
+
+  .recap-main .recap-label,
+  .recap-main .recap-rewatches,
+  .recap-main .recap-row {
+    font-size: 1.0625rem;
+  }
+
+  .recap-main .recap-tiles div {
+    padding: 16px 4px;
+    font-size: 1.0625rem;
+  }
+
+  .recap-main .recap-tiles strong {
+    font-size: 2.75rem;
+  }
+
+  .recap-main .recap-favs .poster {
+    width: 108px;
+    height: 162px;
+  }
+
+  .recap-main .recap-favs li {
+    align-items: center;
+    gap: 14px;
+  }
+
+  .recap-main .recap-favs li > span,
+  .recap-main .recap-favs strong {
+    font-size: 1.0625rem;
+  }
+
+  .months-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .months-card .review-months {
+    flex: 1;
+    height: auto;
+    min-height: 200px;
+  }
+}

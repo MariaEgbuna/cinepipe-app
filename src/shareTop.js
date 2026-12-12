@@ -4,8 +4,6 @@ import {
 } from './shareImage'
 
 const PAD = 20
-// The lists use more of the height than the safe lines in shareImage.js, so
-// all the reviews fit. Instagram's bars may sit over the very top and bottom.
 const TOP = 32
 const LIST_TOP = TOP + 56 // below the logo and headline
 const LIST_BOTTOM = HEIGHT - 42 // above the TMDB line

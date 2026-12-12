@@ -1,21 +1,21 @@
 // Draws a year in review as a tall picture to post: the hours, two tiles,
 // rewatches and the average rating, the favorites of the year and the months.
 // It is always 360 x 640 (9:16), so at 3x it is 1080 x 1920, the size of a
-// story, with everything kept between SAFE_TOP and SAFE_BOTTOM so Instagram's
-// own bars do not cover it.
+// story.
 
 import {
-  BODY, HEADING, MONO, SAFE_BOTTOM, SAFE_TOP, WIDTH,
+  BODY, HEADING, HEIGHT, MONO, WIDTH,
   box, drawLogo, fit, loadFonts, newCanvas, sendPicture, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 
 const PAD = 18
-const GAP = 8
-const FOOT = 20 // room for the footer line under the last card
+const GAP = 9
+const TOP = 30
+const BOTTOM = HEIGHT - 45 // the last card ends here, above the TMDB line
 const CARD = '#18181b'
 const MUTED = '#a1a1aa'
-const FAVS_HEIGHT = 104
+const FAVS_HEIGHT = 121
 const LETTERS = 'JFMAMJJASOND'
 
 // The rewatch line on the page, in parts, leaving out a part that is 0.
@@ -76,21 +76,21 @@ async function draw(year, s, colours) {
 
   // the cards from the top down. With no favorites that card is left out and
   // the months take its room, so the picture is always the same size.
-  const hoursY = SAFE_TOP + 40
-  const tilesY = hoursY + 60 + GAP
-  const pairY = tilesY + 40 + GAP
-  const favsY = pairY + 50 + GAP
+  const hoursY = TOP + 56
+  const tilesY = hoursY + 68 + GAP
+  const pairY = tilesY + 47 + GAP
+  const favsY = pairY + 70 + GAP
   const busyY = hasFavs ? favsY + FAVS_HEIGHT + GAP : favsY
-  const busyHeight = SAFE_BOTTOM - FOOT - busyY
-  const bar = busyHeight - 66 // height of the busiest month's bar
+  const busyHeight = BOTTOM - busyY
+  const bar = busyHeight - 83 // height of the busiest month's bar
 
-  drawLogo(ctx, PAD, SAFE_TOP, 30)
-  text(ctx, `${year} in review`, PAD + 40, SAFE_TOP + 15, `700 16px ${HEADING}`, '#f4f4f5')
+  drawLogo(ctx, PAD, TOP, 44)
+  text(ctx, `${year} in review`, PAD + 56, TOP + 23, `800 24px ${HEADING}`, '#f4f4f5')
 
   // the hours
-  box(ctx, PAD, hoursY, inner, 60, CARD, 8)
-  text(ctx, s.hours.toLocaleString('en-GB'), WIDTH / 2, hoursY + 25, `500 32px ${MONO}`, colours[1], 'center')
-  text(ctx, 'hours watched', WIDTH / 2, hoursY + 48, `12px ${BODY}`, MUTED, 'center')
+  box(ctx, PAD, hoursY, inner, 68, CARD, 9)
+  text(ctx, s.hours.toLocaleString('en-GB'), WIDTH / 2, hoursY + 28, `500 36px ${MONO}`, colours[1], 'center')
+  text(ctx, 'hours watched', WIDTH / 2, hoursY + 55, `12px ${BODY}`, MUTED, 'center')
 
   // the two tiles
   ;[
@@ -98,58 +98,62 @@ async function draw(year, s, colours) {
     ['Series', s.series],
   ].forEach(([label, n], i) => {
     const x = PAD + i * (half + GAP)
-    box(ctx, x, tilesY, half, 40, colours[i], 8)
-    text(ctx, String(n), x + half / 2, tilesY + 16, `500 20px ${MONO}`, '#111111', 'center')
-    text(ctx, label, x + half / 2, tilesY + 32, `600 11px ${HEADING}`, '#111111', 'center')
+    box(ctx, x, tilesY, half, 47, colours[i], 9)
+    text(ctx, String(n), x + half / 2, tilesY + 18, `500 21px ${MONO}`, '#111111', 'center')
+    text(ctx, label, x + half / 2, tilesY + 37, `700 11px ${HEADING}`, '#111111', 'center')
   })
 
   // rewatches and the average rating, side by side
   const rewatches = rewatchText(s)
-  box(ctx, PAD, pairY, half, 50, CARD, 8)
-  text(ctx, 'Rewatches', PAD + 10, pairY + 13, `11px ${BODY}`, MUTED)
-  text(ctx, String(rewatches.total), PAD + 10, pairY + 29, `600 15px ${MONO}`, '#f4f4f5')
-  text(ctx, rewatches.detail, PAD + 10, pairY + 42, `10px ${BODY}`, MUTED)
+  box(ctx, PAD, pairY, half, 70, CARD, 9)
+  text(ctx, 'Rewatches', PAD + 13, pairY + 17, `11.5px ${BODY}`, MUTED)
+  text(ctx, String(rewatches.total), PAD + 13, pairY + 37, `600 17px ${MONO}`, '#f4f4f5')
+  text(ctx, rewatches.detail, PAD + 13, pairY + 56, `10px ${BODY}`, MUTED)
 
   const ratingX = PAD + half + GAP
-  box(ctx, ratingX, pairY, half, 50, CARD, 8)
-  text(ctx, 'Avg rating', ratingX + 10, pairY + 13, `11px ${BODY}`, MUTED)
-  text(ctx, s.average === null ? '-' : s.average.toFixed(1), ratingX + 10, pairY + 29, `600 15px ${MONO}`, '#f4f4f5')
-  box(ctx, ratingX + 10, pairY + 39, half - 20, 5, '#303036', 2.5)
+  box(ctx, ratingX, pairY, half, 70, CARD, 9)
+  text(ctx, 'Avg rating', ratingX + 13, pairY + 17, `11.5px ${BODY}`, MUTED)
+  text(ctx, s.average === null ? '-' : s.average.toFixed(1), ratingX + 13, pairY + 37, `600 17px ${MONO}`, '#f4f4f5')
+  box(ctx, ratingX + 13, pairY + 51, half - 26, 5, '#303036', 2.5)
   if (s.average !== null) {
-    box(ctx, ratingX + 10, pairY + 39, ((half - 20) * s.average) / 10, 5, colours[1], 2.5)
+    box(ctx, ratingX + 13, pairY + 51, ((half - 26) * s.average) / 10, 5, colours[1], 2.5)
   }
 
   // the best movie and the best series, each with its poster
   if (hasFavs) {
-    const column = (inner - 24) / 2
-    box(ctx, PAD, favsY, inner, FAVS_HEIGHT, CARD, 8)
-    text(ctx, 'Favorites of the year', PAD + 12, favsY + 14, `11px ${BODY}`, MUTED)
+    const column = (inner - 26) / 2
+    box(ctx, PAD, favsY, inner, FAVS_HEIGHT, CARD, 9)
+    text(ctx, 'Favorites of the year', PAD + 13, favsY + 16, `11.5px ${BODY}`, MUTED)
     s.favourites.forEach((f, i) => {
-      const x = PAD + 12 + i * column
-      const textX = x + 42 + 10
-      poster(ctx, posters[i], x, favsY + 30, 42, 63)
-      text(ctx, f.type === 'movie' ? 'Movie' : 'Series', textX, favsY + 40, `10px ${BODY}`, f.type === 'movie' ? colours[0] : colours[1])
-      ctx.font = `600 11px ${HEADING}`
-      const lines = wrap(ctx, f.name, column - 52 - 6, 2)
-      lines.forEach((line, n) =>
-        text(ctx, line, textX, favsY + 55 + n * 14, `600 11px ${HEADING}`, '#f4f4f5'),
-      )
-      text(ctx, f.rating, textX, favsY + 59 + lines.length * 14, `600 10px ${MONO}`, colours[1])
+      const x = PAD + 13 + i * column
+      const textX = x + 54 + 9
+      poster(ctx, posters[i], x, favsY + 31, 54, 81)
+      ctx.font = `700 11.5px ${HEADING}`
+      const lines = wrap(ctx, f.name, column - 63 - 4, 3)
+      // the label, name and rating, centred beside the poster
+      let y = favsY + 71.5 - (34 + lines.length * 14) / 2
+      text(ctx, f.type === 'movie' ? 'Movie' : 'Series', textX, y + 7, `10px ${BODY}`, f.type === 'movie' ? colours[0] : colours[1])
+      y += 15
+      lines.forEach((line) => {
+        text(ctx, line, textX, y + 7, `700 11.5px ${HEADING}`, '#f4f4f5')
+        y += 14
+      })
+      text(ctx, f.rating, textX, y + 11, `600 11px ${MONO}`, colours[1])
     })
   }
 
   // the months: one stacked bar each, movies at the bottom and seasons above.
   // Months that are not the busiest are dimmed.
-  box(ctx, PAD, busyY, inner, busyHeight, CARD, 8)
-  text(ctx, 'Busiest month', PAD + 12, busyY + 14, `11px ${BODY}`, MUTED)
+  box(ctx, PAD, busyY, inner, busyHeight, CARD, 9)
+  text(ctx, 'Busiest month', PAD + 13, busyY + 16, `11.5px ${BODY}`, MUTED)
   if (s.busiest.length) {
-    const label = `${s.busiest.join(', ')} · ${s.busiestCount} ${s.busiestCount === 1 ? 'title' : 'titles'}`
-    ctx.font = `600 11px ${HEADING}`
-    text(ctx, fit(ctx, label, 190), WIDTH - PAD - 12, busyY + 14, `600 11px ${HEADING}`, '#f4f4f5', 'right')
+    const label = `${s.busiest.join(', ')} · ${s.busiestCount} finished`
+    ctx.font = `700 11.5px ${HEADING}`
+    text(ctx, fit(ctx, label, 200), WIDTH - PAD - 13, busyY + 16, `700 11.5px ${HEADING}`, '#f4f4f5', 'right')
   }
 
   const step = (inner - 24) / 12
-  const bottom = busyY + 28 + bar // where every bar starts
+  const bottom = busyY + 34 + bar // where every bar starts
   const part = (n) => Math.max(2, (n / s.busiestCount) * bar)
   s.months.forEach((month, i) => {
     const x = PAD + 12 + i * step + 2
@@ -168,16 +172,16 @@ async function draw(year, s, colours) {
       box(ctx, x, top - h, w, h, colours[1], 2)
     }
     ctx.globalAlpha = 1
-    text(ctx, LETTERS[i], x - 2 + step / 2, bottom + 10, `9px ${MONO}`, total === s.busiestCount ? '#f4f4f5' : MUTED, 'center')
+    text(ctx, LETTERS[i], x - 2 + step / 2, bottom + 12, `9px ${MONO}`, total === s.busiestCount ? '#f4f4f5' : MUTED, 'center')
   })
 
   // "In March: 23 movies · 22 seasons (15 series)", numbers in bar colours
   if (s.busiestSplit) {
-    const y = bottom + 27
+    const y = bottom + 34
     const lead = `In ${s.busiest[0]}: `
-    text(ctx, lead, PAD + 12, y, `11px ${BODY}`, MUTED)
+    text(ctx, lead, PAD + 13, y, `11px ${BODY}`, MUTED)
     ctx.font = `11px ${BODY}`
-    let x = PAD + 12 + ctx.measureText(lead).width
+    let x = PAD + 13 + ctx.measureText(lead).width
     for (const piece of splitPieces(s.busiestSplit)) {
       const colour =
         piece.tone === 'movies' ? colours[0] : piece.tone === 'seasons' ? colours[1] : MUTED
@@ -187,9 +191,8 @@ async function draw(year, s, colours) {
     }
   }
 
-  text(ctx, 'cinepipe', PAD, SAFE_BOTTOM - 6, `10px ${BODY}`, '#71717a')
   if (hasFavs) {
-    text(ctx, 'Posters from TMDB', WIDTH - PAD, SAFE_BOTTOM - 6, `9px ${BODY}`, '#71717a', 'right')
+    text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 31, `8px ${BODY}`, '#71717a', 'right')
   }
   return canvas
 }
