@@ -9,6 +9,7 @@ import { LogButton } from '../PageBar'
 import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
 import { monthDump } from '../monthDump'
+import { droppedIn } from '../dropped'
 import { shareMonth } from '../shareMonth'
 
 // The finish date if there is one, otherwise the start date
@@ -475,7 +476,9 @@ export default function Diary({ active, onSearch }) {
       }
       const [history, movies, series, lengths] = await Promise.all([
         fetchAll('watch_history'),
-        supabase.from('library_movies').select('movie_code, title, poster_path'),
+        supabase
+          .from('library_movies')
+          .select('movie_code, title, poster_path, seen_before_logging'),
         supabase.from('library_series').select('series_code, title, poster_path'),
         // only the share picture needs these, so the Diary opens without them
         fetchAll('watch_minutes'),
@@ -510,6 +513,8 @@ export default function Diary({ active, onSearch }) {
   // the picture covers the whole month, whatever the filter shows
   const dump = ready && single ? monthDump(watches, `${year}-${month}`, minutes, titles) : null
   const canShare = dump !== null && dump.items.length > 0
+  // counted as on Year in review, so a stopped rewatch is not a drop
+  if (canShare) dump.dropped = droppedIn(watches, `${year}-${month}`, titles).dropped.length
 
   return (
     <section className="diary">

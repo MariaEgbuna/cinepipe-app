@@ -44,6 +44,8 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far you 
 
 ![Year in review](screenshots/year-in-review.png)
 
+![Didn't make the cut](screenshots/dropped.png)
+
 ### Rankings
 
 The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side.
@@ -59,7 +61,7 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 | Movies | 10 posters, ratings and reviews |
 | Series | 5 posters, seasons, ratings and reviews |
 | Year | Hours, totals, favorites and the months |
-| Month | A wall of posters with ratings and the best of the month. Four titles or fewer are listed with reviews |
+| Month | A wall of posters with ratings and the best of the month. Four titles or fewer are listed with reviews. The month's drops are counted at the bottom |
 
 The pictures use the theme on screen, light or dark.
 
