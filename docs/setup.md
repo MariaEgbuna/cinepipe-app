@@ -1,0 +1,80 @@
+# Setup
+
+## You need
+
+- Node.js 22.13 or newer in the 22 series, or Node.js 24 or newer
+- A Supabase project with the CinePipe database and its watch logs
+
+## 1. Database
+
+First set up the database from the [CinePipe repo](https://github.com/MariaEgbuna/cinepipe) (`sql/` files 1 to 4).
+
+Then run these files from this repo in the Supabase SQL Editor, in this order:
+
+1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
+2. `sql/app-logging.sql`: the owner-only functions that log, change and delete movie watches and series seasons
+3. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access, adds an owner check to every view in `app`, and lets your login run the logging functions.
+
+Run the third straight after the others. `app-views.sql` has no owner check of its own.
+
+In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
+
+### Create the owner account
+
+1. In Supabase Authentication, add a user with your email and a strong password, with the email marked as confirmed.
+2. In the Authentication sign-in settings, turn off **Allow new users to sign up**.
+3. In the SQL Editor, name that account as the owner (use your email, and don't save it in the repo):
+
+```sql
+INSERT INTO app_private.owner (user_id)
+SELECT id FROM auth.users WHERE email = 'you@example.com'
+ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
+```
+
+It should report 1 row. 0 rows means the email didn't match.
+
+4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. The third should show 14 functions, not runnable by `anon`, runnable when signed in, each with an owner check. The fourth should list 4 triggers. If something is off, secure it before going online.
+
+> **Re-run `app-login.sql` every time** you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
+
+## 2. Environment
+
+Create a `.env.local` file in the project folder:
+
+```env
+VITE_SUPABASE_URL=your-project-url
+VITE_SUPABASE_ANON_KEY=your-publishable-key
+```
+
+Git ignores this file. Use the publishable key (`sb_publishable_...`). The older `anon` key also works for now. Never use a secret key (`sb_secret_...`) or the `service_role` key, because `VITE_` values are visible in the browser.
+
+## 3. Run
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173/`, or the address shown in the terminal.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app for development |
+| `npm run build` | Builds the app |
+| `npm run preview` | Previews the build on your computer |
+| `npm run lint` | Checks the code |
+
+## Deploying (Vercel)
+
+The app is live on Vercel. To set it up again, only after the login setup and checks above:
+
+1. In Vercel, import this repo. It should detect Vite.
+2. Add the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). Never add a secret key or the `service_role` key. If you change a variable later, redeploy.
+3. Deploy, then check that the site asks you to sign in.
+
+## Add it to your phone
+
+- **iPhone:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the site in Chrome, open the menu, then choose **Add to Home screen** or **Install app**.
+
+It still needs an internet connection. The icons are in `public/`, described by `public/manifest.webmanifest`.

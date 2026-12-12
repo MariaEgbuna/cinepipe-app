@@ -1,0 +1,64 @@
+# Features
+
+## Home
+
+- **Currently watching:** update, resume or finish from each card. The ⋯ button holds hold, edit and drop. Wide screens show how many series and movies are in progress; phones show which card you're on.
+- **Pick up where you left off:** series with seasons left.
+- **This month:** hours, movies and seasons.
+- **Today's Pick:** one suggestion a day.
+- **On this day:** what was finished on this date in earlier years.
+
+![Home](screenshots/home.png)
+
+## Diary
+
+Watches by day, with ratings and reviews. Pick a month, and filter by All, Movies or Series. Wide screens add a calendar and the month's totals.
+
+<img src="screenshots/diary-phone.png" alt="Diary on a phone" width="300">
+
+## Library
+
+A poster grid with a status dot on each poster. Filter by status, genre and year, and sort it. A series part way through shows how far, like "2 of 5". On wide screens the details open beside the grid.
+
+## Rewatch
+
+How each title's rating changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+
+## Stats
+
+### All time
+
+Total hours, top genres, binge habits, hours by year and rating spread.
+
+### Year in review
+
+A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
+
+![Year in review](screenshots/year-in-review.png)
+
+### Rankings
+
+The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side.
+
+![Rankings](screenshots/rankings.png)
+
+## Share pictures
+
+All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the very top and bottom.
+
+| Picture | What's on it |
+|---|---|
+| Movies | 10 posters, ratings and reviews |
+| Series | 5 posters, seasons, ratings and reviews |
+| Year | Hours, totals, favorites and the months |
+
+Long reviews are shown in smaller text, and only trimmed if they still don't fit.
+
+## Logging and search
+
+- Open a title and tap **Log**. For a series, pick a season, then start it or add it as already watched.
+- Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened titles and results from the whole library.
+
+## Getting around
+
+Wide screens have the menu down the left, with **Sign out** under **Your profile**. Phones have five tabs along the bottom, with **Sign out** and **About & credits** under your initial on Home.
