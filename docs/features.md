@@ -40,7 +40,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far you got and your note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest.
+Below that, "Didn't make the cut" lists what was dropped that year, how far you got and your note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture.
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -61,6 +61,7 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 | Movies | 10 posters, ratings and reviews |
 | Series | 5 posters, seasons, ratings and reviews |
 | Year | Hours, totals, favorites and the months |
+| Dropped | A year's drops as a wall of posters, showing where each series stopped. No notes |
 | Month | A wall of posters with ratings and the best of the month. Four titles or fewer are listed with reviews. The month's drops are counted at the bottom |
 
 The pictures use the theme on screen, light or dark.

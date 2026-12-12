@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import Poster from './Poster'
+import Icon from './Icon'
+import { shareDropped } from './shareDropped'
 
 const SHOWN = 8 // the latest drops, until "Show all" is tapped
 
@@ -37,6 +39,39 @@ function List({ label, items, year }) {
   )
 }
 
+// Turns the year's drops into a picture to share
+function DroppedShare({ year, data }) {
+  const [sharing, setSharing] = useState(false)
+  const [note, setNote] = useState('')
+
+  async function share() {
+    setSharing(true)
+    setNote('')
+    try {
+      if ((await shareDropped(year, data)) === 'saved') {
+        setNote('Picture saved to your downloads.')
+      }
+    } catch {
+      setNote('Could not make the picture. Please try again.')
+    }
+    setSharing(false)
+  }
+
+  return (
+    <>
+      <button type="button" className="review-share" disabled={sharing} onClick={share}>
+        <Icon name="share" size={16} />
+        Share image
+      </button>
+      {note && (
+        <p className="dropped-status" role="status">
+          {note}
+        </p>
+      )}
+    </>
+  )
+}
+
 // What I gave up on in one year. Nothing shows for a year without a drop.
 export default function DroppedCard({ year, data }) {
   const { dropped, rewatches, rate, episodes } = data
@@ -47,7 +82,11 @@ export default function DroppedCard({ year, data }) {
 
   return (
     <div className="card dropped-card">
-      <h2>Didn't make the cut</h2>
+      <div className="dropped-head">
+        <h2>Didn't make the cut</h2>
+        {/* a new year starts without the last one's message */}
+        {dropped.length > 0 && <DroppedShare key={year} year={year} data={data} />}
+      </div>
       {dropped.length > 0 && (
         <dl className="dropped-numbers">
           <div>
