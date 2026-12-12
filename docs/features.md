@@ -40,6 +40,8 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
+Below that, "Didn't make the cut" lists what was dropped that year, how far you got and your note, with stopped rewatches listed apart.
+
 ![Year in review](screenshots/year-in-review.png)
 
 ### Rankings

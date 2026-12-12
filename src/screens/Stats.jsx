@@ -372,7 +372,7 @@ export default function Stats({ active }) {
         fetchAll('watch_minutes'),
         supabase
           .from('library_movies')
-          .select('movie_code, title, poster_path, year_released, country, runtime_mins'),
+          .select('movie_code, title, poster_path, year_released, country, runtime_mins, seen_before_logging'),
         supabase
           .from('library_series')
           .select('series_code, title, poster_path, year_released, country, total_seasons'),

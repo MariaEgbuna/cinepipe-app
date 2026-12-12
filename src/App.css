@@ -2698,6 +2698,106 @@ h3,
   min-width: 0;
 }
 
+/* Didn't make the cut: three numbers, then a row for each title */
+.dropped-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.dropped-card h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.dropped-card h3 {
+  margin: 6px 0 0;
+}
+
+.dropped-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.dropped-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 6px;
+  background: var(--raised);
+  border-radius: var(--radius-control);
+}
+
+.dropped-numbers dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.dropped-numbers dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.dropped-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dropped-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dropped-list li .poster {
+  flex-shrink: 0;
+  width: 48px;
+  height: 72px;
+}
+
+.dropped-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dropped-name {
+  font-weight: 600;
+}
+
+.dropped-back {
+  margin-left: 8px;
+  padding: 2px 6px;
+  background: var(--raised);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.dropped-facts {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.dropped-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
 /* :where keeps this at zero weight, so the margins set on the paragraphs below still apply */
 :where(.year-review) p {
   margin: 0;
@@ -4262,6 +4362,11 @@ h3,
 
   .year-review > .note {
     flex-basis: 100%;
+  }
+
+  .dropped-card {
+    flex-basis: 100%;
+    margin: 16px 0 24px;
   }
 
   .review-layout {

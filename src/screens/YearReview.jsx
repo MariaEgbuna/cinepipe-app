@@ -2,6 +2,8 @@ import { useState } from 'react'
 import Icon from '../Icon'
 import Poster from '../Poster'
 import Toggle from '../Toggle'
+import DroppedCard from '../DroppedCard'
+import { droppedIn } from '../dropped'
 import { formatRating } from '../format'
 import { topRated } from '../topRated'
 import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
@@ -448,6 +450,8 @@ export default function YearReview({ watches, minutes, titles }) {
           {before && <CompareCard s={s} before={before} last={last} />}
         </div>
       </div>
+
+      <DroppedCard year={year} data={droppedIn(watches, year, titles)} />
     </div>
   )
 }
