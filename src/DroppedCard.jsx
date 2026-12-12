@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import Poster from './Poster'
+
+const SHOWN = 8 // the latest drops, until "Show all" is tapped
 
 // "Series · S1, stopped at ep 4 of 12"
 function facts(item) {
@@ -37,6 +40,9 @@ function List({ label, items, year }) {
 // What I gave up on in one year. Nothing shows for a year without a drop.
 export default function DroppedCard({ year, data }) {
   const { dropped, rewatches, rate, episodes } = data
+  // remembered by year, so another year starts short again
+  const [openYear, setOpenYear] = useState(null)
+  const all = openYear === year
   if (dropped.length === 0 && rewatches.length === 0) return null
 
   return (
@@ -58,7 +64,17 @@ export default function DroppedCard({ year, data }) {
           </div>
         </dl>
       )}
-      <List label="Dropped" items={dropped} year={year} />
+      <List label="Dropped" items={all ? dropped : dropped.slice(0, SHOWN)} year={year} />
+      {dropped.length > SHOWN && (
+        <button
+          type="button"
+          className="dropped-more"
+          aria-expanded={all}
+          onClick={() => setOpenYear(all ? null : year)}
+        >
+          {all ? 'Show fewer' : `Show all ${dropped.length}`}
+        </button>
+      )}
       <List label="Rewatches you stopped · not counted" items={rewatches} year={year} />
     </div>
   )

@@ -2755,6 +2755,19 @@ h3,
   list-style: none;
 }
 
+.dropped-more {
+  align-self: center;
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--raised);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .dropped-list li {
   display: flex;
   align-items: center;
