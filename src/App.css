@@ -3826,7 +3826,9 @@ h3,
     margin-left: 0;
   }
 
+  /* the three filters share the width, so the row sits evenly */
   .diary-bar .toggle-btn {
+    flex: 1;
     background: var(--card);
   }
 
