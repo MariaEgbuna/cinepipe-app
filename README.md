@@ -31,14 +31,16 @@ Built with React, Vite and Supabase, and hosted on Vercel.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="docs/screenshots/card-movies.png" alt="Top or bottom 10 movies"></td>
-    <td width="33%" valign="top"><img src="docs/screenshots/card-year.png" alt="Year in review picture"></td>
-    <td width="33%" valign="top"><img src="docs/screenshots/card-series.png" alt="Top or bottom 5 series"></td>
+    <td width="25%" valign="top"><img src="docs/screenshots/card-movies.png" alt="Top or bottom 10 movies"></td>
+    <td width="25%" valign="top"><img src="docs/screenshots/card-series.png" alt="Top or bottom 5 series"></td>
+    <td width="25%" valign="top"><img src="docs/screenshots/card-year.png" alt="Year in review picture"></td>
+    <td width="25%" valign="top"><img src="docs/screenshots/card-month.png" alt="Monthly picture"></td>
   </tr>
   <tr>
-    <td align="center">Movies</td>
-    <td align="center">Year</td>
-    <td align="center">Series</td>
+    <td align="center">Top Movies</td>
+    <td align="center">Bottom Series</td>
+    <td align="center">Year Review</td>
+    <td align="center">Monthly Review</td>
   </tr>
 </table>
 
