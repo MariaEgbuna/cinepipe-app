@@ -1,21 +1,27 @@
 import {
-  BODY, HEADING, MONO, SAFE_BOTTOM, SAFE_TOP, WIDTH,
-  box, drawLogo, fit, loadFonts, newCanvas, sendPicture, text, wrap,
+  BODY, HEADING, HEIGHT, MONO, WIDTH,
+  box, drawLogo, loadFonts, newCanvas, sendPicture, text, wrap,
 } from './shareImage'
 
-const PAD = 22
-const ROWS_TOP = SAFE_TOP + 92 // below the logo, the small line and the headline
+const PAD = 20
+// The lists use more of the height than the safe lines in shareImage.js, so
+// all the reviews fit. Instagram's bars may sit over the very top and bottom.
+const TOP = 32
+const LIST_TOP = TOP + 56 // below the logo and headline
+const LIST_BOTTOM = HEIGHT - 42 // above the TMDB line
 
-// How many titles go in the picture. Every one gets the same size poster and
-// row, so five series have more room each than ten movies.
+// How many titles go in the picture. Every one gets the same size poster, so
+// five series have more room each than ten movies.
 export const SHARE_ROWS = { movie: 10, series: 5 }
 
-// for each kind of list: the row height, poster size, text sizes and how many
-// lines of review fit
+// for each kind of list: poster width and text sizes
 const LAYOUT = {
-  movie: { row: 37, posterW: 22, title: 11.5, review: 8, reviewLines: 2, rating: 12 },
-  series: { row: 74, posterW: 44, title: 14, review: 9.5, reviewLines: 3, rating: 16 },
+  movie: { posterW: 29, title: 12.5, review: 9.5, rating: 12.5 },
+  series: { posterW: 58, title: 15, review: 11, rating: 16 },
 }
+const MIN_REVIEW = 6.5 // the smallest a review is shrunk to
+const MIN_GAP = 2 // between rows
+const MAX_GAP = 24 // so a short list does not drift apart
 
 // A poster that can be drawn into a picture, or null if it will not load.
 // The '?share' keeps the browser from reusing the copy already on screen,
@@ -50,63 +56,115 @@ export function poster(ctx, img, x, y, w, h) {
   }
 }
 
-// The title (with its seasons) and the review under it, centred in the row
-function words(ctx, row, x, middle, width, size) {
-  const seasonsFont = `${size.review}px ${MONO}`
-  ctx.font = seasonsFont
-  const seasons = row.seasons ? fit(ctx, row.seasons, width * 0.3) : ''
-  const seasonsWidth = seasons ? ctx.measureText(seasons).width + 6 : 0
+// The lines of one row's title, seasons and review, and the height they need.
+// Nothing is cut unless a row is given a limit on its review lines.
+function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
+  const lines = []
+  const add = (string, font, colour, height) =>
+    lines.push({ string, font, colour, height, x: 0 })
 
   const titleFont = `700 ${size.title}px ${HEADING}`
   ctx.font = titleFont
-  const name = fit(ctx, row.name, width - seasonsWidth)
-  const nameWidth = ctx.measureText(name).width
-
-  const reviewFont = `${size.review}px ${BODY}`
-  ctx.font = reviewFont
-  const review = row.review?.replace(/\s+/g, ' ').trim()
-  const lines = review ? wrap(ctx, review, width, size.reviewLines) : []
-
-  const titleHeight = size.title + 2
-  const lineHeight = size.review + 2
-  const top = middle - (titleHeight + lines.length * lineHeight) / 2
-  const titleMiddle = top + titleHeight / 2
-
-  text(ctx, name, x, titleMiddle, titleFont, '#f4f4f5')
-  if (seasons) text(ctx, seasons, x + nameWidth + 6, titleMiddle, seasonsFont, '#71717a')
-  lines.forEach((line, n) =>
-    text(ctx, line, x, top + titleHeight + (n + 0.5) * lineHeight, reviewFont, '#a1a1aa'),
+  wrap(ctx, row.name, width, Infinity).forEach((t) =>
+    add(t, titleFont, '#f4f4f5', size.title + 2.5),
   )
+
+  // the seasons go after the title if there is room, or else under it
+  if (row.seasons) {
+    const last = lines.at(-1)
+    const used = ctx.measureText(last.string).width + 6
+    const font = `${size.review}px ${MONO}`
+    ctx.font = font
+    if (used + ctx.measureText(row.seasons).width <= width) {
+      last.seasons = { string: row.seasons, font, x: used }
+    } else {
+      wrap(ctx, row.seasons, width, Infinity).forEach((t) =>
+        add(t, font, '#71717a', size.review + 2.5),
+      )
+    }
+  }
+
+  const review = row.review?.replace(/\s+/g, ' ').trim()
+  if (review) {
+    const font = `${reviewSize}px ${BODY}`
+    ctx.font = font
+    wrap(ctx, review, width, maxLines).forEach((t) =>
+      add(t, font, '#a1a1aa', reviewSize + 2.5),
+    )
+  }
+
+  const textHeight = lines.reduce((sum, l) => sum + l.height, 0)
+  return { lines, textHeight, height: Math.max(size.posterW * 1.5, textHeight) }
+}
+
+// Fits every row into the list. Reviews are shown whole, shrinking a little
+// if they have to. Only if they are still too long at the smallest size are
+// the longest ones cut short.
+function layOut(ctx, rows, width, size) {
+  const room = LIST_BOTTOM - LIST_TOP - MIN_GAP * (rows.length - 1)
+  const all = (reviewSize, maxLines) =>
+    rows.map((r) => measure(ctx, r, width, size, reviewSize, maxLines))
+  const fits = (list) => list.reduce((sum, r) => sum + r.height, 0) <= room
+
+  let reviewSize = size.review
+  let list = all(reviewSize)
+  while (!fits(list) && reviewSize > MIN_REVIEW) {
+    reviewSize -= 0.5
+    list = all(reviewSize)
+  }
+  for (let max = 20; !fits(list) && max > 0; max -= 1) list = all(reviewSize, max)
+  return list
 }
 
 async function draw({ type, worst, kicker, rows }) {
   const [posters] = await Promise.all([
     Promise.all(rows.map((r) => loadPoster(r.poster))),
-    loadFonts(),
+    // the reviews must be measured in their own font
+    loadFonts()
+      .then(() => document.fonts.load(`700 12px ${HEADING}`))
+      .catch(() => {}),
   ])
   const size = LAYOUT[type]
   const { canvas, ctx } = newCanvas()
 
-  drawLogo(ctx, PAD, SAFE_TOP, 26)
-  text(ctx, 'cinepipe', PAD + 34, SAFE_TOP + 13, `800 14px ${HEADING}`, '#f4f4f5')
-  text(ctx, kicker.toUpperCase().split('').join('\u200a'), PAD, SAFE_TOP + 43, `600 10px ${MONO}`, worst ? '#fb7b7b' : '#ffc72c')
-  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', PAD, SAFE_TOP + 69, `800 32px ${HEADING}`, '#f4f4f5')
+  // the logo, with what the list is beside it
+  drawLogo(ctx, PAD, TOP, 44)
+  const headX = PAD + 56
+  text(ctx, kicker.toUpperCase().split('').join('\u200a'), headX, TOP + 8, `600 10px ${MONO}`, worst ? '#fb7b7b' : '#ffc72c')
+  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', headX, TOP + 30, `800 28px ${HEADING}`, '#f4f4f5')
 
   const posterH = size.posterW * 1.5
-  const posterX = PAD + 20
+  const posterX = PAD + 24
   const textX = posterX + size.posterW + 9
   // leave room on the right for the widest rating, "10.0"
-  const textWidth = WIDTH - PAD - size.rating * 3 - textX
+  const textWidth = WIDTH - PAD - size.rating * 2.5 - 9 - textX
 
+  const list = layOut(ctx, rows, textWidth, size)
+  const spare = LIST_BOTTOM - LIST_TOP - list.reduce((sum, r) => sum + r.height, 0)
+  const gap = Math.min(MAX_GAP, spare / Math.max(1, rows.length - 1))
+
+  let y = LIST_TOP
   rows.forEach((row, i) => {
-    const middle = ROWS_TOP + i * size.row + size.row / 2
+    const { lines, height, textHeight } = list[i]
+    const middle = y + height / 2
     text(ctx, String(i + 1), PAD, middle, `600 11px ${MONO}`, '#71717a')
     poster(ctx, posters[i], posterX, middle - posterH / 2, size.posterW, posterH)
-    words(ctx, row, textX, middle, textWidth, size)
+
+    let top = middle - textHeight / 2
+    for (const line of lines) {
+      const at = top + line.height / 2
+      text(ctx, line.string, textX, at, line.font, line.colour)
+      if (line.seasons) {
+        text(ctx, line.seasons.string, textX + line.seasons.x, at, line.seasons.font, '#71717a')
+      }
+      top += line.height
+    }
+
     text(ctx, row.rating, WIDTH - PAD, middle, `700 ${size.rating}px ${MONO}`, row.colour, 'right')
+    y += height + gap
   })
 
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, SAFE_BOTTOM - 4, `8px ${BODY}`, '#71717a', 'right')
+  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, '#71717a', 'right')
   return canvas
 }
 

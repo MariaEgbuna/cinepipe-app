@@ -5,7 +5,8 @@ const SCALE = 3
 // Instagram covers about the top 250px and bottom 340px of a story with its
 // own bars (83px and 113px here; the margins are a little tighter than that
 // so there is room, since the bars only cover the very edges), so text and posters stay between SAFE_TOP
-// and SAFE_BOTTOM. Only the dark background runs to the edges.
+// and SAFE_BOTTOM. Only the dark background runs to the edges. The top and
+// bottom lists are the exception: see shareTop.js.
 export const HEIGHT = 640
 export const SAFE_TOP = 76
 export const SAFE_BOTTOM = 548
