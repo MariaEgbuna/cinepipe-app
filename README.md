@@ -17,11 +17,9 @@ Built with React, Vite and Supabase, and hosted on Vercel.
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/rankings.png" alt="Rankings" width="47.5%">
-  <img src="docs/screenshots/year-in-review.png" alt="Year in review" width="49.6%">
-</p>
-<p align="center"><sub>Rankings · Year in review</sub></p>
+![Rankings](docs/screenshots/rankings.png)
+
+![Year in Review](docs/screenshots/year-in-review.png)
 
 ## Share pictures
 
