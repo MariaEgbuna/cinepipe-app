@@ -1,10 +1,12 @@
-// tmdb Edge Function: searches TMDB and adds your pick to the library.
+// tmdb Edge Function: searches TMDB, adds your pick to the library and
+// refreshes what you already have.
 // Only the owner can use it. The TMDB key stays on the server.
 //
 //   { action: 'search',  type, query }
 //   { action: 'details', type, tmdb_id }
 //   { action: 'add',     type, tmdb_id, seen }            movie
 //   { action: 'add',     type, tmdb_id, seasons_before }  series
+//   { action: 'refresh', type, tmdb_id }
 //   type is 'movie' or 'series'
 
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
@@ -100,6 +102,9 @@ async function details(kind: Kind, id: number) {
     Canceled: 'Cancelled',
   }
   const status = statuses[d.status] ?? 'Returning'
+  // A refresh keeps your status when TMDB sends one we don't know
+  const known: Record<string, string> = { ...statuses, Planned: 'Returning', Pilot: 'TBD' }
+  const statusNow = known[d.status] ?? null
   const over = status === 'Ended' || status === 'Cancelled'
   const platform = d.networks?.[0]?.name ?? d.production_companies?.[0]?.name ?? 'Unknown'
 
@@ -114,6 +119,7 @@ async function details(kind: Kind, id: number) {
     overview: (d.overview ?? '').trim() || null,
     poster_path: d.poster_path || null,
     status,
+    status_now: statusNow,
     completed: over ? yearOf(d.last_air_date) : null,
     seasons: aired.length,
     episodes: aired.reduce((sum: number, s: any) => sum + (s.episode_count || 0), 0),
@@ -121,6 +127,29 @@ async function details(kind: Kind, id: number) {
 }
 
 // ------------------------------------------------------------- Request
+
+// The database decides what to change. See app.refresh_title
+async function refresh(db: any, kind: Kind, id: number) {
+  const movie = kind === 'movie'
+  const d: any = await details(kind, id)
+  const { data, error } = await db.rpc('refresh_title', {
+    p_type: movie ? 'Movie' : 'Series',
+    p_tmdb_id: id,
+    p_year: d.year,
+    p_country: d.country,
+    p_extra_info: d.extra_info,
+    p_runtime: d.runtime,
+    p_genres: d.genres,
+    p_status: movie ? null : d.status_now,
+    p_completed: movie ? null : d.completed,
+    p_seasons: movie ? null : d.seasons,
+    p_episodes: movie ? null : d.episodes,
+    p_synopsis: d.overview,
+    p_poster_path: d.poster_path,
+  })
+  if (error) throw new Refused(error.message)
+  return data
+}
 
 // Returns a database client that acts as the caller, or refuses
 async function ownerClient(req: Request) {
@@ -155,6 +184,7 @@ async function handle(req: Request) {
   if (!Number.isInteger(id) || id <= 0) throw new Refused('A TMDB ID is needed.')
 
   if (action === 'details') return { details: await details(type, id) }
+  if (action === 'refresh') return refresh(db, type, id)
   if (action !== 'add') throw new Refused('Unknown action.')
 
   const movie = type === 'movie'
