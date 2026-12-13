@@ -78,9 +78,9 @@ GRANT USAGE ON SCHEMA app TO authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO authenticated;
 GRANT EXECUTE ON FUNCTION app.am_i_owner() TO authenticated;
 
--- The logging functions (from app-logging.sql) can be run by a signed-in
--- user. Each one checks for the owner again inside. Nothing happens here
--- if app-logging.sql has not been run yet.
+-- The logging functions (from app-logging.sql) and add_title (from
+-- app-library.sql) can be run by a signed-in user. Each one checks for the
+-- owner again inside. A function that does not exist yet is skipped.
 DO $$
 DECLARE
     f REGPROCEDURE;
@@ -95,7 +95,8 @@ BEGIN
               'drop_movie_watch', 'edit_movie_watch', 'delete_movie_watch',
               'start_series_season', 'add_series_season', 'update_series_progress',
               'hold_series_season', 'finish_series_season', 'drop_series_season',
-              'edit_series_season', 'delete_series_season'
+              'edit_series_season', 'delete_series_season',
+              'add_title'
           )
     LOOP
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);
