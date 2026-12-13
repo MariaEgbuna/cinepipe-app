@@ -1,0 +1,248 @@
+/* The + button on the Library and the pages behind it. It borrows the frame
+   of the search page (.search-page) and the buttons of the log sheet. */
+
+/* yellow, so adding stands out from searching your own library */
+.icon-button.add-button {
+  background: var(--yellow);
+  color: #141414;
+}
+
+.icon-button.add-button:hover {
+  color: #141414;
+}
+
+/* five buttons on a narrow phone */
+@media (max-width: 380px) {
+  .library .library-row {
+    gap: 8px;
+  }
+
+  .library .library-row .toggle-btn {
+    padding: 0 12px;
+  }
+
+  .library .library-tools {
+    gap: 6px;
+  }
+}
+
+.add-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.add-top h1 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.add-page .search {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.add-page .search-go {
+  flex-basis: 48px;
+  height: 48px;
+  color: #141414;
+}
+
+.add-page .toggle {
+  margin-top: 14px;
+}
+
+.add-page .note {
+  margin: 18px 0 0;
+}
+
+.add-page .log-btn {
+  flex: 0 0 auto;
+}
+
+.add-problem .log-btn {
+  margin-top: 10px;
+}
+
+/* ---- results ---- */
+
+.add-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 10px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
+}
+
+.add-row .poster {
+  flex: 0 0 52px;
+  width: 52px;
+}
+
+.add-row .poster-fallback {
+  display: none;
+}
+
+.add-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.add-name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.add-year {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.add-owned {
+  min-height: 44px;
+  padding: 0 6px;
+  background: none;
+  color: var(--green-text);
+  border: 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.add-page .tmdb {
+  margin-top: 28px;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+/* ---- confirm ---- */
+
+.add-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.add-head {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: end;
+  gap: 18px;
+}
+
+.add-poster .poster-fallback {
+  visibility: hidden;
+}
+
+.add-title {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.add-line {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.add-overview {
+  margin: 18px 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.add-question {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 16px;
+  background: var(--card);
+  border: 0;
+  border-radius: var(--radius-panel);
+}
+
+/* floated, so the question sits inside the card and not on its edge */
+.add-question legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.add-choices,
+.add-stepper {
+  clear: both;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-page .add-choices .log-btn {
+  flex: 1;
+}
+
+.add-stepper {
+  justify-content: space-between;
+}
+
+.add-stepper button {
+  width: 56px;
+  height: 44px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.add-stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.add-stepper output {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+}
+
+.add-page .add-save {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  font-size: 1rem;
+}

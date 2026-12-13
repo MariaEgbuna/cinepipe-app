@@ -18,7 +18,7 @@ import {
 import { statusLabel, statusTone } from '../format'
 import { useWatchChanges } from '../logWatch'
 
-export default function Library({ onSearch }) {
+export default function Library({ onSearch, onAdd }) {
   const [view, setView] = useState('movies')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
@@ -127,6 +127,14 @@ export default function Library({ onSearch }) {
             filtered={Object.values(filters).some(Boolean)}
             onClick={() => setChoosing(true)}
           />
+          <button
+            type="button"
+            className="icon-button add-button"
+            aria-label="Add to library"
+            onClick={onAdd}
+          >
+            <Icon name="plus" size={20} />
+          </button>
         </div>
       </div>
       {!loading && !error && (

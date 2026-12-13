@@ -28,6 +28,9 @@ export function parseCount(text, min, max) {
   return n >= min && n <= max ? n : undefined
 }
 
+// Tells every screen to load again, after something is added to the library
+export const libraryChanged = () => window.dispatchEvent(new Event(CHANGED))
+
 // A short message at the bottom of the screen, like showToast('Saved.')
 export function showToast(text) {
   window.dispatchEvent(new CustomEvent('toast', { detail: text }))
