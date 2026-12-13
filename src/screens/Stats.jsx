@@ -68,7 +68,8 @@ function Totals({ totals }) {
             {label}
           </p>
           <p className="kind-count">
-            <strong>{grouped(number(t, 'unique_watch'))}</strong> titles
+            <strong>{grouped(number(t, 'unique_watch'))}</strong>{' '}
+            {label === 'Movies' && number(t, 'unique_watch') === 1 ? 'movie' : label.toLowerCase()}
           </p>
           <dl>
             <dt>Watches</dt>
@@ -326,7 +327,7 @@ function RatingSpread({ watches }) {
             <span>10</span>
           </p>
           <p className="spread-line">
-            You rate most titles around <b>{usual}</b>
+            Most of your ratings are around <b>{usual}</b>
           </p>
         </>
       )}

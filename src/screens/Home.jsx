@@ -62,6 +62,13 @@ function OnThisDay({ memories, titles, onOpen }) {
     }
   })
   const years = [...new Set(found.map((m) => m.year))]
+  // "2 series, 1 movie": two seasons of one series count once
+  const count = (type) => new Set(found.filter((m) => m.type === type).map((m) => m.code)).size
+  const series = count('series')
+  const movies = count('movie')
+  const counted = [series && `${series} series`, movies && `${movies} ${plural(movies, 'movie')}`]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <div className="card memories">
@@ -79,7 +86,7 @@ function OnThisDay({ memories, titles, onOpen }) {
         <span className="memories-text">
           <strong>On this day</strong>
           <span>
-            {found.length} {plural(found.length, 'title')} finished in{' '}
+            {counted} finished in{' '}
             {years.length === 1 ? years[0] : 'earlier years'}
           </span>
         </span>

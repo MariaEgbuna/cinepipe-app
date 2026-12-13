@@ -4,19 +4,19 @@
 - Currently Watching shows what was updated last first, with anything on hold at the end.
 - Pick up where you left off lists series with seasons left, most recently watched first. Anything under Currently Watching is left out.
 - Month totals show last month's until I finish or start something this month. "Started" goes by start date.
-- On this day shows up to three titles finished on today's date in earlier years.
+- On this day shows up to three movies or seasons finished on today's date in earlier years.
 
 ## Today's Pick
 - Comes from movies marked Pending and series marked Not Started.
 - Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
 - Weekdays get movies of up to two hours. Weekends get series and longer movies.
-- A title sits out for 14 days where there are enough others.
+- A pick sits out for 14 days where there are enough others.
 - It sits on Home, and changes after midnight (your time), the next time the app loads it.
 
 ## Stats
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
 - Hours count finished watches only. Series hours are episodes times average episode length.
-- A drop on Year in review is something never got through. The drop rate is titles dropped out of titles tried for the first time that year (finished or dropped). Stopping a rewatch is listed separately and counted in neither. Its share picture shows up to 30 posters; past that, 29 and a count of the rest.
+- A drop on Year in review is something never got through. The drop rate is how much of what you tried for the first time that year (finished or dropped) you dropped. Stopping a rewatch is listed separately and counted in neither. Its share picture shows up to 30 posters; past that, 29 and a count of the rest.
 - The monthly picture, shared from the Diary, covers what was finished in that month. Each series shows once, with the average of its season ratings. Best of the month is the highest rated movie or single season. More than 20 titles show the 19 best rated and a count of the rest. Drops in the month are counted at the bottom, by the Year in review rule.
 - Rankings shows your best or worst 10, using each movie or season's latest rating; a series gets the average of its seasons. Picking a year looks only at that year's watches. Rewatches are left out unless you include them. Ratings are coloured by score verdict. Each share button makes a 1080 x 1920 picture of 10 movies or 5 series, each with its latest written review.
 - Year in review has a tab for each year. Favorites of the year are the best movie and best series by the Rankings rules for that year (rewatches left out, a tie going to the most recent watch). Compared with last year shows when the year before has watches. Share image makes a 1080 x 1920 picture of the year.

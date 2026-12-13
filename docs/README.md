@@ -6,7 +6,7 @@ CinePipe is a private journal for the movies and series I watch: what I watched,
 
 | Part | What it does |
 |---|---|
-| [CinePipe database](https://github.com/MariaEgbuna/cinepipe) | Holds the titles and watch logs. It has its own repo. |
+| [CinePipe database](https://github.com/MariaEgbuna/cinepipe) | Holds the movies, series and watch logs. It has its own repo. |
 | `app` schema (in [`sql/`](../sql)) | The views this app reads, and the functions that log watches |
 | This app | React and Vite. Talks to the database through Supabase |
 | Supabase | Hosts the database and handles sign-in |

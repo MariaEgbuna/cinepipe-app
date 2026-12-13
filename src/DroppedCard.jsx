@@ -90,11 +90,11 @@ export default function DroppedCard({ year, data }) {
       {dropped.length > 0 && (
         <dl className="dropped-numbers">
           <div>
-            <dt>{dropped.length === 1 ? 'title dropped' : 'titles dropped'}</dt>
+            <dt>dropped</dt>
             <dd>{dropped.length}</dd>
           </div>
           <div>
-            <dt>of titles tried</dt>
+            <dt>drop rate</dt>
             <dd>{rate}%</dd>
           </div>
           <div>

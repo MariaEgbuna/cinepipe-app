@@ -6,14 +6,14 @@ export const FILTERS = [
   { id: 'up', label: 'Up', showing: 'ratings that went up', outcomes: ['up'] },
   { id: 'down', label: 'Down', showing: 'ratings that went down', outcomes: ['down'] },
   { id: 'same', label: 'Same', showing: 'ratings that stayed the same', outcomes: ['same'] },
-  { id: 'none', label: 'No comparison', showing: 'titles with no comparison', outcomes: ['none'] },
+  { id: 'none', label: 'No comparison', showing: 'ratings with nothing to compare', outcomes: ['none'] },
 ]
 
 export const SORTS = [
   { id: 'default', label: 'Default order' },
   { id: 'rise', label: 'Biggest rise' },
   { id: 'drop', label: 'Biggest drop' },
-  { id: 'title', label: 'Title A to Z' },
+  { id: 'title', label: 'A to Z' },
 ]
 
 const rated = (value) => value !== null && value !== undefined

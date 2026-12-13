@@ -6,7 +6,7 @@ export const NO_FILTERS = { genre: '', year: '', status: '' }
 
 // short is shown beside the Movies / Series switch
 export const SORTS = [
-  { id: 'title', label: 'Title A to Z', short: 'A to Z' },
+  { id: 'title', label: 'Name A to Z', short: 'A to Z' },
   { id: 'newest', label: 'Year: newest first', short: 'Newest first' },
   { id: 'oldest', label: 'Year: oldest first', short: 'Oldest first' },
 ]

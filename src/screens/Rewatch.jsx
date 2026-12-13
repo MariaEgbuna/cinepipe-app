@@ -213,7 +213,7 @@ export default function Rewatch() {
             <div className="rw-table">
               <div className="rw-header" aria-hidden="true">
                 <span />
-                <span>Title</span>
+                <span>Name</span>
                 <span className="rw-axis">
                   <span>0</span>
                   <span>5</span>

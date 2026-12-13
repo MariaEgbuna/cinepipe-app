@@ -187,7 +187,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     }
     if (doneNum === size) {
       if (status === 'On-Hold') {
-        setError(`Resume needs fewer than ${size} episodes. Drop it, or edit it from the title page.`)
+        setError(`Resume needs fewer than ${size} episodes. Drop it, or edit it from the series page.`)
         return
       }
       setError(null)

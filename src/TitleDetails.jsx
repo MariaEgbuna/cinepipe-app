@@ -417,7 +417,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     <dialog
       ref={dialog}
       className={className}
-      aria-label={item ? item.title : 'Title details'}
+      aria-label={item ? item.title : 'Details'}
       onClose={onClose}
       // a click on the dimmed area outside the window closes it
       onClick={(e) => !isPanel && e.target === e.currentTarget && e.currentTarget.close()}

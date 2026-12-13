@@ -24,7 +24,7 @@ A poster grid with a status dot on each poster. Filter by status, genre and year
 
 ## Rewatch
 
-How each title's rating changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+How your ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
 
 <img src="screenshots/rewatch-stats.png" alt="Rewatch in light mode">
 
@@ -62,7 +62,7 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 | Series | 5 posters, seasons, ratings and reviews |
 | Year | Hours, totals, favorites and the months |
 | Dropped | A year's drops as a wall of posters, showing where each series stopped. No notes |
-| Month | A wall of posters with ratings and the best of the month. Four titles or fewer are listed with reviews. The month's drops are counted at the bottom |
+| Month | A wall of posters with ratings and the best of the month. Four posters or fewer are listed with reviews. The month's drops are counted at the bottom |
 
 The pictures use the theme on screen, light or dark.
 
@@ -70,8 +70,8 @@ Long reviews are shown in smaller text, and only trimmed if they still don't fit
 
 ## Logging and search
 
-- Open a title and tap **Log**. For a series, pick a season, then start it or add it as already watched.
-- Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened titles and results from the whole library.
+- Open a movie or series and tap **Log**. For a series, pick a season, then start it or add it as already watched.
+- Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened movies and series and results from the whole library.
 
 ## Getting around
 
