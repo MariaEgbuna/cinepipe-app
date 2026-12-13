@@ -96,7 +96,7 @@ COMMENT ON VIEW app.now_watching_movies IS 'Movies you are watching right now';
 -- ║  ONE ROW PER   series                                        ║
 -- ║  SHOWS         year, country, genres, platform, progress,    ║
 -- ║                watch status, season count, show_status,      ║
--- ║                poster and synopsis                           ║
+-- ║                poster, synopsis and tmdb_id                  ║
 -- ║  SORTED BY     title                                         ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
@@ -113,7 +113,8 @@ SELECT
     sm.total_seasons,
     sm.status AS show_status,
     sm.poster_path,
-    sm.synopsis
+    sm.synopsis,
+    sm.tmdb_id
 FROM registry.v_series_status AS ss
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = ss.series_id
 ORDER BY ss.title;
@@ -127,8 +128,8 @@ COMMENT ON VIEW app.library_series IS 'Every series and where it stands';
 -- ║  READS FROM    movie_metadata, movie_log                     ║
 -- ║  ONE ROW PER   movie                                         ║
 -- ║  SHOWS         year, country, director, runtime, genres,     ║
--- ║                watch status, seen_before_logging, poster and ║
--- ║                synopsis                                      ║
+-- ║                watch status, seen_before_logging, poster,    ║
+-- ║                synopsis and tmdb_id                          ║
 -- ║  NOTE          The watch status comes from the newest log    ║
 -- ║                (the highest log id). With no logs: Pre-      ║
 -- ║                Watched if watched_pre_log is true, Pending   ║
@@ -168,7 +169,8 @@ SELECT
     END AS watch_status,
     mm.watched_pre_log AS seen_before_logging,
     mm.poster_path,
-    mm.synopsis
+    mm.synopsis,
+    mm.tmdb_id
 FROM registry.movie_metadata AS mm
 LEFT JOIN newest_log AS nl ON nl.movie_id = mm.movie_id
 ORDER BY mm.title;
