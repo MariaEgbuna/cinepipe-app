@@ -36,6 +36,11 @@ export const clearSearches = () => write(SEARCHES, [])
 
 export const getOpened = () => read(OPENED)
 
+// a removed title must not stay under "Recently opened"
+export function forgetOpened(type, code) {
+  write(OPENED, read(OPENED).filter((t) => !(t.type === type && t.code === code)))
+}
+
 // a title page was opened. title is { type, code, title, poster_path }.
 // The newest first, no repeats, at most 4.
 export function rememberOpened(title) {

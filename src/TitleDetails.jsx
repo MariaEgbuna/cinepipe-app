@@ -6,6 +6,7 @@ import CloseButton from './CloseButton'
 import Icon from './Icon'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
+import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { PHONE, PANEL } from './detailsLayout'
@@ -239,23 +240,32 @@ function usePageHistory(isPage, onClose) {
     window.history.back()
   }, [])
 
+  // onClose is new on each render of the screen behind. The ref keeps the
+  // effect below from running again, which could miss the step back or add it
+  // a second time while the page is closing.
+  const latestClose = useRef(onClose)
+  useEffect(() => {
+    latestClose.current = onClose
+  })
+
   useEffect(() => {
     if (!isPage) return
     if (!window.history.state?.details) {
       window.history.pushState({ details: true }, '')
     }
+    const close = () => latestClose.current()
     function onKeyDown(e) {
       if (e.key === 'Escape') back()
     }
-    window.addEventListener('popstate', onClose)
+    window.addEventListener('popstate', close)
     window.addEventListener('close-details', back)
     window.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('popstate', onClose)
+      window.removeEventListener('popstate', close)
       window.removeEventListener('close-details', back)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [isPage, onClose, back])
+  }, [isPage, back])
 
   return back
 }
@@ -270,6 +280,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
   const changes = useWatchChanges()
+  const removed = useRef(false) // nothing to load once it is gone
   const isMovie = type === 'movie'
   const [isPage] = useState(() => window.matchMedia(PHONE).matches)
   const [isPanel] = useState(() => panel && window.matchMedia(PANEL).matches)
@@ -283,6 +294,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   }, [isPage, isPanel])
 
   useEffect(() => {
+    if (removed.current) return
     let cancelled = false
     async function load() {
       const column = isMovie ? 'movie_code' : 'series_code'
@@ -298,7 +310,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
           .eq('media_type', type)
           .eq('code', code),
       ])
-      if (cancelled) return
+      if (cancelled || removed.current) return
       if (info.data) {
         rememberOpened({
           type,
@@ -409,6 +421,13 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     </section>
   )
 
+  // Close first, so it doesn't try to load a title that is gone
+  function closeRemoved() {
+    removed.current = true
+    if (isPage) back()
+    else dialog.current.close()
+  }
+
   let className = 'details'
   if (isPage) className = over ? 'details title-page over' : 'details title-page'
   else if (isPanel) className = 'details details-panel'
@@ -443,6 +462,13 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               </section>
             )}
             {watches}
+            <TitleManage
+              type={type}
+              code={code}
+              item={item}
+              watches={rows.length}
+              onRemoved={closeRemoved}
+            />
           </DetailsBody>
         )}
       </div>

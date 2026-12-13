@@ -13,7 +13,7 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 
 1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
 2. `sql/app-logging.sql`: the owner-only functions that log, change and delete movie watches and series seasons
-3. `sql/app-library.sql`: the owner-only function that adds a movie or series
+3. `sql/app-library.sql`: the owner-only functions that add, refresh and remove a movie or series
 4. `sql/app-login.sql`: owner-only access. It removes public (`anon`) access, adds an owner check to every view in `app`, and lets your login run the functions.
 
 Run the fourth straight after the others. `app-views.sql` has no owner check of its own.
@@ -34,13 +34,13 @@ ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
 
 It should report 1 row. 0 rows means the email didn't match.
 
-4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. The third should show 15 functions, not runnable by `anon`, runnable when signed in, each with an owner check. The fourth should list 4 triggers. If something is off, secure it before going online.
+4. Run `sql/check-access.sql`. In the first result both numbers should be 0. The second should return no rows. The third should show 17 functions, not runnable by `anon`, runnable when signed in, each with an owner check. The fourth should list 4 triggers. If something is off, secure it before going online.
 
 > **Re-run `app-login.sql` every time** you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check. Then run the checks again.
 
 ### Add the TMDB function
 
-The app searches TMDB through a Supabase Edge Function, so the TMDB key never reaches the browser.
+The app searches and refreshes from TMDB through a Supabase Edge Function, so the TMDB key never reaches the browser.
 
 1. In Supabase, open **Edge Functions**, then **Secrets**, and add `TMDB_API_KEY`.
 2. Choose **Deploy a new function**, then **Via Editor**. Name it `tmdb`, paste in `supabase/functions/tmdb/index.ts` and deploy.

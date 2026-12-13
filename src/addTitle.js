@@ -1,5 +1,6 @@
-// Searching TMDB and adding to the library. The tmdb Edge Function does the
-// work, so the TMDB key never reaches the browser.
+// Searching TMDB and adding, refreshing and removing titles. Anything that
+// needs TMDB goes through the tmdb Edge Function, so the key never reaches
+// the browser.
 import { supabase } from './supabaseClient'
 
 const UNREACHABLE = "Couldn't reach the server. Check your internet and try again."
@@ -25,6 +26,19 @@ export const tmdbDetails = (type, id) => ask({ action: 'details', type, tmdb_id:
 // answer is { seen } for a movie and { seasons_before } for a series
 export const addToLibrary = (type, id, answer) =>
   ask({ action: 'add', type, tmdb_id: id, ...answer })
+
+// Gets what TMDB says now. data is { title, changes: [...] }
+export const refreshTitle = (type, id) => ask({ action: 'refresh', type, tmdb_id: id })
+
+// Only works for a title with no logged watches. No TMDB needed
+export async function removeTitle(type, code) {
+  if (!navigator.onLine) return { error: 'You are offline. Connect and try again.' }
+  const { data, error } = await supabase.rpc('remove_title', {
+    p_type: type === 'movie' ? 'Movie' : 'Series',
+    p_code: code,
+  })
+  return error ? { error: error.message } : { data }
+}
 
 // What you already have: tmdb_id -> code, for movies and for series
 export async function loadOwned() {

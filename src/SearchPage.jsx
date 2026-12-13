@@ -4,6 +4,7 @@ import Toggle from './Toggle'
 import Poster, { PosterButton } from './Poster'
 import TitleDetails from './TitleDetails'
 import { statusLabel } from './format'
+import { useWatchChanges } from './logWatch'
 import { addSearch, clearSearches, getOpened, getSearches, removeSearch } from './recent'
 
 // Titles that start with the words come first, then titles that contain them.
@@ -34,8 +35,10 @@ export default function SearchPage({ onClose }) {
   const [open, setOpen] = useState(null)
   const [data, setData] = useState({ loading: true, movies: [], series: [] })
   const input = useRef(null)
+  const changes = useWatchChanges()
 
-  // every movie and series, whichever screen the search was opened from
+  // every movie and series, whichever screen the search was opened from.
+  // Loaded again after a change, so a removed title leaves the list.
   useEffect(() => {
     async function load() {
       const columns = 'title, year_released, watch_status, poster_path'
@@ -51,7 +54,7 @@ export default function SearchPage({ onClose }) {
       })
     }
     load()
-  }, [])
+  }, [changes])
 
   // back and forward move between the two steps. Back from the first closes.
   useEffect(() => {

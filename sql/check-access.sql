@@ -37,9 +37,9 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
 ORDER BY 1, 2, 3;
 
 -- 3. The logging functions. Expect: anon_can_run false, signed_in_can_run
---    true and has_owner_check true on every row. Fifteen rows once
+--    true and has_owner_check true on every row. Seventeen rows once
 --    app-logging.sql (six for movies, eight for series) and
---    app-library.sql (add_title) have been run.
+--    app-library.sql (add, refresh and remove) have been run.
 SELECT
     p.proname AS function_name,
     has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_run,

@@ -1,0 +1,45 @@
+/* Refresh and Remove, at the bottom of a title page */
+.td-manage {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.td-manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+/* these are smaller than the wide Log button above */
+.details .td-manage .log-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+
+.td-manage .log-delete {
+  margin: 0;
+}
+
+.td-confirm {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+}
+
+.td-confirm p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.td-changes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}

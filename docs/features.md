@@ -73,6 +73,12 @@ Long reviews are shown in smaller text, and only trimmed if they still don't fit
 - Open a movie or series and tap **Log**. For a series, pick a season, then start it or add it as already watched.
 - Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened movies and series and results from the whole library.
 
+## Adding and keeping titles up to date
+
+- **Add:** the **+** on the Library searches TMDB and saves a movie or series.
+- **Refresh from TMDB:** at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches your title, code, watches or ratings, and seasons never go down.
+- **Remove from library:** beside it, with a confirm step. Only for a title with no logged watches. A copy goes to the database's recycle bin.
+
 ## Getting around
 
 The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows your phone or computer.
