@@ -4,11 +4,7 @@ My personal movie and series journal, a bit like my own Letterboxd.
 
 [Live app](https://cinepipe-app.vercel.app/) (owner sign-in only) · [CinePipe database](https://github.com/MariaEgbuna/cinepipe) · [Docs](docs/README.md)
 
-<p align="center">
-  <img src="docs/screenshots/home.png" alt="Home on PC" width="78%">
-  <img src="docs/screenshots/diary-phone.png" alt="Diary on a phone" width="18.8%">
-</p>
-<p align="center"><sub>Home on PC · Diary on phone</sub></p>
+![Home](docs/screenshots/home.png)
 
 ## What it does
 
