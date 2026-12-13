@@ -1,12 +1,14 @@
 // One recommendation a day
 
-const STORE = 'cinepipe-daily-pick'
-
-// "2026-12-03", in your own time zone
-function dayKey(date = new Date()) {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
+// Today's date in Lagos ("2026-12-13"), the same clock the database uses,
+// so every device agrees on which day it is
+export function lagosDay(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
 }
 
 // A small, repeatable number for a piece of text (FNV-1a, then mixed so
@@ -21,9 +23,6 @@ function hash(text) {
   return (h ^ (h >>> 16)) >>> 0
 }
 
-// The first day of the pick history, and how long a title sits out
-const FIRST_DAY = '2026-12-01'
-const REST_DAYS = 14
 // A movie longer than this is saved for the weekend
 const LONG_MOVIE = 120
 
@@ -51,47 +50,22 @@ function lowestFor(list, day) {
   return best
 }
 
-// Works through every day up to this one, so a title picked in the last 14
-// days is skipped. The same day and pool give the same title on any device.
-// With too few titles to choose from, the one picked longest ago comes back.
-function pickForDay(pool, day) {
-  const lastPicked = new Map()
-  const date = new Date(`${FIRST_DAY}T12:00:00Z`)
-  const end = new Date(`${day}T12:00:00Z`)
-  let pick = null
-  for (let n = 0; date <= end; n++) {
-    const today = date.toISOString().slice(0, 10)
-    const choices = suited(pool, today)
-    let rested = choices.filter(
-      (item) => n - (lastPicked.get(item.key) ?? -Infinity) > REST_DAYS,
-    )
-    if (rested.length === 0 && choices.length > 0) {
-      const oldest = Math.min(...choices.map((item) => lastPicked.get(item.key)))
-      rested = choices.filter((item) => lastPicked.get(item.key) === oldest)
-    }
-    pick = lowestFor(rested, today)
-    if (pick) lastPicked.set(pick.key, n)
-    date.setUTCDate(date.getUTCDate() + 1)
+// Chooses a title for a day, skipping what was really shown lately.
+// history holds earlier saved picks: { pick_date, media_type, code }.
+// With too few titles to choose from, the one shown longest ago comes back.
+export function choosePick(pool, history, day = lagosDay()) {
+  // The last date each title was shown (history is oldest first)
+  const lastShown = new Map(
+    history
+      .filter((row) => row.pick_date < day)
+      .map((row) => [`${row.media_type}:${row.code}`, row.pick_date]),
+  )
+  const choices = suited(pool, day)
+  let rested = choices.filter((item) => !lastShown.has(item.key))
+  if (rested.length === 0 && choices.length > 0) {
+    // every choice has been shown, so take the oldest
+    const oldest = choices.map((item) => lastShown.get(item.key)).sort()[0]
+    rested = choices.filter((item) => lastShown.get(item.key) === oldest)
   }
-  return pick
-}
-
-// Today's title. It is also remembered in this browser, so it stays put
-// if your lists or ratings change during the day.
-export function dailyPick(pool, titles, day = dayKey()) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE))
-    if (saved?.day === day && titles.has(saved.key)) return titles.get(saved.key)
-  } catch {
-    // storage is blocked or unreadable: work it out again
-  }
-  const pick = pickForDay(pool, day)
-  if (pick) {
-    try {
-      localStorage.setItem(STORE, JSON.stringify({ day, key: pick.key }))
-    } catch {
-      // not being able to save is fine
-    }
-  }
-  return pick
+  return lowestFor(rested, day)
 }

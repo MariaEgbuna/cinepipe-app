@@ -11,7 +11,8 @@
 - Favours genres with at least 3 ratings, averaging no lower than your usual. It draws from about the best 20 movies and 10 series, or from everything if none match.
 - Weekdays get movies of up to two hours. Weekends get series and longer movies.
 - A pick sits out for 14 days where there are enough others.
-- It sits on Home, and changes after midnight (your time), the next time the app loads it.
+- The pick is saved in the database, so every device shows the same one.
+- It sits on Home, and changes after midnight (Lagos time), the next time you open or return to the app.
 
 ## Stats
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.

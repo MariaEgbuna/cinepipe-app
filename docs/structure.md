@@ -6,6 +6,7 @@ public/         Icons, the logo and the web app manifest
 sql/
   app-views.sql     The views the app reads
   app-logging.sql   The functions that log, change and delete watches
+  app-daily-pick.sql  Stores Today's Pick
   app-login.sql     Owner-only access
   check-access.sql  Read-only checks
 src/

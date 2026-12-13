@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import Poster from './Poster'
 import { recommendationPool } from './recommend'
-import { dailyPick } from './dailyPick'
+import { choosePick, lagosDay } from './dailyPick'
 import { useWatchChanges } from './logWatch'
 
 // Today's recommendation. It loads by itself, and shows nothing if there
@@ -10,6 +10,18 @@ import { useWatchChanges } from './logWatch'
 export default function DailyPick({ onOpen }) {
   const [pick, setPick] = useState(null)
   const changes = useWatchChanges()
+
+  // Goes up each time you come back to the app, so an open tab or home
+  // screen app picks up a new day without a manual reload
+  const [visits, setVisits] = useState(0)
+
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === 'visible') setVisits((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -20,9 +32,11 @@ export default function DailyPick({ onOpen }) {
         supabase.from('library_movies').select('*'),
         supabase.from('library_series').select('*'),
         supabase.from('genre_ratings').select('*'),
+        // what has been shown lately, shared by all your devices
+        supabase.rpc('recent_daily_picks'),
       ])
       if (cancelled || results.some((r) => r.error)) return
-      const [movieRows, seriesRows, genreRatings] = results.map((r) => r.data)
+      const [movieRows, seriesRows, genreRatings, history] = results.map((r) => r.data)
       const movies = movieRows.map((m) => ({
         ...m,
         type: 'movie',
@@ -35,20 +49,43 @@ export default function DailyPick({ onOpen }) {
         code: s.series_code,
         key: `series:${s.series_code}`,
       }))
+      const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
+      const keyOf = (row) => `${row.media_type}:${row.code}`
+
+      // If today already has a pick, show it and stop
+      const day = lagosDay()
+      const saved = history.find((row) => row.pick_date === day)
+      if (saved && titles.has(keyOf(saved))) {
+        setPick(titles.get(keyOf(saved)))
+        return
+      }
+
       // Recommendations only come from things you haven't started
       const { pool } = recommendationPool(
         movies.filter((m) => m.watch_status === 'Pending'),
         series.filter((s) => s.watch_status === 'Not Started'),
         genreRatings,
       )
-      const titles = new Map([...movies, ...series].map((t) => [t.key, t]))
-      setPick(dailyPick(pool, titles))
+      const choice = choosePick(pool, history, day)
+      if (!choice) {
+        setPick(null)
+        return
+      }
+
+      // Save it. The database answers with the title that won, which may
+      // be one another device saved a moment earlier.
+      const { data, error } = await supabase.rpc('save_daily_pick', {
+        p_media_type: choice.type,
+        p_code: String(choice.code),
+      })
+      if (cancelled || error) return
+      setPick(titles.get(keyOf(data[0] ?? {})) ?? choice)
     }
     load()
     return () => {
       cancelled = true
     }
-  }, [changes])
+  }, [changes, visits])
 
   if (!pick) return null
   const open = () => onOpen({ type: pick.type, code: pick.code })
