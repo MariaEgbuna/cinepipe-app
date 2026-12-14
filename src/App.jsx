@@ -56,6 +56,9 @@ export default function App({ email, onSignOut, onSignIn }) {
   function showTab(next) {
     if (next === shown.current) return
     shown.current = next
+    // Back can change tab with a pop-up still open. Hidden with its tab, it
+    // would go on blocking every click, so close it.
+    document.querySelectorAll('dialog:modal').forEach((d) => d.close())
     setTab(next)
     window.scrollTo({ top: 0 })
   }
@@ -102,16 +105,21 @@ export default function App({ email, onSignOut, onSignIn }) {
 
   function openTab(next) {
     if (waiting.current) return // ignore a second quick tap
-    if (window.history.state?.details) {
-      // a title page is open (phones): close it first, then change tab
+    const step = window.history.state
+    if (step?.details || step?.search || step?.add) {
+      // Either a title page is open (phones), or Forward landed on a step
+      // whose page is closed. Step off it first, then try again.
+      const titleOpen = step.details && document.querySelector('.title-page')
       goBack(
-        () => window.dispatchEvent(new Event('close-details')),
-        () => moveTo(next),
+        titleOpen
+          ? () => window.dispatchEvent(new Event('close-details'))
+          : () => window.history.back(),
+        () => openTab(next),
       )
-    } else {
-      window.dispatchEvent(new Event('close-details'))
-      moveTo(next)
+      return
     }
+    window.dispatchEvent(new Event('close-details'))
+    moveTo(next)
   }
 
   // the search page is one step in the history, so the back button closes it.
