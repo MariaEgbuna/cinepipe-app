@@ -73,16 +73,7 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
   </tr>
 </table>
 
-All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the very top and bottom.
-
-| Picture | What's on it |
-|---|---|
-| One title | From the **Share image** button on a title: poster, year, genres and your rating (each season for a series). Your latest review only if you tick it |
-| Movies | 10 posters, ratings and reviews |
-| Series | 5 posters, seasons, ratings and reviews |
-| Year | Hours, totals, favorites and the months |
-| Dropped | A year's drops as a wall of posters, showing where each series stopped. No notes |
-| Month | A wall of posters with ratings and the best of the month. Four posters or fewer are listed with reviews. The month's drops are counted at the bottom |
+All are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
 
 The pictures use the theme on screen, light or dark.
 
