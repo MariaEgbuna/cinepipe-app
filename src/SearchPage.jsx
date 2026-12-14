@@ -59,6 +59,8 @@ export default function SearchPage({ onClose }) {
   // back and forward move between the two steps. Back from the first closes.
   useEffect(() => {
     function onPop() {
+      // still on a title page opened from here
+      if (window.history.state?.details) return
       const step = window.history.state?.search
       if (!step) onClose()
       else setStage(step === 2 ? 'results' : 'search')

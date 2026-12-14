@@ -254,9 +254,13 @@ function usePageHistory(isPage, onClose) {
     if (!window.history.state?.details) {
       window.history.pushState({ details: true }, '')
     }
-    const close = () => latestClose.current()
+    // going back from a pop-up above the page lands on the page's own step
+    const close = () => {
+      if (!window.history.state?.details) latestClose.current()
+    }
     function onKeyDown(e) {
-      if (e.key === 'Escape') back()
+      // Escape with a pop-up open is for the pop-up
+      if (e.key === 'Escape' && !document.querySelector('dialog:modal')) back()
     }
     window.addEventListener('popstate', close)
     window.addEventListener('close-details', back)

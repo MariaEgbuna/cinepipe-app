@@ -12,6 +12,7 @@ import About from './About'
 import Toast from './Toast'
 import SearchPage from './SearchPage'
 import AddPage from './AddPage'
+import './backClosesPopups'
 import './App.css'
 
 // we place the scroll ourselves, so going back must not move the list
@@ -27,9 +28,11 @@ function tabFromAddress() {
 // tab is open. Each of these steps remembers its tab in history.state.
 function prepareHistory() {
   const step = window.history.state
-  // after a reload no title, search or add page is open, so step off it
-  if (step?.details || step?.search || step?.add || step?.recap) {
-    window.history.back()
+  // after a reload no pop-up, title, search or add page is open, so step off
+  const page = step?.details || step?.search || step?.add || step?.recap
+  const leftover = (step?.popup ?? 0) + (page ? 1 : 0)
+  if (leftover > 0) {
+    window.history.go(-leftover)
     return
   }
   if (step?.tab) return // a reload: the steps are already there

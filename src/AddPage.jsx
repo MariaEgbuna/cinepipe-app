@@ -178,6 +178,8 @@ export default function AddPage({ onClose }) {
   // back and forward move between the two steps. Back from the first closes.
   useEffect(() => {
     function onPop() {
+      // still on a title page opened from here
+      if (window.history.state?.details) return
       const at = window.history.state?.add
       if (!at) {
         onClose()
