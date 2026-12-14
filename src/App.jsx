@@ -40,7 +40,8 @@ function prepareHistory() {
 }
 prepareHistory()
 
-export default function App({ email, onSignOut }) {
+// onSignIn is only passed in for visitors
+export default function App({ email, onSignOut, onSignIn }) {
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
   const [searching, setSearching] = useState(false)
