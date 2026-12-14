@@ -24,7 +24,7 @@ const MAX_GAP = 24 // so a short list does not drift apart
 // A poster that can be drawn into a picture, or null if it will not load.
 // The '?share' keeps the browser from reusing the copy already on screen,
 // which was not loaded with permission to draw it.
-export function loadPoster(path) {
+export function loadPoster(path, size = 'w342') {
   if (!path) return Promise.resolve(null)
   return new Promise((resolve) => {
     const img = new Image()
@@ -37,7 +37,7 @@ export function loadPoster(path) {
     img.crossOrigin = 'anonymous'
     img.onload = () => done(img)
     img.onerror = () => done(null)
-    img.src = `https://image.tmdb.org/t/p/w342${path}?share`
+    img.src = `https://image.tmdb.org/t/p/${size}${path}?share`
   })
 }
 

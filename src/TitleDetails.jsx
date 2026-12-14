@@ -8,6 +8,7 @@ import Icon from './Icon'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
+import TitleShare from './TitleShare'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { PHONE, PANEL } from './detailsLayout'
@@ -461,6 +462,9 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
 
         {item && (
           <DetailsBody key={code} item={item} rows={rows} isMovie={isMovie} actions={actions}>
+            {isOwner && !historyError && (
+              <TitleShare item={item} rows={rows} isMovie={isMovie} />
+            )}
             {!isMovie && rows.some((r) => r.rating !== null) && (
               <section>
                 <h3 className="section-title">My rating</h3>
