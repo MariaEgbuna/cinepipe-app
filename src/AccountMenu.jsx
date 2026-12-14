@@ -2,9 +2,11 @@ import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
 import ThemeSwitch from './ThemeSwitch'
 
-// Your initial in a circle, with the theme switch, About & credits and Sign out behind it.
+// Your initial in a circle, with the theme switch, About & credits (phones only)
+// and Sign out
+// behind it. Visitors see G for guest, and Sign in instead.
 // wide is the sidebar version, a row that reads "Your profile".
-export default function AccountMenu({ email, onAbout, onSignOut, wide = false }) {
+export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide = false }) {
   const [open, setOpen] = useState(false)
   const area = useRef(null)
   const trigger = useRef(null)
@@ -18,7 +20,7 @@ export default function AccountMenu({ email, onAbout, onSignOut, wide = false })
     action()
   }
 
-  const initial = email?.[0]?.toUpperCase() ?? '?'
+  const initial = email?.[0]?.toUpperCase() ?? 'G'
 
   return (
     <div className={wide ? 'account account-wide' : 'account'} ref={area}>
@@ -33,17 +35,20 @@ export default function AccountMenu({ email, onAbout, onSignOut, wide = false })
         <span className="avatar" aria-hidden="true">
           {initial}
         </span>
-        {wide && <span>Your profile</span>}
+        {wide && <span>{onSignIn ? 'Guest' : 'Your profile'}</span>}
       </button>
       {open && (
         <div className="account-menu">
           {email && <p className="account-email">{email}</p>}
           <ThemeSwitch />
-          <button type="button" onClick={() => choose(onAbout)}>
-            About &amp; credits
-          </button>
-          <button type="button" onClick={() => choose(onSignOut)}>
-            Sign out
+          {/* wide screens already have this at the bottom of the sidebar */}
+          {!wide && (
+            <button type="button" onClick={() => choose(onAbout)}>
+              About &amp; credits
+            </button>
+          )}
+          <button type="button" onClick={() => choose(onSignIn ?? onSignOut)}>
+            {onSignIn ? 'Sign in' : 'Sign out'}
           </button>
         </div>
       )}

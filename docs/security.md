@@ -1,14 +1,16 @@
 # Security
 
-The app is private. It needs a sign-in, and the database returns data only to the one account named as owner.
+Anyone can look around the app. Only the one account named as owner can change anything.
+
+**Public:** everything in the `app` views, including ratings, reviews, watch dates and devices. Anyone can also copy it using the publishable key, so don't add anything private to a view.
 
 ## How it is enforced
 
-- **Views:** every view in `app` has an owner check, added by `sql/app-login.sql`.
-- **Functions:** each logging function checks for the owner before changing anything.
-- **Public access:** removed. Visitors who aren't signed in can read and run nothing in `app`.
+- **Views:** visitors and signed-in users can read them, and nothing else.
+- **Functions:** every function that changes something checks for the owner first. Visitors can't run them.
+- **Visitors:** the one function they can run, `recent_daily_picks`, only reads.
 - **The owner:** stored in `app_private.owner`. Don't add `app_private` to the exposed schemas.
-- **In the app:** a signed-in account that isn't the owner sees a message. That is only for clarity; the database does the protecting.
+- **In the app:** editing and sharing controls are hidden from visitors. That is only for clarity; the database does the protecting.
 
 ## Keys
 
@@ -16,6 +18,6 @@ The app uses the publishable key, which is visible in the browser. Never use a s
 
 ## Re-run and check
 
-> Re-run `sql/app-login.sql` every time you re-run `app-views.sql`, or add or change a view in `app`. Otherwise a view can be left without its owner check.
+> Re-run `sql/app-login.sql` every time you add a view or function in `app`.
 
 Then run `sql/check-access.sql`. The [setup page](setup.md#create-the-owner-account) says what each result should be.

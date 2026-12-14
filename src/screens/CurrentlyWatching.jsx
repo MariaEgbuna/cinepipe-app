@@ -1,3 +1,4 @@
+import { useOwner } from '../owner'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatDate, formatRuntime } from '../format'
@@ -31,6 +32,7 @@ function inOrder(series, movies) {
 }
 
 function Card({ item, onOpen, onMain, onMore }) {
+  const isOwner = useOwner()
   const isMovie = item.type === 'movie'
   const total = Number(item.season_episodes)
   const done = Number(item.episodes_watched) || 0
@@ -66,20 +68,22 @@ function Card({ item, onOpen, onMain, onMore }) {
             <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
           </div>
         )}
-        <div className="now-actions">
-          <button type="button" className="now-main" onClick={onMain}>
-            {isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
-          </button>
-          <button
-            type="button"
-            className="now-more"
-            aria-label={`More for ${item.title}`}
-            aria-haspopup="dialog"
-            onClick={onMore}
-          >
-            {'⋯'}
-          </button>
-        </div>
+        {isOwner && (
+          <div className="now-actions">
+            <button type="button" className="now-main" onClick={onMain}>
+              {isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
+            </button>
+            <button
+              type="button"
+              className="now-more"
+              aria-label={`More for ${item.title}`}
+              aria-haspopup="dialog"
+              onClick={onMore}
+            >
+              {'⋯'}
+            </button>
+          </div>
+        )}
       </div>
     </li>
   )

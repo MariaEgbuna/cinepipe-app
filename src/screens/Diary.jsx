@@ -1,3 +1,4 @@
+import { useOwner } from '../owner'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
@@ -425,6 +426,7 @@ function MonthShare({ label, monthKey, dump }) {
 
 // active is true while the Diary tab is showing
 export default function Diary({ active, onSearch }) {
+  const isOwner = useOwner()
   const [watches, setWatches] = useState([])
   const [titles, setTitles] = useState(new Map())
   const [minutes, setMinutes] = useState(new Map())
@@ -512,7 +514,7 @@ export default function Diary({ active, onSearch }) {
 
   // the picture covers the whole month, whatever the filter shows
   const dump = ready && single ? monthDump(watches, `${year}-${month}`, minutes, titles) : null
-  const canShare = dump !== null && dump.items.length > 0
+  const canShare = isOwner && dump !== null && dump.items.length > 0
   // counted as on Year in review, so a stopped rewatch is not a drop
   if (canShare) dump.dropped = droppedIn(watches, `${year}-${month}`, titles).dropped.length
 
@@ -545,7 +547,7 @@ export default function Diary({ active, onSearch }) {
             ]}
           />
         )}
-        <LogButton onSearch={onSearch} />
+        {isOwner && <LogButton onSearch={onSearch} />}
       </div>
 
       {open && (

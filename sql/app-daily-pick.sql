@@ -17,20 +17,16 @@ REVOKE ALL ON app_private.daily_pick FROM PUBLIC, anon, authenticated;
 -- Today's pick (if saved) and the picks from the 14 days before it
 CREATE OR REPLACE FUNCTION app.recent_daily_picks()
 RETURNS TABLE (pick_date DATE, media_type TEXT, code TEXT)
-LANGUAGE plpgsql
+LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-BEGIN
-    PERFORM app_private.require_owner();
-
-    RETURN QUERY
+    -- anyone may read these, so visitors see the same pick as you
     SELECT d.pick_date, d.media_type, d.code
       FROM app_private.daily_pick AS d
      WHERE d.pick_date >= app_private.lagos_today() - 14
      ORDER BY d.pick_date;
-END;
 $$;
 
 -- Offers a title for today and returns whichever title is stored.
@@ -66,10 +62,11 @@ BEGIN
 END;
 $$;
 
--- Signed-in users may call these; require_owner then allows only you
+-- Anyone may read the picks. Signed-in users may call save, and
+-- require_owner then allows only you
 REVOKE ALL ON FUNCTION app.recent_daily_picks() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.save_daily_pick(TEXT, TEXT) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO authenticated;
+GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION app.save_daily_pick(TEXT, TEXT) TO authenticated;
 
 COMMIT;

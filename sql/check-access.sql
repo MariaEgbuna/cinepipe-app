@@ -1,17 +1,16 @@
 -- Read-only checks to run in Supabase after app-login.sql
 
--- 1. Both columns should be 0
+-- 1. Everything visitors can read. Expect only the app's own views, and
+--    anon_can_change false on every row.
 SELECT
-    COUNT(*) FILTER (
-        WHERE has_schema_privilege('anon', n.oid, 'USAGE')
-          AND has_table_privilege('anon', c.oid, 'SELECT')
-    ) AS views_anon_can_read,
-    COUNT(*) FILTER (
-        WHERE position('app_private.is_owner' IN pg_get_viewdef(c.oid)) = 0
-    ) AS views_without_owner_check
+    c.relname AS view_name,
+    c.relkind AS kind,  -- v means view
+    has_table_privilege('anon', c.oid, 'SELECT') AS anon_can_read,
+    has_table_privilege('anon', c.oid, 'INSERT, UPDATE, DELETE') AS anon_can_change
 FROM pg_class AS c
 INNER JOIN pg_namespace AS n ON n.oid = c.relnamespace
-WHERE n.nspname = 'app' AND c.relkind IN ('v', 'm', 'r');
+WHERE n.nspname = 'app' AND c.relkind IN ('v', 'm', 'r')
+ORDER BY c.relname;
 
 -- 2. Anything listed here, outside the app schema, that anon or a
 --    signed-in user has rights on AND that has row security off.
@@ -36,10 +35,10 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
   AND has_table_privilege(r.role_name, c.oid, 'SELECT, INSERT, UPDATE, DELETE')
 ORDER BY 1, 2, 3;
 
--- 3. The logging functions. Expect: anon_can_run false, signed_in_can_run
---    true and has_owner_check true on every row. Nineteen rows once
---    app-logging.sql (six for movies, eight for series), app-library.sql
---    (add, refresh and remove) and app-daily-pick.sql (two) have been run.
+-- 3. The functions. Nineteen rows once app-logging.sql, app-library.sql
+--    and app-daily-pick.sql have been run. Expect anon_can_run false,
+--    signed_in_can_run true and has_owner_check true, except on
+--    recent_daily_picks: anyone may run it, and it only reads.
 SELECT
     p.proname AS function_name,
     has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_run,

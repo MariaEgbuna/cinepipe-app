@@ -40,7 +40,11 @@ function prepareHistory() {
 }
 prepareHistory()
 
+<<<<<<< HEAD
 export default function App({ email, onSignOut }) {
+=======
+export default function App({ email, onSignOut, onSignIn }) {
+>>>>>>> redesign-test
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
   const [searching, setSearching] = useState(false)
@@ -126,7 +130,7 @@ export default function App({ email, onSignOut }) {
     setAdding(true)
   }
 
-  const account = { email, onAbout: () => setAbout(true), onSignOut }
+  const account = { email, onAbout: () => setAbout(true), onSignOut, onSignIn }
 
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (

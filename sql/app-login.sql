@@ -1,11 +1,14 @@
--- Owner-only access for the CinePipe app (replaces Stage 1 access).
--- Run on Supabase only, after app-views.sql (and app-logging.sql, if used).
+-- Public reading, owner-only changes, for the CinePipe app.
+-- Run on Supabase only, after app-views.sql (and the other app-*.sql files).
 -- Safe to run again. It does not change your tables or watch logs.
 --
--- RUN THIS AGAIN after re-running app-views.sql, or after adding or
--- changing a view in app. That can leave a view without the owner check.
+-- EVERYTHING in the views of the app schema can be read by anyone,
+-- including ratings, reviews, dates and devices. Do not add private data.
 --
--- Until you name the owner (see the README), nobody can read any data.
+-- Upgrading from owner-only reading: run app-views.sql first. That removes
+-- the old owner check from the views.
+--
+-- Until you name the owner (see the README), nobody can change anything.
 
 BEGIN;
 
@@ -37,31 +40,6 @@ REVOKE ALL ON FUNCTION app_private.is_owner() FROM PUBLIC, anon;
 GRANT USAGE ON SCHEMA app_private TO authenticated;
 GRANT EXECUTE ON FUNCTION app_private.is_owner() TO authenticated;
 
--- Add the owner check to EVERY view in the app schema.
--- Views skip the tables' row rules, so the check has to be in the view.
-DO $$
-DECLARE
-    v RECORD;
-    definition TEXT;
-BEGIN
-    FOR v IN
-        SELECT c.oid, c.relname
-        FROM pg_catalog.pg_class AS c
-        INNER JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
-        WHERE n.nspname = 'app' AND c.relkind = 'v'
-    LOOP
-        definition := rtrim(pg_catalog.pg_get_viewdef(v.oid), E'; \n');
-        -- Skip views that already have the check
-        CONTINUE WHEN position('app_private.is_owner' IN definition) > 0;
-        EXECUTE format(
-            'CREATE OR REPLACE VIEW app.%I AS SELECT * FROM (%s) AS guarded '
-            'WHERE (SELECT app_private.is_owner())',
-            v.relname, definition
-        );
-    END LOOP;
-END
-$$;
-
 -- Lets the app tell you if you signed in with the wrong account
 CREATE OR REPLACE FUNCTION app.am_i_owner()
 RETURNS BOOLEAN
@@ -69,14 +47,23 @@ LANGUAGE sql
 STABLE
 AS $$ SELECT app_private.is_owner() $$;
 
--- Remove public access, then allow signed-in reading only
+-- Start from nothing, then allow reading for everyone
 REVOKE ALL ON ALL TABLES IN SCHEMA app FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app FROM PUBLIC, anon;
 REVOKE ALL ON SCHEMA app FROM PUBLIC, anon;
 
-GRANT USAGE ON SCHEMA app TO authenticated;
-GRANT SELECT ON ALL TABLES IN SCHEMA app TO authenticated;
+GRANT USAGE ON SCHEMA app TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA app TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION app.am_i_owner() TO authenticated;
+
+-- Visitors need today's pick (the function is from app-daily-pick.sql)
+DO $$
+BEGIN
+    IF to_regprocedure('app.recent_daily_picks()') IS NOT NULL THEN
+        GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO anon, authenticated;
+    END IF;
+END
+$$;
 
 -- The logging functions (from app-logging.sql) and the library functions
 -- (from app-library.sql) can be run by a signed-in user. Each one checks for the
