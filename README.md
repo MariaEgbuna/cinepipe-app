@@ -2,7 +2,7 @@
 
 My personal movie and series journal, a bit like my own Letterboxd.
 
-[Live app](https://cinepipe-app.vercel.app/) (owner sign-in only) · [CinePipe database](https://github.com/MariaEgbuna/cinepipe) · [Docs](docs/README.md)
+[Live app](https://cinepipe-app.vercel.app/) (read-only for visitors) · [CinePipe database](https://github.com/MariaEgbuna/cinepipe) · [Docs](docs/README.md)
 
 ![Home](docs/screenshots/home.png)
 
@@ -17,11 +17,9 @@ Built with React, Vite and Supabase, and hosted on Vercel.
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/rankings.png" alt="Rankings" width="47.5%">
-  <img src="docs/screenshots/year-in-review.png" alt="Year in review" width="49.6%">
-</p>
-<p align="center"><sub>Rankings · Year in review</sub></p>
+![Rankings](docs/screenshots/rankings.png)
+
+![Year in Review](docs/screenshots/year-in-review.png)
 
 ## Share pictures
 
@@ -57,7 +55,7 @@ npm run dev
 | [Features](docs/features.md) | Every screen |
 | [How things are counted](docs/counting.md) | The rules behind Home, Today's Pick and Stats |
 | [Setup](docs/setup.md) | Database, owner account, deploying, adding it to your phone |
-| [Security](docs/security.md) | Owner-only access and the checks |
+| [Security](docs/security.md) | Public reading, owner-only changes |
 | [Project structure](docs/structure.md) | What lives where in the code |
 
 ## Credits

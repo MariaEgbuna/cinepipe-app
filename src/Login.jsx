@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from './supabaseClient'
 import Brand from './Brand'
 
-export default function Login() {
+export default function Login({ onBack }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -56,6 +56,9 @@ export default function Login() {
         )}
         <button type="submit" disabled={busy}>
           {busy ? 'Signing in...' : 'Sign in'}
+        </button>
+        <button type="button" onClick={onBack}>
+          Back to the app
         </button>
       </form>
     </main>

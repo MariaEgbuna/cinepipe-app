@@ -1,3 +1,4 @@
+import { useOwner } from './owner'
 import { useState } from 'react'
 import Poster from './Poster'
 import Icon from './Icon'
@@ -41,6 +42,7 @@ function List({ label, items, year }) {
 
 // Turns the year's drops into a picture to share
 function DroppedShare({ year, data }) {
+  const isOwner = useOwner()
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
 
@@ -59,10 +61,12 @@ function DroppedShare({ year, data }) {
 
   return (
     <>
-      <button type="button" className="review-share" disabled={sharing} onClick={share}>
-        <Icon name="share" size={16} />
-        Share image
-      </button>
+      {isOwner && (
+        <button type="button" className="review-share" disabled={sharing} onClick={share}>
+          <Icon name="share" size={16} />
+          Share image
+        </button>
+      )}
       {note && (
         <p className="dropped-status" role="status">
           {note}

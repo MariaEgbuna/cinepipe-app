@@ -4,7 +4,7 @@ import AccountMenu from './AccountMenu'
 import TmdbCredit from './TmdbCredit'
 
 // The menu down the left on wider screens. Phones use BottomNav.
-export default function Sidebar({ tab, onTab, email, onAbout, onSignOut }) {
+export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignIn }) {
   return (
     <aside className="sidebar">
       <div className="side-brand">
@@ -12,7 +12,7 @@ export default function Sidebar({ tab, onTab, email, onAbout, onSignOut }) {
         <span>CinePipe</span>
       </div>
 
-      <AccountMenu email={email} onAbout={onAbout} onSignOut={onSignOut} wide />
+      <AccountMenu email={email} onAbout={onAbout} onSignOut={onSignOut} onSignIn={onSignIn} wide />
 
       <p className="side-label" id="side-main">
         Main

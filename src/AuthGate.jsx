@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import Login from './Login'
+import { OwnerContext } from './owner'
 
 // Signs out on this device only
 const signOut = () => supabase.auth.signOut({ scope: 'local' })
@@ -47,19 +48,23 @@ function OwnerCheck({ children }) {
   if (!result.owner) {
     return <Message canSignOut>This account does not have access.</Message>
   }
-  return children
+  return <OwnerContext.Provider value={true}>{children}</OwnerContext.Provider>
 }
 
-// children is a function that gets signOut and your email
+// Visitors see the app straight away, read-only. children is a function that
+// gets signOut and your email, or signIn for a visitor.
 export default function AuthGate({ children }) {
   // undefined: still checking. null: signed out.
   const [session, setSession] = useState(undefined)
+  // a visitor asked for the sign-in screen
+  const [signingIn, setSigningIn] = useState(false)
 
   useEffect(() => {
     if (!supabase) return
     // Fires straight away with the saved sign-in, then on every change
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next)
+      if (next) setSigningIn(false)
     })
     return () => data.subscription.unsubscribe()
   }, [])
@@ -73,13 +78,16 @@ export default function AuthGate({ children }) {
     )
   }
   if (session === undefined) return <Message>Loading...</Message>
-  if (!session) return <Login />
+  if (!session) {
+    if (signingIn) return <Login onBack={() => setSigningIn(false)} />
+    return children({ onSignIn: () => setSigningIn(true) })
+  }
 
   // The key starts everything fresh if a different account signs in.
   // Signing out removes every screen, along with the data it loaded.
   return (
     <OwnerCheck key={session.user.id}>
-      {children(signOut, session.user.email)}
+      {children({ onSignOut: signOut, email: session.user.email })}
     </OwnerCheck>
   )
 }

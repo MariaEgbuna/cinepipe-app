@@ -1,3 +1,4 @@
+import { useOwner } from './owner'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { formatRuntime, formatDateRange, formatRating, statusLabel, statusTone } from './format'
@@ -276,6 +277,7 @@ function usePageHistory(isPage, onClose) {
 // over puts the page above the search page, covering the bottom tabs too.
 // panel shows it beside the list on wide screens, as the Library does.
 export default function TitleDetails({ type, code, onClose, over = false, panel = false }) {
+  const isOwner = useOwner()
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
@@ -367,7 +369,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     }
   }
   const actions =
-    item && rows ? (
+    isOwner && item && rows ? (
       <div className="log-actions">
         {ongoingWatch ? (
           <>
@@ -413,7 +415,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             <Watch
               key={r.log_id}
               watch={r}
-              onEdit={() => openSheet('edit', r)}
+              onEdit={isOwner ? () => openSheet('edit', r) : undefined}
             />
           ))}
         </ul>
@@ -462,13 +464,15 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               </section>
             )}
             {watches}
-            <TitleManage
-              type={type}
-              code={code}
-              item={item}
-              watches={rows.length}
-              onRemoved={closeRemoved}
-            />
+            {isOwner && (
+              <TitleManage
+                type={type}
+                code={code}
+                item={item}
+                watches={rows.length}
+                onRemoved={closeRemoved}
+              />
+            )}
           </DetailsBody>
         )}
       </div>

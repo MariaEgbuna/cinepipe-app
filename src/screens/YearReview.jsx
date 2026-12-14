@@ -1,3 +1,4 @@
+import { useOwner } from '../owner'
 import { useState } from 'react'
 import Icon from '../Icon'
 import Poster from '../Poster'
@@ -386,6 +387,7 @@ function CompareCard({ s, before, last }) {
 // turns the year into a picture. The comparison needs the year before, so
 // your first year has none.
 export default function YearReview({ watches, minutes, titles }) {
+  const isOwner = useOwner()
   const [picked, setPicked] = useState(null)
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
@@ -431,10 +433,12 @@ export default function YearReview({ watches, minutes, titles }) {
           onChange={pick}
           options={years.map((y) => ({ id: y, label: y }))}
         />
-        <button type="button" className="review-share" disabled={sharing} onClick={share}>
-          <Icon name="share" size={16} />
-          Share image
-        </button>
+        {isOwner && (
+          <button type="button" className="review-share" disabled={sharing} onClick={share}>
+            <Icon name="share" size={16} />
+            Share image
+          </button>
+        )}
       </div>
       {note && (
         <p className="note" role="status">

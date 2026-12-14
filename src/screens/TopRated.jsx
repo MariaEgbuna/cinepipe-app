@@ -1,3 +1,4 @@
+import { useOwner } from '../owner'
 import { useState } from 'react'
 import Icon from '../Icon'
 import RankedList from '../RankedList'
@@ -27,6 +28,7 @@ const KINDS = [
 // Movies and series side by side on wide screens. Narrower screens show one
 // at a time, picked with the switch.
 export default function TopRated({ watches, titles, onOpen }) {
+  const isOwner = useOwner()
   const [type, setType] = useState('movie')
   // an empty year means all time
   const [year, setYear] = useState('')
@@ -169,15 +171,17 @@ export default function TopRated({ watches, titles, onOpen }) {
                   <i aria-hidden="true" />
                   {side} 10 {k.kind}
                 </h2>
-                <button
-                  type="button"
-                  className="share-button"
-                  aria-label={`Share ${side.toLowerCase()} ${SHARE_ROWS[k.type]} ${k.kind}`}
-                  disabled={sharing || top.length === 0}
-                  onClick={() => share(k, top)}
-                >
-                  <Icon name="share" size={16} />
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    className="share-button"
+                    aria-label={`Share ${side.toLowerCase()} ${SHARE_ROWS[k.type]} ${k.kind}`}
+                    disabled={sharing || top.length === 0}
+                    onClick={() => share(k, top)}
+                  >
+                    <Icon name="share" size={16} />
+                  </button>
+                )}
               </div>
               {top.length === 0 ? (
                 <p className="note">Nothing rated yet.</p>

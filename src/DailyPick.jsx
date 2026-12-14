@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useOwner } from './owner'
 import { supabase } from './supabaseClient'
 import Poster from './Poster'
 import { recommendationPool } from './recommend'
@@ -10,6 +11,7 @@ import { useWatchChanges } from './logWatch'
 export default function DailyPick({ onOpen }) {
   const [pick, setPick] = useState(null)
   const changes = useWatchChanges()
+  const isOwner = useOwner()
 
   // Goes up each time you come back to the app, so an open tab or home
   // screen app picks up a new day without a manual reload
@@ -72,6 +74,12 @@ export default function DailyPick({ onOpen }) {
         return
       }
 
+      // Visitors see the same choice but never save it
+      if (!isOwner) {
+        setPick(choice)
+        return
+      }
+
       // Save it. The database answers with the title that won, which may
       // be one another device saved a moment earlier.
       const { data, error } = await supabase.rpc('save_daily_pick', {
@@ -85,7 +93,7 @@ export default function DailyPick({ onOpen }) {
     return () => {
       cancelled = true
     }
-  }, [changes, visits])
+  }, [changes, visits, isOwner])
 
   if (!pick) return null
   const open = () => onOpen({ type: pick.type, code: pick.code })
