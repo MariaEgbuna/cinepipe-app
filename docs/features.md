@@ -54,6 +54,25 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
 
 ## Share pictures
 
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/card-movies.png" alt="Top or bottom 10 movies"></td>
+    <td width="50%" valign="top"><img src="screenshots/card-series.png" alt="Top or bottom 5 series"></td>
+  </tr>
+  <tr>
+    <td align="center">Top Movies</td>
+    <td align="center">Bottom Series</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/card-year.png" alt="Year in review picture"></td>
+    <td width="50%" valign="top"><img src="screenshots/card-month.png" alt="Monthly picture"></td>
+  </tr>
+  <tr>
+    <td align="center">Year Review</td>
+    <td align="center">Monthly Review</td>
+  </tr>
+</table>
+
 All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the very top and bottom.
 
 | Picture | What's on it |
@@ -67,6 +86,8 @@ All are 1080 x 1920, the size of a story. Apps such as Instagram may cover the v
 The pictures use the theme on screen, light or dark.
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
+
+Only the signed-in owner sees the share buttons.
 
 ## Logging and search
 
