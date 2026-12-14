@@ -63,9 +63,12 @@ export default function DailyPick({ onOpen }) {
       }
 
       // Recommendations only come from things you haven't started
+      // Skip anything due in a later year, going by the Lagos date
+      const thisYear = Number(day.slice(0, 4))
+      const isOut = (t) => !(Number(t.year_released) > thisYear)
       const { pool } = recommendationPool(
-        movies.filter((m) => m.watch_status === 'Pending'),
-        series.filter((s) => s.watch_status === 'Not Started'),
+        movies.filter((m) => m.watch_status === 'Pending' && isOut(m)),
+        series.filter((s) => s.watch_status === 'Not Started' && isOut(s)),
         genreRatings,
       )
       const choice = choosePick(pool, history, day)
