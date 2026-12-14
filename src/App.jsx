@@ -40,11 +40,7 @@ function prepareHistory() {
 }
 prepareHistory()
 
-<<<<<<< HEAD
 export default function App({ email, onSignOut }) {
-=======
-export default function App({ email, onSignOut, onSignIn }) {
->>>>>>> redesign-test
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
   const [searching, setSearching] = useState(false)
