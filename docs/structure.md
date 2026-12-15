@@ -6,6 +6,7 @@ public/         Icons, the logo and the web app manifest
 sql/
   app-views.sql     The views the app reads
   app-logging.sql   The functions that log, change and delete watches
+  app-library.sql   The functions that add, refresh and remove a movie or series
   app-daily-pick.sql  Stores Today's Pick
   app-login.sql     Owner-only access
   check-access.sql  Read-only checks
@@ -25,5 +26,5 @@ src/
 |---|---|
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Builds the app |
-| `npm run preview` | Previews the build on your computer |
+| `npm run preview` | Previews the build on this computer |
 | `npm run lint` | Checks the code |

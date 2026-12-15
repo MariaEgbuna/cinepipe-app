@@ -18,6 +18,6 @@ The app uses the publishable key, which is visible in the browser. Never use a s
 
 ## Re-run and check
 
-> Re-run `sql/app-login.sql` every time you add a view or function in `app`.
+> Re-run `sql/app-login.sql` every time I add a view or function in `app`.
 
 Then run `sql/check-access.sql`. The [setup page](setup.md#create-the-owner-account) says what each result should be.

@@ -2,7 +2,7 @@
 
 ## Home
 
-- **Currently watching:** update, resume or finish from each card. The ⋯ button holds hold, edit and drop. Wide screens show how many series and movies are in progress; phones show which card you're on.
+- **Currently watching:** update, resume or finish from each card. The ⋯ button holds hold, edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
 - **Today's Pick:** one suggestion a day.
@@ -24,7 +24,7 @@ A poster grid with a status dot on each poster. Filter by status, genre and year
 
 ## Rewatch
 
-How your ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+How my ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
 
 ![Rewatch](screenshots/rewatch-stats.png)
 
@@ -40,7 +40,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far you got and your note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture.
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture.
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -73,7 +73,7 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
   </tr>
 </table>
 
-A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and your ratings. Only ratings go in it, never your notes. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
+A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and my ratings. Only ratings go in it, never my notes. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
 
 The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
 
@@ -91,11 +91,11 @@ Only the signed-in owner sees the share buttons.
 ## Adding and keeping titles up to date
 
 - **Add:** the **+** on the Library searches TMDB and saves a movie or series.
-- **Refresh from TMDB:** at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches your title, code, watches or ratings, and seasons never go down.
+- **Refresh from TMDB:** at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
 - **Remove from library:** beside it, with a confirm step. Only for a title with no logged watches. A copy goes to the database's recycle bin.
 
 ## Getting around
 
-The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows your phone or computer.
+The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows the phone or computer.
 
-Wide screens have the menu down the left, with **Sign out** under **Your profile**. Phones have five tabs along the bottom, with **Sign out** and **About & credits** under your initial on Home.
+Wide screens have the menu down the left, with **Sign out** under **Your profile**. Phones have five tabs along the bottom, with **Sign out** and **About & credits** under my initial on Home.
