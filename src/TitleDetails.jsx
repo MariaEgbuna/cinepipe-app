@@ -10,6 +10,7 @@ import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
+import { shareTitle } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
@@ -207,19 +208,20 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
             )}
           </p>
           {isMovie && rows && <MovieRating rows={rows} />}
+          {/* beside the poster, ending level with its bottom edge */}
+          {(by || genres) && (
+            <p className="td-by">
+              {by && (
+                <>
+                  {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
+                </>
+              )}
+              {by && genres && <br />}
+              {genres}
+            </p>
+          )}
         </div>
       </div>
-      {(by || genres) && (
-        <p className="td-by">
-          {by && (
-            <>
-              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
-            </>
-          )}
-          {by && genres && <br />}
-          {genres}
-        </p>
-      )}
       {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
       {extra && <p className="td-by">{extra}</p>}
@@ -285,6 +287,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
+  const [sharing, setSharing] = useState(false)
+  const [shareNote, setShareNote] = useState('')
   const changes = useWatchChanges()
   const removed = useRef(false) // nothing to load once it is gone
   const isMovie = type === 'movie'
@@ -372,8 +376,22 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       })
     }
   }
+  // Turns the title into a picture to share. Only ratings go in it.
+  async function shareCard() {
+    setSharing(true)
+    setShareNote('')
+    try {
+      if ((await shareTitle({ item, rows, isMovie })) === 'saved') {
+        setShareNote('Picture saved to your downloads.')
+      }
+    } catch {
+      setShareNote('Could not make the picture. Please try again.')
+    }
+    setSharing(false)
+  }
   const actions =
     isOwner && item && rows ? (
+      <>
       <div className="log-actions">
         {ongoingWatch ? (
           <>
@@ -401,7 +419,23 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             {seen ? 'Watch again' : 'Log'}
           </button>
         )}
+        <button
+          type="button"
+          className="share-button"
+          aria-label={`Share ${item.title}`}
+          title="Share as a picture"
+          disabled={sharing}
+          onClick={shareCard}
+        >
+          <Icon name="share" size={18} />
+        </button>
       </div>
+      {shareNote && (
+        <p className="note" role="status">
+          {shareNote}
+        </p>
+      )}
+      </>
     ) : null
 
   const watches = (

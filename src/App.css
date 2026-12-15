@@ -1633,8 +1633,25 @@ body:has(.details[open]:modal) {
 .td-head {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch; /* the details are as tall as the poster */
   gap: 18px;
+}
+
+.td-poster {
+  align-self: start;
+}
+
+/* the title and facts above, the channel and genres level with the
+   poster's bottom edge */
+.td-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.td-info .td-by {
+  margin: auto 0 0;
+  padding-top: 12px;
 }
 
 .td-poster .poster-fallback {
@@ -1720,6 +1737,12 @@ body:has(.details[open]:modal) {
   display: flex;
   gap: 8px;
   margin: 18px 0 0;
+}
+
+.details .log-actions .share-button {
+  flex: none;
+  width: 48px;
+  height: 48px;
 }
 
 .details .log-btn {
@@ -4342,7 +4365,6 @@ h3,
 
   .title-page .td-head {
     grid-template-columns: 120px minmax(0, 1fr);
-    align-items: end;
   }
 
   .title-page .td-title {

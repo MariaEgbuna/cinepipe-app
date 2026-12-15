@@ -1,0 +1,289 @@
+// One title as a 4:5 picture (1080 x 1350): the poster with its facts beside
+// it, the synopsis, and your ratings. No notes and no watch history, only the
+// ratings, so it is safe to share.
+import { currentTheme } from './theme'
+import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
+import {
+  BODY, HEADING, MONO, WIDTH,
+  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+} from './shareImage'
+import { loadPoster, poster } from './shareTop'
+
+const HEIGHT = 450 // 360 x 450 at 3x
+const PAD = 24
+const TOP = 24
+
+// The poster, and the column of facts beside it, which is exactly as tall
+const POSTER_W = 133
+const POSTER_H = 200
+const POSTER_Y = 60
+const TEXT_X = PAD + POSTER_W + 17
+const TEXT_W = WIDTH - PAD - TEXT_X
+const COLUMN_H = POSTER_H
+
+const SYNOPSIS_TOP = POSTER_Y + POSTER_H + 12
+const SYNOPSIS_LINE = 14.5
+const SYNOPSIS_LINES = 3
+const CARD_H = 90
+const CARD_PAD = 13
+const MAX_BAR = 33 // the height of a 10.0
+
+const LABEL_W = 54 // beside the values, when the title is long
+const MIN_GAP = 4 // the least space between two facts
+
+// Status dots, in words the canvas can use (it cannot read the page's CSS)
+const TONES = {
+  dark: { done: '#5fd3a5', watching: '#8ea2ff', dropped: '#fb7b7b', hold: '#ffc72c', unseen: '#a1a1aa' },
+  light: { done: '#0f7a55', watching: '#4453c9', dropped: '#bd2626', hold: '#855900', unseen: '#55555e' },
+}
+const BAR_YELLOW = '#ffc72c' // the logo's yellow, on both themes
+
+// The title starts big. If it needs too many lines it steps down, and past
+// 22px the facts also change from a label above each value to a label beside
+// it, which saves the height for a third line of title. Only a title that is
+// still too long at 16px is cut short.
+const TITLE_TRIES = [
+  { size: 27, lines: 2, beside: false },
+  { size: 24, lines: 2, beside: false },
+  { size: 22, lines: 2, beside: false },
+  { size: 19, lines: 3, beside: true },
+  { size: 18, lines: 3, beside: true },
+  { size: 17, lines: 3, beside: true },
+  { size: 16, lines: 3, beside: true },
+]
+
+// letter spacing for the small capitals, as the other pictures do it
+const spaced = (string) => string.split('').join(' ')
+
+// ---- the facts beside the poster ----
+
+function factsOf(item, isMovie) {
+  const progress = item.progress ? `${item.progress}`.replace(' / ', ' of ') : null
+  const facts = isMovie
+    ? [
+        ['YEAR', item.year_released],
+        ['COUNTRY', item.country],
+        ['RUNTIME', formatRuntime(item.runtime_mins)],
+        ['DIRECTOR', item.director],
+        ['GENRE', item.genres?.length > 0 ? item.genres.join(', ') : null],
+      ]
+    : [
+        ['YEAR', item.year_released],
+        ['COUNTRY', item.country],
+        ['WATCHED', progress],
+        ['PLATFORM', item.platform],
+        ['GENRE', item.genres?.length > 0 ? item.genres.join(', ') : null],
+      ]
+  return facts
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([label, value]) => [label, String(value)])
+}
+
+function measureFacts(ctx, facts, beside) {
+  ctx.font = `11px ${BODY}`
+  return facts.map(([label, value]) => {
+    const lines = wrap(ctx, value, beside ? TEXT_W - LABEL_W : TEXT_W, 2)
+    const valueHeight = lines.length * 13
+    return { label, lines, height: beside ? valueHeight : 10 + valueHeight }
+  })
+}
+
+// Picks the biggest title that fits with the facts, and the even space
+// between the title and each fact
+function planColumn(ctx, title, hasStatus, facts) {
+  const statusHeight = hasStatus ? 5 + 12 : 0
+  let plan = null
+  for (const [i, tryout] of TITLE_TRIES.entries()) {
+    const isLast = i === TITLE_TRIES.length - 1
+    ctx.font = `800 ${tryout.size}px ${HEADING}`
+    const all = wrap(ctx, title, TEXT_W, Infinity)
+    // the last size cuts the title instead of failing
+    const lines = isLast ? wrap(ctx, title, TEXT_W, tryout.lines) : all
+    const lineHeight = Math.round(tryout.size * 1.08)
+    const rows = measureFacts(ctx, facts, tryout.beside)
+    const used =
+      lines.length * lineHeight + statusHeight + rows.reduce((sum, r) => sum + r.height, 0)
+    const gap = rows.length > 0 ? (COLUMN_H - used) / rows.length : 0
+    plan = { ...tryout, lines, lineHeight, rows, gap: Math.max(2, gap) }
+    if (lines.length <= tryout.lines && gap >= MIN_GAP) break
+  }
+  return plan
+}
+
+function drawColumn(ctx, c, plan, status) {
+  let y = POSTER_Y
+  plan.lines.forEach((line, i) => {
+    text(ctx, line, TEXT_X, y + plan.lineHeight * (i + 0.5), `800 ${plan.size}px ${HEADING}`, c.text)
+  })
+  y += plan.lines.length * plan.lineHeight
+
+  if (status) {
+    y += 5
+    ctx.fillStyle = status.colour
+    ctx.beginPath()
+    ctx.arc(TEXT_X + 2.5, y + 6, 2.5, 0, Math.PI * 2)
+    ctx.fill()
+    text(ctx, status.label, TEXT_X + 9, y + 6, `10px ${BODY}`, status.colour)
+    y += 12
+  }
+
+  for (const row of plan.rows) {
+    y += plan.gap
+    const labelFont = `600 7px ${MONO}`
+    if (plan.beside) {
+      text(ctx, spaced(row.label), TEXT_X, y + 6.5, labelFont, c.faint)
+      row.lines.forEach((line, i) =>
+        text(ctx, line, TEXT_X + LABEL_W, y + 13 * i + 6.5, `11px ${BODY}`, c.text),
+      )
+    } else {
+      text(ctx, spaced(row.label), TEXT_X, y + 4, labelFont, c.faint)
+      row.lines.forEach((line, i) =>
+        text(ctx, line, TEXT_X, y + 10 + 13 * i + 6.5, `11px ${BODY}`, c.text),
+      )
+    }
+    y += row.height
+  }
+}
+
+// ---- the ratings ----
+
+// What to show: one number (a movie, or a show with one rated season), bars
+// for each rated season, or null if nothing is rated. Rows are newest first.
+function ratingsOf(rows, isMovie) {
+  const rated = rows.filter((r) => r.rating !== null && r.rating !== undefined)
+  if (rated.length === 0) return null
+
+  if (isMovie) {
+    const [latest, before] = rated
+    return {
+      kind: 'one',
+      rating: Number(latest.rating),
+      caption: latest.score_verdict || '',
+      was:
+        before && Number(before.rating) !== Number(latest.rating)
+          ? `was ${formatRating(before.rating)}`
+          : '',
+    }
+  }
+
+  // the newest rating of each season
+  const bySeason = new Map()
+  for (const r of rated) {
+    if (!bySeason.has(r.season_no)) bySeason.set(r.season_no, Number(r.rating))
+  }
+  const seasons = [...bySeason].sort(([a], [b]) => a - b)
+  if (seasons.length === 1) {
+    return { kind: 'one', rating: seasons[0][1], caption: `Season ${seasons[0][0]}`, was: '' }
+  }
+  return { kind: 'bars', seasons }
+}
+
+function drawRatings(ctx, c, top, ratings) {
+  box(ctx, PAD, top, WIDTH - PAD * 2, CARD_H, c.card, 9)
+  const left = PAD + CARD_PAD
+  const right = WIDTH - PAD - CARD_PAD
+  text(ctx, spaced('MY RATING'), left, top + 11, `600 7.5px ${MONO}`, c.muted)
+
+  if (!ratings) {
+    text(ctx, 'Not rated yet', WIDTH / 2, top + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
+    return
+  }
+
+  if (ratings.kind === 'one') {
+    text(ctx, formatRating(ratings.rating), right, top + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
+    if (ratings.caption) text(ctx, ratings.caption, left, top + 29, `600 8.5px ${MONO}`, c.faint)
+    if (ratings.was) text(ctx, ratings.was, left, top + 41, `600 8.5px ${MONO}`, c.faint)
+    return
+  }
+
+  const { seasons } = ratings
+  const count = seasons.length
+  const many = count > 10
+  const best = Math.max(...seasons.map(([, r]) => r))
+  const worst = Math.min(...seasons.map(([, r]) => r))
+  const space = many ? 3 : 7
+  const inner = right - left
+  const width = Math.min(40, (inner - space * (count - 1)) / count)
+  const startX = left + (inner - (width * count + space * (count - 1))) / 2
+  const base = top + CARD_H - 21
+
+  seasons.forEach(([season, rating], i) => {
+    const x = startX + i * (width + space)
+    const height = Math.max(2, (rating / 10) * MAX_BAR)
+    const isBest = rating === best
+    ctx.save()
+    ctx.fillStyle = isBest ? BAR_YELLOW : c.emptyBar
+    ctx.beginPath()
+    ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
+    ctx.fill()
+    ctx.restore()
+
+    // With many seasons only the best and the worst show a number, and every
+    // second season shows its label
+    const showNumber = !many || isBest || rating === worst
+    if (showNumber) {
+      const colour = isBest ? c.best : many ? c.worst : c.muted
+      text(ctx, formatRating(rating), x + width / 2, base - height - 6, `600 8px ${MONO}`, colour, 'center')
+    }
+    if (!many || i % 2 === 0) {
+      text(ctx, many ? String(season) : `S${season}`, x + width / 2, base + 8, `600 7.5px ${MONO}`, c.faint, 'center')
+    }
+  })
+}
+
+// ---- the picture ----
+
+const slug = (title) =>
+  String(title ?? '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+async function draw({ item, rows, isMovie }) {
+  const [posterImage] = await Promise.all([
+    loadPoster(item.poster_path),
+    // text must be measured in its own font
+    loadFonts(),
+  ])
+  const c = pictureColours()
+  const { canvas, ctx } = newCanvas(HEIGHT)
+
+  drawLogo(ctx, PAD, TOP, 23)
+  text(ctx, 'CinePipe', PAD + 30, TOP + 11.5, `800 12px ${HEADING}`, c.text)
+
+  poster(ctx, posterImage, PAD, POSTER_Y, POSTER_W, POSTER_H)
+
+  // Pre-Watched reads "Pre-logged" elsewhere, so the picture skips it
+  const hasStatus = item.watch_status && item.watch_status !== 'Pre-Watched'
+  const status = hasStatus
+    ? {
+        label: statusLabel(item.watch_status, isMovie),
+        colour: TONES[currentTheme()][statusTone(item.watch_status, isMovie)],
+      }
+    : null
+  const plan = planColumn(ctx, item.title ?? '', !!status, factsOf(item, isMovie))
+  drawColumn(ctx, c, plan, status)
+
+  // The synopsis, cut to three lines. The ratings card stays put whatever its
+  // length, so every picture lines up the same.
+  const cardTop = SYNOPSIS_TOP + SYNOPSIS_LINES * SYNOPSIS_LINE + 12
+  if (item.synopsis) {
+    ctx.font = `9.5px ${BODY}`
+    const lines = wrap(ctx, item.synopsis.replace(/\s+/g, ' ').trim(), WIDTH - PAD * 2, SYNOPSIS_LINES)
+    lines.forEach((line, i) =>
+      text(ctx, line, PAD, SYNOPSIS_TOP + SYNOPSIS_LINE * (i + 0.5), `9.5px ${BODY}`, c.muted),
+    )
+  }
+
+  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie))
+
+  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 20, `8px ${BODY}`, c.faint, 'right')
+  return canvas
+}
+
+// Returns 'shared', 'cancelled' or 'saved'
+export async function shareTitle(data) {
+  const name = slug(data.item.title) || 'title'
+  return sendPicture(await draw(data), `cinepipe-${name}.png`)
+}

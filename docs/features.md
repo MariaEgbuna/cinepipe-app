@@ -73,7 +73,9 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
   </tr>
 </table>
 
-All are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
+A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and your ratings. Only ratings go in it, never your notes. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
+
+The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
 
 The pictures use the theme on screen, light or dark.
 

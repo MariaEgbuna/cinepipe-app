@@ -46,15 +46,17 @@ export function loadFonts() {
   return Promise.allSettled(fonts.map((f) => document.fonts.load(f)))
 }
 
-export function newCanvas() {
+// Most pictures are a story, 360 x 640. A picture of another shape (the title
+// card is 4:5) passes its own height.
+export function newCanvas(height = HEIGHT) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * SCALE
-  canvas.height = HEIGHT * SCALE
+  canvas.height = height * SCALE
   const ctx = canvas.getContext('2d')
   ctx.scale(SCALE, SCALE)
   ctx.textBaseline = 'middle'
   ctx.fillStyle = pictureColours().bg
-  ctx.fillRect(0, 0, WIDTH, HEIGHT)
+  ctx.fillRect(0, 0, WIDTH, height)
   return { canvas, ctx }
 }
 

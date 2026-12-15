@@ -13,7 +13,7 @@ src/
   screens/      The screens and their larger sections
   *.jsx         Shared components, navigation and sign-in
   *.js          Data rules, formatting and the Supabase connection
-  shareImage.js, shareTop.js, shareYear.js   The share pictures
+  shareImage.js, shareTop.js, shareYear.js, shareTitle.js   The share pictures
   App.css       Styles
   LogSheet.css  Styles for the logging sheets
   index.css     Fonts and colours
