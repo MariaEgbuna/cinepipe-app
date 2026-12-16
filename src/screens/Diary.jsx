@@ -9,6 +9,7 @@ import TitleDetails from '../TitleDetails'
 import { LogButton } from '../PageBar'
 import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
+import { FilterButton, FilterSheet } from '../Filters'
 import { monthDump } from '../monthDump'
 import { watchDate } from '../watchDate'
 import { droppedIn } from '../dropped'
@@ -396,22 +397,6 @@ const SHOW = [
   { id: 'dropped', label: 'Dropped', matches: (w) => w.watch_status === 'Dropped' },
 ]
 
-function ShowMenu({ value, onChange }) {
-  return (
-    <label className={value === 'all' ? 'chip-select show-menu' : 'chip-select show-menu set'}>
-      <span className="sr-only">Show</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {SHOW.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.label}
-          </option>
-        ))}
-      </select>
-      <Icon name="chevronDown" size={16} />
-    </label>
-  )
-}
-
 function MonthShare({ label, monthKey, type, show, dump }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
@@ -468,6 +453,7 @@ export default function Diary({ active, onSearch }) {
   const [picked, setPicked] = useState(null)
   const [type, setType] = useState('all')
   const [show, setShow] = useState('all')
+  const [choosing, setChoosing] = useState(false)
 
   if (active && !visited) setVisited(true)
 
@@ -579,19 +565,41 @@ export default function Diary({ active, onSearch }) {
           </div>
         )}
         {ready && (
-          <Toggle
-            view={type}
-            onChange={setType}
-            options={[
-              { id: 'all', label: 'All', count: periodWatches.length },
-              { id: 'movie', label: 'Movies', count: count('movie') },
-              { id: 'series', label: 'Series', count: count('series') },
-            ]}
-          />
+          <div className="diary-filters">
+            <Toggle
+              view={type}
+              onChange={setType}
+              options={[
+                { id: 'all', label: 'All', count: periodWatches.length },
+                { id: 'movie', label: 'Movies', count: count('movie') },
+                { id: 'series', label: 'Series', count: count('series') },
+              ]}
+            />
+            <FilterButton
+              name="Filter"
+              filtered={show !== 'all'}
+              onClick={() => setChoosing(true)}
+            />
+          </div>
         )}
-        {ready && <ShowMenu value={show} onChange={setShow} />}
         {isOwner && <LogButton onSearch={onSearch} />}
       </div>
+
+      {choosing && (
+        <FilterSheet
+          name="Filter"
+          fields={[
+            {
+              label: 'Show',
+              value: show,
+              onChange: setShow,
+              choices: SHOW,
+            },
+          ]}
+          onClear={() => setShow('all')}
+          onClose={() => setChoosing(false)}
+        />
+      )}
 
       {open && (
         <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />

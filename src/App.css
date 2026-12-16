@@ -892,8 +892,15 @@
   border-radius: var(--radius-panel);
 }
 
-.diary-bar .toggle {
+.diary-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
+}
+
+.diary-bar .filters-icon {
+  background: var(--raised);
 }
 
 .diary-bar .toggle-btn {
@@ -902,10 +909,6 @@
 
 .diary-bar .toggle-btn.active {
   background: var(--accent);
-}
-
-.diary-bar .show-menu select {
-  background: var(--raised);
 }
 
 .switcher {
@@ -4187,9 +4190,18 @@ h3,
     font-size: 1.25rem;
   }
 
-  .diary-bar .toggle {
+  .diary-filters {
     width: 100%;
     margin-left: 0;
+  }
+
+  .diary-bar .toggle {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .diary-bar .filters-icon {
+    background: var(--card);
   }
 
   /* the three filters share the width, so the row sits evenly */
@@ -4200,10 +4212,6 @@ h3,
 
   .diary-bar .toggle-btn.active {
     background: var(--accent);
-  }
-
-  .diary-bar .show-menu select {
-    background: var(--card);
   }
 
   .month-title {

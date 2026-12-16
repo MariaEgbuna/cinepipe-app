@@ -3,12 +3,12 @@ import './LogSheet.css'
 import Icon from './Icon'
 
 // The button that opens the filters. The dot shows that something is filtered.
-export function FilterButton({ filtered, onClick }) {
+export function FilterButton({ filtered, onClick, name = 'Filter and sort' }) {
   return (
     <button
       type="button"
       className="icon-button filters-icon"
-      aria-label={filtered ? 'Filter and sort (filtered)' : 'Filter and sort'}
+      aria-label={filtered ? `${name} (filtered)` : name}
       aria-haspopup="dialog"
       onClick={onClick}
     >
@@ -20,7 +20,7 @@ export function FilterButton({ filtered, onClick }) {
 
 // The panel of dropdowns that slides up from the bottom. Changes apply
 // straight away. Each field is { label, value, onChange, choices }.
-export function FilterSheet({ fields, onClear, onClose }) {
+export function FilterSheet({ fields, onClear, onClose, name = 'Filter and sort' }) {
   const dialog = useRef(null)
 
   useEffect(() => {
@@ -31,14 +31,14 @@ export function FilterSheet({ fields, onClear, onClose }) {
     <dialog
       ref={dialog}
       className="log-sheet"
-      aria-label="Filter and sort"
+      aria-label={name}
       onClose={onClose}
       // a tap on the dimmed area closes it
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="log-body">
         <div className="filter-head">
-          <h2 className="log-title">Filter and sort</h2>
+          <h2 className="log-title">{name}</h2>
           <button type="button" className="filters-clear" onClick={onClear}>
             Clear
           </button>
