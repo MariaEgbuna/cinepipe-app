@@ -48,13 +48,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side. These are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
-
-The pictures use the theme on screen, light or dark.
-
-Long reviews are shown in smaller text, and only trimmed if they still don't fit.
-
-Only the signed-in owner sees the share buttons.
+The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 
@@ -100,6 +94,14 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
   </tr>
 </table>
 
+The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
+
+The pictures use the theme on screen, light or dark.
+
+Long reviews are shown in smaller text, and only trimmed if they still don't fit.
+
+Only the signed-in owner sees the share buttons.
+
 ## Logging and search
 
 - Open a movie or series and tap **Log**. For a series, pick a season, then start it or add it as already watched.
@@ -110,8 +112,8 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
 ![Logging](screenshots/logging.png)
 
 - **Add:** the **+** on the Library searches TMDB and saves a movie or series.
-- **Refresh from TMDB:** at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
-- **Remove from library:** beside it, with a confirm step. Only for a title with no logged watches. A copy goes to the database's recycle bin.
+- **Refresh:** (from TMDB) at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
+- **Remove:** (from the library) beside it, with a confirm step. Only for a title with no logged watches. A copy goes to the database's recycle bin.
 
 ## Getting around
 

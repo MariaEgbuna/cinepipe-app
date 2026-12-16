@@ -4,7 +4,9 @@ import { libraryChanged, showToast } from './logWatch'
 import { forgetOpened } from './recent'
 import './TitleManage.css'
 
-// The bottom of a title page: Refresh from TMDB and Remove from library.
+// The bottom of a title page: Refresh (from TMDB) and Remove (from the library).
+// The labels are short so both stay on one line, and the full names are read
+// out by screen readers.
 // watches is how many are logged. onRemoved closes the page.
 export default function TitleManage({ type, code, item, watches, onRemoved }) {
   const [busy, setBusy] = useState(null) // 'refresh' or 'remove'
@@ -56,12 +58,21 @@ export default function TitleManage({ type, code, item, watches, onRemoved }) {
   return (
     <section className="td-manage" aria-label="Manage">
       <div className="td-manage-row">
-        <button type="button" className="log-btn log-btn-quiet" disabled={!!busy} onClick={refresh}>
-          {busy === 'refresh' ? 'Refreshing...' : 'Refresh from TMDB'}
+        <button
+          type="button"
+          className="log-btn log-btn-quiet"
+          aria-label={busy === 'refresh' ? 'Refreshing from TMDB' : 'Refresh from TMDB'}
+          title="Refresh from TMDB"
+          disabled={!!busy}
+          onClick={refresh}
+        >
+          {busy === 'refresh' ? 'Refreshing...' : 'Refresh'}
         </button>
         <button
           type="button"
           className="log-delete"
+          aria-label="Remove from library"
+          title="Remove from library"
           aria-expanded={asking}
           disabled={!!busy}
           onClick={() => {
@@ -69,7 +80,7 @@ export default function TitleManage({ type, code, item, watches, onRemoved }) {
             setAsking(true)
           }}
         >
-          Remove from library
+          Remove
         </button>
       </div>
 
