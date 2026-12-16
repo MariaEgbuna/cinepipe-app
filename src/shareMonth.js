@@ -53,14 +53,17 @@ function header(ctx, label, dump, rewatches) {
   text(ctx, facts.join(' · '), PAD + 56, TOP + 35, `12px ${BODY}`, c.muted)
 }
 
-// a small dark label on a poster
-function tag(ctx, string, x, y, maxWidth, align) {
-  ctx.font = `600 8px ${BODY}`
-  const label = fit(ctx, string, maxWidth - 8)
-  const w = ctx.measureText(label).width + 8
-  const left = align === 'right' ? x - w : x
-  box(ctx, left, y, w, 13, 'rgba(0,0,0,0.72)', 3)
-  text(ctx, label, left + 4, y + 7, `600 8px ${BODY}`, '#f4f4f5')
+// The season numbers on a poster: dark on white, so they are hard to miss.
+// The thin dark edge keeps the label apart from a pale poster.
+function seasonTag(ctx, string, x, y, maxWidth) {
+  ctx.font = `700 11px ${BODY}`
+  const label = fit(ctx, string, maxWidth - 10)
+  const w = ctx.measureText(label).width + 10
+  box(ctx, x, y, w, 17, '#ffffff', 4)
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  text(ctx, label, x + 5, y + 9, `700 11px ${BODY}`, '#111111')
 }
 
 // A white circular arrow on the brand green, so a rewatch is hard to miss.
@@ -95,7 +98,7 @@ function rewatchMark(ctx, x, y, r = 9) {
 
 function marks(ctx, item, x, y, w, h) {
   if (item.rewatch) rewatchMark(ctx, x + w - 12, y + 12)
-  if (item.seasons.length) tag(ctx, seasonList(item.seasons), x + 3, y + h - 16, w - 6)
+  if (item.seasons.length) seasonTag(ctx, seasonList(item.seasons), x + 3, y + h - 20, w - 6)
 }
 
 // The best title of the month under the wall. Its height follows the review.
