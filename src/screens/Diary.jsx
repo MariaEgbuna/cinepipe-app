@@ -391,6 +391,7 @@ const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "t
 const SHOW = [
   { id: 'all', label: 'Everything', matches: () => true },
   { id: 'finished', label: 'Finished', matches: (w) => w.watch_status === 'Finished' },
+  { id: 'first', label: 'First watches', matches: (w) => !w.is_rewatch },
   { id: 'rewatch', label: 'Rewatches', matches: (w) => w.is_rewatch },
   { id: 'dropped', label: 'Dropped', matches: (w) => w.watch_status === 'Dropped' },
 ]
@@ -411,7 +412,7 @@ function ShowMenu({ value, onChange }) {
   )
 }
 
-function MonthShare({ label, monthKey, type, rewatches, dump }) {
+function MonthShare({ label, monthKey, type, show, dump }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
 
@@ -420,8 +421,9 @@ function MonthShare({ label, monthKey, type, rewatches, dump }) {
     setNote('')
     try {
       const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
-      const fileName = `cinepipe-${monthKey}${kind}${rewatches ? '-rewatches' : ''}.png`
-      if ((await shareMonth({ fileName, label, type, rewatches, dump })) === 'saved') {
+      const only = { first: '-first-watches', rewatch: '-rewatches' }[show] ?? ''
+      const fileName = `cinepipe-${monthKey}${kind}${only}.png`
+      if ((await shareMonth({ fileName, label, type, show, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
     } catch (error) {
@@ -545,9 +547,8 @@ export default function Diary({ active, onSearch }) {
 
   // the picture covers the month, narrowed like the list. It only counts
   // finished watches, so Dropped has no picture (Year in review has one).
-  const rewatches = show === 'rewatch'
   const forPicture = watches.filter(
-    (w) => (type === 'all' || w.media_type === type) && (!rewatches || w.is_rewatch),
+    (w) => matchesShow(w) && (type === 'all' || w.media_type === type),
   )
   const dump =
     ready && single && show !== 'dropped'
@@ -569,7 +570,7 @@ export default function Diary({ active, onSearch }) {
                 // a new month starts without the last one's message
                 key={`${year}-${month}-${type}-${show}`}
                 type={type}
-                rewatches={rewatches}
+                show={show}
                 label={monthLong(`${year}-${month}`)}
                 monthKey={`${year}-${month}`}
                 dump={dump}

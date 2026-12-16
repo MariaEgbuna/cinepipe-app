@@ -23,6 +23,9 @@ const RATING_H = 17 // the rating under each poster
 // the heading of the card under the wall
 const BEST = { all: 'HIGHEST RATED', movie: 'HIGHEST RATED MOVIE', series: 'HIGHEST RATED SEASON' }
 
+// said under the month when the picture leaves some watches out
+const ONLY = { first: 'first watches only', rewatch: 'rewatches only' }
+
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
 
@@ -40,7 +43,7 @@ export function fitReview(ctx, review, width, height, largest = 10) {
   }
 }
 
-function header(ctx, label, dump, rewatches) {
+function header(ctx, label, dump, show) {
   const c = pictureColours()
   drawLogo(ctx, PAD, TOP, 44)
   text(ctx, label, PAD + 56, TOP + 13, `800 24px ${HEADING}`, c.text)
@@ -48,7 +51,7 @@ function header(ctx, label, dump, rewatches) {
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
     dump.series ? count(dump.series, 'series', 'series') : null,
-    rewatches ? 'rewatches only' : null,
+    ONLY[show],
   ].filter(Boolean)
   text(ctx, facts.join(' · '), PAD + 56, TOP + 35, `12px ${BODY}`, c.muted)
 }
@@ -233,7 +236,7 @@ function drawList(ctx, dump, posters) {
   })
 }
 
-async function draw(label, dump, type, rewatches) {
+async function draw(label, dump, type, show) {
   const [posters, bestPoster] = await Promise.all([
     Promise.all(dump.items.slice(0, WALL_MAX).map((item) => loadPoster(item.poster))),
     // the best of the month may not be among the posters on the wall
@@ -244,7 +247,7 @@ async function draw(label, dump, type, rewatches) {
       .catch(() => {}),
   ])
   const { canvas, ctx } = newCanvas()
-  header(ctx, label, dump, rewatches)
+  header(ctx, label, dump, show)
   if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster, type)
   else drawList(ctx, dump, posters)
   if (dump.dropped) {
@@ -254,6 +257,6 @@ async function draw(label, dump, type, rewatches) {
 }
 
 // label is the month, "March 2026". type is all, movie or series. Returns 'shared', 'cancelled' or 'saved'
-export async function shareMonth({ fileName, label, type, rewatches, dump }) {
-  return sendPicture(await draw(label, dump, type, rewatches), fileName)
+export async function shareMonth({ fileName, label, type, show, dump }) {
+  return sendPicture(await draw(label, dump, type, show), fileName)
 }
