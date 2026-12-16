@@ -904,6 +904,10 @@
   background: var(--accent);
 }
 
+.diary-bar .show-menu select {
+  background: var(--raised);
+}
+
 .switcher {
   display: flex;
   align-items: center;
@@ -4196,6 +4200,10 @@ h3,
 
   .diary-bar .toggle-btn.active {
     background: var(--accent);
+  }
+
+  .diary-bar .show-menu select {
+    background: var(--card);
   }
 
   .month-title {

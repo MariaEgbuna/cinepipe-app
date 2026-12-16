@@ -387,7 +387,31 @@ function MonthTotals({ watches, single, type }) {
 // what the share button will put in the picture
 const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "this month's series" }
 
-function MonthShare({ label, monthKey, type, dump }) {
+// The Show menu: how a watch ended, or whether it was a rewatch
+const SHOW = [
+  { id: 'all', label: 'Everything', matches: () => true },
+  { id: 'finished', label: 'Finished', matches: (w) => w.watch_status === 'Finished' },
+  { id: 'rewatch', label: 'Rewatches', matches: (w) => w.is_rewatch },
+  { id: 'dropped', label: 'Dropped', matches: (w) => w.watch_status === 'Dropped' },
+]
+
+function ShowMenu({ value, onChange }) {
+  return (
+    <label className={value === 'all' ? 'chip-select show-menu' : 'chip-select show-menu set'}>
+      <span className="sr-only">Show</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {SHOW.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.label}
+          </option>
+        ))}
+      </select>
+      <Icon name="chevronDown" size={16} />
+    </label>
+  )
+}
+
+function MonthShare({ label, monthKey, type, rewatches, dump }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
 
@@ -396,8 +420,8 @@ function MonthShare({ label, monthKey, type, dump }) {
     setNote('')
     try {
       const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
-      const fileName = `cinepipe-${monthKey}${kind}.png`
-      if ((await shareMonth({ fileName, label, type, dump })) === 'saved') {
+      const fileName = `cinepipe-${monthKey}${kind}${rewatches ? '-rewatches' : ''}.png`
+      if ((await shareMonth({ fileName, label, type, rewatches, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
     } catch (error) {
@@ -441,6 +465,7 @@ export default function Diary({ active, onSearch }) {
 
   const [picked, setPicked] = useState(null)
   const [type, setType] = useState('all')
+  const [show, setShow] = useState('all')
 
   if (active && !visited) setVisited(true)
 
@@ -452,22 +477,25 @@ export default function Diary({ active, onSearch }) {
     month: latest?.slice(5) ?? 'all',
   }
   const single = year !== 'all' && month !== 'all'
+  const matchesShow = SHOW.find((s) => s.id === show).matches
   const inPeriod = months.filter(
     (m) =>
       (year === 'all' || m.key.startsWith(`${year}-`)) &&
       (month === 'all' || m.key.endsWith(`-${month}`)),
   )
-  // Movies / Series narrows the entries. The counts follow the year and month.
-  const periodWatches = inPeriod.flatMap((m) => m.watches)
+  // Show and Movies / Series narrow the entries. The counts follow Show.
+  const periodWatches = inPeriod.flatMap((m) => m.watches).filter(matchesShow)
   const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
   const shown = inPeriod
     .map((m) => ({
       ...m,
-      watches: m.watches.filter((w) => type === 'all' || w.media_type === type),
+      watches: m.watches.filter(
+        (w) => matchesShow(w) && (type === 'all' || w.media_type === type),
+      ),
     }))
     .filter((m) => m.watches.length > 0)
   // The rail describes the entries on screen, so the calendar and the totals
-  // both follow Movies / Series too
+  // both follow the two filters too
   const shownWatches = shown.flatMap((m) => m.watches)
 
   // Runs the first time you open the Diary
@@ -515,12 +543,19 @@ export default function Diary({ active, onSearch }) {
 
   const ready = !loading && !error && months.length > 0
 
-  // the picture covers the month, narrowed by Movies / Series like the list
-  const ofType = type === 'all' ? watches : watches.filter((w) => w.media_type === type)
-  const dump = ready && single ? monthDump(ofType, `${year}-${month}`, minutes, titles) : null
+  // the picture covers the month, narrowed like the list. It only counts
+  // finished watches, so Dropped has no picture (Year in review has one).
+  const rewatches = show === 'rewatch'
+  const forPicture = watches.filter(
+    (w) => (type === 'all' || w.media_type === type) && (!rewatches || w.is_rewatch),
+  )
+  const dump =
+    ready && single && show !== 'dropped'
+      ? monthDump(forPicture, `${year}-${month}`, minutes, titles)
+      : null
   const canShare = isOwner && dump !== null && dump.items.length > 0
   // counted as on Year in review, so a stopped rewatch is not a drop
-  if (canShare) dump.dropped = droppedIn(ofType, `${year}-${month}`, titles).dropped.length
+  if (canShare) dump.dropped = droppedIn(forPicture, `${year}-${month}`, titles).dropped.length
 
   return (
     <section className="diary">
@@ -532,8 +567,9 @@ export default function Diary({ active, onSearch }) {
             {canShare && (
               <MonthShare
                 // a new month starts without the last one's message
-                key={`${year}-${month}-${type}`}
+                key={`${year}-${month}-${type}-${show}`}
                 type={type}
+                rewatches={rewatches}
                 label={monthLong(`${year}-${month}`)}
                 monthKey={`${year}-${month}`}
                 dump={dump}
@@ -552,6 +588,7 @@ export default function Diary({ active, onSearch }) {
             ]}
           />
         )}
+        {ready && <ShowMenu value={show} onChange={setShow} />}
         {isOwner && <LogButton onSearch={onSearch} />}
       </div>
 
@@ -571,7 +608,7 @@ export default function Diary({ active, onSearch }) {
           <div className="diary-list">
             {shown.length === 0 && (
               <p className="note">
-                No {type === 'movie' ? 'movies' : 'series'} in this period.
+                Nothing matches these filters in this period.
               </p>
             )}
             {shown.map((m) => (

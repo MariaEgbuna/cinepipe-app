@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, and filter by All, Movies or Series. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected: All, Movies or Series.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, Finished, Rewatches or Dropped. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected. Dropped has no picture here.
 
 ![Diary](screenshots/diary.png)
 

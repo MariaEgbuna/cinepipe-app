@@ -21,7 +21,7 @@ const ROW_GAP = 6
 const RATING_H = 17 // the rating under each poster
 
 // the heading of the card under the wall
-const BEST = { all: 'BEST OF THE MONTH', movie: 'BEST MOVIE OF THE MONTH', series: 'BEST SERIES OF THE MONTH' }
+const BEST = { all: 'HIGHEST RATED', movie: 'HIGHEST RATED MOVIE', series: 'HIGHEST RATED SEASON' }
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
@@ -40,7 +40,7 @@ export function fitReview(ctx, review, width, height, largest = 10) {
   }
 }
 
-function header(ctx, label, dump) {
+function header(ctx, label, dump, rewatches) {
   const c = pictureColours()
   drawLogo(ctx, PAD, TOP, 44)
   text(ctx, label, PAD + 56, TOP + 13, `800 24px ${HEADING}`, c.text)
@@ -48,6 +48,7 @@ function header(ctx, label, dump) {
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
     dump.series ? count(dump.series, 'series', 'series') : null,
+    rewatches ? 'rewatches only' : null,
   ].filter(Boolean)
   text(ctx, facts.join(' · '), PAD + 56, TOP + 35, `12px ${BODY}`, c.muted)
 }
@@ -62,8 +63,38 @@ function tag(ctx, string, x, y, maxWidth, align) {
   text(ctx, label, left + 4, y + 7, `600 8px ${BODY}`, '#f4f4f5')
 }
 
+// A white circular arrow on the brand green, so a rewatch is hard to miss.
+// x and y are the middle of the mark.
+function rewatchMark(ctx, x, y, r = 9) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(r / 9, r / 9)
+  ctx.beginPath()
+  ctx.arc(0, 0, 9, 0, Math.PI * 2)
+  ctx.fillStyle = '#018b8a'
+  ctx.fill()
+  // a white edge keeps it clear on green posters
+  ctx.lineWidth = 1.2
+  ctx.strokeStyle = '#ffffff'
+  ctx.stroke()
+  // the arrow: most of a ring, with a head where it ends
+  ctx.lineWidth = 1.7
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(0, 0, 4.4, 0, Math.PI * 1.6)
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(0.4, -6.6)
+  ctx.lineTo(4.4, -4)
+  ctx.lineTo(0.4, -1.6)
+  ctx.closePath()
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.restore()
+}
+
 function marks(ctx, item, x, y, w, h) {
-  if (item.rewatch) tag(ctx, '↻', x + w - 3, y + 3, w, 'right')
+  if (item.rewatch) rewatchMark(ctx, x + w - 12, y + 12)
   if (item.seasons.length) tag(ctx, seasonList(item.seasons), x + 3, y + h - 16, w - 6)
 }
 
@@ -88,6 +119,7 @@ function drawBest(ctx, item, img, card, y, heading) {
   box(ctx, PAD, y, INNER, card.height, c.card, 9)
   const middle = y + card.height / 2
   poster(ctx, img, PAD + 10, middle - 36, 48, 72)
+  if (item.rewatch) rewatchMark(ctx, PAD + 10 + 48 - 8, middle - 28, 6.5)
   let top = middle - card.textHeight / 2
   text(ctx, heading, card.textX, top + 6, `600 9px ${MONO}`, c.best)
   text(ctx, card.name, card.textX, top + 23, `700 13px ${HEADING}`, c.text)
@@ -170,7 +202,7 @@ function drawList(ctx, dump, posters) {
   items.forEach((item, i) => {
     const middle = startY + rowH * i + rowH / 2
     poster(ctx, posters[i], PAD, middle - posterH / 2, posterW, posterH)
-    if (item.rewatch) tag(ctx, '↻', PAD + posterW - 3, middle - posterH / 2 + 3, posterW, 'right')
+    if (item.rewatch) rewatchMark(ctx, PAD + posterW - 12, middle - posterH / 2 + 12)
 
     ctx.font = `700 14px ${HEADING}`
     const name = wrap(ctx, item.name, width - 40, 2)
@@ -198,7 +230,7 @@ function drawList(ctx, dump, posters) {
   })
 }
 
-async function draw(label, dump, type) {
+async function draw(label, dump, type, rewatches) {
   const [posters, bestPoster] = await Promise.all([
     Promise.all(dump.items.slice(0, WALL_MAX).map((item) => loadPoster(item.poster))),
     // the best of the month may not be among the posters on the wall
@@ -209,7 +241,7 @@ async function draw(label, dump, type) {
       .catch(() => {}),
   ])
   const { canvas, ctx } = newCanvas()
-  header(ctx, label, dump)
+  header(ctx, label, dump, rewatches)
   if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster, type)
   else drawList(ctx, dump, posters)
   if (dump.dropped) {
@@ -219,6 +251,6 @@ async function draw(label, dump, type) {
 }
 
 // label is the month, "March 2026". type is all, movie or series. Returns 'shared', 'cancelled' or 'saved'
-export async function shareMonth({ fileName, label, type, dump }) {
-  return sendPicture(await draw(label, dump, type), fileName)
+export async function shareMonth({ fileName, label, type, rewatches, dump }) {
+  return sendPicture(await draw(label, dump, type, rewatches), fileName)
 }

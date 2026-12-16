@@ -53,6 +53,8 @@ export function monthDump(watches, month, minutes, titles) {
   const best = top && {
     ...items.find((item) => item.key === `${top.media_type}:${top.code}`),
     season: top.season_no,
+    // about this one watch, not everything finished for the title
+    rewatch: top.is_rewatch,
     rating: Number(top.rating),
     review: top.review,
   }
