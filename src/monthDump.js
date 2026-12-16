@@ -1,9 +1,6 @@
 // The sums behind the monthly dump: what you finished in one month,
 // one entry per movie or series, best rated first
-import { watchDate } from './homeData'
-
-const newestFirst = (a, b) =>
-  watchDate(b).localeCompare(watchDate(a)) || b.log_id - a.log_id
+import { newestFirst, watchDate } from './watchDate'
 
 export function monthDump(watches, month, minutes, titles) {
   const finished = watches

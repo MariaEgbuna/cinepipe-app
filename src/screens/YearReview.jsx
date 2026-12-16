@@ -7,12 +7,9 @@ import DroppedCard from '../DroppedCard'
 import { droppedIn } from '../dropped'
 import { formatRating } from '../format'
 import { topRated } from '../topRated'
+import { watchDate } from '../watchDate'
 import { shareFailure } from '../shareImage'
 import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
-
-// A watch belongs to the year and month it finished
-// (or started, if there is no finish date)
-const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
 
 const monthName = (month) =>
   new Date(2000, Number(month) - 1, 1).toLocaleDateString('en-GB', { month: 'long' })

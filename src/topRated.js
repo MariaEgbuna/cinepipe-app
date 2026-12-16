@@ -1,14 +1,10 @@
 import { currentTheme } from './theme'
+import { newestFirst, watchDate } from './watchDate'
 
 // Your best and worst rated movies and series.
 // Each movie or season counts once, with the latest rating you gave it.
 // A series gets the average of its seasons.
 // Rewatches are left out unless you ask for them.
-
-const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
-
-const newestFirst = (a, b) =>
-  watchDate(b).localeCompare(watchDate(a)) || b.log_id - a.log_id
 
 // The years you rated something in, newest first
 export function ratedYears(watches) {

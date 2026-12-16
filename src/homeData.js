@@ -1,8 +1,6 @@
 // The sums behind the Home page
 
-// A watch belongs to the day it finished (or started, if there is no
-// finish date), the same as the Diary and Year in review
-export const watchDate = (w) => String(w.end_date || w.start_date).slice(0, 10)
+import { watchDate } from './watchDate'
 
 // "2026-12" for a date
 function monthKey(date) {

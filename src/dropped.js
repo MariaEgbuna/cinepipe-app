@@ -1,7 +1,7 @@
 // The sums behind "Didn't make the cut" on Year in review.
 // A drop is something I never got through. Stopping a rewatch of something
 // already seen is listed on its own and counted in none of the numbers.
-import { watchDate } from './homeData'
+import { watchDate } from './watchDate'
 
 const same = (a, b) =>
   a.media_type === b.media_type && a.code === b.code && a.season_no === b.season_no

@@ -10,12 +10,10 @@ import { LogButton } from '../PageBar'
 import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
 import { monthDump } from '../monthDump'
+import { watchDate } from '../watchDate'
 import { droppedIn } from '../dropped'
 import { shareFailure } from '../shareImage'
 import { shareMonth } from '../shareMonth'
-
-// The finish date if there is one, otherwise the start date
-const diaryDate = (watch) => String(watch.end_date || watch.start_date).slice(0, 10)
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
@@ -200,7 +198,7 @@ function MonthSwitcher({ months, year, month, onPick }) {
 function byDay(watches) {
   const days = []
   for (const watch of watches) {
-    const date = diaryDate(watch)
+    const date = watchDate(watch)
     if (days.at(-1)?.date !== date) days.push({ date, watches: [] })
     days.at(-1).watches.push(watch)
   }
@@ -227,13 +225,13 @@ function dayParts(isoDate) {
 function byMonth(watches) {
   const sorted = [...watches].sort(
     (a, b) =>
-      diaryDate(b).localeCompare(diaryDate(a)) ||
+      watchDate(b).localeCompare(watchDate(a)) ||
       String(b.start_date).localeCompare(String(a.start_date)) ||
       b.log_id - a.log_id,
   )
   const months = []
   for (const watch of sorted) {
-    const key = diaryDate(watch).slice(0, 7)
+    const key = watchDate(watch).slice(0, 7)
     if (months.at(-1)?.key !== key) months.push({ key, label: monthLong(key), watches: [] })
     months.at(-1).watches.push(watch)
   }

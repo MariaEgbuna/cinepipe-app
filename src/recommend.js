@@ -1,6 +1,6 @@
 // What to watch next: shows to continue, and recommendations
 
-import { watchDate } from './homeData'
+import { watchDate } from './watchDate'
 
 // The same rule as Stats: a genre counts once it has this many ratings
 const MIN_RATED = 3
