@@ -15,12 +15,6 @@ My personal movie and series journal, a bit like my own Letterboxd.
 
 Built with React, Vite and Supabase, and hosted on Vercel.
 
-## Screenshots
-
-![Rankings](docs/screenshots/rankings.png)
-
-![Year in Review](docs/screenshots/year-in-review.png)
-
 ## Quick start
 
 You need Node.js and a Supabase project with the CinePipe database. Do the [full setup](docs/setup.md) first.
