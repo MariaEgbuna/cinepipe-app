@@ -8,19 +8,6 @@ import { shareFailure } from '../shareImage'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
-// the newest review written for each title, among the watches being counted
-function latestReviews(watches) {
-  const reviews = new Map()
-  const newest = [...watches].sort(
-    (a, b) => watchDate(b).localeCompare(watchDate(a)) || b.log_id - a.log_id,
-  )
-  for (const w of newest) {
-    const key = `${w.media_type}:${w.code}`
-    if (w.review && !reviews.has(key)) reviews.set(key, w.review)
-  }
-  return reviews
-}
-
 const KINDS = [
   { type: 'movie', kind: 'movies', label: 'Movies' },
   { type: 'series', kind: 'series', label: 'Series' },
@@ -47,17 +34,14 @@ export default function TopRated({ watches, titles, onOpen }) {
   async function share({ type, kind }, top) {
     setSharing(true)
     setShareNote('')
-    const reviews = latestReviews(inPicked)
     const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating, seasons }) => {
-      const key = `${watch.media_type}:${watch.code}`
-      const t = titles.get(key)
+      const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
         name: t?.title ?? watch.code,
         seasons: seasonList(seasons),
         poster: t?.poster_path,
         rating: formatRating(rating),
         colour: ratingColour(rating),
-        review: reviews.get(key),
       }
     })
     try {
@@ -195,9 +179,4 @@ export default function TopRated({ watches, titles, onOpen }) {
       </div>
     </div>
   )
-}
-
-// A watch is dated by its finish date, or its start date if it has none
-function watchDate(w) {
-  return String(w.end_date || w.start_date).slice(0, 10)
 }

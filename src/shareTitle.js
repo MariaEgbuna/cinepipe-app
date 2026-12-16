@@ -1,12 +1,12 @@
-// One title as a 4:5 picture (1080 x 1350): the poster with its facts beside
-// it, the synopsis, and your ratings. A show with several rated seasons shows
-// a bar for each. A movie, or a show with one rated season, shows its rating
+// One title as a 4:5 picture (1080 x 1350): a headline (Season, Series or Movie
+// Review), the poster with its facts beside it, the synopsis, and your ratings. A show with several rated seasons shows
+// a bar for each, unless you asked for one season's picture. A movie, or a show with one rated season, shows its rating
 // beside the review of the same watch. Nothing else from your watches goes in.
 import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
   BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPictures, text, wrap,
 } from './shareImage'
 import { fitReview } from './shareMonth'
 import { loadPoster, poster } from './shareTop'
@@ -14,18 +14,19 @@ import { loadPoster, poster } from './shareTop'
 const HEIGHT = 450 // 360 x 450 at 3x
 const PAD = 24
 const TOP = 24
+const LOGO = 44 // as on the other pictures, with a headline beside it
 
 // The poster, and the column of facts beside it, which is exactly as tall
 const POSTER_W = 133
 const POSTER_H = 200
-const POSTER_Y = 60
+const POSTER_Y = 78
 const TEXT_X = PAD + POSTER_W + 17
 const TEXT_W = WIDTH - PAD - TEXT_X
 const COLUMN_H = POSTER_H
 
 const SYNOPSIS_TOP = POSTER_Y + POSTER_H + 12
 const SYNOPSIS_LINE = 14.5
-const SYNOPSIS_LINES = 3
+const SYNOPSIS_LINES = 2
 const CARD_H = 90
 const CARD_PAD = 13
 const MAX_BAR = 33 // the height of a 10.0
@@ -59,8 +60,8 @@ const spaced = (string) => string.split('').join(' ')
 
 // ---- the facts beside the poster ----
 
-function factsOf(item, isMovie) {
-  const progress = item.progress ? `${item.progress}`.replace(' / ', ' of ') : null
+// season is the watch a single season's picture is about
+function factsOf(item, isMovie, season) {
   const facts = isMovie
     ? [
         ['YEAR', item.year_released],
@@ -72,7 +73,7 @@ function factsOf(item, isMovie) {
     : [
         ['YEAR', item.year_released],
         ['COUNTRY', item.country],
-        ['WATCHED', progress],
+        ['WATCHED', season ? monthOf(season) : null],
         ['PLATFORM', item.platform],
         ['GENRE', item.genres?.length > 0 ? item.genres.join(', ') : null],
       ]
@@ -177,9 +178,9 @@ export function reviewChoices(rows, isMovie) {
 
 // What to show: bars for each rated season, or one watch, or nothing.
 // pick is a watch chosen by you, or 'none' for the rating without a review.
-function ratingsOf(rows, isMovie, pick) {
+function ratingsOf(rows, isMovie, pick, season) {
   const rated = rows.filter(hasRating)
-  if (!isMovie && new Set(rated.map((r) => r.season_no)).size > 1) {
+  if (!isMovie && !pick && new Set(rated.map((r) => r.season_no)).size > 1) {
     // the newest rating of each season
     const bySeason = new Map()
     for (const r of rated) {
@@ -197,7 +198,7 @@ function ratingsOf(rows, isMovie, pick) {
     kind: 'one',
     rating,
     review,
-    caption: isMovie ? watch.score_verdict || '' : `Season ${watch.season_no}`,
+    caption: isMovie ? watch.score_verdict || '' : season ? '' : `Season ${watch.season_no}`,
     // a review without a rating is usually the reason for dropping it
     label: rating === null ? (watch.watch_status === 'Dropped' ? 'WHY I DROPPED IT' : 'MY REVIEW') : 'MY RATING',
   }
@@ -277,6 +278,63 @@ function drawRatings(ctx, c, top, ratings) {
   })
 }
 
+// ---- the headline ----
+
+// Never watched: no logs, and not marked as seen before logging
+const isUnwatched = (item, rows, isMovie) =>
+  rows.length === 0 &&
+  !(isMovie && item.seen_before_logging) &&
+  !['Pre-Watched', 'Finished', 'Caught Up'].includes(item.watch_status)
+
+// "Mar 2026", when a watch ended, or started if it has not ended
+function monthOf(watch) {
+  const date = watch?.end_date || watch?.start_date
+  if (!date) return null
+  const [y, m] = String(date).slice(0, 10).split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+}
+
+const seasonsWord = (n) => (Number(n) === 1 ? 'season' : 'seasons')
+
+// The small line and the big title beside the logo
+function headingOf({ item, rows, isMovie, pick, season, unwatched }) {
+  if (season) {
+    const of = item.total_seasons ? ` of ${item.total_seasons}` : ''
+    return { kicker: `Season ${pick.season_no}${of}`, title: 'Season Review' }
+  }
+
+  const total = item.total_seasons
+  const allSeasons = total ? `${total} ${seasonsWord(total)}` : null
+  if (unwatched) {
+    const kind = isMovie ? 'Movie' : ['Series', allSeasons].filter(Boolean).join(' \u00b7 ')
+    return { kicker: kind, title: 'On My List' }
+  }
+
+  // still on the first go, with nothing to say about it yet
+  const nothingYet = !rows.some((r) => hasRating(r) || hasReview(r))
+  const watching = nothingYet && rows.some((r) => r.watch_status === 'Ongoing')
+  const title = watching ? 'Now Watching' : isMovie ? 'Movie Review' : 'Series Review'
+
+  if (isMovie) {
+    const about = pick && pick !== 'none' ? pick : (reviewChoices(rows, true).auto ?? rows[0])
+    const month = monthOf(about)
+    if (about?.watch_status === 'Ongoing') return { kicker: 'In progress', title }
+    return { kicker: month ? `Watched ${month}` : 'Movie', title }
+  }
+
+  // "0 of 4 seasons" says little, so name the season on screen now
+  if (watching) {
+    const now = rows.find((r) => r.watch_status === 'Ongoing')
+    const of = total ? ` of ${total}` : ''
+    return { kicker: `Season ${now.season_no}${of}`, title }
+  }
+
+  // progress reads "2 / 4"
+  const [done, all] = String(item.progress ?? '').split('/').map((n) => n.trim())
+  const kicker = all ? `${done} of ${all} ${seasonsWord(all)}` : (allSeasons ?? 'Series')
+  return { kicker, title }
+}
+
 // ---- the picture ----
 
 const slug = (title) =>
@@ -286,7 +344,15 @@ const slug = (title) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-async function draw({ item, rows, isMovie, pick }) {
+// The watches that can have a picture of their own, season 1 first. Rows
+// arrive newest first, so the newest watch of a season leads it.
+export function seasonChoices(rows) {
+  return (rows ?? [])
+    .filter((r) => r.season_no !== null && (hasRating(r) || hasReview(r)))
+    .sort((a, b) => a.season_no - b.season_no)
+}
+
+async function draw({ item, rows, isMovie, pick, season }) {
   const [posterImage] = await Promise.all([
     loadPoster(item.poster_path),
     // text must be measured in its own font
@@ -295,20 +361,31 @@ async function draw({ item, rows, isMovie, pick }) {
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(HEIGHT)
 
-  drawLogo(ctx, PAD, TOP, 23)
-  text(ctx, 'CinePipe', PAD + 30, TOP + 11.5, `800 12px ${HEADING}`, c.text)
-
   poster(ctx, posterImage, PAD, POSTER_Y, POSTER_W, POSTER_H)
 
+  // A season's picture shows how that watch went, not the whole show.
   // Pre-Watched reads "Pre-logged" elsewhere, so the picture skips it
-  const hasStatus = item.watch_status && item.watch_status !== 'Pre-Watched'
+  const watchStatus = season ? pick.watch_status : item.watch_status
+  const unwatched = isUnwatched(item, rows ?? [], isMovie)
+  const hasStatus = unwatched || (watchStatus && watchStatus !== 'Pre-Watched')
+  const tone = unwatched ? 'unseen' : statusTone(watchStatus, isMovie)
   const status = hasStatus
     ? {
-        label: statusLabel(item.watch_status, isMovie),
-        colour: TONES[currentTheme()][statusTone(item.watch_status, isMovie)],
+        label: unwatched ? 'Unwatched' : statusLabel(watchStatus, isMovie),
+        colour: TONES[currentTheme()][tone],
       }
     : null
-  const plan = planColumn(ctx, item.title ?? '', !!status, factsOf(item, isMovie))
+  // the logo, with what the picture is beside it
+  const head = headingOf({ item, rows: rows ?? [], isMovie, pick, season, unwatched })
+  const headX = PAD + LOGO + 12
+  drawLogo(ctx, PAD, TOP, LOGO)
+  const kicker = head.kicker.toUpperCase().split('').join('\u200a')
+  const kickerColour = status ? status.colour : c.muted
+  text(ctx, kicker, headX, TOP + 8, `600 10px ${MONO}`, kickerColour)
+  text(ctx, head.title, headX, TOP + 30, `800 28px ${HEADING}`, c.text)
+
+  const facts = factsOf(item, isMovie, season ? pick : null)
+  const plan = planColumn(ctx, item.title ?? '', !!status, facts)
   drawColumn(ctx, c, plan, status)
 
   // The synopsis, cut to three lines. The ratings card stays put whatever its
@@ -322,16 +399,28 @@ async function draw({ item, rows, isMovie, pick }) {
     )
   }
 
-  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie, pick))
+  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie, pick, season))
 
   text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 20, `8px ${BODY}`, c.faint, 'right')
   return canvas
 }
 
-// pick: leave out to let the picture choose the watch, or pass one of your
-// watches, or 'none' for the rating without a review.
+// Each pick makes one picture. A pick is left out (undefined) to let the
+// picture choose, or is one of your watches, or 'none' for the rating without
+// a review. season: true makes a watch's picture about its season.
 // Returns 'shared', 'cancelled' or 'saved'
-export async function shareTitle(data) {
-  const name = slug(data.item.title) || 'title'
-  return sendPicture(await draw(data), `cinepipe-${name}.png`)
+export async function shareTitles({ item, rows, isMovie }, picks) {
+  const name = slug(item.title) || 'title'
+  const used = new Map() // two watches of a season need two file names
+  const pictures = []
+  for (const { pick, season } of picks) {
+    const base = season ? `cinepipe-${name}-s${pick.season_no}` : `cinepipe-${name}`
+    const count = (used.get(base) ?? 0) + 1
+    used.set(base, count)
+    pictures.push({
+      canvas: await draw({ item, rows, isMovie, pick, season }),
+      fileName: count > 1 ? `${base}-${count}.png` : `${base}.png`,
+    })
+  }
+  return sendPictures(pictures)
 }

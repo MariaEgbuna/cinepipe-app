@@ -11,7 +11,7 @@ import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { shareFailure } from './shareImage'
-import { reviewChoices, shareTitle } from './shareTitle'
+import { reviewChoices, seasonChoices, shareTitles } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
@@ -305,6 +305,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   // with two or more reviews, you choose which watch the picture is about
   const [choosing, setChoosing] = useState(false)
   const [pickId, setPickId] = useState(null) // a watch's log_id, or 'none'
+  // a show with several seasons: tick the whole show and any of the watches
+  const [ticked, setTicked] = useState([]) // 'show' and log_ids
   const chooser = useRef(null)
   const changes = useWatchChanges()
   const removed = useRef(false) // nothing to load once it is gone
@@ -393,14 +395,17 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       })
     }
   }
-  // Turns the title into a picture to share. pick is a watch of yours, 'none'
-  // for no review, or nothing to let the picture choose.
-  async function shareCard(pick) {
+  // Turns the title into pictures to share: one for each pick
+  async function shareCards(picks) {
     setSharing(true)
     setShareNote('')
     try {
-      if ((await shareTitle({ item, rows, isMovie, pick })) === 'saved') {
-        setShareNote('Picture saved to your downloads.')
+      if ((await shareTitles({ item, rows, isMovie }, picks)) === 'saved') {
+        setShareNote(
+          picks.length > 1
+            ? `${picks.length} pictures saved to your downloads.`
+            : 'Picture saved to your downloads.',
+        )
       }
     } catch (error) {
       setShareNote(shareFailure(error))
@@ -408,20 +413,51 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     setSharing(false)
   }
 
-  // One review or none needs no question. Two or more ask which watch.
+  const seasonWatches = isMovie ? [] : seasonChoices(rows)
+  const bySeason = new Set(seasonWatches.map((w) => w.season_no)).size > 1
+
+  // A show with several seasons asks which pictures you want. Otherwise one
+  // review or none needs no question, and two or more ask which watch.
   function startShare() {
+    if (bySeason) {
+      setTicked(['show'])
+      setChoosing(true)
+      return
+    }
     const { choices, auto } = reviewChoices(rows, isMovie)
     if (choices.length < 2) {
-      shareCard()
+      shareCards([{}])
       return
     }
     setPickId(auto?.log_id ?? 'none')
     setChoosing(true)
   }
 
+  function toggle(id) {
+    setTicked((now) => (now.includes(id) ? now.filter((t) => t !== id) : [...now, id]))
+  }
+
+  // the newest watch of each season
+  function tickEverySeason() {
+    const first = new Map()
+    for (const w of seasonWatches) {
+      if (!first.has(w.season_no)) first.set(w.season_no, w.log_id)
+    }
+    setTicked([...first.values()])
+  }
+
   function makePicture() {
     setChoosing(false)
-    shareCard(pickId === 'none' ? 'none' : rows.find((r) => r.log_id === pickId))
+    if (!bySeason) {
+      shareCards([{ pick: pickId === 'none' ? 'none' : rows.find((r) => r.log_id === pickId) }])
+      return
+    }
+    shareCards([
+      ...(ticked.includes('show') ? [{}] : []),
+      ...seasonWatches
+        .filter((w) => ticked.includes(w.log_id))
+        .map((pick) => ({ pick, season: true })),
+    ])
   }
 
   // the question gets focus, so it is not missed
@@ -473,36 +509,77 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       </div>
       {choosing && (
         <fieldset className="td-confirm share-choice" ref={chooser} tabIndex={-1}>
-          <legend>Which watch should the picture show?</legend>
-          {reviewChoices(rows, isMovie).choices.map((w) => (
-            <label key={w.log_id} className="share-option">
-              <input
-                type="radio"
-                name="share-watch"
-                checked={pickId === w.log_id}
-                onChange={() => setPickId(w.log_id)}
-              />
-              <span>
-                <strong>{watchLabel(w)}</strong>
-                <em>{w.review}</em>
-              </span>
-            </label>
-          ))}
-          <label className="share-option">
-            <input
-              type="radio"
-              name="share-watch"
-              checked={pickId === 'none'}
-              onChange={() => setPickId('none')}
-            />
-            <span>
-              <strong>No review</strong>
-              <em>Only the rating</em>
-            </span>
-          </label>
+          <legend>
+            {bySeason ? 'Which pictures do you want?' : 'Which watch should the picture show?'}
+          </legend>
+          {bySeason ? (
+            <>
+              <button type="button" className="read-more" onClick={tickEverySeason}>
+                Tick every season
+              </button>
+              <label className="share-option">
+                <input
+                  type="checkbox"
+                  checked={ticked.includes('show')}
+                  onChange={() => toggle('show')}
+                />
+                <span>
+                  <strong>Whole show</strong>
+                  <em>The season ratings together</em>
+                </span>
+              </label>
+              {seasonWatches.map((w) => (
+                <label key={w.log_id} className="share-option">
+                  <input
+                    type="checkbox"
+                    checked={ticked.includes(w.log_id)}
+                    onChange={() => toggle(w.log_id)}
+                  />
+                  <span>
+                    <strong>{watchLabel(w)}</strong>
+                    <em>{w.review || 'No review'}</em>
+                  </span>
+                </label>
+              ))}
+            </>
+          ) : (
+            <>
+              {reviewChoices(rows, isMovie).choices.map((w) => (
+                <label key={w.log_id} className="share-option">
+                  <input
+                    type="radio"
+                    name="share-watch"
+                    checked={pickId === w.log_id}
+                    onChange={() => setPickId(w.log_id)}
+                  />
+                  <span>
+                    <strong>{watchLabel(w)}</strong>
+                    <em>{w.review}</em>
+                  </span>
+                </label>
+              ))}
+              <label className="share-option">
+                <input
+                  type="radio"
+                  name="share-watch"
+                  checked={pickId === 'none'}
+                  onChange={() => setPickId('none')}
+                />
+                <span>
+                  <strong>No review</strong>
+                  <em>Only the rating</em>
+                </span>
+              </label>
+            </>
+          )}
           <div className="td-manage-row">
-            <button type="button" className="log-btn" onClick={makePicture}>
-              Make picture
+            <button
+              type="button"
+              className="log-btn"
+              disabled={bySeason && ticked.length === 0}
+              onClick={makePicture}
+            >
+              {bySeason && ticked.length > 1 ? `Make ${ticked.length} pictures` : 'Make picture'}
             </button>
             <button type="button" className="log-btn log-btn-quiet" onClick={() => setChoosing(false)}>
               Cancel

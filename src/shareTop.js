@@ -14,11 +14,9 @@ export const SHARE_ROWS = { movie: 10, series: 5 }
 
 // for each kind of list: poster width and text sizes
 const LAYOUT = {
-  movie: { posterW: 29, title: 12.5, review: 9.5, rating: 12.5 },
-  series: { posterW: 58, title: 15, review: 11, rating: 16 },
+  movie: { posterW: 29, title: 12.5, seasons: 9.5, rating: 12.5 },
+  series: { posterW: 58, title: 15, seasons: 11, rating: 16 },
 }
-const MIN_REVIEW = 6.5 // the smallest a review is shrunk to
-const MIN_GAP = 2 // between rows
 const MAX_GAP = 24 // so a short list does not drift apart
 
 // Posters already loaded for a picture, so sharing again needs no download
@@ -76,9 +74,8 @@ export function poster(ctx, img, x, y, w, h) {
   }
 }
 
-// The lines of one row's title, seasons and review, and the height they need.
-// Nothing is cut unless a row is given a limit on its review lines.
-function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
+// The lines of one row's title and seasons, and the height they need
+function measure(ctx, row, width, size) {
   const c = pictureColours()
   const lines = []
   const add = (string, font, colour, height) =>
@@ -94,53 +91,25 @@ function measure(ctx, row, width, size, reviewSize, maxLines = Infinity) {
   if (row.seasons) {
     const last = lines.at(-1)
     const used = ctx.measureText(last.string).width + 6
-    const font = `${size.review}px ${MONO}`
+    const font = `${size.seasons}px ${MONO}`
     ctx.font = font
     if (used + ctx.measureText(row.seasons).width <= width) {
       last.seasons = { string: row.seasons, font, x: used }
     } else {
       wrap(ctx, row.seasons, width, Infinity).forEach((t) =>
-        add(t, font, c.faint, size.review + 2.5),
+        add(t, font, c.faint, size.seasons + 2.5),
       )
     }
-  }
-
-  const review = row.review?.replace(/\s+/g, ' ').trim()
-  if (review) {
-    const font = `${reviewSize}px ${BODY}`
-    ctx.font = font
-    wrap(ctx, review, width, maxLines).forEach((t) =>
-      add(t, font, c.muted, reviewSize + 2.5),
-    )
   }
 
   const textHeight = lines.reduce((sum, l) => sum + l.height, 0)
   return { lines, textHeight, height: Math.max(size.posterW * 1.5, textHeight) }
 }
 
-// Fits every row into the list. Reviews are shown whole, shrinking a little
-// if they have to. Only if they are still too long at the smallest size are
-// the longest ones cut short.
-function layOut(ctx, rows, width, size) {
-  const room = LIST_BOTTOM - LIST_TOP - MIN_GAP * (rows.length - 1)
-  const all = (reviewSize, maxLines) =>
-    rows.map((r) => measure(ctx, r, width, size, reviewSize, maxLines))
-  const fits = (list) => list.reduce((sum, r) => sum + r.height, 0) <= room
-
-  let reviewSize = size.review
-  let list = all(reviewSize)
-  while (!fits(list) && reviewSize > MIN_REVIEW) {
-    reviewSize -= 0.5
-    list = all(reviewSize)
-  }
-  for (let max = 20; !fits(list) && max > 0; max -= 1) list = all(reviewSize, max)
-  return list
-}
-
 async function draw({ type, worst, kicker, rows }) {
   const [posters] = await Promise.all([
     Promise.all(rows.map((r) => loadPoster(r.poster))),
-    // the reviews must be measured in their own font
+    // text must be measured in its own font
     loadFonts()
       .then(() => document.fonts.load(`700 12px ${HEADING}`))
       .catch(() => {}),
@@ -161,7 +130,7 @@ async function draw({ type, worst, kicker, rows }) {
   // leave room on the right for the widest rating, "10.0"
   const textWidth = WIDTH - PAD - size.rating * 2.5 - 9 - textX
 
-  const list = layOut(ctx, rows, textWidth, size)
+  const list = rows.map((row) => measure(ctx, row, textWidth, size))
   const spare = LIST_BOTTOM - LIST_TOP - list.reduce((sum, r) => sum + r.height, 0)
   const gap = Math.min(MAX_GAP, spare / Math.max(1, rows.length - 1))
 

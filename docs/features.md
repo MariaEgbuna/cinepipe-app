@@ -73,7 +73,7 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
   </tr>
 </table>
 
-A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and my ratings. A movie, or a show with one rated season, shows my rating beside my review of the same watch (a dropped title with no rating shows "Why I dropped it"). With two or more reviews, sharing asks which watch to show. A show with several rated seasons shows bars and no review. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
+A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): a headline, the poster, its facts, the synopsis and my ratings. The headline is **Season Review**, **Series Review** or **Movie Review**, or **On My List** for something not watched yet (**Now Watching** while the first watch has no rating or note). The small line above it gives the season, the seasons watched or the month watched, in the status colour. A movie, or a show with one rated season, shows my rating beside my review of the same watch (a dropped title with no rating shows "Why I dropped it"). With two or more reviews, sharing asks which watch to show. A show with several rated seasons shows bars and no review. A show with several logged seasons asks which pictures you want: the whole show, any of the seasons, or both. Each season gets its own picture with its number, how that watch went, its rating and its review. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
 
 <table>
   <tr>
@@ -97,6 +97,8 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
 The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
 
 The pictures use the theme on screen, light or dark.
+
+Every share button first shows the finished picture, with **Download** (saves it to the device) and **Share** (where the browser can). The Rankings picture has no reviews.
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 

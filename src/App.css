@@ -1745,6 +1745,91 @@ body:has(.details[open]:modal) {
   height: 48px;
 }
 
+/* the finished pictures, with Download and Share */
+.picture-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 16px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.picture-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.picture-dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.picture-dialog > .close {
+  flex: none;
+  align-self: flex-end;
+}
+
+.picture-previews {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  overflow: auto;
+}
+
+.picture-previews img {
+  max-width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+  border: 1px solid var(--line);
+}
+
+/* several pictures sit side by side, to swipe through */
+.picture-previews.many {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.picture-previews.many img {
+  flex: none;
+  max-width: 75%;
+}
+
+.picture-dialog .note {
+  margin: 0;
+}
+
+.picture-dialog .note:empty {
+  display: none;
+}
+
+.picture-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.picture-btn {
+  flex: 1;
+  min-height: 48px;
+  background: var(--yellow);
+  color: #141414;
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.picture-btn.quiet {
+  background: none;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.picture-btn:disabled {
+  opacity: 0.5;
+}
+
 /* choosing which watch the share picture shows */
 .share-choice {
   margin-inline: 0;

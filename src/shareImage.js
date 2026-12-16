@@ -123,14 +123,6 @@ export function wrap(ctx, string, width, max = 2) {
   return shown.map((line) => fit(ctx, line, width))
 }
 
-function download(file) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = file.name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-}
-
 // A poster that would not download, after trying twice. The picture is not
 // made at all, since it would go out with a grey box where the poster belongs.
 export class PosterError extends Error {}
@@ -142,25 +134,113 @@ export function shareFailure(error) {
     : 'Could not make the picture. Please try again.'
 }
 
-// Returns 'shared', 'cancelled' or 'saved'
-export async function sendPicture(canvas, fileName) {
+function download(file) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = file.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+
+async function toFile({ canvas, fileName }) {
   const blob = await new Promise((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('No picture'))),
       'image/png',
     ),
   )
-  const file = new File([blob], fileName, { type: 'image/png' })
+  return new File([blob], fileName, { type: 'image/png' })
+}
 
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] })
-      return 'shared'
-    } catch (error) {
-      // closing the share menu is not a failure
-      if (error.name === 'AbortError') return 'cancelled'
+function element(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children)
+  return node
+}
+
+// Shows the finished pictures with Download and Share. The share menu of an
+// installed app may have no way to save to the gallery, so Download is its own
+// button. Sharing from a fresh tap also works when the posters were slow.
+// Returns 'shared', 'cancelled' or 'saved'
+function showPictures(files) {
+  return new Promise((resolve) => {
+    let result = 'cancelled'
+    const many = files.length > 1
+    const urls = files.map((file) => URL.createObjectURL(file))
+    const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+
+    const note = element('p', {
+      className: 'note',
+      textContent: isApple ? 'On iPhone, tap Share, then Save Image, to add to Photos.' : '',
+    })
+    note.setAttribute('role', 'status')
+
+    const previews = element(
+      'div',
+      { className: many ? 'picture-previews many' : 'picture-previews' },
+      ...urls.map((url, i) => element('img', { src: url, alt: `Picture ${i + 1}` })),
+    )
+
+    const save = element('button', {
+      type: 'button',
+      className: 'picture-btn',
+      textContent: many ? `Download all ${files.length}` : 'Download',
+    })
+    save.onclick = async () => {
+      result = 'saved'
+      save.disabled = true
+      for (const file of files) {
+        download(file)
+        // phones can skip downloads that start all at once
+        if (many) await new Promise((done) => setTimeout(done, 400))
+      }
+      dialog.close()
     }
-  }
-  download(file)
-  return 'saved'
+
+    const actions = element('div', { className: 'picture-actions' }, save)
+    if (navigator.canShare?.({ files })) {
+      const share = element('button', {
+        type: 'button',
+        className: 'picture-btn quiet',
+        textContent: 'Share',
+      })
+      share.onclick = async () => {
+        try {
+          await navigator.share({ files })
+          result = 'shared'
+          dialog.close()
+        } catch (error) {
+          // closing the share menu is not a failure
+          if (error.name !== 'AbortError') {
+            note.textContent = 'Sharing did not work. Use Download instead.'
+          }
+        }
+      }
+      actions.append(share)
+    }
+
+    const close = element('button', { type: 'button', className: 'close', textContent: '\u00d7' })
+    close.setAttribute('aria-label', 'Close')
+    close.onclick = () => dialog.close()
+
+    const dialog = element('dialog', { className: 'picture-dialog' }, close, previews, note, actions)
+    dialog.setAttribute('aria-label', many ? 'Your pictures' : 'Your picture')
+    dialog.onclick = (e) => e.target === dialog && dialog.close()
+    dialog.onclose = () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      dialog.remove()
+      resolve(result)
+    }
+    document.body.append(dialog)
+    dialog.showModal()
+  })
+}
+
+// pictures: a list of { canvas, fileName }
+export async function sendPictures(pictures) {
+  return showPictures(await Promise.all(pictures.map(toFile)))
+}
+
+export function sendPicture(canvas, fileName) {
+  return sendPictures([{ canvas, fileName }])
 }
