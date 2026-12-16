@@ -2,10 +2,11 @@ import Poster from './Poster'
 import { formatRating } from './format'
 import { seasonList, ratingThemeColour } from './topRated'
 
-// A numbered list. A series shows the seasons behind its rating.
-export default function RankedList({ entries, titles, onOpen }) {
+// A numbered list. A series shows the seasons behind its rating. start is the
+// number of the first entry; the first page shows its top three as posters.
+export default function RankedList({ entries, titles, onOpen, start = 1 }) {
   return (
-    <ol className="rank-list">
+    <ol className={start === 1 ? 'rank-list podium' : 'rank-list'} start={start}>
       {entries.map(({ watch, rating, seasons }, i) => {
         const { media_type: type, code } = watch
         const t = titles.get(`${type}:${code}`)
@@ -17,7 +18,7 @@ export default function RankedList({ entries, titles, onOpen }) {
               aria-haspopup="dialog"
               onClick={() => onOpen({ type, code })}
             >
-              <span className="rank-no">{i + 1}</span>
+              <span className="rank-no">{start + i}</span>
               <Poster path={t?.poster_path} title={name} />
               <span className="rank-name">
                 <span className="rank-title">{name}</span>

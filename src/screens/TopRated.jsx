@@ -2,8 +2,10 @@ import { useOwner } from '../owner'
 import { useState } from 'react'
 import Icon from '../Icon'
 import RankedList from '../RankedList'
+import Pager from '../Pager'
+import { usePages } from '../usePages'
 import Toggle from '../Toggle'
-import { topRated, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
+import { topRated, rankings, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
 import { shareFailure } from '../shareImage'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
@@ -12,6 +14,24 @@ const KINDS = [
   { type: 'movie', kind: 'movies', label: 'Movies' },
   { type: 'series', kind: 'series', label: 'Series' },
 ]
+
+const PAGE_SIZE = 10
+
+// One list with its pages. resetKey sends it back to page 1 when it changes.
+function RankPages({ entries, resetKey, titles, onOpen }) {
+  const pages = usePages(entries, resetKey, PAGE_SIZE)
+  return (
+    <>
+      <RankedList
+        entries={pages.pageItems}
+        start={(pages.page - 1) * PAGE_SIZE + 1}
+        titles={titles}
+        onOpen={onOpen}
+      />
+      <Pager {...pages} />
+    </>
+  )
+}
 
 // Movies and series side by side on wide screens. Narrower screens show one
 // at a time, picked with the switch.
@@ -145,7 +165,8 @@ export default function TopRated({ watches, titles, onOpen }) {
 
       <div className="rank-columns">
         {KINDS.map((k) => {
-          const top = topRated(inPicked, k.type, worst)
+          const top = topRated(inPicked, k.type, worst) // for the picture
+          const ranked = rankings(inPicked, k.type, worst)
           return (
             <section
               key={k.type}
@@ -154,7 +175,8 @@ export default function TopRated({ watches, titles, onOpen }) {
               <div className="rank-head">
                 <h2 className="card-label">
                   <i aria-hidden="true" />
-                  {side} 10 {k.kind}
+                  {side} {k.kind}
+                  {ranked.length > 0 && ` \u00b7 ${ranked.length}`}
                 </h2>
                 {isOwner && (
                   <button
@@ -168,10 +190,21 @@ export default function TopRated({ watches, titles, onOpen }) {
                   </button>
                 )}
               </div>
-              {top.length === 0 ? (
-                <p className="note">Nothing rated yet.</p>
+              {ranked.length === 0 ? (
+                <p className="note">
+                  {top.length === 0
+                    ? 'Nothing rated yet.'
+                    : worst
+                      ? 'Nothing rated under 7.0.'
+                      : 'Nothing rated 7.0 or higher yet.'}
+                </p>
               ) : (
-                <RankedList entries={top} titles={titles} onOpen={onOpen} />
+                <RankPages
+                  entries={ranked}
+                  resetKey={`${year}|${worst}|${rewatches}`}
+                  titles={titles}
+                  onOpen={onOpen}
+                />
               )}
             </section>
           )

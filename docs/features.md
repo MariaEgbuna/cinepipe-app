@@ -48,7 +48,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side.
+Movies and series ranked best or worst, 10 to a page, for all time or one year. The share pictures hold 10 movies or 5 series. Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 
