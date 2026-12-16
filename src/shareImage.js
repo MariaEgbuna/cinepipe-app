@@ -131,6 +131,17 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
+// A poster that would not download, after trying twice. The picture is not
+// made at all, since it would go out with a grey box where the poster belongs.
+export class PosterError extends Error {}
+
+// What to tell the person when a picture could not be made
+export function shareFailure(error) {
+  return error instanceof PosterError
+    ? "A poster didn't load. Check your connection and try again."
+    : 'Could not make the picture. Please try again.'
+}
+
 // Returns 'shared', 'cancelled' or 'saved'
 export async function sendPicture(canvas, fileName) {
   const blob = await new Promise((resolve, reject) =>

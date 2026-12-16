@@ -1,6 +1,6 @@
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+  PosterError, box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 
 const PAD = 20
@@ -21,24 +21,46 @@ const MIN_REVIEW = 6.5 // the smallest a review is shrunk to
 const MIN_GAP = 2 // between rows
 const MAX_GAP = 24 // so a short list does not drift apart
 
-// A poster that can be drawn into a picture, or null if it will not load.
-// The '?share' keeps the browser from reusing the copy already on screen,
-// which was not loaded with permission to draw it.
-export function loadPoster(path) {
-  if (!path) return Promise.resolve(null)
+// Posters already loaded for a picture, so sharing again needs no download
+const loaded = new Map()
+const POSTER_WAIT = 8000 // how long one try may take
+const POSTER_TRIES = 2 // a slow or dropped download gets one more go
+
+function tryPoster(url) {
   return new Promise((resolve) => {
     const img = new Image()
-    const done = (result) => {
-      clearTimeout(timer)
-      resolve(result)
-    }
-    // don't keep the share button waiting on a slow poster
-    const timer = setTimeout(() => done(null), 4000)
+    const timer = setTimeout(() => resolve(null), POSTER_WAIT)
     img.crossOrigin = 'anonymous'
-    img.onload = () => done(img)
-    img.onerror = () => done(null)
-    img.src = `https://image.tmdb.org/t/p/w342${path}?share`
+    img.onload = () => {
+      clearTimeout(timer)
+      resolve(img)
+    }
+    img.onerror = () => {
+      clearTimeout(timer)
+      resolve(null)
+    }
+    img.src = url
   })
+}
+
+// A poster that can be drawn into a picture. A title with no poster gives
+// null, and one that fails to download throws a PosterError.
+// The '?share' keeps the browser from reusing the copy already on screen,
+// which was not loaded with permission to draw it.
+// A try that times out is repeated with the same address: the browser has
+// usually finished the download by then, so the second try is quick.
+export async function loadPoster(path) {
+  if (!path) return null
+  if (loaded.has(path)) return loaded.get(path)
+  const url = `https://image.tmdb.org/t/p/w342${path}?share`
+  for (let i = 0; i < POSTER_TRIES; i += 1) {
+    const img = await tryPoster(url)
+    if (img) {
+      loaded.set(path, img)
+      return img
+    }
+  }
+  throw new PosterError(`The poster ${path} did not load`)
 }
 
 export function poster(ctx, img, x, y, w, h) {

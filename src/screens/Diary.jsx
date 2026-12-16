@@ -11,6 +11,7 @@ import { fetchAll } from '../fetchAll'
 import Toggle from '../Toggle'
 import { monthDump } from '../monthDump'
 import { droppedIn } from '../dropped'
+import { shareFailure } from '../shareImage'
 import { shareMonth } from '../shareMonth'
 
 // The finish date if there is one, otherwise the start date
@@ -397,8 +398,8 @@ function MonthShare({ label, monthKey, dump }) {
       if ((await shareMonth({ fileName, label, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
-    } catch {
-      setNote('Could not make the picture. Please try again.')
+    } catch (error) {
+      setNote(shareFailure(error))
     }
     setSharing(false)
   }

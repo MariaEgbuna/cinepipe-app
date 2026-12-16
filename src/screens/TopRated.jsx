@@ -4,6 +4,7 @@ import Icon from '../Icon'
 import RankedList from '../RankedList'
 import Toggle from '../Toggle'
 import { topRated, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
+import { shareFailure } from '../shareImage'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
@@ -68,8 +69,8 @@ export default function TopRated({ watches, titles, onOpen }) {
         fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}.png`,
       })
       if (result === 'saved') setShareNote('Picture saved to your downloads.')
-    } catch {
-      setShareNote('Could not make the picture. Please try again.')
+    } catch (error) {
+      setShareNote(shareFailure(error))
     }
     setSharing(false)
   }

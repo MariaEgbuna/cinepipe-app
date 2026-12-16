@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Poster from './Poster'
 import Icon from './Icon'
 import { shareDropped } from './shareDropped'
+import { shareFailure } from './shareImage'
 
 const SHOWN = 8 // the latest drops, until "Show all" is tapped
 
@@ -53,8 +54,8 @@ function DroppedShare({ year, data }) {
       if ((await shareDropped(year, data)) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
-    } catch {
-      setNote('Could not make the picture. Please try again.')
+    } catch (error) {
+      setNote(shareFailure(error))
     }
     setSharing(false)
   }

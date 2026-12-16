@@ -7,6 +7,7 @@ import DroppedCard from '../DroppedCard'
 import { droppedIn } from '../dropped'
 import { formatRating } from '../format'
 import { topRated } from '../topRated'
+import { shareFailure } from '../shareImage'
 import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
 
 // A watch belongs to the year and month it finished
@@ -418,8 +419,8 @@ export default function YearReview({ watches, minutes, titles }) {
       if ((await shareYear(year, s, TILES)) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
-    } catch {
-      setNote('Could not make the picture. Please try again.')
+    } catch (error) {
+      setNote(shareFailure(error))
     }
     setSharing(false)
   }

@@ -10,6 +10,7 @@ import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
+import { shareFailure } from './shareImage'
 import { reviewChoices, shareTitle } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
@@ -401,8 +402,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       if ((await shareTitle({ item, rows, isMovie, pick })) === 'saved') {
         setShareNote('Picture saved to your downloads.')
       }
-    } catch {
-      setShareNote('Could not make the picture. Please try again.')
+    } catch (error) {
+      setShareNote(shareFailure(error))
     }
     setSharing(false)
   }
