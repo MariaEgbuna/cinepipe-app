@@ -380,7 +380,8 @@ export function seasonChoices(rows) {
 
 async function draw({ item, rows, isMovie, pick, season }) {
   const [posterImage] = await Promise.all([
-    loadPoster(item.poster_path),
+    // drawn 399px wide, so the usual 342px copy would look soft
+    loadPoster(item.poster_path, 'w500'),
     // text must be measured in its own font
     loadAssets(),
   ])

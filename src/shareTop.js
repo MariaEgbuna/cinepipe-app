@@ -47,14 +47,15 @@ function tryPoster(url) {
 // which was not loaded with permission to draw it.
 // A try that times out is repeated with the same address: the browser has
 // usually finished the download by then, so the second try is quick.
-export async function loadPoster(path) {
+// size is TMDB's width in pixels: ask for more where a poster is drawn large
+export async function loadPoster(path, size = 'w342') {
   if (!path) return null
-  if (loaded.has(path)) return loaded.get(path)
-  const url = `https://image.tmdb.org/t/p/w342${path}?share`
+  const url = `https://image.tmdb.org/t/p/${size}${path}?share`
+  if (loaded.has(url)) return loaded.get(url)
   for (let i = 0; i < POSTER_TRIES; i += 1) {
     const img = await tryPoster(url)
     if (img) {
-      loaded.set(path, img)
+      loaded.set(url, img)
       return img
     }
   }
