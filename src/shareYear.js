@@ -5,7 +5,7 @@
 
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 
@@ -190,6 +190,7 @@ async function draw(year, s, colours) {
     }
   }
 
+  drawHandle(ctx, HEIGHT - 31)
   return canvas
 }
 

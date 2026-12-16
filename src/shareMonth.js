@@ -2,7 +2,7 @@
 // four or fewer get a bigger row each, with the reviews.
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { formatRating } from './format'
@@ -253,6 +253,7 @@ async function draw(label, dump, type, show) {
   if (dump.dropped) {
     text(ctx, `Dropped: ${dump.dropped}`, PAD, HEIGHT - 28, `600 10px ${MONO}`, pictureColours().muted)
   }
+  drawHandle(ctx, HEIGHT - 28)
   return canvas
 }
 

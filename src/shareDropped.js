@@ -1,7 +1,7 @@
 // A year's drops as a picture: a wall of posters, without the notes
 import {
   BODY, HEADING, HEIGHT, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 
@@ -78,6 +78,7 @@ async function draw(year, data) {
     text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
+  drawHandle(ctx, HEIGHT - 28)
   return canvas
 }
 

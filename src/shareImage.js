@@ -35,6 +35,11 @@ export function pictureColours() {
 
 let logo = null
 
+// signs every picture, so a repost still leads back
+export function drawHandle(ctx, y) {
+  text(ctx, '@thecineinks', WIDTH - 20, y, `600 9px ${MONO}`, pictureColours().muted, 'right')
+}
+
 // the fonts and the logo have to be ready before the canvas can use them
 export function loadAssets() {
   logo ??= Object.assign(new Image(), { src: '/icon-192.png' })
@@ -150,12 +155,15 @@ function element(tag, props, ...children) {
 // Shows the finished pictures with Download and Share. The share menu of an
 // installed app may have no way to save to the gallery, so Download is its own
 // button. Sharing from a fresh tap also works when the posters were slow.
+// sizes, when given, is a list of { id, label } and make(id), which draws the
+// pictures again in that size. The first in the list is the one already drawn.
 // Returns 'shared', 'cancelled' or 'saved'
-function showPictures(files) {
+function showPictures(first, sizes) {
   return new Promise((resolve) => {
     let result = 'cancelled'
+    let files = first
+    let urls = []
     const many = files.length > 1
-    const urls = files.map((file) => URL.createObjectURL(file))
     const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
 
     const note = element('p', {
@@ -167,8 +175,16 @@ function showPictures(files) {
     const previews = element(
       'div',
       { className: many ? 'picture-previews many' : 'picture-previews' },
-      ...urls.map((url, i) => element('img', { src: url, alt: `Picture ${i + 1}` })),
     )
+    function show(next) {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      files = next
+      urls = files.map((file) => URL.createObjectURL(file))
+      previews.replaceChildren(
+        ...urls.map((url, i) => element('img', { src: url, alt: `Picture ${i + 1}` })),
+      )
+    }
+    show(files)
 
     const save = element('button', {
       type: 'button',
@@ -187,8 +203,10 @@ function showPictures(files) {
     }
 
     const actions = element('div', { className: 'picture-actions' }, save)
+    // not every browser can share files, or this many
+    let share = null
     if (navigator.canShare?.({ files })) {
-      const share = element('button', {
+      share = element('button', {
         type: 'button',
         className: 'picture-btn quiet',
         textContent: 'Share',
@@ -208,11 +226,33 @@ function showPictures(files) {
       actions.append(share)
     }
 
+    const picker = element('div', { className: 'picture-sizes' })
+    sizes?.options.forEach((size, i) => {
+      const button = element('button', { type: 'button', textContent: size.label })
+      button.setAttribute('aria-pressed', String(i === 0))
+      button.onclick = async () => {
+        const buttons = [...picker.children, save, ...(share ? [share] : [])]
+        buttons.forEach((b) => (b.disabled = true))
+        note.textContent = ''
+        try {
+          show(await Promise.all((await sizes.make(size.id)).map(toFile)))
+          ;[...picker.children].forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === button)),
+          )
+        } catch (error) {
+          note.textContent = shareFailure(error)
+        }
+        buttons.forEach((b) => (b.disabled = false))
+      }
+      picker.append(button)
+    })
+
     const close = element('button', { type: 'button', className: 'close', textContent: '\u00d7' })
     close.setAttribute('aria-label', 'Close')
     close.onclick = () => dialog.close()
 
-    const dialog = element('dialog', { className: 'picture-dialog' }, close, previews, note, actions)
+    const parts = [close, ...(sizes ? [picker] : []), previews, note, actions]
+    const dialog = element('dialog', { className: 'picture-dialog' }, ...parts)
     dialog.setAttribute('aria-label', many ? 'Your pictures' : 'Your picture')
     dialog.onclick = (e) => e.target === dialog && dialog.close()
     dialog.onclose = () => {
@@ -226,8 +266,8 @@ function showPictures(files) {
 }
 
 // pictures: a list of { canvas, fileName }
-export async function sendPictures(pictures) {
-  return showPictures(await Promise.all(pictures.map(toFile)))
+export async function sendPictures(pictures, sizes) {
+  return showPictures(await Promise.all(pictures.map(toFile)), sizes)
 }
 
 export function sendPicture(canvas, fileName) {

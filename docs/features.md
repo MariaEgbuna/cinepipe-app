@@ -102,6 +102,8 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
+Every picture is signed **@thecineinks**. The title card also comes as a Story (9:16) or a Pin (2:3); pick the size above the preview. All three show the whole synopsis, with a smaller poster when it is long.
+
 Only the signed-in owner sees the share buttons.
 
 ## Logging and search

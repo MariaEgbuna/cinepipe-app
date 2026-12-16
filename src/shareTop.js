@@ -1,6 +1,6 @@
 import {
   HEADING, HEIGHT, MONO, WIDTH,
-  PosterError, box, drawLogo, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
+  PosterError, box, drawLogo, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap, drawHandle,
 } from './shareImage'
 
 const PAD = 20
@@ -156,6 +156,7 @@ async function draw({ type, worst, kicker, rows }) {
     y += height + gap
   })
 
+  drawHandle(ctx, HEIGHT - 28)
   return canvas
 }
 

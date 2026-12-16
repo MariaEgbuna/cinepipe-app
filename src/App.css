@@ -1837,6 +1837,27 @@ body:has(.details[open]:modal) {
   opacity: 0.5;
 }
 
+.picture-sizes {
+  display: flex;
+  gap: 6px;
+}
+
+.picture-sizes button {
+  flex: 1;
+  min-height: 40px;
+  background: none;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.picture-sizes button[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--accent-text);
+}
+
 /* choosing which watch the share picture shows */
 .share-choice {
   margin-inline: 0;

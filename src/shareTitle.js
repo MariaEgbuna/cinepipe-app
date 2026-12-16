@@ -6,7 +6,7 @@ import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
   BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
+  box, drawHandle, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
 } from './shareImage'
 import { fitReview } from './shareMonth'
 import { loadPoster, poster } from './shareTop'
@@ -16,20 +16,26 @@ const PAD = 24
 const TOP = 24
 const LOGO = 44 // as on the other pictures, with a headline beside it
 
-// The poster, and the column of facts beside it, which is exactly as tall
-const POSTER_W = 133
-const POSTER_H = 200
+// The poster, and the column of facts beside it, which is exactly as tall.
+// The poster gets smaller when the synopsis needs the room.
 const POSTER_Y = 78
-const TEXT_X = PAD + POSTER_W + 17
-const TEXT_W = WIDTH - PAD - TEXT_X
-const COLUMN_H = POSTER_H
-
-const SYNOPSIS_TOP = POSTER_Y + POSTER_H + 12
-const SYNOPSIS_LINE = 14.5
-const SYNOPSIS_LINES = 2
+const POSTER_MAX = 200
+const POSTER_COMFY = 170 // try smaller synopsis type before going under this
+const POSTER_MIN = 140
+const POSTER_SHAPE = 133 / 200
+const COLUMN_GAP = 16
+const GAP = 10 // above and below the synopsis
 const CARD_H = 90
 const REVIEW_BOTTOM = PAD // a review's card reaches down to the margin
 const CARD_PAD = 13
+
+// The shapes to post in. Post is 4:5. Story is 9:16, kept clear of what
+// Instagram lays over the top and bottom. Pin is 2:3, with the most room.
+const SIZES = [
+  { id: 'post', label: 'Post 4:5', height: HEIGHT, inset: 0 },
+  { id: 'story', label: 'Story 9:16', height: 474, inset: 83 },
+  { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
+]
 const MAX_BAR = 33 // the height of a 10.0
 
 const LABEL_W = 54 // beside the values, when the title is long
@@ -84,10 +90,10 @@ function factsOf(item, isMovie, season) {
     .map(([label, value]) => [label, String(value)])
 }
 
-function measureFacts(ctx, facts, beside) {
+function measureFacts(ctx, facts, beside, width) {
   ctx.font = `11px ${BODY}`
   return facts.map(([label, value]) => {
-    const lines = wrap(ctx, value, beside ? TEXT_W - LABEL_W : TEXT_W, 2)
+    const lines = wrap(ctx, value, beside ? width - LABEL_W : width, 2)
     const valueHeight = lines.length * 13
     return { label, lines, height: beside ? valueHeight : 10 + valueHeight }
   })
@@ -95,32 +101,33 @@ function measureFacts(ctx, facts, beside) {
 
 // Picks the biggest title that fits with the facts, and the even space
 // between the title and each fact
-function planColumn(ctx, title, hasStatus, facts) {
+function planColumn(ctx, title, hasStatus, facts, column) {
   const statusHeight = hasStatus ? 5 + 12 : 0
   let plan = null
   for (const [i, tryout] of TITLE_TRIES.entries()) {
     const isLast = i === TITLE_TRIES.length - 1
     ctx.font = `800 ${tryout.size}px ${HEADING}`
-    const all = wrap(ctx, title, TEXT_W, Infinity)
+    const all = wrap(ctx, title, column.width, Infinity)
     // the last size cuts the title instead of failing
-    const lines = isLast ? wrap(ctx, title, TEXT_W, tryout.lines) : all
+    const lines = isLast ? wrap(ctx, title, column.width, tryout.lines) : all
     // wrap cuts a word wider than the column, so check the words themselves
-    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= TEXT_W)
+    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= column.width)
     const lineHeight = Math.round(tryout.size * 1.08)
-    const rows = measureFacts(ctx, facts, tryout.beside)
+    const rows = measureFacts(ctx, facts, tryout.beside, column.width)
     const used =
       lines.length * lineHeight + statusHeight + rows.reduce((sum, r) => sum + r.height, 0)
-    const gap = rows.length > 0 ? (COLUMN_H - used) / rows.length : 0
-    plan = { ...tryout, lines, lineHeight, rows, gap: Math.max(2, gap) }
+    const gap = rows.length > 0 ? (column.height - used) / rows.length : 0
+    const fits = used + rows.length * 2 <= column.height
+    plan = { ...tryout, lines, lineHeight, rows, fits, gap: Math.max(2, gap) }
     if (wordsFit && lines.length <= tryout.lines && gap >= MIN_GAP) break
   }
   return plan
 }
 
-function drawColumn(ctx, c, plan, status) {
+function drawColumn(ctx, c, plan, status, column) {
   let y = POSTER_Y
   plan.lines.forEach((line, i) => {
-    text(ctx, line, TEXT_X, y + plan.lineHeight * (i + 0.5), `800 ${plan.size}px ${HEADING}`, c.text)
+    text(ctx, line, column.x, y + plan.lineHeight * (i + 0.5), `800 ${plan.size}px ${HEADING}`, c.text)
   })
   y += plan.lines.length * plan.lineHeight
 
@@ -128,9 +135,9 @@ function drawColumn(ctx, c, plan, status) {
     y += 5
     ctx.fillStyle = status.colour
     ctx.beginPath()
-    ctx.arc(TEXT_X + 2.5, y + 6, 2.5, 0, Math.PI * 2)
+    ctx.arc(column.x + 2.5, y + 6, 2.5, 0, Math.PI * 2)
     ctx.fill()
-    text(ctx, status.label, TEXT_X + 9, y + 6, `10px ${BODY}`, status.colour)
+    text(ctx, status.label, column.x + 9, y + 6, `10px ${BODY}`, status.colour)
     y += 12
   }
 
@@ -138,14 +145,14 @@ function drawColumn(ctx, c, plan, status) {
     y += plan.gap
     const labelFont = `600 7px ${MONO}`
     if (plan.beside) {
-      text(ctx, spaced(row.label), TEXT_X, y + 6.5, labelFont, c.faint)
+      text(ctx, spaced(row.label), column.x, y + 6.5, labelFont, c.faint)
       row.lines.forEach((line, i) =>
-        text(ctx, line, TEXT_X + LABEL_W, y + 13 * i + 6.5, `11px ${BODY}`, c.text),
+        text(ctx, line, column.x + LABEL_W, y + 13 * i + 6.5, `11px ${BODY}`, c.text),
       )
     } else {
-      text(ctx, spaced(row.label), TEXT_X, y + 4, labelFont, c.faint)
+      text(ctx, spaced(row.label), column.x, y + 4, labelFont, c.faint)
       row.lines.forEach((line, i) =>
-        text(ctx, line, TEXT_X, y + 10 + 13 * i + 6.5, `11px ${BODY}`, c.text),
+        text(ctx, line, column.x, y + 10 + 13 * i + 6.5, `11px ${BODY}`, c.text),
       )
     }
     y += row.height
@@ -208,13 +215,44 @@ function ratingsOf(rows, isMovie, pick, season) {
   }
 }
 
-const RATING_COLUMN = 98 // the width of the number, when a review sits beside it
+const SCORE_FONT = `600 34px ${MONO}`
+const CAPTION_FONT = `600 8px ${MONO}`
+const CAPTION_W = 72 // a longer verdict takes two lines
 
-function drawRatings(ctx, c, top, ratings) {
+// How wide the number beside a review is, so the review gets all the rest
+function scoreColumn(ctx, rating, caption) {
+  if (rating === null) return { width: 0, lines: [] }
+  ctx.font = CAPTION_FONT
+  const lines = caption ? wrap(ctx, caption, CAPTION_W, 2) : []
+  const widths = lines.map((line) => ctx.measureText(line).width)
+  ctx.font = SCORE_FONT
+  return { width: Math.max(ctx.measureText(formatRating(rating)).width, ...widths), lines }
+}
+
+// where the review's text starts
+const reviewStart = (column) => PAD + CARD_PAD + (column.width ? column.width + 11 : 0) + 10.5
+
+const leastCard = (ratings) => {
+  if (ratings?.kind !== 'one' || !ratings.review) return CARD_H
+  return ratings.rating !== null ? 84 : 66
+}
+
+// The height the card would like, with the review at a readable size
+function cardNeed(ctx, ratings) {
+  if (ratings?.kind !== 'one' || !ratings.review) return CARD_H
+  const column = scoreColumn(ctx, ratings.rating, ratings.caption)
+  ctx.font = `10px ${BODY}`
+  const lines = wrap(ctx, ratings.review, WIDTH - PAD - CARD_PAD - reviewStart(column), Infinity)
+  return Math.min(130, Math.max(leastCard(ratings), 37 + lines.length * 14))
+}
+
+function drawRatings(ctx, c, top, ratings, bottom) {
   // A review gets the card's full depth and the biggest type that fits, since
   // it is the part people read
   const reviewing = ratings?.kind === 'one' && !!ratings.review
-  const cardH = reviewing ? HEIGHT - REVIEW_BOTTOM - top : CARD_H
+  const cardH = bottom - REVIEW_BOTTOM - top
+  // without a review, what is in a taller card sits in its middle
+  const middle = top + (cardH - CARD_H) / 2
   box(ctx, PAD, top, WIDTH - PAD * 2, cardH, c.card, 9)
   const left = PAD + CARD_PAD
   const right = WIDTH - PAD - CARD_PAD
@@ -231,7 +269,7 @@ function drawRatings(ctx, c, top, ratings) {
   )
 
   if (!ratings) {
-    text(ctx, 'Not rated yet', WIDTH / 2, top + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
+    text(ctx, 'Not rated yet', WIDTH / 2, middle + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
     return
   }
 
@@ -239,15 +277,14 @@ function drawRatings(ctx, c, top, ratings) {
     const { rating, review, caption } = ratings
     if (rating !== null && !review) {
       // only a rating: one big number
-      text(ctx, formatRating(rating), right, top + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
-      if (caption) text(ctx, caption, left, top + 29, `600 8.5px ${MONO}`, c.faint)
+      text(ctx, formatRating(rating), right, middle + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
+      if (caption) text(ctx, caption, left, middle + 29, `600 8.5px ${MONO}`, c.faint)
       return
     }
     // The review in the largest size that fits whole, or else cut short, set
     // in the main text colour beside a bar in the label's colour
-    const reviewLeft = rating !== null ? left + RATING_COLUMN + 14 : left
-    const barWidth = 2.5
-    const textLeft = reviewLeft + barWidth + 8
+    const column = scoreColumn(ctx, rating, caption)
+    const textLeft = reviewStart(column)
     const area = { top: top + 26, height: cardH - 26 - 11 }
     const fit = fitReview(ctx, review, right - textLeft, area.height, rating !== null ? 12 : 14, 4)
     const step = fit.size + 4
@@ -256,15 +293,17 @@ function drawRatings(ctx, c, top, ratings) {
     ctx.save()
     ctx.fillStyle = accent
     ctx.beginPath()
-    ctx.roundRect(reviewLeft, area.top, barWidth, area.height, 1.5)
+    ctx.roundRect(textLeft - 10.5, area.top, 2.5, area.height, 1.5)
     ctx.fill()
     ctx.restore()
     fit.lines.forEach((line, i) =>
       text(ctx, line, textLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.text),
     )
     if (rating !== null) {
-      text(ctx, formatRating(rating), left, top + 48, `600 38px ${MONO}`, c.best)
-      if (caption) text(ctx, caption, left, top + 76, `600 8px ${MONO}`, c.faint)
+      text(ctx, formatRating(rating), left, top + 46, SCORE_FONT, c.best)
+      column.lines.forEach((line, i) =>
+        text(ctx, line, left, top + 68 + 10 * i, CAPTION_FONT, c.faint),
+      )
     }
     return
   }
@@ -278,7 +317,7 @@ function drawRatings(ctx, c, top, ratings) {
   const inner = right - left
   const width = Math.min(40, (inner - space * (count - 1)) / count)
   const startX = left + (inner - (width * count + space * (count - 1))) / 2
-  const base = top + CARD_H - 21
+  const base = middle + CARD_H - 21
 
   seasons.forEach(([season, rating], i) => {
     const x = startX + i * (width + space)
@@ -361,6 +400,68 @@ function headingOf({ item, rows, isMovie, pick, season, unwatched }) {
   return { kicker, title }
 }
 
+// the column beside a poster of this height
+function columnBeside(posterH) {
+  const x = PAD + posterH * POSTER_SHAPE + COLUMN_GAP
+  return { x, width: WIDTH - PAD - x, height: posterH }
+}
+
+// The smallest poster whose column still holds the title and every fact
+function leastPoster(ctx, title, hasStatus, facts) {
+  let height = POSTER_MIN
+  while (height < POSTER_MAX && !planColumn(ctx, title, hasStatus, facts, columnBeside(height)).fits) {
+    height += 5
+  }
+  return height
+}
+
+// ---- the synopsis ----
+
+// The whole synopsis, and the poster height that leaves room for it. The poster
+// shrinks first, then the type. Only a very long one loses its last sentences,
+// so that it still ends on a full stop. room is what the two can share, and
+// the poster never goes under smallest.
+function planSynopsis(ctx, synopsis, room, smallest) {
+  const string = (synopsis ?? '').replace(/\s+/g, ' ').trim()
+  if (!string) return { lines: [], height: 0, posterH: Math.min(POSTER_MAX, room) }
+
+  const tryAt = (body, size) => {
+    ctx.font = `${size}px ${BODY}`
+    const lines = wrap(ctx, body, WIDTH - PAD * 2, Infinity)
+    const step = size + 4.5
+    const height = lines.length * step
+    return { lines, size, step, height, posterH: Math.min(POSTER_MAX, room - height) }
+  }
+
+  const comfy = Math.max(POSTER_COMFY, smallest)
+  for (const [size, least] of [
+    [9.5, comfy],
+    [9, comfy],
+    [8.5, comfy],
+    [9, smallest],
+    [8.5, smallest],
+    [8, smallest],
+    [7.5, smallest],
+  ]) {
+    const plan = tryAt(string, size)
+    if (plan.posterH >= least) return plan
+  }
+
+  // from here on something is left out, which the caller is told
+  const sentences = string.split(/(?<=[.!?])\s+/)
+  while (sentences.length > 1) {
+    sentences.pop()
+    const plan = tryAt(sentences.join(' '), 8)
+    if (plan.posterH >= smallest) return { ...plan, cut: true }
+  }
+  // one enormous sentence: cut it short
+  const plan = tryAt(sentences[0], 8)
+  const max = Math.floor((room - smallest) / plan.step)
+  ctx.font = `8px ${BODY}`
+  const lines = wrap(ctx, sentences[0], WIDTH - PAD * 2, max)
+  return { ...plan, lines, height: lines.length * plan.step, posterH: smallest, cut: true }
+}
+
 // ---- the picture ----
 
 const slug = (title) =>
@@ -378,7 +479,7 @@ export function seasonChoices(rows) {
     .sort((a, b) => a.season_no - b.season_no)
 }
 
-async function draw({ item, rows, isMovie, pick, season }) {
+async function draw({ item, rows, isMovie, pick, season }, shape) {
   const [posterImage] = await Promise.all([
     // drawn 399px wide, so the usual 342px copy would look soft
     loadPoster(item.poster_path, 'w500'),
@@ -386,9 +487,8 @@ async function draw({ item, rows, isMovie, pick, season }) {
     loadAssets(),
   ])
   const c = pictureColours()
-  const { canvas, ctx } = newCanvas(HEIGHT)
-
-  poster(ctx, posterImage, PAD, POSTER_Y, POSTER_W, POSTER_H)
+  const { canvas, ctx } = newCanvas(shape.height + shape.inset * 2)
+  ctx.translate(0, shape.inset)
 
   // A season's picture shows how that watch went, not the whole show.
   // Pre-Watched reads "Pre-logged" elsewhere, so the picture skips it
@@ -411,22 +511,32 @@ async function draw({ item, rows, isMovie, pick, season }) {
   text(ctx, kicker, headX, TOP + 8, `600 10px ${MONO}`, kickerColour)
   text(ctx, head.title, headX, TOP + 30, `800 25px ${HEADING}`, c.text)
 
+  // the ratings card says how much room it needs, the synopsis takes what it
+  // needs, and the poster gets the rest
+  const ratings = ratingsOf(rows ?? [], isMovie, pick, season)
+  const roomBeside = (card) => shape.height - REVIEW_BOTTOM - card - POSTER_Y - GAP * 2
   const facts = factsOf(item, isMovie, season ? pick : null)
-  const plan = planColumn(ctx, item.title ?? '', !!status, facts)
-  drawColumn(ctx, c, plan, status)
-
-  // The synopsis, cut to three lines. The ratings card stays put whatever its
-  // length, so every picture lines up the same.
-  const cardTop = SYNOPSIS_TOP + SYNOPSIS_LINES * SYNOPSIS_LINE + 12
-  if (item.synopsis) {
-    ctx.font = `9.5px ${BODY}`
-    const lines = wrap(ctx, item.synopsis.replace(/\s+/g, ' ').trim(), WIDTH - PAD * 2, SYNOPSIS_LINES)
-    lines.forEach((line, i) =>
-      text(ctx, line, PAD, SYNOPSIS_TOP + SYNOPSIS_LINE * (i + 0.5), `9.5px ${BODY}`, c.muted),
-    )
+  const title = item.title ?? ''
+  const smallest = leastPoster(ctx, title, !!status, facts)
+  let about = planSynopsis(ctx, item.synopsis, roomBeside(cardNeed(ctx, ratings)), smallest)
+  // the review can go smaller before the synopsis loses anything
+  if (about.cut) {
+    about = planSynopsis(ctx, item.synopsis, roomBeside(leastCard(ratings)), smallest)
   }
+  const posterW = about.posterH * POSTER_SHAPE
+  poster(ctx, posterImage, PAD, POSTER_Y, posterW, about.posterH)
 
-  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie, pick, season))
+  const column = columnBeside(about.posterH)
+  const plan = planColumn(ctx, title, !!status, facts, column)
+  drawColumn(ctx, c, plan, status, column)
+
+  const synopsisTop = POSTER_Y + about.posterH + GAP
+  about.lines.forEach((line, i) =>
+    text(ctx, line, PAD, synopsisTop + about.step * (i + 0.5), `${about.size}px ${BODY}`, c.muted),
+  )
+  const cardTop = synopsisTop + (about.height ? about.height + GAP : 0)
+  drawRatings(ctx, c, cardTop, ratings, shape.height)
+  drawHandle(ctx, shape.height - 12)
 
   return canvas
 }
@@ -436,17 +546,23 @@ async function draw({ item, rows, isMovie, pick, season }) {
 // a review. season: true makes a watch's picture about its season.
 // Returns 'shared', 'cancelled' or 'saved'
 export async function shareTitles({ item, rows, isMovie }, picks) {
-  const name = slug(item.title) || 'title'
-  const used = new Map() // two watches of a season need two file names
-  const pictures = []
-  for (const { pick, season } of picks) {
-    const base = season ? `cinepipe-${name}-s${pick.season_no}` : `cinepipe-${name}`
-    const count = (used.get(base) ?? 0) + 1
-    used.set(base, count)
-    pictures.push({
-      canvas: await draw({ item, rows, isMovie, pick, season }),
-      fileName: count > 1 ? `${base}-${count}.png` : `${base}.png`,
-    })
+  const make = async (id) => {
+    const shape = SIZES.find((one) => one.id === id)
+    const name = slug(item.title) || 'title'
+    const used = new Map() // two watches of a season need two file names
+    const pictures = []
+    for (const { pick, season } of picks) {
+      const about = season ? `-s${pick.season_no}` : ''
+      const kind = id === 'post' ? '' : `-${id}`
+      const base = `cinepipe-${name}${about}${kind}`
+      const count = (used.get(base) ?? 0) + 1
+      used.set(base, count)
+      pictures.push({
+        canvas: await draw({ item, rows, isMovie, pick, season }, shape),
+        fileName: count > 1 ? `${base}-${count}.png` : `${base}.png`,
+      })
+    }
+    return pictures
   }
-  return sendPictures(pictures)
+  return sendPictures(await make('post'), { options: SIZES, make })
 }
