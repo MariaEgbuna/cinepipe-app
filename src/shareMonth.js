@@ -30,11 +30,11 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
 
 // The review in the largest size that fits whole, or else cut short
-export function fitReview(ctx, review, width, height, largest = 10) {
+export function fitReview(ctx, review, width, height, largest = 10, gap = 3) {
   let size = largest
   for (;;) {
     ctx.font = `${size}px ${BODY}`
-    const max = Math.max(1, Math.floor(height / (size + 3)))
+    const max = Math.max(1, Math.floor(height / (size + gap)))
     const all = wrap(ctx, review, width, Infinity)
     if (all.length <= max || size <= 7) {
       return { size, lines: all.length <= max ? all : wrap(ctx, review, width, max) }

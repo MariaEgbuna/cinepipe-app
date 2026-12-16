@@ -28,6 +28,7 @@ const SYNOPSIS_TOP = POSTER_Y + POSTER_H + 12
 const SYNOPSIS_LINE = 14.5
 const SYNOPSIS_LINES = 2
 const CARD_H = 90
+const REVIEW_BOTTOM = PAD // a review's card reaches down to the margin
 const CARD_PAD = 13
 const MAX_BAR = 33 // the height of a 10.0
 
@@ -210,11 +211,24 @@ function ratingsOf(rows, isMovie, pick, season) {
 const RATING_COLUMN = 98 // the width of the number, when a review sits beside it
 
 function drawRatings(ctx, c, top, ratings) {
-  box(ctx, PAD, top, WIDTH - PAD * 2, CARD_H, c.card, 9)
+  // A review gets the card's full depth and the biggest type that fits, since
+  // it is the part people read
+  const reviewing = ratings?.kind === 'one' && !!ratings.review
+  const cardH = reviewing ? HEIGHT - REVIEW_BOTTOM - top : CARD_H
+  box(ctx, PAD, top, WIDTH - PAD * 2, cardH, c.card, 9)
   const left = PAD + CARD_PAD
   const right = WIDTH - PAD - CARD_PAD
   const label = ratings?.label ?? 'MY RATING'
-  text(ctx, spaced(label), left, top + 11, `600 7.5px ${MONO}`, c.muted)
+  const dropped = label === 'WHY I DROPPED IT'
+  const accent = dropped ? TONES[currentTheme()].dropped : c.best
+  text(
+    ctx,
+    spaced(label),
+    left,
+    top + 12,
+    `600 ${reviewing ? 8.5 : 7.5}px ${MONO}`,
+    reviewing ? accent : c.muted,
+  )
 
   if (!ratings) {
     text(ctx, 'Not rated yet', WIDTH / 2, top + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
@@ -229,19 +243,28 @@ function drawRatings(ctx, c, top, ratings) {
       if (caption) text(ctx, caption, left, top + 29, `600 8.5px ${MONO}`, c.faint)
       return
     }
-    // The review in the largest size that fits whole, or else cut short
+    // The review in the largest size that fits whole, or else cut short, set
+    // in the main text colour beside a bar in the label's colour
     const reviewLeft = rating !== null ? left + RATING_COLUMN + 14 : left
-    const area = { top: top + 24, height: CARD_H - 24 - 10 }
-    const fit = fitReview(ctx, review, right - reviewLeft, area.height, 10)
-    const step = fit.size + 3
+    const barWidth = 2.5
+    const textLeft = reviewLeft + barWidth + 8
+    const area = { top: top + 26, height: cardH - 26 - 11 }
+    const fit = fitReview(ctx, review, right - textLeft, area.height, rating !== null ? 12 : 14, 4)
+    const step = fit.size + 4
     // centred in the space beside the number
     const startY = area.top + (area.height - fit.lines.length * step) / 2
+    ctx.save()
+    ctx.fillStyle = accent
+    ctx.beginPath()
+    ctx.roundRect(reviewLeft, area.top, barWidth, area.height, 1.5)
+    ctx.fill()
+    ctx.restore()
     fit.lines.forEach((line, i) =>
-      text(ctx, line, reviewLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.muted),
+      text(ctx, line, textLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.text),
     )
     if (rating !== null) {
-      text(ctx, formatRating(rating), left, top + 46, `600 38px ${MONO}`, c.best)
-      if (caption) text(ctx, caption, left, top + 74, `600 8px ${MONO}`, c.faint)
+      text(ctx, formatRating(rating), left, top + 48, `600 38px ${MONO}`, c.best)
+      if (caption) text(ctx, caption, left, top + 76, `600 8px ${MONO}`, c.faint)
     }
     return
   }
