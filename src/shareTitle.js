@@ -42,14 +42,14 @@ const TONES = {
 const BAR_YELLOW = '#ffc72c' // the logo's yellow, on both themes
 
 // The title starts big. If it needs too many lines it steps down, and past
-// 22px the facts also change from a label above each value to a label beside
+// 20px the facts also change from a label above each value to a label beside
 // it, which saves the height for a third line of title. Only a title that is
 // still too long at 16px is cut short. One long word, such as Bloodhounds,
 // also steps the size down until it fits the column.
 const TITLE_TRIES = [
-  { size: 27, lines: 2, beside: false },
   { size: 24, lines: 2, beside: false },
   { size: 22, lines: 2, beside: false },
+  { size: 20, lines: 2, beside: false },
   { size: 19, lines: 3, beside: true },
   { size: 18, lines: 3, beside: true },
   { size: 17, lines: 3, beside: true },
@@ -385,7 +385,7 @@ async function draw({ item, rows, isMovie, pick, season }) {
   const kicker = head.kicker.toUpperCase().split('').join('\u200a')
   const kickerColour = status ? status.colour : c.muted
   text(ctx, kicker, headX, TOP + 8, `600 10px ${MONO}`, kickerColour)
-  text(ctx, head.title, headX, TOP + 30, `800 28px ${HEADING}`, c.text)
+  text(ctx, head.title, headX, TOP + 30, `800 25px ${HEADING}`, c.text)
 
   const facts = factsOf(item, isMovie, season ? pick : null)
   const plan = planColumn(ctx, item.title ?? '', !!status, facts)
