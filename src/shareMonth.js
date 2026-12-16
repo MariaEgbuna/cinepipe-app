@@ -212,7 +212,6 @@ async function draw(label, dump) {
   if (dump.dropped) {
     text(ctx, `Dropped: ${dump.dropped}`, PAD, HEIGHT - 28, `600 10px ${MONO}`, pictureColours().muted)
   }
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, pictureColours().faint, 'right')
   return canvas
 }
 

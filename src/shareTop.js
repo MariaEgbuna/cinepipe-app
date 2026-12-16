@@ -1,5 +1,5 @@
 import {
-  BODY, HEADING, HEIGHT, MONO, WIDTH,
+  HEADING, HEIGHT, MONO, WIDTH,
   PosterError, box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 
@@ -155,7 +155,6 @@ async function draw({ type, worst, kicker, rows }) {
     y += height + gap
   })
 
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 28, `8px ${BODY}`, c.faint, 'right')
   return canvas
 }
 

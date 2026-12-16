@@ -404,7 +404,6 @@ async function draw({ item, rows, isMovie, pick, season }) {
 
   drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie, pick, season))
 
-  text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 20, `8px ${BODY}`, c.faint, 'right')
   return canvas
 }
 

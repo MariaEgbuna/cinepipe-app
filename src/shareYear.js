@@ -190,9 +190,6 @@ async function draw(year, s, colours) {
     }
   }
 
-  if (hasFavs) {
-    text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 31, `8px ${BODY}`, c.faint, 'right')
-  }
   return canvas
 }
 
