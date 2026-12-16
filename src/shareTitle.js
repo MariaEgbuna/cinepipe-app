@@ -1,12 +1,14 @@
 // One title as a 4:5 picture (1080 x 1350): the poster with its facts beside
-// it, the synopsis, and your ratings. No notes and no watch history, only the
-// ratings, so it is safe to share.
+// it, the synopsis, and your ratings. A show with several rated seasons shows
+// a bar for each. A movie, or a show with one rated season, shows its rating
+// beside the review of the same watch. Nothing else from your watches goes in.
 import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
   BODY, HEADING, MONO, WIDTH,
   box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
+import { fitReview } from './shareMonth'
 import { loadPoster, poster } from './shareTop'
 
 const HEIGHT = 450 // 360 x 450 at 3x
@@ -147,42 +149,68 @@ function drawColumn(ctx, c, plan, status) {
 
 // ---- the ratings ----
 
-// What to show: one number (a movie, or a show with one rated season), bars
-// for each rated season, or null if nothing is rated. Rows are newest first.
-function ratingsOf(rows, isMovie) {
-  const rated = rows.filter((r) => r.rating !== null && r.rating !== undefined)
-  if (rated.length === 0) return null
+const hasRating = (watch) => watch.rating !== null && watch.rating !== undefined
+const tidy = (review) => review?.replace(/\s+/g, ' ').trim() ?? ''
+const hasReview = (watch) => tidy(watch.review) !== ''
 
-  if (isMovie) {
-    const [latest, before] = rated
-    return {
-      kind: 'one',
-      rating: Number(latest.rating),
-      caption: latest.score_verdict || '',
-      was:
-        before && Number(before.rating) !== Number(latest.rating)
-          ? `was ${formatRating(before.rating)}`
-          : '',
-    }
-  }
-
-  // the newest rating of each season
-  const bySeason = new Map()
-  for (const r of rated) {
-    if (!bySeason.has(r.season_no)) bySeason.set(r.season_no, Number(r.rating))
-  }
-  const seasons = [...bySeason].sort(([a], [b]) => a - b)
-  if (seasons.length === 1) {
-    return { kind: 'one', rating: seasons[0][1], caption: `Season ${seasons[0][0]}`, was: '' }
-  }
-  return { kind: 'bars', seasons }
+// The watches a picture with one rating can be about: every watch of a movie,
+// or the watches of the one rated season. A show with several rated seasons
+// gets bars, and no review.
+function candidatesOf(rows, isMovie) {
+  if (isMovie) return rows
+  const seasons = new Set(rows.filter(hasRating).map((r) => r.season_no))
+  if (seasons.size > 1) return []
+  if (seasons.size === 1) return rows.filter((r) => seasons.has(r.season_no))
+  return rows
 }
+
+// Rows arrive newest first. The picture uses the newest rated watch, so the
+// rating and the review always belong to the same watch. Without a rating it
+// uses the newest watch that has a review, such as why you dropped something.
+export function reviewChoices(rows, isMovie) {
+  const candidates = candidatesOf(rows ?? [], isMovie)
+  return {
+    choices: candidates.filter(hasReview),
+    auto: candidates.find(hasRating) ?? candidates.find(hasReview) ?? null,
+  }
+}
+
+// What to show: bars for each rated season, or one watch, or nothing.
+// pick is a watch chosen by you, or 'none' for the rating without a review.
+function ratingsOf(rows, isMovie, pick) {
+  const rated = rows.filter(hasRating)
+  if (!isMovie && new Set(rated.map((r) => r.season_no)).size > 1) {
+    // the newest rating of each season
+    const bySeason = new Map()
+    for (const r of rated) {
+      if (!bySeason.has(r.season_no)) bySeason.set(r.season_no, Number(r.rating))
+    }
+    return { kind: 'bars', seasons: [...bySeason].sort(([a], [b]) => a - b) }
+  }
+
+  const watch = pick && pick !== 'none' ? pick : reviewChoices(rows, isMovie).auto
+  if (!watch) return null
+  const rating = hasRating(watch) ? Number(watch.rating) : null
+  const review = pick === 'none' ? '' : tidy(watch.review)
+  if (rating === null && !review) return null
+  return {
+    kind: 'one',
+    rating,
+    review,
+    caption: isMovie ? watch.score_verdict || '' : `Season ${watch.season_no}`,
+    // a review without a rating is usually the reason for dropping it
+    label: rating === null ? (watch.watch_status === 'Dropped' ? 'WHY I DROPPED IT' : 'MY REVIEW') : 'MY RATING',
+  }
+}
+
+const RATING_COLUMN = 98 // the width of the number, when a review sits beside it
 
 function drawRatings(ctx, c, top, ratings) {
   box(ctx, PAD, top, WIDTH - PAD * 2, CARD_H, c.card, 9)
   const left = PAD + CARD_PAD
   const right = WIDTH - PAD - CARD_PAD
-  text(ctx, spaced('MY RATING'), left, top + 11, `600 7.5px ${MONO}`, c.muted)
+  const label = ratings?.label ?? 'MY RATING'
+  text(ctx, spaced(label), left, top + 11, `600 7.5px ${MONO}`, c.muted)
 
   if (!ratings) {
     text(ctx, 'Not rated yet', WIDTH / 2, top + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
@@ -190,9 +218,27 @@ function drawRatings(ctx, c, top, ratings) {
   }
 
   if (ratings.kind === 'one') {
-    text(ctx, formatRating(ratings.rating), right, top + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
-    if (ratings.caption) text(ctx, ratings.caption, left, top + 29, `600 8.5px ${MONO}`, c.faint)
-    if (ratings.was) text(ctx, ratings.was, left, top + 41, `600 8.5px ${MONO}`, c.faint)
+    const { rating, review, caption } = ratings
+    if (rating !== null && !review) {
+      // only a rating: one big number
+      text(ctx, formatRating(rating), right, top + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
+      if (caption) text(ctx, caption, left, top + 29, `600 8.5px ${MONO}`, c.faint)
+      return
+    }
+    // The review in the largest size that fits whole, or else cut short
+    const reviewLeft = rating !== null ? left + RATING_COLUMN + 14 : left
+    const area = { top: top + 24, height: CARD_H - 24 - 10 }
+    const fit = fitReview(ctx, review, right - reviewLeft, area.height, 10)
+    const step = fit.size + 3
+    // centred in the space beside the number
+    const startY = area.top + (area.height - fit.lines.length * step) / 2
+    fit.lines.forEach((line, i) =>
+      text(ctx, line, reviewLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.muted),
+    )
+    if (rating !== null) {
+      text(ctx, formatRating(rating), left, top + 46, `600 38px ${MONO}`, c.best)
+      if (caption) text(ctx, caption, left, top + 74, `600 8px ${MONO}`, c.faint)
+    }
     return
   }
 
@@ -240,7 +286,7 @@ const slug = (title) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-async function draw({ item, rows, isMovie }) {
+async function draw({ item, rows, isMovie, pick }) {
   const [posterImage] = await Promise.all([
     loadPoster(item.poster_path),
     // text must be measured in its own font
@@ -276,12 +322,14 @@ async function draw({ item, rows, isMovie }) {
     )
   }
 
-  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie))
+  drawRatings(ctx, c, cardTop, ratingsOf(rows ?? [], isMovie, pick))
 
   text(ctx, 'Posters from TMDB', WIDTH - PAD, HEIGHT - 20, `8px ${BODY}`, c.faint, 'right')
   return canvas
 }
 
+// pick: leave out to let the picture choose the watch, or pass one of your
+// watches, or 'none' for the rating without a review.
 // Returns 'shared', 'cancelled' or 'saved'
 export async function shareTitle(data) {
   const name = slug(data.item.title) || 'title'

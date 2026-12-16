@@ -10,12 +10,24 @@ import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
-import { shareTitle } from './shareTitle'
+import { reviewChoices, shareTitle } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
 function watchDates({ start_date, end_date }) {
   return formatDateRange(start_date, end_date)
+}
+
+// "S01 · 4 Dec 2025 - 1 Mar 2026 · Finished · 7.3", to tell watches apart
+function watchLabel(watch) {
+  return [
+    watch.season_no !== null ? `S${String(watch.season_no).padStart(2, '0')}` : null,
+    watchDates(watch),
+    watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status,
+    watch.rating !== null ? formatRating(watch.rating) : null,
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ')
 }
 
 // One logged watch with its rating and review. The three dots open the edit sheet.
@@ -289,6 +301,10 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const [sheet, setSheet] = useState(null)
   const [sharing, setSharing] = useState(false)
   const [shareNote, setShareNote] = useState('')
+  // with two or more reviews, you choose which watch the picture is about
+  const [choosing, setChoosing] = useState(false)
+  const [pickId, setPickId] = useState(null) // a watch's log_id, or 'none'
+  const chooser = useRef(null)
   const changes = useWatchChanges()
   const removed = useRef(false) // nothing to load once it is gone
   const isMovie = type === 'movie'
@@ -376,12 +392,13 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       })
     }
   }
-  // Turns the title into a picture to share. Only ratings go in it.
-  async function shareCard() {
+  // Turns the title into a picture to share. pick is a watch of yours, 'none'
+  // for no review, or nothing to let the picture choose.
+  async function shareCard(pick) {
     setSharing(true)
     setShareNote('')
     try {
-      if ((await shareTitle({ item, rows, isMovie })) === 'saved') {
+      if ((await shareTitle({ item, rows, isMovie, pick })) === 'saved') {
         setShareNote('Picture saved to your downloads.')
       }
     } catch {
@@ -389,6 +406,28 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     }
     setSharing(false)
   }
+
+  // One review or none needs no question. Two or more ask which watch.
+  function startShare() {
+    const { choices, auto } = reviewChoices(rows, isMovie)
+    if (choices.length < 2) {
+      shareCard()
+      return
+    }
+    setPickId(auto?.log_id ?? 'none')
+    setChoosing(true)
+  }
+
+  function makePicture() {
+    setChoosing(false)
+    shareCard(pickId === 'none' ? 'none' : rows.find((r) => r.log_id === pickId))
+  }
+
+  // the question gets focus, so it is not missed
+  useEffect(() => {
+    if (choosing) chooser.current?.focus()
+  }, [choosing])
+
   const actions =
     isOwner && item && rows ? (
       <>
@@ -424,12 +463,52 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
           className="share-button"
           aria-label={`Share ${item.title}`}
           title="Share as a picture"
-          disabled={sharing}
-          onClick={shareCard}
+          disabled={sharing || choosing}
+          aria-expanded={choosing}
+          onClick={startShare}
         >
           <Icon name="share" size={18} />
         </button>
       </div>
+      {choosing && (
+        <fieldset className="td-confirm share-choice" ref={chooser} tabIndex={-1}>
+          <legend>Which watch should the picture show?</legend>
+          {reviewChoices(rows, isMovie).choices.map((w) => (
+            <label key={w.log_id} className="share-option">
+              <input
+                type="radio"
+                name="share-watch"
+                checked={pickId === w.log_id}
+                onChange={() => setPickId(w.log_id)}
+              />
+              <span>
+                <strong>{watchLabel(w)}</strong>
+                <em>{w.review}</em>
+              </span>
+            </label>
+          ))}
+          <label className="share-option">
+            <input
+              type="radio"
+              name="share-watch"
+              checked={pickId === 'none'}
+              onChange={() => setPickId('none')}
+            />
+            <span>
+              <strong>No review</strong>
+              <em>Only the rating</em>
+            </span>
+          </label>
+          <div className="td-manage-row">
+            <button type="button" className="log-btn" onClick={makePicture}>
+              Make picture
+            </button>
+            <button type="button" className="log-btn log-btn-quiet" onClick={() => setChoosing(false)}>
+              Cancel
+            </button>
+          </div>
+        </fieldset>
+      )}
       {shareNote && (
         <p className="note" role="status">
           {shareNote}

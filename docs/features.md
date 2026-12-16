@@ -48,7 +48,13 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side.
+The best or worst 10 movies and series, for all time or one year. Wide screens show both side by side. These are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
+
+The pictures use the theme on screen, light or dark.
+
+Long reviews are shown in smaller text, and only trimmed if they still don't fit.
+
+Only the signed-in owner sees the share buttons.
 
 ![Rankings](screenshots/rankings.png)
 
@@ -73,15 +79,26 @@ The best or worst 10 movies and series, for all time or one year. Wide screens s
   </tr>
 </table>
 
-A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and my ratings. Only ratings go in it, never my notes. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
+A title's details also have a share button (beside Log) that makes a 1080 x 1350 picture (4:5): the poster, its facts, the synopsis and my ratings. A movie, or a show with one rated season, shows my rating beside my review of the same watch (a dropped title with no rating shows "Why I dropped it"). With two or more reviews, sharing asks which watch to show. A show with several rated seasons shows bars and no review. Long titles shrink and are only cut if they still don't fit, and a show with many seasons shows a number only on its best and worst season.
 
-The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
-
-The pictures use the theme on screen, light or dark.
-
-Long reviews are shown in smaller text, and only trimmed if they still don't fit.
-
-Only the signed-in owner sees the share buttons.
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/cinepipe-alive.png" alt="Movie Share Card"></td>
+    <td width="50%" valign="top"><img src="screenshots/cinepipe-gachiakuta.png" alt="Dropped Share Card"></td>
+  </tr>
+  <tr>
+    <td align="center">#Alive</td>
+    <td align="center">Gachiakuta</td>
+  </tr>
+    <tr>
+    <td width="50%" valign="top"><img src="screenshots/cinepipe-a-knight-of-the-seven-kingdoms.png" alt="Series Share Card"></td>
+    <td width="50%" valign="top"><img src="screenshots/cinepipe-attack-on-titan.png" alt="Series Share Card"></td>
+  </tr>
+  <tr>
+    <td align="center">AKOSK</td>
+    <td align="center">Attack on Titan</td>
+  </tr>
+</table>
 
 ## Logging and search
 
@@ -89,6 +106,8 @@ Only the signed-in owner sees the share buttons.
 - Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened movies and series and results from the whole library.
 
 ## Adding and keeping titles up to date
+
+![Logging](screenshots/logging.png)
 
 - **Add:** the **+** on the Library searches TMDB and saves a movie or series.
 - **Refresh from TMDB:** at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
