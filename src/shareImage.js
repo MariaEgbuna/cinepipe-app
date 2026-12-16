@@ -19,12 +19,12 @@ const PALETTES = {
   dark: {
     bg: '#09090b', card: '#18181b', text: '#f4f4f5', muted: '#a1a1aa', faint: '#71717a',
     placeholder: '#27272a', track: '#303036', emptyBar: '#3a3a44',
-    movie: '#8ea2ff', series: '#ffd23f', best: '#ffc72c', worst: '#fb7b7b', barFade: 0.4,
+    movie: '#8ea2ff', series: '#2fc4c2', best: '#2fc4c2', worst: '#fb7b7b', barFade: 0.4,
   },
   light: {
     bg: '#f6f6f7', card: '#ffffff', text: '#18181b', muted: '#55555e', faint: '#66666f',
     placeholder: '#e4e4e7', track: '#dcdce1', emptyBar: '#d4d4d8',
-    movie: '#4453c9', series: '#855900', best: '#855900', worst: '#bd2626', barFade: 0.65,
+    movie: '#4453c9', series: '#017372', best: '#017372', worst: '#bd2626', barFade: 0.65,
   },
 }
 
@@ -33,8 +33,11 @@ export function pictureColours() {
   return PALETTES[currentTheme()]
 }
 
-// the fonts have to be ready before the canvas can use them
-export function loadFonts() {
+let logo = null
+
+// the fonts and the logo have to be ready before the canvas can use them
+export function loadAssets() {
+  logo ??= Object.assign(new Image(), { src: '/icon-192.png' })
   const fonts = [
     `800 40px ${HEADING}`,
     `800 22px ${HEADING}`,
@@ -43,7 +46,7 @@ export function loadFonts() {
     `14px ${BODY}`,
     `600 12px ${MONO}`,
   ]
-  return Promise.allSettled(fonts.map((f) => document.fonts.load(f)))
+  return Promise.allSettled([logo.decode(), ...fonts.map((f) => document.fonts.load(f))])
 }
 
 // Most pictures are a story, 360 x 640. A picture of another shape (the title
@@ -75,23 +78,9 @@ export function text(ctx, string, x, y, font, colour, align = 'left') {
   ctx.textAlign = 'left'
 }
 
-// The CinePipe logo (the same shapes as public/favicon.svg), `size` pixels wide
+// The CinePipe logo, `size` pixels wide. loadAssets gets the picture ready.
 export function drawLogo(ctx, x, y, size) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(size / 64, size / 64)
-  box(ctx, 0, 0, 64, 64, '#ffc72c', 14)
-  ctx.strokeStyle = '#0b0b0f'
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = 9
-  ctx.stroke(new Path2D('M44 20 A17 17 0 1 0 44 44'))
-  ctx.lineWidth = 2
-  ctx.fillStyle = '#0b0b0f'
-  const play = new Path2D('M28 24 L42 32 L28 40 Z')
-  ctx.fill(play)
-  ctx.stroke(play)
-  ctx.restore()
+  ctx.drawImage(logo, x, y, size, size)
 }
 
 // Cuts a line short with ... if it is wider than the space

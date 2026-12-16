@@ -6,7 +6,7 @@ import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
   BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, loadFonts, newCanvas, pictureColours, sendPictures, text, wrap,
+  box, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
 } from './shareImage'
 import { fitReview } from './shareMonth'
 import { loadPoster, poster } from './shareTop'
@@ -39,7 +39,7 @@ const TONES = {
   dark: { done: '#5fd3a5', watching: '#8ea2ff', dropped: '#fb7b7b', hold: '#ffc72c', unseen: '#a1a1aa' },
   light: { done: '#0f7a55', watching: '#4453c9', dropped: '#bd2626', hold: '#855900', unseen: '#55555e' },
 }
-const BAR_YELLOW = '#ffc72c' // the logo's yellow, on both themes
+const BAR_BEST = '#2fc4c2' // the best season, on both themes
 
 // The title starts big. If it needs too many lines it steps down, and past
 // 20px the facts also change from a label above each value to a label beside
@@ -262,7 +262,7 @@ function drawRatings(ctx, c, top, ratings) {
     const height = Math.max(2, (rating / 10) * MAX_BAR)
     const isBest = rating === best
     ctx.save()
-    ctx.fillStyle = isBest ? BAR_YELLOW : c.emptyBar
+    ctx.fillStyle = isBest ? BAR_BEST : c.emptyBar
     ctx.beginPath()
     ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
     ctx.fill()
@@ -359,7 +359,7 @@ async function draw({ item, rows, isMovie, pick, season }) {
   const [posterImage] = await Promise.all([
     loadPoster(item.poster_path),
     // text must be measured in its own font
-    loadFonts(),
+    loadAssets(),
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(HEIGHT)

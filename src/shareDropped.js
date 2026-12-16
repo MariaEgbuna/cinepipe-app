@@ -1,7 +1,7 @@
 // A year's drops as a picture: a wall of posters, without the notes
 import {
   BODY, HEADING, HEIGHT, WIDTH,
-  box, drawLogo, fit, loadFonts, newCanvas, pictureColours, sendPicture, text,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 
@@ -46,7 +46,7 @@ async function draw(year, data) {
   const [posters] = await Promise.all([
     Promise.all(shown.map((item) => loadPoster(item.poster))),
     // text must be measured in its own font
-    loadFonts(),
+    loadAssets(),
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas()

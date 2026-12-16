@@ -176,7 +176,7 @@
   min-height: 52px;
   padding: 0 8px;
   background: var(--bg);
-  color: var(--yellow-text);
+  color: var(--accent-text);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   font-family: var(--font-heading);
@@ -202,9 +202,9 @@
 }
 
 .log-devices button.on {
-  background: var(--yellow);
-  color: #111;
-  border-color: var(--yellow);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 
 /* buttons, in the sheet and on the pages */
@@ -218,9 +218,9 @@
   flex: 1;
   min-height: 44px;
   padding: 0 22px;
-  background: var(--yellow);
-  color: #111;
-  border: 1px solid var(--yellow);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
   font-weight: 600;
   cursor: pointer;
@@ -358,9 +358,9 @@
 }
 
 .log-types button.on {
-  background: var(--yellow);
-  color: #111;
-  border-color: var(--yellow);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 
 .log-gap {
@@ -382,7 +382,7 @@
 .log-progress span {
   display: block;
   height: 100%;
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .log-hint {

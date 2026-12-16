@@ -106,7 +106,7 @@
 }
 
 .brand-accent {
-  color: var(--yellow-text);
+  color: var(--accent-text);
 }
 
 /* ---- your account: the round initial, or "Your profile" in the sidebar ---- */
@@ -228,8 +228,8 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 18px 0 14px;
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-control);
   font-size: 1rem;
@@ -313,7 +313,7 @@
   border-radius: var(--radius-panel);
 }
 
-/* ---- switches: Movies / Series (white) and chips (yellow) ---- */
+/* ---- switches: Movies / Series (white) and chips (green) ---- */
 
 .toggle {
   display: flex;
@@ -337,8 +337,8 @@
 }
 
 .toggle-btn.active {
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* the white segmented switch, as in Library and Rewatch */
@@ -383,7 +383,7 @@
 
 .chip-select.set select {
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--yellow-text);
+  box-shadow: inset 0 0 0 1px var(--accent-text);
 }
 
 .chip-select > .icon {
@@ -527,7 +527,7 @@
 }
 
 .type-series {
-  color: var(--yellow-text);
+  color: var(--accent-text);
 }
 
 .type-movie {
@@ -577,13 +577,13 @@
   padding-top: 12px;
 }
 
-/* the one small yellow button, also on Today's Pick */
+/* the one small green button, also on Today's Pick */
 .now-main {
   flex-shrink: 0;
   min-height: 36px;
   padding: 0 16px;
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-control);
   font-size: 0.9375rem;
@@ -684,7 +684,7 @@
 
 .month-hours {
   margin-right: 4px;
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-heading);
   font-size: 2.5rem;
   font-weight: 500;
@@ -695,7 +695,7 @@
   font-size: 0.875rem;
 }
 
-/* movie hours in blue, season hours in yellow */
+/* movie hours in blue, season hours in green */
 .split-bar {
   display: flex;
   gap: 2px;
@@ -711,7 +711,7 @@
 }
 
 .split-bar span:last-child {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .month-kinds {
@@ -823,7 +823,7 @@
 
 .daily-label {
   margin: 0;
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-size: 0.8125rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -901,7 +901,7 @@
 }
 
 .diary-bar .toggle-btn.active {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .switcher {
@@ -1082,7 +1082,7 @@
 
 .entry-rating {
   flex-shrink: 0;
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 1.25rem;
 }
@@ -1171,8 +1171,8 @@ button.cal-day {
 }
 
 .cal-day.today {
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .rail-totals dl {
@@ -1254,8 +1254,8 @@ button.cal-day {
 
 .year-chip.active,
 .month-cell.active {
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .month-grid {
@@ -1333,7 +1333,7 @@ button.cal-day {
   right: 8px;
   width: 8px;
   height: 8px;
-  background: var(--yellow);
+  background: var(--accent);
   border-radius: 50%;
 }
 
@@ -1373,7 +1373,7 @@ button.cal-day {
 }
 
 .tile.selected .poster {
-  box-shadow: 0 0 0 2px var(--yellow-text);
+  box-shadow: 0 0 0 2px var(--accent-text);
 }
 
 .tile-title {
@@ -1548,8 +1548,8 @@ button.cal-day {
   width: 100%;
   min-height: 44px;
   margin-top: 16px;
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-control);
   font-weight: 600;
@@ -1708,7 +1708,7 @@ body:has(.details[open]:modal) {
 }
 
 .td-rating strong {
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 2rem;
   font-weight: 500;
@@ -1812,9 +1812,9 @@ body:has(.details[open]:modal) {
 .picture-btn {
   flex: 1;
   min-height: 48px;
-  background: var(--yellow);
-  color: #141414;
-  border: 1px solid var(--yellow);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
   font-weight: 600;
   cursor: pointer;
@@ -1852,7 +1852,7 @@ body:has(.details[open]:modal) {
 .share-option input {
   flex: none;
   margin: 3px 0 0;
-  accent-color: var(--yellow);
+  accent-color: var(--accent);
 }
 
 .share-option span {
@@ -1952,7 +1952,7 @@ body:has(.details[open]:modal) {
 
 .watch-rating {
   margin: 0;
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 1.0625rem;
   line-height: 1.2;
@@ -2036,8 +2036,8 @@ body:has(.details[open]:modal) {
 
 .login-card button {
   min-height: 48px;
-  background: var(--yellow);
-  color: #111;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-control);
   font-weight: 600;
@@ -2119,8 +2119,8 @@ h3,
 }
 
 .rw-pill.active {
-  color: var(--yellow-text);
-  border-color: var(--yellow-text);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 /* ---- Rewatch: totals, then a row per title on a 0 to 10 line ---- */
@@ -2322,7 +2322,7 @@ h3,
 }
 
 .rw-now {
-  color: var(--yellow-text);
+  color: var(--accent-text);
 }
 
 .rw-change {
@@ -2409,8 +2409,8 @@ h3,
 
 .rw-done {
   min-height: 44px;
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
   border: 0;
   border-radius: var(--radius-control);
   font-weight: 600;
@@ -2486,7 +2486,7 @@ h3,
 }
 
 .card-head .toggle-btn.active {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .total-hours {
@@ -2497,7 +2497,7 @@ h3,
 
 .total-hours strong {
   margin-right: 4px;
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 500;
@@ -2611,14 +2611,14 @@ h3,
   color: var(--text);
 }
 
-/* binge habits: a column for each day, the busiest in yellow */
+/* binge habits: a column for each day, the busiest in green */
 .stats-line {
   margin: 8px 0 16px;
   font-size: 1.125rem;
 }
 
 .stats-line b {
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-weight: 500;
 }
 
@@ -2654,7 +2654,7 @@ h3,
 }
 
 .binge-chart .top .binge-column {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .binge-chart button[aria-pressed='true'] {
@@ -2738,7 +2738,7 @@ h3,
 }
 
 .years-lead b {
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-weight: 500;
 }
@@ -2756,7 +2756,7 @@ h3,
   text-align: center;
 }
 
-/* rating spread: ten thin columns, the most common in yellow */
+/* rating spread: ten thin columns, the most common in green */
 .spread-bars {
   height: 150px;
   gap: 8px;
@@ -2776,7 +2776,7 @@ h3,
 }
 
 .spread-bars .top span {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .spread-axis {
@@ -2796,7 +2796,7 @@ h3,
 }
 
 .spread-line b {
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-weight: 500;
 }
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
@@ -3014,7 +3014,7 @@ h3,
 }
 
 .recap-hours {
-  color: var(--yellow-text);
+  color: var(--accent-text);
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 800;
@@ -3081,7 +3081,7 @@ h3,
 .recap-bar span {
   display: block;
   height: 100%;
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .recap-busiest {
@@ -3140,7 +3140,7 @@ h3,
 
 .fav-series,
 .fav-rating {
-  color: var(--yellow-text);
+  color: var(--accent-text);
 }
 
 .fav-rating {
@@ -3423,7 +3423,7 @@ h3,
   margin-bottom: 10px;
 }
 
-/* the small square: blue for movies, yellow for series */
+/* the small square: blue for movies, green for series */
 .rank-head i {
   display: inline-block;
   width: 9px;
@@ -3433,7 +3433,7 @@ h3,
 }
 
 .rank-series .rank-head i {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .rank-card .pager {
@@ -3509,7 +3509,7 @@ h3,
 }
 
 .rank-rating {
-  color: var(--yellow-text);
+  color: var(--accent-text);
 }
 
 .rank-list .poster {
@@ -3618,7 +3618,7 @@ h3,
     left: 8px;
     padding: 2px 8px;
     background: var(--bg);
-    color: var(--yellow-text);
+    color: var(--accent-text);
     border-radius: 6px;
   }
 
@@ -3692,8 +3692,8 @@ h3,
 }
 
 .search-go {
-  background: var(--yellow);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .search-form .search {
@@ -3836,7 +3836,7 @@ h3,
   font-size: 0.75rem;
 }
 
-/* ---- a series' season ratings: a bar each, the best in yellow ---- */
+/* ---- a series' season ratings: a bar each, the best in green ---- */
 
 .season-bars {
   display: flex;
@@ -3865,7 +3865,7 @@ h3,
 }
 
 .season-bars .best i {
-  background: var(--yellow);
+  background: var(--accent);
 }
 
 .synopsis-fade {
@@ -4028,7 +4028,7 @@ h3,
   }
 
   .bottom-tab.active {
-    color: var(--yellow-text);
+    color: var(--accent-text);
   }
 
   .bottom-tab:focus-visible {
@@ -4195,7 +4195,7 @@ h3,
   }
 
   .diary-bar .toggle-btn.active {
-    background: var(--yellow);
+    background: var(--accent);
   }
 
   .month-title {

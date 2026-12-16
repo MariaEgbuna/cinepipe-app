@@ -2,7 +2,7 @@
 // four or fewer get a bigger row each, with the reviews.
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, fit, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { formatRating } from './format'
@@ -201,7 +201,7 @@ async function draw(label, dump) {
     // the best of the month may not be among the posters on the wall
     loadPoster(dump.best?.poster),
     // text must be measured in its own font
-    loadFonts()
+    loadAssets()
       .then(() => document.fonts.load(`700 13px ${HEADING}`))
       .catch(() => {}),
   ])

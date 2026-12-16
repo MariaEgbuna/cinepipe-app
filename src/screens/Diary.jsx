@@ -302,7 +302,7 @@ function Entry({ watch, title, onOpen }) {
 }
 
 // The month as a calendar. Days with watches are marked, and tapping one
-// scrolls to it. Today is yellow.
+// scrolls to it. Today is green.
 function Calendar({ monthKey, days }) {
   const first = toDate(`${monthKey}-01`)
   const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()

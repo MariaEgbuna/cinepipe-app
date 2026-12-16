@@ -1,6 +1,6 @@
 import {
   HEADING, HEIGHT, MONO, WIDTH,
-  PosterError, box, drawLogo, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+  PosterError, box, drawLogo, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 
 const PAD = 20
@@ -110,7 +110,7 @@ async function draw({ type, worst, kicker, rows }) {
   const [posters] = await Promise.all([
     Promise.all(rows.map((r) => loadPoster(r.poster))),
     // text must be measured in its own font
-    loadFonts()
+    loadAssets()
       .then(() => document.fonts.load(`700 12px ${HEADING}`))
       .catch(() => {}),
   ])

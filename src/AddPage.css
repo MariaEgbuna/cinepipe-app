@@ -1,14 +1,14 @@
 /* The + button on the Library and the pages behind it. It borrows the frame
    of the search page (.search-page) and the buttons of the log sheet. */
 
-/* yellow, so adding stands out from searching your own library */
+/* green, so adding stands out from searching your own library */
 .icon-button.add-button {
-  background: var(--yellow);
-  color: #141414;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .icon-button.add-button:hover {
-  color: #141414;
+  color: var(--on-accent);
 }
 
 /* five buttons on a narrow phone */
@@ -52,7 +52,7 @@
 .add-page .search-go {
   flex-basis: 48px;
   height: 48px;
-  color: #141414;
+  color: var(--on-accent);
 }
 
 .add-page .toggle {

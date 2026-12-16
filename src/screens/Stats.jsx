@@ -37,7 +37,7 @@ function Totals({ totals }) {
     totals.find((t) => String(t.media_type).toLowerCase().startsWith(kind)) ?? {}
   const kinds = [
     { label: 'Movies', colour: 'var(--blue)', t: find('movie') },
-    { label: 'Series', colour: 'var(--yellow)', t: find('series') },
+    { label: 'Series', colour: 'var(--series)', t: find('series') },
   ]
   const hours = kinds.reduce((sum, k) => sum + number(k.t, 'hours'), 0)
 
@@ -146,7 +146,7 @@ function Genres({ genres }) {
   )
 }
 
-// A column for each day, the busiest in yellow. Tap one for its figures.
+// A column for each day, the busiest in green. Tap one for its figures.
 function Binges({ binges }) {
   const [picked, setPicked] = useState(null)
   const days = [...binges].sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
@@ -199,7 +199,7 @@ function Binges({ binges }) {
   )
 }
 
-// Hours of finished watches each year, movies in blue under series in yellow.
+// Hours of finished watches each year, movies in blue under series in green.
 // The line above describes one year; tap a column to switch to it.
 function HoursByYear({ watches, minutes }) {
   const [picked, setPicked] = useState(null)
@@ -248,7 +248,7 @@ function HoursByYear({ watches, minutes }) {
             <p className="years-split">
               <span style={{ color: 'var(--blue-text)' }}>{grouped(parts.movie)}h movies</span>
               {' \u00b7 '}
-              <span style={{ color: 'var(--yellow-text)' }}>{grouped(parts.series)}h series</span>
+              <span style={{ color: 'var(--accent-text)' }}>{grouped(parts.series)}h series</span>
             </p>
           </div>
           <ul className="year-bars">
@@ -268,7 +268,7 @@ function HoursByYear({ watches, minutes }) {
                       className="year-stack"
                       style={{ height: `calc((100% - 28px) * ${(y.movie + y.series) / most})` }}
                     >
-                      <span style={{ flex: y.series, background: 'var(--yellow)' }} />
+                      <span style={{ flex: y.series, background: 'var(--series)' }} />
                       <span style={{ flex: y.movie, background: 'var(--blue)' }} />
                     </span>
                     <span className="year-name-label" aria-hidden="true">

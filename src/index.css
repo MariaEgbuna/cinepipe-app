@@ -10,11 +10,15 @@
   --muted: #9a9aa3;
   --faint: #6b6b74;
   --blue: #8b9cff;
-  --yellow: #ffc72c; /* the same yellow as the logo */
+  --accent: #018b8a; /* the brand green, the same as Cineinks */
+  --on-accent: #ffffff; /* text on the brand green */
+  --series: #2fc4c2; /* series bars and tiles */
+  --yellow: #ffc72c; /* on hold */
   --green: #5fd3a5; /* finished, and ratings that went up */
   --red: #f4977a; /* ratings that went down */
   /* the accents when used as text or thin outlines */
   --yellow-text: var(--yellow);
+  --accent-text: #2fc4c2; /* lighter, so it reads on a dark background */
   --blue-text: var(--blue);
   --green-text: var(--green);
   --red-text: var(--red);
@@ -23,7 +27,7 @@
   --tone-purple: #c79bff; /* the "pre" status */
   /* the movie and series words in Year in review */
   --split-movie: #8ea2ff;
-  --split-series: #ffd23f;
+  --split-series: var(--accent-text);
   /* rating numbers in the on-screen rankings */
   --rating-excellent: #4ade80;
   --rating-good: #bef264;
@@ -65,17 +69,17 @@
   --soft: #3f3f46;
   --muted: #55555e;
   --faint: #66666f;
-  /* darker accents so they show up on white; --yellow stays bright
-     because it sits behind dark text on buttons */
+  /* darker accents so they show up on white */
   --blue: #4453c9;
   --green: #0f7a55;
   --red: #b4401f;
   --yellow-text: #855900;
+  --accent-text: #017372;
   --link: #4453c9;
   --error: #b42318;
   --tone-purple: #7c3aad;
   --split-movie: #4453c9;
-  --split-series: #855900;
+  --split-series: var(--accent-text);
   --rating-excellent: #157536;
   --rating-good: #4a6b0c;
   --rating-average: #855900;

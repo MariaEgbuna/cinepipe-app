@@ -96,8 +96,8 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 // 1,248 rather than 1248, as on All time
 const grouped = (n) => n.toLocaleString('en-GB')
 
-// movies blue, series yellow, in the tiles, the bars and the picture
-const TILES = ['#8ea2ff', '#ffd23f']
+// movies blue, series green, in the tiles, the bars and the picture
+const TILES = ['#8ea2ff', '#2fc4c2']
 const LETTERS = 'JFMAMJJASOND'
 
 // The logo with the year beside it
@@ -150,7 +150,7 @@ function Favourites({ s }) {
   )
 }
 
-// One stacked bar for each month: seasons (yellow) on top of movies (blue),
+// One stacked bar for each month: seasons (green) on top of movies (blue),
 // scaled to the busiest month. The busiest month stays bright and the rest
 // are dimmed, so the chart points at it.
 function MonthBars({ s }) {

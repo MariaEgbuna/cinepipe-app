@@ -5,7 +5,7 @@
 
 import {
   BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, fit, loadFonts, newCanvas, pictureColours, sendPicture, text, wrap,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 
@@ -57,12 +57,12 @@ export function splitPieces({ movies, seasons, series }) {
 }
 
 // s is the summary from YearReview. colours fill the tiles and bars: the movie
-// blue, then the series yellow.
+// blue, then the series green.
 async function draw(year, s, colours) {
   const [posters] = await Promise.all([
     Promise.all(s.favourites.map((f) => loadPoster(f.poster))),
-    // the big numbers use a weight that loadFonts does not ask for
-    loadFonts()
+    // the big numbers use a weight that loadAssets does not ask for
+    loadAssets()
       .then(() => document.fonts.load(`500 36px ${MONO}`))
       .catch(() => {}),
   ])

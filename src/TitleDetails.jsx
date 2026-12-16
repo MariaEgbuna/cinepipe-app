@@ -160,7 +160,7 @@ function MovieRating({ rows }) {
   )
 }
 
-// One bar for each rated season, using its newest rating. The best is yellow.
+// One bar for each rated season, using its newest rating. The best is green.
 function SeasonRatings({ rows }) {
   const bySeason = new Map()
   for (const r of rows) {
