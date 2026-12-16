@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { formatDate, formatRating } from './format'
 import {
@@ -11,13 +11,12 @@ import {
   dropSeason,
   editSeason,
   deleteSeason,
-  showToast,
   day,
   parseRating,
   parseCount,
 } from './logWatch'
-import { DateField, Rating, Devices } from './LogSheet'
-import './LogSheet.css'
+import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
+import { useSheet } from './useSheet'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
 
@@ -79,7 +78,7 @@ function seasonState(row) {
 // series is { code, title, year, seasons }. For progress and drop, watch is the
 // season in progress.
 export default function SeriesSheet({ series, kind, watch = null, onClose }) {
-  const dialog = useRef(null)
+  const { dialog, close, busy, error, setError, run } = useSheet()
   const today = todayLagos()
   const editing = kind === 'edit'
   const [step, setStep] = useState(kind)
@@ -100,12 +99,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     editing && watch.rating !== null ? Number(watch.rating).toFixed(1) : '',
   )
   const [review, setReview] = useState(editing ? (watch.review ?? '') : '')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
 
   // The picker needs to know how each season stands
   useEffect(() => {
@@ -124,7 +117,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     return () => {
       cancelled = true
     }
-  }, [kind, series.code])
+  }, [kind, series.code, setError])
 
   // now_watching_series calls the season size season_episodes
   const size = current ? (current.total_episodes ?? current.season_episodes) : null
@@ -145,19 +138,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const hasEnd =
     step === 'new' || step === 'finish' || (editing && ['Finished', 'Dropped'].includes(status))
   const endLabel = editing && status === 'Dropped' ? 'Dropped' : 'Finished'
-
-  async function run(action, doneText) {
-    setBusy(true)
-    setError(null)
-    const { error: failed } = await action()
-    setBusy(false)
-    if (failed) {
-      setError(failed)
-      return
-    }
-    showToast(doneText)
-    dialog.current.close()
-  }
 
   function choose(n) {
     const row = latest(n)
@@ -283,242 +263,171 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const showTypes = ['start', 'new', 'edit'].includes(step)
 
   return (
-    <dialog
-      ref={dialog}
-      className="log-sheet"
-      aria-label={title}
-      // inside the title page, which also listens for a dialog closing
-      onClose={(e) => {
-        e.stopPropagation()
-        onClose()
-      }}
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+    <Sheet
+      dialog={dialog}
+      title={title}
+      sub={sub}
+      error={error}
+      onClose={onClose}
     >
-      <div className="log-body">
-        <div className="log-grip" aria-hidden="true" />
-        <h2 className="log-title">{title}</h2>
-        <p className="log-sub">{sub}</p>
+      {step === 'pick' && (
+        <ul className="log-seasons">
+          {Array.from({ length: series.seasons }, (_, i) => i + 1).map((n) => (
+            <li key={n}>
+              <button type="button" disabled={!rows} onClick={() => choose(n)}>
+                <strong>{label(n)}</strong>
+                <span>{seasonState(latest(n))}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {step === 'pick' && (
-          <ul className="log-seasons">
-            {Array.from({ length: series.seasons }, (_, i) => i + 1).map((n) => (
-              <li key={n}>
-                <button type="button" disabled={!rows} onClick={() => choose(n)}>
-                  <strong>{label(n)}</strong>
-                  <span>{seasonState(latest(n))}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {step === 'choose' && (
-          <>
-            {seenBefore && (
-              <p className="log-note">
-                You have watched this season before, so it is marked as a rewatch
-                automatically.
-              </p>
-            )}
-            <div className="log-choices">
-              <button type="button" onClick={() => setStep('start')}>
-                <strong>Start watching</strong>
-                <span>Starts today unless you change the date. Update the episodes as you go.</span>
-              </button>
-              <button type="button" onClick={() => setStep('new')}>
-                <strong>Already watched</strong>
-                <span>Add a finished season with a rating and review.</span>
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 'progress' && current && (
-          <>
-            <div className="log-progress" aria-hidden="true">
-              <span style={{ width: `${((doneNum ?? 0) / size) * 100}%` }} />
-            </div>
-            <span className="log-label log-label-gap">Episodes watched</span>
-            <div className="log-rating">
-              <button type="button" aria-label="One episode fewer" onClick={() => stepDone(-1)}>
-                &minus;
-              </button>
-              <input
-                type="text"
-                inputMode="numeric"
-                aria-label="Episodes watched"
-                value={done}
-                onChange={(e) => setDone(e.target.value)}
-              />
-              <button type="button" aria-label="One episode more" onClick={() => stepDone(1)}>
-                +
-              </button>
-            </div>
-            <p className="log-hint">
-              of {size}
-              {doneNum === size && '. That finishes the season, and you will add a rating next.'}
+      {step === 'choose' && (
+        <>
+          {seenBefore && (
+            <p className="log-note">
+              You have watched this season before, so it is marked as a rewatch
+              automatically.
             </p>
-            <div className="log-row">
-              <button type="button" className="log-btn" disabled={busy} onClick={saveProgress}>
-                {status === 'On-Hold' ? 'Resume' : doneNum === size ? 'Finish season' : 'Save progress'}
-              </button>
+          )}
+          <div className="log-choices">
+            <button type="button" onClick={() => setStep('start')}>
+              <strong>Start watching</strong>
+              <span>Starts today unless you change the date. Update the episodes as you go.</span>
+            </button>
+            <button type="button" onClick={() => setStep('new')}>
+              <strong>Already watched</strong>
+              <span>Add a finished season with a rating and review.</span>
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 'progress' && current && (
+        <>
+          <div className="log-progress" aria-hidden="true">
+            <span style={{ width: `${((doneNum ?? 0) / size) * 100}%` }} />
+          </div>
+          <span className="log-label log-label-gap">Episodes watched</span>
+          <div className="log-rating">
+            <button type="button" aria-label="One episode fewer" onClick={() => stepDone(-1)}>
+              &minus;
+            </button>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="Episodes watched"
+              value={done}
+              onChange={(e) => setDone(e.target.value)}
+            />
+            <button type="button" aria-label="One episode more" onClick={() => stepDone(1)}>
+              +
+            </button>
+          </div>
+          <p className="log-hint">
+            of {size}
+            {doneNum === size && '. That finishes the season, and you will add a rating next.'}
+          </p>
+          <Actions
+            label={status === 'On-Hold' ? 'Resume' : doneNum === size ? 'Finish season' : 'Save progress'}
+            busy={busy}
+            onConfirm={saveProgress}
+            onCancel={close}
+          />
+          <div className="log-links">
+            {status === 'Ongoing' && (
               <button
                 type="button"
-                className="log-btn log-btn-quiet"
-                onClick={() => dialog.current.close()}
-              >
-                Cancel
-              </button>
-            </div>
-            <div className="log-links">
-              {status === 'Ongoing' && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    run(() => holdSeason(current.log_id), `${sn} is on hold.`)
-                  }
-                >
-                  Put on hold
-                </button>
-              )}
-              <button type="button" className="log-delete" onClick={() => setStep('drop')}>
-                Drop this season
-              </button>
-            </div>
-          </>
-        )}
-
-        {(step === 'start' || step === 'new' || step === 'finish' || step === 'edit') && (
-          <>
-            <div className="log-dates">
-              {step === 'finish' ? (
-                <div className="log-field">
-                  <span>Started</span>
-                  <p>{formatDate(current.start_date)}</p>
-                </div>
-              ) : (
-                <DateField label="Started" value={start} max={today} onChange={setStart} />
-              )}
-              {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
-            </div>
-
-            {showTypes && (
-              <div className="log-dates log-gap">
-                {editing && status !== 'Finished' && (
-                  <Count label="Episodes watched" value={done} onChange={setDone} />
-                )}
-                <Count
-                  label="Episodes in the season"
-                  value={total}
-                  onChange={setTotal}
-                  hint="8"
-                />
-              </div>
-            )}
-            {showTypes && <WatchTypes value={wtype} onChange={setWtype} />}
-            {canRate && <Rating text={rating} onText={setRating} />}
-            <label className="log-block">
-              <span className="log-label">
-                {status === 'Dropped' ? 'Note (optional)' : 'Review (optional)'}
-              </span>
-              <textarea
-                rows={2}
-                placeholder={status === 'Dropped' ? 'Why did you stop?' : 'What did you think?'}
-                value={review}
-                onChange={(e) => setReview(e.target.value)}
-              />
-            </label>
-            <Devices value={device} onChange={setDevice} />
-            <div className="log-row">
-              <button type="button" className="log-btn" disabled={busy} onClick={save}>
-                {step === 'start' ? 'Start' : 'Save'}
-              </button>
-              <button
-                type="button"
-                className="log-btn log-btn-quiet"
-                onClick={() => dialog.current.close()}
-              >
-                Cancel
-              </button>
-            </div>
-            {editing && (
-              <button type="button" className="log-delete" onClick={() => setStep('delete')}>
-                Delete this watch
-              </button>
-            )}
-          </>
-        )}
-
-        {step === 'drop' && current && (
-          <>
-            <p className="log-note">A dropped season keeps no rating. It stays in your history.</p>
-            <div className="log-dates">
-              <DateField label="Dropped on" value={end} max={today} onChange={setEnd} />
-            </div>
-            <label className="log-block">
-              <span className="log-label">Note (optional)</span>
-              <textarea
-                rows={2}
-                placeholder="Why did you stop?"
-                value={review}
-                onChange={(e) => setReview(e.target.value)}
-              />
-            </label>
-            <div className="log-row">
-              <button
-                type="button"
-                className="log-btn log-btn-danger"
                 disabled={busy}
                 onClick={() =>
-                  run(() => dropSeason(current.log_id, end || null, review.trim()), 'Dropped.')
+                  run(() => holdSeason(current.log_id), `${sn} is on hold.`)
                 }
               >
-                Drop
+                Put on hold
               </button>
-              <button
-                type="button"
-                className="log-btn log-btn-quiet"
-                onClick={() => dialog.current.close()}
-              >
-                Cancel
-              </button>
-            </div>
-          </>
-        )}
+            )}
+            <button type="button" className="log-delete" onClick={() => setStep('drop')}>
+              Drop this season
+            </button>
+          </div>
+        </>
+      )}
 
-        {step === 'delete' && (
-          <>
-            <p className="log-note">
-              {label(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy
-              stays in your recycle bin.
-            </p>
-            <div className="log-row">
-              <button
-                type="button"
-                className="log-btn log-btn-danger"
-                disabled={busy}
-                onClick={() => run(() => deleteSeason(watch.log_id), 'Deleted.')}
-              >
-                Delete
-              </button>
-              <button
-                type="button"
-                className="log-btn log-btn-quiet"
-                onClick={() => setStep('edit')}
-              >
-                Cancel
-              </button>
-            </div>
-          </>
-        )}
+      {(step === 'start' || step === 'new' || step === 'finish' || step === 'edit') && (
+        <>
+          <div className="log-dates">
+            {step === 'finish' ? (
+              <div className="log-field">
+                <span>Started</span>
+                <p>{formatDate(current.start_date)}</p>
+              </div>
+            ) : (
+              <DateField label="Started" value={start} max={today} onChange={setStart} />
+            )}
+            {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
+          </div>
 
-        {error && (
-          <p className="log-error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-    </dialog>
+          {showTypes && (
+            <div className="log-dates log-gap">
+              {editing && status !== 'Finished' && (
+                <Count label="Episodes watched" value={done} onChange={setDone} />
+              )}
+              <Count
+                label="Episodes in the season"
+                value={total}
+                onChange={setTotal}
+                hint="8"
+              />
+            </div>
+          )}
+          {showTypes && <WatchTypes value={wtype} onChange={setWtype} />}
+          {canRate && <Rating text={rating} onText={setRating} />}
+          <Review
+            value={review}
+            onChange={setReview}
+            rows={2}
+            dropped={status === 'Dropped'}
+          />
+          <Devices value={device} onChange={setDevice} />
+          <Actions
+            label={step === 'start' ? 'Start' : 'Save'}
+            busy={busy}
+            onConfirm={save}
+            onCancel={close}
+          />
+          {editing && (
+            <button type="button" className="log-delete" onClick={() => setStep('delete')}>
+              Delete this watch
+            </button>
+          )}
+        </>
+      )}
+
+      {step === 'drop' && current && (
+        <DropForm
+          what="season"
+          end={end}
+          today={today}
+          onEnd={setEnd}
+          note={review}
+          onNote={setReview}
+          busy={busy}
+          onDrop={() => run(() => dropSeason(current.log_id, end || null, review.trim()), 'Dropped.')}
+          onCancel={close}
+        />
+      )}
+
+      {step === 'delete' && (
+        <DeleteForm
+          busy={busy}
+          onDelete={() => run(() => deleteSeason(watch.log_id), 'Deleted.')}
+          onCancel={() => setStep('edit')}
+        >
+          {label(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy stays
+          in your recycle bin.
+        </DeleteForm>
+      )}
+    </Sheet>
   )
 }
