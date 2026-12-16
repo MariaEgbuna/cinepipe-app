@@ -44,7 +44,8 @@ const BAR_YELLOW = '#ffc72c' // the logo's yellow, on both themes
 // The title starts big. If it needs too many lines it steps down, and past
 // 22px the facts also change from a label above each value to a label beside
 // it, which saves the height for a third line of title. Only a title that is
-// still too long at 16px is cut short.
+// still too long at 16px is cut short. One long word, such as Bloodhounds,
+// also steps the size down until it fits the column.
 const TITLE_TRIES = [
   { size: 27, lines: 2, beside: false },
   { size: 24, lines: 2, beside: false },
@@ -102,13 +103,15 @@ function planColumn(ctx, title, hasStatus, facts) {
     const all = wrap(ctx, title, TEXT_W, Infinity)
     // the last size cuts the title instead of failing
     const lines = isLast ? wrap(ctx, title, TEXT_W, tryout.lines) : all
+    // wrap cuts a word wider than the column, so check the words themselves
+    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= TEXT_W)
     const lineHeight = Math.round(tryout.size * 1.08)
     const rows = measureFacts(ctx, facts, tryout.beside)
     const used =
       lines.length * lineHeight + statusHeight + rows.reduce((sum, r) => sum + r.height, 0)
     const gap = rows.length > 0 ? (COLUMN_H - used) / rows.length : 0
     plan = { ...tryout, lines, lineHeight, rows, gap: Math.max(2, gap) }
-    if (lines.length <= tryout.lines && gap >= MIN_GAP) break
+    if (wordsFit && lines.length <= tryout.lines && gap >= MIN_GAP) break
   }
   return plan
 }
