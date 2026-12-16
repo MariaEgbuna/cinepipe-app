@@ -20,6 +20,9 @@ const GAP = 7
 const ROW_GAP = 6
 const RATING_H = 17 // the rating under each poster
 
+// the heading of the card under the wall
+const BEST = { all: 'BEST OF THE MONTH', movie: 'BEST MOVIE OF THE MONTH', series: 'BEST SERIES OF THE MONTH' }
+
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
 
@@ -80,13 +83,13 @@ function bestCard(ctx, item) {
   return { textX, name, fitted, textHeight, height: Math.max(72, textHeight) + 18 }
 }
 
-function drawBest(ctx, item, img, card, y) {
+function drawBest(ctx, item, img, card, y, heading) {
   const c = pictureColours()
   box(ctx, PAD, y, INNER, card.height, c.card, 9)
   const middle = y + card.height / 2
   poster(ctx, img, PAD + 10, middle - 36, 48, 72)
   let top = middle - card.textHeight / 2
-  text(ctx, 'BEST OF THE MONTH', card.textX, top + 6, `600 9px ${MONO}`, c.best)
+  text(ctx, heading, card.textX, top + 6, `600 9px ${MONO}`, c.best)
   text(ctx, card.name, card.textX, top + 23, `700 13px ${HEADING}`, c.text)
   ctx.font = `700 13px ${HEADING}`
   const after = card.textX + ctx.measureText(card.name).width + 7
@@ -112,7 +115,7 @@ function wallLayout(tiles, height) {
   return best
 }
 
-function drawWall(ctx, dump, posters, bestPoster) {
+function drawWall(ctx, dump, posters, bestPoster, type) {
   const c = pictureColours()
   const { items } = dump
   const shown = items.length > WALL_MAX ? items.slice(0, WALL_MAX - 1) : items
@@ -151,7 +154,7 @@ function drawWall(ctx, dump, posters, bestPoster) {
     text(ctx, 'more', x + width / 2, y + posterH / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
-  if (card) drawBest(ctx, best, bestPoster, card, BODY_BOTTOM - card.height)
+  if (card) drawBest(ctx, best, bestPoster, card, BODY_BOTTOM - card.height, BEST[type])
 }
 
 function drawList(ctx, dump, posters) {
@@ -195,7 +198,7 @@ function drawList(ctx, dump, posters) {
   })
 }
 
-async function draw(label, dump) {
+async function draw(label, dump, type) {
   const [posters, bestPoster] = await Promise.all([
     Promise.all(dump.items.slice(0, WALL_MAX).map((item) => loadPoster(item.poster))),
     // the best of the month may not be among the posters on the wall
@@ -207,7 +210,7 @@ async function draw(label, dump) {
   ])
   const { canvas, ctx } = newCanvas()
   header(ctx, label, dump)
-  if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster)
+  if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster, type)
   else drawList(ctx, dump, posters)
   if (dump.dropped) {
     text(ctx, `Dropped: ${dump.dropped}`, PAD, HEIGHT - 28, `600 10px ${MONO}`, pictureColours().muted)
@@ -215,7 +218,7 @@ async function draw(label, dump) {
   return canvas
 }
 
-// label is the month, "March 2026". Returns 'shared', 'cancelled' or 'saved'
-export async function shareMonth({ fileName, label, dump }) {
-  return sendPicture(await draw(label, dump), fileName)
+// label is the month, "March 2026". type is all, movie or series. Returns 'shared', 'cancelled' or 'saved'
+export async function shareMonth({ fileName, label, type, dump }) {
+  return sendPicture(await draw(label, dump, type), fileName)
 }

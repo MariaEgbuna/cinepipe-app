@@ -384,7 +384,10 @@ function MonthTotals({ watches, single, type }) {
 }
 
 // Turns the month on screen into a picture to share
-function MonthShare({ label, monthKey, dump }) {
+// what the share button will put in the picture
+const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "this month's series" }
+
+function MonthShare({ label, monthKey, type, dump }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
 
@@ -392,8 +395,9 @@ function MonthShare({ label, monthKey, dump }) {
     setSharing(true)
     setNote('')
     try {
-      const fileName = `cinepipe-${monthKey}.png`
-      if ((await shareMonth({ fileName, label, dump })) === 'saved') {
+      const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
+      const fileName = `cinepipe-${monthKey}${kind}.png`
+      if ((await shareMonth({ fileName, label, type, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
     } catch (error) {
@@ -407,8 +411,8 @@ function MonthShare({ label, monthKey, dump }) {
       <button
         type="button"
         className="share-button month-share"
-        aria-label={`Share ${label}`}
-        title="Share this month"
+        aria-label={`Share ${SHARE_WHAT[type]}: ${label}`}
+        title={`Share ${SHARE_WHAT[type]}`}
         disabled={sharing}
         onClick={share}
       >
@@ -511,11 +515,12 @@ export default function Diary({ active, onSearch }) {
 
   const ready = !loading && !error && months.length > 0
 
-  // the picture covers the whole month, whatever the filter shows
-  const dump = ready && single ? monthDump(watches, `${year}-${month}`, minutes, titles) : null
+  // the picture covers the month, narrowed by Movies / Series like the list
+  const ofType = type === 'all' ? watches : watches.filter((w) => w.media_type === type)
+  const dump = ready && single ? monthDump(ofType, `${year}-${month}`, minutes, titles) : null
   const canShare = isOwner && dump !== null && dump.items.length > 0
   // counted as on Year in review, so a stopped rewatch is not a drop
-  if (canShare) dump.dropped = droppedIn(watches, `${year}-${month}`, titles).dropped.length
+  if (canShare) dump.dropped = droppedIn(ofType, `${year}-${month}`, titles).dropped.length
 
   return (
     <section className="diary">
@@ -527,7 +532,8 @@ export default function Diary({ active, onSearch }) {
             {canShare && (
               <MonthShare
                 // a new month starts without the last one's message
-                key={`${year}-${month}`}
+                key={`${year}-${month}-${type}`}
+                type={type}
                 label={monthLong(`${year}-${month}`)}
                 monthKey={`${year}-${month}`}
                 dump={dump}
