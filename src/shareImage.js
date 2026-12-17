@@ -155,10 +155,11 @@ function element(tag, props, ...children) {
 // Shows the finished pictures with Download and Share. The share menu of an
 // installed app may have no way to save to the gallery, so Download is its own
 // button. Sharing from a fresh tap also works when the posters were slow.
-// sizes, when given, is a list of { id, label } and make(id), which draws the
-// pictures again in that size. The first in the list is the one already drawn.
+// choices, when given, is rows of buttons and make(values), which draws the
+// pictures again. Each row has options, a list of { id, label }, and value, the
+// id already drawn. make gets one id for each row, in order.
 // Returns 'shared', 'cancelled' or 'saved'
-function showPictures(first, sizes) {
+function showPictures(first, choices) {
   return new Promise((resolve) => {
     let result = 'cancelled'
     let files = first
@@ -226,32 +227,42 @@ function showPictures(first, sizes) {
       actions.append(share)
     }
 
-    const picker = element('div', { className: 'picture-sizes' })
-    sizes?.options.forEach((size, i) => {
-      const button = element('button', { type: 'button', textContent: size.label })
-      button.setAttribute('aria-pressed', String(i === 0))
-      button.onclick = async () => {
-        const buttons = [...picker.children, save, ...(share ? [share] : [])]
-        buttons.forEach((b) => (b.disabled = true))
-        note.textContent = ''
-        try {
-          show(await Promise.all((await sizes.make(size.id)).map(toFile)))
-          ;[...picker.children].forEach((b) =>
-            b.setAttribute('aria-pressed', String(b === button)),
-          )
-        } catch (error) {
-          note.textContent = shareFailure(error)
+    const values = choices?.rows.map((row) => row.value)
+    const pickers = (choices?.rows ?? []).map((row, r) => {
+      const picker = element('div', { className: 'picture-choices' })
+      row.options.forEach((option) => {
+        const button = element('button', { type: 'button', textContent: option.label })
+        button.setAttribute('aria-pressed', String(option.id === row.value))
+        button.onclick = async () => {
+          const buttons = [
+            ...pickers.flatMap((p) => [...p.children]),
+            save,
+            ...(share ? [share] : []),
+          ]
+          buttons.forEach((b) => (b.disabled = true))
+          note.textContent = ''
+          try {
+            const next = values.with(r, option.id)
+            show(await Promise.all((await choices.make(next)).map(toFile)))
+            values[r] = option.id
+            ;[...picker.children].forEach((b) =>
+              b.setAttribute('aria-pressed', String(b === button)),
+            )
+          } catch (error) {
+            note.textContent = shareFailure(error)
+          }
+          buttons.forEach((b) => (b.disabled = false))
         }
-        buttons.forEach((b) => (b.disabled = false))
-      }
-      picker.append(button)
+        picker.append(button)
+      })
+      return picker
     })
 
     const close = element('button', { type: 'button', className: 'close', textContent: '\u00d7' })
     close.setAttribute('aria-label', 'Close')
     close.onclick = () => dialog.close()
 
-    const parts = [close, ...(sizes ? [picker] : []), previews, note, actions]
+    const parts = [close, ...pickers, previews, note, actions]
     const dialog = element('dialog', { className: 'picture-dialog' }, ...parts)
     dialog.setAttribute('aria-label', many ? 'Your pictures' : 'Your picture')
     dialog.onclick = (e) => e.target === dialog && dialog.close()
@@ -266,8 +277,8 @@ function showPictures(first, sizes) {
 }
 
 // pictures: a list of { canvas, fileName }
-export async function sendPictures(pictures, sizes) {
-  return showPictures(await Promise.all(pictures.map(toFile)), sizes)
+export async function sendPictures(pictures, choices) {
+  return showPictures(await Promise.all(pictures.map(toFile)), choices)
 }
 
 export function sendPicture(canvas, fileName) {

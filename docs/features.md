@@ -40,7 +40,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture.
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post (4:5), Pin (2:3) or Story (9:16). The picture opens in the size used last.
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -94,7 +94,7 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
   </tr>
 </table>
 
-The other pictures are 1080 x 1920, the size of a IG story. Apps such as Instagram may cover the very top and bottom.
+The other pictures are 1080 x 1920, the size of a IG story, apart from the other sizes of Didn't make the cut. Apps such as Instagram may cover the very top and bottom, though the Story size of Didn't make the cut keeps them clear.
 
 The pictures use the theme on screen, light or dark.
 

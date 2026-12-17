@@ -1835,12 +1835,12 @@ body:has(.details[open]:modal) {
   opacity: 0.5;
 }
 
-.picture-sizes {
+.picture-choices {
   display: flex;
   gap: 6px;
 }
 
-.picture-sizes button {
+.picture-choices button {
   flex: 1;
   min-height: 40px;
   background: none;
@@ -1851,7 +1851,7 @@ body:has(.details[open]:modal) {
   cursor: pointer;
 }
 
-.picture-sizes button[aria-pressed='true'] {
+.picture-choices button[aria-pressed='true'] {
   color: var(--text);
   border-color: var(--accent-text);
 }

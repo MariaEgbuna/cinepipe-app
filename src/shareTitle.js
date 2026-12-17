@@ -565,5 +565,8 @@ export async function shareTitles({ item, rows, isMovie }, picks) {
     }
     return pictures
   }
-  return sendPictures(await make('post'), { options: SIZES, make })
+  return sendPictures(await make('post'), {
+    rows: [{ options: SIZES, value: 'post' }],
+    make: ([id]) => make(id),
+  })
 }
