@@ -13,7 +13,6 @@ import Toggle from '../Toggle'
 import { FilterButton, FilterSheet } from '../Filters'
 import { monthDump } from '../monthDump'
 import { watchDate } from '../watchDate'
-import { droppedIn } from '../dropped'
 import { shareFailure } from '../shareImage'
 import { shareMonth } from '../shareMonth'
 
@@ -409,7 +408,7 @@ function MonthShare({ label, monthKey, type, show, dump }) {
       const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
       const only = { first: '-first-watches', rewatch: '-rewatches' }[show] ?? ''
       const fileName = `cinepipe-${monthKey}${kind}${only}.png`
-      if ((await shareMonth({ fileName, label, type, show, dump })) === 'saved') {
+      if ((await shareMonth({ fileName, label, type, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
     } catch (error) {
@@ -542,8 +541,6 @@ export default function Diary({ active, onSearch }) {
       ? monthDump(forPicture, `${year}-${month}`, minutes, titles)
       : null
   const canShare = isOwner && dump !== null && dump.items.length > 0
-  // counted as on Year in review, so a stopped rewatch is not a drop
-  if (canShare) dump.dropped = droppedIn(forPicture, `${year}-${month}`, titles).dropped.length
 
   return (
     <section className="diary">
