@@ -5,7 +5,7 @@ import RankedList from '../RankedList'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
 import Toggle from '../Toggle'
-import { topRated, rankings, ratedYears, inYear, seasonList, ratingColour } from '../topRated'
+import { topRated, rankings, ratedYears, inYear, ratingColour } from '../topRated'
 import { shareFailure } from '../shareImage'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
@@ -54,11 +54,9 @@ export default function TopRated({ watches, titles, onOpen }) {
   async function share({ type, kind }, top) {
     setSharing(true)
     setShareNote('')
-    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating, seasons }) => {
+    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
-        name: t?.title ?? watch.code,
-        seasons: seasonList(seasons),
         poster: t?.poster_path,
         rating: formatRating(rating),
         colour: ratingColour(rating),
@@ -70,7 +68,7 @@ export default function TopRated({ watches, titles, onOpen }) {
         worst,
         kicker: `${side} ${rows.length} ${kind} \u00b7 ${label(year)}`,
         rows,
-        fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}.png`,
+        fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}`,
       })
       if (result === 'saved') setShareNote('Picture saved to your downloads.')
     } catch (error) {

@@ -48,7 +48,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, 10 to a page, for all time or one year. The share pictures hold 10 movies or 5 series. Wide screens show both side by side.
+Movies and series ranked best or worst, 10 to a page, for all time or one year. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post (4:5), Pin (2:3) or Story (9:16). Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 
@@ -94,7 +94,7 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
   </tr>
 </table>
 
-The other pictures are 1080 x 1920, the size of a IG story, apart from the other sizes of the monthly picture and Didn't make the cut. Apps such as Instagram may cover the very top and bottom, though the Story size of those two keeps them clear.
+The other pictures are 1080 x 1920, the size of a IG story, apart from the other sizes of the monthly, Rankings and Didn't make the cut pictures. Apps such as Instagram may cover the very top and bottom, though the Story size of those three keeps them clear.
 
 The pictures use the theme on screen, light or dark.
 
