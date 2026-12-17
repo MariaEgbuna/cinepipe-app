@@ -18,17 +18,26 @@ const KINDS = [
 const PAGE_SIZE = 10
 
 // One list with its pages. resetKey sends it back to page 1 when it changes.
+// The buttons stay put: a later page keeps the height of the first one, which
+// is laid under it unseen, and the screen does not scroll.
 function RankPages({ entries, resetKey, titles, onOpen }) {
   const pages = usePages(entries, resetKey, PAGE_SIZE)
   return (
     <>
-      <RankedList
-        entries={pages.pageItems}
-        start={(pages.page - 1) * PAGE_SIZE + 1}
-        titles={titles}
-        onOpen={onOpen}
-      />
-      <Pager {...pages} />
+      <div className="rank-hold">
+        {pages.page > 1 && (
+          <div className="rank-space" aria-hidden="true" inert>
+            <RankedList entries={entries.slice(0, PAGE_SIZE)} titles={titles} onOpen={onOpen} />
+          </div>
+        )}
+        <RankedList
+          entries={pages.pageItems}
+          start={(pages.page - 1) * PAGE_SIZE + 1}
+          titles={titles}
+          onOpen={onOpen}
+        />
+      </div>
+      <Pager {...pages} stay />
     </>
   )
 }

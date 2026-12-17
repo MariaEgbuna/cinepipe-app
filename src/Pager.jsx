@@ -1,10 +1,11 @@
-export default function Pager({ page, total, setPage }) {
+export default function Pager({ page, total, setPage, stay = false }) {
   if (total <= 1) return null
 
-  // Go to the new page and back to the top of the screen
+  // Go to the new page and back to the top of the screen, unless the list
+  // asks to stay where it is
   function go(next) {
     setPage(next)
-    window.scrollTo({ top: 0 })
+    if (!stay) window.scrollTo({ top: 0 })
   }
 
   return (

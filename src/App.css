@@ -3464,6 +3464,21 @@ h3,
   list-style: none;
 }
 
+/* a later page sits over an unseen first page, so the page buttons stay put */
+.rank-hold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.rank-hold > * {
+  grid-area: 1 / 1;
+}
+
+.rank-space {
+  visibility: hidden;
+}
+
 .rank-list button {
   display: grid;
   grid-template-columns: 22px 36px minmax(0, 1fr) auto;
