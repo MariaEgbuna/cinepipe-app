@@ -48,7 +48,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, 10 to a page, for all time or one year. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post (4:5), Pin (2:3) or Story (9:16). Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post (4:5), Pin (2:3) or Story (9:16). Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 

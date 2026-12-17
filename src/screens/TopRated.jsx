@@ -1,5 +1,5 @@
 import { useOwner } from '../owner'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import RankedList from '../RankedList'
 import Pager from '../Pager'
@@ -18,21 +18,37 @@ const KINDS = [
 const PAGE_SIZE = 10
 
 // One list with its pages. resetKey sends it back to page 1 when it changes.
-// The buttons stay put: a later page keeps the height of the first one, which
-// is laid under it unseen, and the screen does not scroll.
+// Page 1 is the top 10. An unseen copy of it sits under the list, so every
+// page is as tall and the buttons stay put. Later pages take as many titles
+// as fill that height: more than 10 beside the big posters of a wide screen.
 function RankPages({ entries, resetKey, titles, onOpen }) {
-  const pages = usePages(entries, resetKey, PAGE_SIZE)
+  const space = useRef(null)
+  const [later, setLater] = useState(PAGE_SIZE)
+  const pages = usePages(entries, resetKey, PAGE_SIZE, later)
+
+  useEffect(() => {
+    // measured again when the window changes size, or a hidden list is shown
+    const observer = new ResizeObserver(() => {
+      const box = space.current
+      // the rows under the top three are the size of a later page's rows
+      const rows = [...box.querySelectorAll('li:nth-child(n + 4) button')]
+      if (!box.offsetHeight || rows.length === 0) return
+      const row = Math.min(...rows.map((r) => r.offsetHeight))
+      setLater(Math.max(PAGE_SIZE, Math.floor(box.offsetHeight / row)))
+    })
+    observer.observe(space.current)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       <div className="rank-hold">
-        {pages.page > 1 && (
-          <div className="rank-space" aria-hidden="true" inert>
-            <RankedList entries={entries.slice(0, PAGE_SIZE)} titles={titles} onOpen={onOpen} />
-          </div>
-        )}
+        <div className="rank-space" ref={space} aria-hidden="true" inert>
+          <RankedList entries={entries.slice(0, PAGE_SIZE)} titles={titles} onOpen={onOpen} />
+        </div>
         <RankedList
           entries={pages.pageItems}
-          start={(pages.page - 1) * PAGE_SIZE + 1}
+          start={pages.start + 1}
           titles={titles}
           onOpen={onOpen}
         />

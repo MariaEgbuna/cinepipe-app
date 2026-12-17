@@ -3464,7 +3464,7 @@ h3,
   list-style: none;
 }
 
-/* a later page sits over an unseen first page, so the page buttons stay put */
+/* the list sits over an unseen first page, so the page buttons stay put */
 .rank-hold {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
