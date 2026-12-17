@@ -1089,7 +1089,6 @@
 
 .entry-rating {
   flex-shrink: 0;
-  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 1.25rem;
 }
@@ -1715,7 +1714,6 @@ body:has(.details[open]:modal) {
 }
 
 .td-rating strong {
-  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 2rem;
   font-weight: 500;
@@ -1980,7 +1978,6 @@ body:has(.details[open]:modal) {
 
 .watch-rating {
   margin: 0;
-  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: 1.0625rem;
   line-height: 1.2;
@@ -2347,10 +2344,6 @@ h3,
   font-family: var(--font-mono);
   font-size: 1rem;
   white-space: nowrap;
-}
-
-.rw-now {
-  color: var(--accent-text);
 }
 
 .rw-change {
@@ -3168,10 +3161,6 @@ h3,
 
 .fav-series,
 .fav-rating {
-  color: var(--accent-text);
-}
-
-.fav-rating {
   font-family: var(--font-mono);
   font-weight: 600;
 }
@@ -3536,10 +3525,6 @@ h3,
   text-transform: uppercase;
 }
 
-.rank-rating {
-  color: var(--accent-text);
-}
-
 .rank-list .poster {
   border-radius: 6px;
 }
@@ -3888,12 +3873,7 @@ h3,
 }
 
 .season-bars i {
-  background: var(--raised);
   border-radius: 4px 4px 0 0;
-}
-
-.season-bars .best i {
-  background: var(--accent);
 }
 
 .synopsis-fade {

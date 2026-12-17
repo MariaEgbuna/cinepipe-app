@@ -6,7 +6,7 @@ import Toggle from '../Toggle'
 import DroppedCard from '../DroppedCard'
 import { droppedIn } from '../dropped'
 import { formatRating } from '../format'
-import { topRated } from '../topRated'
+import { ratingThemeColour, topRated } from '../topRated'
 import { watchDate } from '../watchDate'
 import { shareFailure } from '../shareImage'
 import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
@@ -141,7 +141,7 @@ function Favourites({ s }) {
                 {f.type === 'movie' ? 'Movie' : 'Series'}
               </span>
               <strong>{f.name}</strong>
-              <span className="fav-rating">{f.rating}</span>
+              <span className="fav-rating" style={{ color: ratingThemeColour(f.rating) }}>{f.rating}</span>
             </span>
           </li>
         ))}
@@ -198,6 +198,10 @@ function SplitText({ split }) {
   )
 }
 
+// Coloured by the figure as it is written, to one decimal
+const averageColour = (s) =>
+  s.average === null ? undefined : ratingThemeColour(Number(s.average.toFixed(1)))
+
 // The year as a card on wide screens: the same pieces as the share picture
 function RecapCard({ year, s }) {
   const rewatches = rewatchParts(s)
@@ -228,10 +232,10 @@ function RecapCard({ year, s }) {
       <div>
         <p className="recap-row">
           Average rating
-          <strong>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
+          <strong style={{ color: averageColour(s) }}>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
         </p>
         <div className="recap-bar" aria-hidden="true">
-          <span style={{ width: `${(s.average ?? 0) * 10}%` }} />
+          <span style={{ width: `${(s.average ?? 0) * 10}%`, background: averageColour(s) }} />
         </div>
       </div>
 
@@ -270,10 +274,10 @@ function PhoneCard({ year, s }) {
         <div className="recap-box">
           <p className="recap-label">Avg rating</p>
           <p className="recap-value">
-            <strong>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
+            <strong style={{ color: averageColour(s) }}>{s.average === null ? '-' : s.average.toFixed(1)}</strong>
           </p>
           <div className="recap-bar" aria-hidden="true">
-            <span style={{ width: `${(s.average ?? 0) * 10}%` }} />
+            <span style={{ width: `${(s.average ?? 0) * 10}%`, background: averageColour(s) }} />
           </div>
         </div>
       </div>

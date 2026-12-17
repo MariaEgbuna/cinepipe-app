@@ -10,6 +10,7 @@ import {
 } from './shareImage'
 import { fitReview } from './shareMonth'
 import { loadPoster, poster } from './shareTop'
+import { ratingColour } from './topRated'
 
 const HEIGHT = 450 // 360 x 450 at 3x
 const PAD = 24
@@ -46,7 +47,6 @@ const TONES = {
   dark: { done: '#5fd3a5', watching: '#8ea2ff', dropped: '#fb7b7b', hold: '#ffc72c', unseen: '#a1a1aa' },
   light: { done: '#0f7a55', watching: '#4453c9', dropped: '#bd2626', hold: '#855900', unseen: '#55555e' },
 }
-const BAR_BEST = '#2fc4c2' // the best season, on both themes
 
 // The title starts big. If it needs too many lines it steps down, and past
 // 20px the facts also change from a label above each value to a label beside
@@ -258,7 +258,9 @@ function drawRatings(ctx, c, top, ratings, bottom) {
   const right = WIDTH - PAD - CARD_PAD
   const label = ratings?.label ?? 'MY RATING'
   const dropped = label === 'WHY I DROPPED IT'
-  const accent = dropped ? TONES[currentTheme()].dropped : c.best
+  // the colour of the rating, and of the label and bar beside a review
+  const score = ratings?.kind === 'one' && ratings.rating !== null ? ratingColour(ratings.rating) : c.best
+  const accent = dropped ? TONES[currentTheme()].dropped : score
   text(
     ctx,
     spaced(label),
@@ -277,7 +279,7 @@ function drawRatings(ctx, c, top, ratings, bottom) {
     const { rating, review, caption } = ratings
     if (rating !== null && !review) {
       // only a rating: one big number
-      text(ctx, formatRating(rating), right, middle + CARD_H / 2 + 4, `600 44px ${MONO}`, c.best, 'right')
+      text(ctx, formatRating(rating), right, middle + CARD_H / 2 + 4, `600 44px ${MONO}`, score, 'right')
       if (caption) text(ctx, caption, left, middle + 29, `600 8.5px ${MONO}`, c.faint)
       return
     }
@@ -300,7 +302,7 @@ function drawRatings(ctx, c, top, ratings, bottom) {
       text(ctx, line, textLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.text),
     )
     if (rating !== null) {
-      text(ctx, formatRating(rating), left, top + 46, SCORE_FONT, c.best)
+      text(ctx, formatRating(rating), left, top + 46, SCORE_FONT, score)
       column.lines.forEach((line, i) =>
         text(ctx, line, left, top + 68 + 10 * i, CAPTION_FONT, c.faint),
       )
@@ -322,9 +324,9 @@ function drawRatings(ctx, c, top, ratings, bottom) {
   seasons.forEach(([season, rating], i) => {
     const x = startX + i * (width + space)
     const height = Math.max(2, (rating / 10) * MAX_BAR)
-    const isBest = rating === best
+    const colour = ratingColour(rating)
     ctx.save()
-    ctx.fillStyle = isBest ? BAR_BEST : c.emptyBar
+    ctx.fillStyle = colour
     ctx.beginPath()
     ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
     ctx.fill()
@@ -332,9 +334,8 @@ function drawRatings(ctx, c, top, ratings, bottom) {
 
     // With many seasons only the best and the worst show a number, and every
     // second season shows its label
-    const showNumber = !many || isBest || rating === worst
+    const showNumber = !many || rating === best || rating === worst
     if (showNumber) {
-      const colour = isBest ? c.best : many ? c.worst : c.muted
       text(ctx, formatRating(rating), x + width / 2, base - height - 6, `600 8px ${MONO}`, colour, 'center')
     }
     if (!many || i % 2 === 0) {

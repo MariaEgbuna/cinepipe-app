@@ -10,6 +10,7 @@ import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
+import { ratingThemeColour } from './topRated'
 import { shareFailure } from './shareImage'
 import { reviewChoices, seasonChoices, shareTitles } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
@@ -59,7 +60,7 @@ function Watch({ watch, onEdit }) {
           {info && <p className="detail">{info}</p>}
         </div>
         {watch.rating !== null && (
-          <p className="watch-rating">{formatRating(watch.rating)}</p>
+          <p className="watch-rating" style={{ color: ratingThemeColour(watch.rating) }}>{formatRating(watch.rating)}</p>
         )}
         {onEdit && (
           <button
@@ -149,7 +150,7 @@ function MovieRating({ rows }) {
   if (!latest) return null
   return (
     <p className="td-rating">
-      <strong>{formatRating(latest.rating)}</strong>
+      <strong style={{ color: ratingThemeColour(latest.rating) }}>{formatRating(latest.rating)}</strong>
       {latest.score_verdict && <span>{latest.score_verdict}</span>}
       {before && Number(before.rating) !== Number(latest.rating) && (
         <span className="td-rating-change">
@@ -160,7 +161,7 @@ function MovieRating({ rows }) {
   )
 }
 
-// One bar for each rated season, using its newest rating. The best is green.
+// One bar for each rated season, using its newest rating, in the rating's colour
 function SeasonRatings({ rows }) {
   const bySeason = new Map()
   for (const r of rows) {
@@ -169,14 +170,13 @@ function SeasonRatings({ rows }) {
     }
   }
   const seasons = [...bySeason].sort(([a], [b]) => a - b)
-  const best = Math.max(...bySeason.values())
   return (
     <ul className="season-bars">
       {seasons.map(([season, rating]) => (
-        <li key={season} className={rating === best ? 'best' : undefined}>
-          <span>{formatRating(rating)}</span>
+        <li key={season}>
+          <span style={{ color: ratingThemeColour(rating) }}>{formatRating(rating)}</span>
           {/* ratings go up to 10, so a 10 is 60px tall */}
-          <i aria-hidden="true" style={{ height: rating * 6 }} />
+          <i aria-hidden="true" style={{ height: rating * 6, background: ratingThemeColour(rating) }} />
           <span>S{season}</span>
         </li>
       ))}

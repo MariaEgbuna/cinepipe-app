@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import { formatRating } from '../format'
+import { ratingThemeColour } from '../topRated'
 import Poster from '../Poster'
 import Icon from '../Icon'
 import TitleDetails from '../TitleDetails'
@@ -267,7 +268,7 @@ function Entry({ watch, title, onOpen }) {
           <span className="entry-top">
             <span className="entry-title">{name}</span>
             {watch.rating !== null ? (
-              <span className="entry-rating">{formatRating(watch.rating)}</span>
+              <span className="entry-rating" style={{ color: ratingThemeColour(watch.rating) }}>{formatRating(watch.rating)}</span>
             ) : (
               ongoing && <span className="entry-progress">{status}</span>
             )}

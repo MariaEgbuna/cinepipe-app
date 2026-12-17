@@ -80,31 +80,18 @@ export function seasonList(seasons) {
     .join(', ')
 }
 
-// Which band a rating falls in, matching the database's score verdict
+// The colour band a rating falls in: 8.0 and up, 6.5 and up, above 5.0, the rest
 function ratingBand(rating) {
-  if (rating >= 8.5) return 'excellent'
-  if (rating >= 7) return 'good'
-  if (rating >= 5) return 'average'
-  if (rating >= 3) return 'subpar'
+  if (rating >= 8) return 'great'
+  if (rating >= 6.5) return 'good'
+  if (rating > 5) return 'average'
   return 'poor'
 }
 
 // Colours for the share picture, which follows the theme on screen
 const PICTURE_COLOURS = {
-  dark: {
-    excellent: '#4ade80',
-    good: '#bef264',
-    average: '#facc15',
-    subpar: '#fb923c',
-    poor: '#f87171',
-  },
-  light: {
-    excellent: '#157536',
-    good: '#4a6b0c',
-    average: '#855900',
-    subpar: '#b0480a',
-    poor: '#bd2626',
-  },
+  dark: { great: '#2fc4c2', good: '#c79bff', average: '#facc15', poor: '#f87171' },
+  light: { great: '#017372', good: '#7c3aad', average: '#855900', poor: '#bd2626' },
 }
 
 export function ratingColour(rating) {

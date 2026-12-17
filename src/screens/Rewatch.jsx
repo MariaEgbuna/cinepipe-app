@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import { formatRating, formatChange } from '../format'
+import { ratingThemeColour } from '../topRated'
 import { PosterButton } from '../Poster'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
@@ -65,11 +66,11 @@ function Row({ item, seasons, onDetails }) {
       </button>
       {now !== null ? <Slider first={first} now={now} /> : <span className="rw-slider-empty" />}
       <span className="rw-ends">
-        {first !== undefined && formatRating(first)}
+        {first !== undefined && <span style={{ color: ratingThemeColour(first) }}>{formatRating(first)}</span>}
         {now !== null && (
           <>
             {' \u2192 '}
-            <span className="rw-now">{formatRating(now)}</span>
+            <span style={{ color: ratingThemeColour(now) }}>{formatRating(now)}</span>
           </>
         )}
       </span>
@@ -88,7 +89,9 @@ function Row({ item, seasons, onDetails }) {
                 {s.old_watch}
               </span>
               <span>
-                {formatRating(s.old_rating)} {'\u2192'} {formatRating(s.new_rating)}
+                <span style={{ color: ratingThemeColour(s.old_rating) }}>{formatRating(s.old_rating)}</span>
+                {' \u2192 '}
+                <span style={{ color: ratingThemeColour(s.new_rating) }}>{formatRating(s.new_rating)}</span>
               </span>
             </li>
           ))}

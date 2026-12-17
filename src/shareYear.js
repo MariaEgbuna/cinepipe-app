@@ -8,6 +8,7 @@ import {
   box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
+import { ratingColour } from './topRated'
 
 const PAD = 18
 const GAP = 9
@@ -112,10 +113,12 @@ async function draw(year, s, colours) {
   const ratingX = PAD + half + GAP
   box(ctx, ratingX, pairY, half, 70, c.card, 9)
   text(ctx, 'Avg rating', ratingX + 13, pairY + 17, `11.5px ${BODY}`, c.muted)
-  text(ctx, s.average === null ? '-' : s.average.toFixed(1), ratingX + 13, pairY + 37, `600 17px ${MONO}`, c.text)
+  // coloured by the figure as it is written, to one decimal
+  const averageColour = s.average === null ? c.text : ratingColour(Number(s.average.toFixed(1)))
+  text(ctx, s.average === null ? '-' : s.average.toFixed(1), ratingX + 13, pairY + 37, `600 17px ${MONO}`, averageColour)
   box(ctx, ratingX + 13, pairY + 51, half - 26, 5, c.track, 2.5)
   if (s.average !== null) {
-    box(ctx, ratingX + 13, pairY + 51, ((half - 26) * s.average) / 10, 5, colours[1], 2.5)
+    box(ctx, ratingX + 13, pairY + 51, ((half - 26) * s.average) / 10, 5, averageColour, 2.5)
   }
 
   // the best movie and the best series, each with its poster
@@ -137,7 +140,7 @@ async function draw(year, s, colours) {
         text(ctx, line, textX, y + 7, `700 11.5px ${HEADING}`, c.text)
         y += 14
       })
-      text(ctx, f.rating, textX, y + 11, `600 11px ${MONO}`, c.series)
+      text(ctx, f.rating, textX, y + 11, `600 11px ${MONO}`, ratingColour(f.rating))
     })
   }
 

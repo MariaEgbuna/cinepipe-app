@@ -28,11 +28,10 @@
   /* the movie and series words in Year in review */
   --split-movie: #8ea2ff;
   --split-series: var(--accent-text);
-  /* rating numbers in the on-screen rankings */
-  --rating-excellent: #4ade80;
-  --rating-good: #bef264;
+  /* rating numbers and season bars */
+  --rating-great: #2fc4c2;
+  --rating-good: #c79bff;
   --rating-average: #facc15;
-  --rating-subpar: #fb923c;
   --rating-poor: #f87171;
   /* surfaces and borders */
   --hover: #1d1d22; /* a diary entry under the mouse */
@@ -80,10 +79,9 @@
   --tone-purple: #7c3aad;
   --split-movie: #4453c9;
   --split-series: var(--accent-text);
-  --rating-excellent: #157536;
-  --rating-good: #4a6b0c;
+  --rating-great: #017372;
+  --rating-good: #7c3aad;
   --rating-average: #855900;
-  --rating-subpar: #b0480a;
   --rating-poor: #bd2626;
   --hover: #ececef;
   --cal-logged: #dde1fb;
