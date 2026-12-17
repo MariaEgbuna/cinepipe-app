@@ -1,22 +1,18 @@
 // A year's drops as a picture: a wall of posters, without the notes.
 // It can show all drops, movies or series, in three sizes.
 import {
-  BODY, HEADING, HEIGHT, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPictures, text, drawHandle,
+  BODY, HEADING, WIDTH,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
+import { frame, sendSized } from './shareSizes'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 7
 
-// max is the most tiles, the last one "+N more" if needed. A story keeps the
-// inset clear at the top and bottom, where Instagram puts its buttons.
-const SIZES = [
-  { id: 'post', label: 'Post 4:5', height: 450, inset: 0, max: 15 },
-  { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0, max: 20 },
-  { id: 'story', label: 'Story 9:16', height: HEIGHT, inset: 83, max: 20 },
-]
+// the most tiles in each size, the last one "+N more" if needed
+const MAX = { post: 15, pin: 20, story: 20 }
 
 // word goes in the heading: "15 movies dropped"
 const KINDS = [
@@ -24,26 +20,6 @@ const KINDS = [
   { id: 'movie', label: 'Movies', word: (n) => (n === 1 ? 'movie ' : 'movies ') },
   { id: 'series', label: 'Series', word: () => 'series ' },
 ]
-
-const SIZE_KEY = 'cinepipe-dropped-size'
-
-// the size used last time, if the browser kept it
-function lastSize() {
-  try {
-    const id = localStorage.getItem(SIZE_KEY)
-    return SIZES.some((size) => size.id === id) ? id : 'post'
-  } catch {
-    return 'post'
-  }
-}
-
-function rememberSize(id) {
-  try {
-    localStorage.setItem(SIZE_KEY, id)
-  } catch {
-    // private windows may refuse; the picture is still made
-  }
-}
 
 // The poster size that fills the space best, for this many tiles
 function layOut(tiles, space) {
@@ -72,7 +48,8 @@ function stoppedAt(ctx, item, x, y, w) {
 
 async function draw(year, items, kind, size) {
   const dropped = kind.id === 'all' ? items : items.filter((item) => item.type === kind.id)
-  const shown = dropped.length > size.max ? dropped.slice(0, size.max - 1) : dropped
+  const max = MAX[size.id]
+  const shown = dropped.length > max ? dropped.slice(0, max - 1) : dropped
   const more = dropped.length - shown.length
 
   const [posters] = await Promise.all([
@@ -83,9 +60,8 @@ async function draw(year, items, kind, size) {
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(size.height)
 
-  const top = size.inset ? size.inset + 6 : 32
+  const { top, bottom: bodyBottom, handle } = frame(size)
   const bodyTop = top + 60 // below the logo and heading
-  const bodyBottom = size.height - (size.inset ? size.inset + 26 : 42) // above the handle
 
   drawLogo(ctx, PAD, top, 44)
   text(ctx, "Didn't make the cut", PAD + 56, top + 13, `800 22px ${HEADING}`, c.text)
@@ -115,7 +91,7 @@ async function draw(year, items, kind, size) {
     text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
-  drawHandle(ctx, size.height - (size.inset ? size.inset + 12 : 28))
+  drawHandle(ctx, handle)
   return canvas
 }
 
@@ -124,22 +100,13 @@ export async function shareDropped(year, { dropped }) {
   // no button for a kind with nothing dropped
   const kinds = KINDS.filter((k) => k.id === 'all' || dropped.some((item) => item.type === k.id))
 
-  const make = async ([kindId, sizeId]) => {
-    const kind = kinds.find((k) => k.id === kindId)
-    const size = SIZES.find((one) => one.id === sizeId)
-    const canvas = await draw(year, dropped, kind, size)
-    rememberSize(size.id)
-    const about = kind.id === 'all' ? '' : `-${kind.label.toLowerCase()}`
-    const shape = size.id === 'post' ? '' : `-${size.id}`
-    return [{ canvas, fileName: `cinepipe-dropped-${year}${about}${shape}.png` }]
-  }
-
-  const first = ['all', lastSize()]
-  return sendPictures(await make(first), {
-    rows: [
-      { options: kinds, value: first[0] },
-      { options: SIZES, value: first[1] },
-    ],
-    make,
+  const find = (id) => kinds.find((k) => k.id === id)
+  return sendSized({
+    rows: [{ options: kinds, value: 'all' }],
+    draw: (size, id) => draw(year, dropped, find(id), size),
+    name: (id) => {
+      const about = id === 'all' ? '' : `-${find(id).label.toLowerCase()}`
+      return `cinepipe-dropped-${year}${about}`
+    },
   })
 }

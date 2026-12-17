@@ -1,21 +1,23 @@
-// One month as a picture. More than four titles make a wall of posters;
-// four or fewer get a bigger row each, with the reviews.
+// One month as a picture, in three sizes. More than four titles make a wall of
+// posters; four or fewer get a bigger row each, with the reviews.
 import {
-  BODY, HEADING, HEIGHT, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, sendPicture, text, wrap, drawHandle,
+  BODY, HEADING, MONO, WIDTH,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, wrap, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
+import { frame, sendSized } from './shareSizes'
 import { formatRating } from './format'
 import { ratingColour, seasonList } from './topRated'
 
 const PAD = 20
-const TOP = 32
 const INNER = WIDTH - PAD * 2
-const BODY_TOP = TOP + 60 // below the logo and month
-const BODY_BOTTOM = HEIGHT - 42 // above the TMDB line
 
 const LIST_MAX = 4 // this many titles or fewer are listed with reviews
-const WALL_MAX = 20 // tiles in the wall, the last one "+N more" if needed
+// tiles in the wall in each size, the last one "+N more" if needed
+const WALL_MAX = { post: 10, pin: 15, story: 15 }
+// the most height the review under the wall may take; a shorter picture
+// gives it less, so the posters stay big enough to recognise
+const REVIEW_H = { post: 56, pin: 72, story: 72 }
 const GAP = 7
 const ROW_GAP = 6
 const RATING_H = 17 // the rating under each poster
@@ -40,29 +42,35 @@ export function fitReview(ctx, review, width, height, largest = 10, gap = 3) {
   }
 }
 
-function header(ctx, label, dump) {
+function header(ctx, label, dump, top) {
   const c = pictureColours()
-  drawLogo(ctx, PAD, TOP, 44)
-  text(ctx, label, PAD + 56, TOP + 13, `800 24px ${HEADING}`, c.text)
+  drawLogo(ctx, PAD, top, 44)
+  text(ctx, label, PAD + 56, top + 13, `800 24px ${HEADING}`, c.text)
   const facts = [
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
     dump.series ? count(dump.series, 'series', 'series') : null,
   ].filter(Boolean)
-  text(ctx, facts.join(' · '), PAD + 56, TOP + 35, `12px ${BODY}`, c.muted)
+  text(ctx, facts.join(' · '), PAD + 56, top + 35, `12px ${BODY}`, c.muted)
 }
 
 // The season numbers on a poster: dark on white, so they are hard to miss.
 // The thin dark edge keeps the label apart from a pale poster.
 function seasonTag(ctx, string, x, y, maxWidth) {
-  ctx.font = `700 11px ${BODY}`
-  const label = fit(ctx, string, maxWidth - 10)
-  const w = ctx.measureText(label).width + 10
+  // smaller lettering on a narrow poster, so the numbers stay whole
+  let size = 11
+  ctx.font = `700 ${size}px ${BODY}`
+  while (size > 8 && ctx.measureText(string).width > maxWidth - 6) {
+    size -= 0.5
+    ctx.font = `700 ${size}px ${BODY}`
+  }
+  const label = fit(ctx, string, maxWidth - 6)
+  const w = ctx.measureText(label).width + 6
   box(ctx, x, y, w, 17, '#ffffff', 4)
   ctx.strokeStyle = 'rgba(0,0,0,0.55)'
   ctx.lineWidth = 1
   ctx.stroke()
-  text(ctx, label, x + 5, y + 9, `700 11px ${BODY}`, '#111111')
+  text(ctx, label, x + 3, y + 9, `700 ${size}px ${BODY}`, '#111111')
 }
 
 // A white circular arrow on the brand green, so a rewatch is hard to miss.
@@ -101,7 +109,7 @@ function marks(ctx, item, x, y, w, h) {
 }
 
 // The best title of the month under the wall. Its height follows the review.
-function bestCard(ctx, item) {
+function bestCard(ctx, item, reviewHeight) {
   const textX = PAD + 10 + 48 + 10
   const width = WIDTH - PAD - 10 - textX
   ctx.font = `700 13px ${HEADING}`
@@ -111,7 +119,7 @@ function bestCard(ctx, item) {
   const seasonSpace = ctx.measureText(season).width
   const name = fit(ctx, item.name, width - ratingSpace - seasonSpace) + season
   const review = tidy(item.review)
-  const fitted = review ? fitReview(ctx, review, width, 92, 9.5) : null
+  const fitted = review ? fitReview(ctx, review, width, reviewHeight, 9.5) : null
   const textHeight = 32 + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
   return { textX, name, fitted, textHeight, height: Math.max(72, textHeight) + 18 }
 }
@@ -149,22 +157,23 @@ function wallLayout(tiles, height) {
   return best
 }
 
-function drawWall(ctx, dump, posters, bestPoster, type) {
+function drawWall(ctx, dump, posters, bestPoster, type, size, space) {
   const c = pictureColours()
   const { items } = dump
-  const shown = items.length > WALL_MAX ? items.slice(0, WALL_MAX - 1) : items
+  const max = WALL_MAX[size.id]
+  const shown = items.length > max ? items.slice(0, max - 1) : items
   const more = items.length - shown.length
 
   const { best } = dump
-  const card = best && bestCard(ctx, best)
-  const bottom = card ? BODY_BOTTOM - card.height - 10 : BODY_BOTTOM
-  const { width, cols, rows } = wallLayout(shown.length + (more ? 1 : 0), bottom - BODY_TOP)
+  const card = best && bestCard(ctx, best, REVIEW_H[size.id])
+  const bottom = card ? space.bottom - card.height - 10 : space.bottom
+  const { width, cols, rows } = wallLayout(shown.length + (more ? 1 : 0), bottom - space.top)
 
   const posterH = width * 1.5
   const cellH = posterH + RATING_H
   const left = (WIDTH - cols * width - (cols - 1) * GAP) / 2
   // any spare height is shared above and below the wall
-  const startY = BODY_TOP + (bottom - BODY_TOP - rows * cellH - (rows - 1) * ROW_GAP) / 2
+  const startY = space.top + (bottom - space.top - rows * cellH - (rows - 1) * ROW_GAP) / 2
   const at = (i) => [
     left + (i % cols) * (width + GAP),
     startY + Math.floor(i / cols) * (cellH + ROW_GAP),
@@ -188,16 +197,19 @@ function drawWall(ctx, dump, posters, bestPoster, type) {
     text(ctx, 'more', x + width / 2, y + posterH / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
-  if (card) drawBest(ctx, best, bestPoster, card, BODY_BOTTOM - card.height, BEST[type])
+  if (card) drawBest(ctx, best, bestPoster, card, space.bottom - card.height, BEST[type])
 }
 
-function drawList(ctx, dump, posters) {
+function drawList(ctx, dump, posters, space) {
   const c = pictureColours()
   const { items } = dump
-  const posterW = items.length <= 2 ? 100 : 76
+  const height = space.bottom - space.top
+  const largest = items.length <= 2 ? 100 : 76
+  const rowH = Math.min(height / items.length, largest * 1.5 + 60)
+  // four titles on a short picture need smaller posters
+  const posterW = Math.min(largest, (rowH - 10) / 1.5)
   const posterH = posterW * 1.5
-  const rowH = Math.min((BODY_BOTTOM - BODY_TOP) / items.length, posterH + 60)
-  const startY = BODY_TOP + (BODY_BOTTOM - BODY_TOP - rowH * items.length) / 2
+  const startY = space.top + (height - rowH * items.length) / 2
   const textX = PAD + posterW + 12
   const width = WIDTH - PAD - textX
 
@@ -232,9 +244,9 @@ function drawList(ctx, dump, posters) {
   })
 }
 
-async function draw(label, dump, type) {
+async function draw(label, dump, type, size) {
   const [posters, bestPoster] = await Promise.all([
-    Promise.all(dump.items.slice(0, WALL_MAX).map((item) => loadPoster(item.poster))),
+    Promise.all(dump.items.slice(0, WALL_MAX[size.id]).map((item) => loadPoster(item.poster))),
     // the best of the month may not be among the posters on the wall
     loadPoster(dump.best?.poster),
     // text must be measured in its own font
@@ -242,15 +254,23 @@ async function draw(label, dump, type) {
       .then(() => document.fonts.load(`700 13px ${HEADING}`))
       .catch(() => {}),
   ])
-  const { canvas, ctx } = newCanvas()
-  header(ctx, label, dump)
-  if (dump.items.length > LIST_MAX) drawWall(ctx, dump, posters, bestPoster, type)
-  else drawList(ctx, dump, posters)
-  drawHandle(ctx, HEIGHT - 28)
+  const { canvas, ctx } = newCanvas(size.height)
+  const { top, bottom, handle } = frame(size)
+  const space = { top: top + 60, bottom } // below the logo and month
+  header(ctx, label, dump, top)
+  if (dump.items.length > LIST_MAX) {
+    drawWall(ctx, dump, posters, bestPoster, type, size, space)
+  } else {
+    drawList(ctx, dump, posters, space)
+  }
+  drawHandle(ctx, handle)
   return canvas
 }
 
 // label is the month, "March 2026". type is all, movie or series. Returns 'shared', 'cancelled' or 'saved'
 export async function shareMonth({ fileName, label, type, dump }) {
-  return sendPicture(await draw(label, dump, type), fileName)
+  return sendSized({
+    draw: (size) => draw(label, dump, type, size),
+    name: () => fileName,
+  })
 }

@@ -1,0 +1,56 @@
+// The three shapes of a list picture, and the window that offers them.
+import { HEIGHT, sendPictures } from './shareImage'
+
+// A story keeps the inset clear at the top and bottom, where Instagram puts
+// its buttons
+const SIZES = [
+  { id: 'post', label: 'Post 4:5', height: 450, inset: 0 },
+  { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
+  { id: 'story', label: 'Story 9:16', height: HEIGHT, inset: 83 },
+]
+
+// where the heading starts, where the space under the list ends, and the handle
+export function frame({ height, inset }) {
+  return {
+    top: inset ? inset + 6 : 32,
+    bottom: height - (inset ? inset + 26 : 42),
+    handle: height - (inset ? inset + 12 : 28),
+  }
+}
+
+// one size is remembered for all the list pictures
+const SIZE_KEY = 'cinepipe-picture-size'
+
+function lastSize() {
+  try {
+    const id = localStorage.getItem(SIZE_KEY)
+    return SIZES.some((size) => size.id === id) ? id : 'post'
+  } catch {
+    return 'post'
+  }
+}
+
+function rememberSize(id) {
+  try {
+    localStorage.setItem(SIZE_KEY, id)
+  } catch {
+    // private windows may refuse; the picture is still made
+  }
+}
+
+// Shows one picture with a button for each size. draw(size, ...picks) gives the
+// canvas and name(...picks) the file name without its ending. rows are any
+// other buttons, as sendPictures takes them, and picks are the ids chosen there.
+export async function sendSized({ draw, name, rows = [] }) {
+  const make = async (values) => {
+    const picks = values.slice(0, -1)
+    const size = SIZES.find((one) => one.id === values.at(-1))
+    const canvas = await draw(size, ...picks)
+    rememberSize(size.id)
+    const shape = size.id === 'post' ? '' : `-${size.id}`
+    return [{ canvas, fileName: `${name(...picks)}${shape}.png` }]
+  }
+
+  const all = [...rows, { options: SIZES, value: lastSize() }]
+  return sendPictures(await make(all.map((row) => row.value)), { rows: all, make })
+}

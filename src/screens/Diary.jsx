@@ -407,7 +407,7 @@ function MonthShare({ label, monthKey, type, show, dump }) {
     try {
       const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
       const only = { first: '-first-watches', rewatch: '-rewatches' }[show] ?? ''
-      const fileName = `cinepipe-${monthKey}${kind}${only}.png`
+      const fileName = `cinepipe-${monthKey}${kind}${only}`
       if ((await shareMonth({ fileName, label, type, dump })) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
