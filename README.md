@@ -11,7 +11,7 @@ My personal movie and series journal, a bit like my own Letterboxd.
 - Log movies and series seasons, with ratings and reviews
 - Keep a diary, a library and a rewatch history
 - See stats, a year in review, and my best and worst lists
-- Make story-size pictures to share
+- Make pictures to share as a post, pin or story
 
 Built with React, Vite and Supabase, and hosted on Vercel.
 

@@ -40,7 +40,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post (4:5), Pin (2:3) or Story (9:16). The list pictures with a size choice open in the size used last.
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post (4:5), Pin (2:3) or Story (9:16).
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -94,7 +94,7 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
   </tr>
 </table>
 
-The other pictures are 1080 x 1920, the size of a IG story, apart from the other sizes of the monthly, Rankings and Didn't make the cut pictures. Apps such as Instagram may cover the very top and bottom, though the Story size of those three keeps them clear.
+Every other picture comes as a Post (4:5), Pin (2:3) or Story (9:16), picked above the preview, and opens in the size used last. The Story size keeps the top and bottom clear of Instagram's buttons.
 
 The pictures use the theme on screen, light or dark.
 
@@ -102,7 +102,7 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**. The title card also comes as a Story (9:16) or a Pin (2:3); pick the size above the preview. All three show the whole synopsis, with a smaller poster when it is long.
+Every picture is signed **@thecineinks**. The title card also comes as a Story (9:16) or a Pin (2:3); pick the size above the preview. All three title cards show the whole synopsis, with a smaller poster when it is long.
 
 Only the signed-in owner sees the share buttons.
 

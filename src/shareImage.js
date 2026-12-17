@@ -3,9 +3,8 @@ import { currentTheme } from './theme'
 export const WIDTH = 360
 const SCALE = 3
 
-// Every picture is 360 x 640, which at 3x is 1080 x 1920: an Instagram story.
-// They use most of the height, so Instagram's own bars may sit over the very
-// top and bottom of a story.
+// Pictures are 360 wide and drawn at 3x, so 1080 across. The tallest is 640,
+// which makes 1080 x 1920: an Instagram story.
 export const HEIGHT = 640
 
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
@@ -54,8 +53,7 @@ export function loadAssets() {
   return Promise.allSettled([logo.decode(), ...fonts.map((f) => document.fonts.load(f))])
 }
 
-// Most pictures are a story, 360 x 640. A picture of another shape (the title
-// card is 4:5) passes its own height.
+// Each picture passes the height of its shape; without one it is a story
 export function newCanvas(height = HEIGHT) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * SCALE
@@ -279,8 +277,4 @@ function showPictures(first, choices) {
 // pictures: a list of { canvas, fileName }
 export async function sendPictures(pictures, choices) {
   return showPictures(await Promise.all(pictures.map(toFile)), choices)
-}
-
-export function sendPicture(canvas, fileName) {
-  return sendPictures([{ canvas, fileName }])
 }
