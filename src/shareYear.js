@@ -4,7 +4,7 @@
 
 import {
   BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, wrap, drawHandle,
+  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -13,7 +13,7 @@ import { ratingColour } from './topRated'
 const PAD = 18
 const GAP = 7
 // the height of the favorites card in each size
-const FAVS_HEIGHT = { post: 100, pin: 118, story: 110 }
+const FAVS_HEIGHT = { post: 100, pin: 156, story: 142 }
 const LETTERS = 'JFMAMJJASOND'
 
 // The rewatch line on the page, in parts, leaving out a part that is 0.
@@ -133,29 +133,16 @@ async function draw(year, s, colours, size) {
     box(ctx, ratingX + 52, pairY + 33, (trackW * s.average) / 10, 5, averageColour, 2.5)
   }
 
-  // the best movie and the best series, each with its poster
+  // the best movie and the best series: posters alone, which carry the names
   if (hasFavs) {
-    const column = (inner - 26) / 2
-    const posterH = favsHeight - 34
+    const posterH = favsHeight - 32
     const posterW = posterH / 1.5
     box(ctx, PAD, favsY, inner, favsHeight, c.card, 9)
     text(ctx, 'Favorites of the year', PAD + 13, favsY + 14, `11px ${BODY}`, c.muted)
-    s.favourites.forEach((f, i) => {
-      const x = PAD + 13 + i * column
-      const textX = x + posterW + 8
-      poster(ctx, posters[i], x, favsY + 26, posterW, posterH)
-      ctx.font = `700 11px ${HEADING}`
-      // a small poster has room beside it for a shorter name
-      const lines = wrap(ctx, f.name, column - posterW - 12, posterH >= 72 ? 3 : 2)
-      // the label, name and rating, centred beside the poster
-      let y = favsY + 26 + posterH / 2 - (32 + lines.length * 14) / 2
-      text(ctx, f.type === 'movie' ? 'Movie' : 'Series', textX, y + 6, `10px ${BODY}`, f.type === 'movie' ? c.movie : c.series)
-      y += 18
-      lines.forEach((line) => {
-        text(ctx, line, textX, y + 2, `700 11px ${HEADING}`, c.text)
-        y += 14
-      })
-      text(ctx, f.rating, textX, y + 6, `600 11px ${MONO}`, ratingColour(f.rating))
+    // each poster sits in the middle of its half; one alone is centred
+    const half = inner / s.favourites.length
+    posters.forEach((img, i) => {
+      poster(ctx, img, PAD + half * (i + 0.5) - posterW / 2, favsY + 25, posterW, posterH)
     })
   }
 
