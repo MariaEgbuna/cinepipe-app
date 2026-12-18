@@ -5,6 +5,7 @@ import { formatRuntime, formatDateRange, formatRating, statusLabel, statusTone }
 import Poster from './Poster'
 import CloseButton from './CloseButton'
 import Icon from './Icon'
+import ListButtons from './ListButtons'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
@@ -506,6 +507,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
         >
           <Icon name="share" size={18} />
         </button>
+        <ListButtons type={type} code={code} title={item.title} />
       </div>
       {choosing && (
         <fieldset className="td-confirm share-choice" ref={chooser} tabIndex={-1}>

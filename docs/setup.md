@@ -15,9 +15,10 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 2. `sql/app-logging.sql`: the owner-only functions that log, change and delete movie watches and series seasons
 3. `sql/app-library.sql`: the owner-only functions that add, refresh and remove a movie or series
 4. `sql/app-daily-pick.sql`: saves Today's Pick, so every device shows the same one
-5. `sql/app-login.sql`: anyone can read the views in `app`, and only my login can run the functions that change things.
+5. `sql/app-lists.sql`: my lists (Favorites and ones I make) and the functions that change them
+6. `sql/app-login.sql`: anyone can read the views in `app`, and only my login can run the functions that change things.
 
-Upgrading from owner-only reading: run `app-views.sql`, `app-daily-pick.sql` and then `app-login.sql`.
+Upgrading from owner-only reading: run `app-views.sql`, `app-daily-pick.sql`, `app-lists.sql` and then `app-login.sql`. To add Lists to an app that already works, run `app-lists.sql`, then `app-login.sql`, then the checks.
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
 

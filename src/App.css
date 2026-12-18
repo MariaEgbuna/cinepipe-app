@@ -1740,6 +1740,7 @@ body:has(.details[open]:modal) {
 
 .details .log-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 18px 0 0;
 }
@@ -4687,4 +4688,252 @@ h3,
     flex-direction: column;
     justify-content: center;
   }
+}
+
+/* ---- Lists (the third tab of the Library) ---- */
+
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.new-list {
+  align-self: flex-start;
+}
+
+.list-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.list-form input,
+.list-search {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.list-form .log-btn {
+  flex: 0 0 auto;
+}
+
+.list-search {
+  flex: none;
+  height: 44px;
+}
+
+.list-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  background: var(--card);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* up to four posters, overlapping like a fan */
+.list-fan {
+  display: flex;
+  min-height: 96px;
+  margin-bottom: 6px;
+}
+
+.list-fan-poster {
+  flex: none;
+  width: 64px;
+  margin-right: -18px;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.list-card-name,
+.list-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.list-card-name .icon,
+.list-title .icon {
+  flex: none;
+  color: var(--accent-text);
+  fill: currentColor;
+}
+
+.list-card-sub,
+.list-progress {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.list-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--raised);
+  border-radius: 2px;
+}
+
+.list-bar i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.list-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.list-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.list-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.list-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+
+.list-back:hover {
+  color: var(--text);
+}
+
+.list-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.list-manage {
+  max-width: 520px;
+  margin-top: 0;
+}
+
+.list-item {
+  position: relative;
+}
+
+.list-remove {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: rgb(0 0 0 / 0.75);
+  color: var(--error);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* the heart: outlined, and filled when the title is a favorite */
+.heart-button.heart-on {
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+}
+
+.heart-button.heart-on .icon {
+  fill: currentColor;
+}
+
+.details .log-actions .list-note,
+.details .log-actions .list-panel {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.list-results {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-result-poster {
+  flex: none;
+  width: 34px;
+}
+
+.list-result-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-result-text strong,
+.list-result-text em {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-result-text em {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-style: normal;
 }

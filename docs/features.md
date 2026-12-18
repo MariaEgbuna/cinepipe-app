@@ -22,6 +22,12 @@ A poster grid with a status dot on each poster. Filter by status, genre and year
 
 ![Library](screenshots/library-light.png)
 
+### Lists
+
+A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel"). Each list shows how many of its titles are watched, like "12 of 30 watched". A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
+
+Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
+
 ## Rewatch
 
 How my ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.

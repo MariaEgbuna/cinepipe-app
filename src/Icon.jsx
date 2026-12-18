@@ -60,6 +60,8 @@ const PATHS = {
       <path d="M12 11v5M12 8h.01" />
     </>
   ),
+  // a heart: Favorites. Filled in by CSS when the title is a favorite.
+  heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" />,
   // an arrow out of a tray, as on the Rankings share button
   share: <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />,
 }

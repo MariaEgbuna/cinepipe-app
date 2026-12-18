@@ -18,6 +18,7 @@ import {
 } from '../libraryData'
 import { statusLabel, statusTone } from '../format'
 import { useWatchChanges } from '../logWatch'
+import Lists from './Lists'
 
 export default function Library({ onSearch, onAdd }) {
   const isOwner = useOwner()
@@ -71,6 +72,7 @@ export default function Library({ onSearch, onAdd }) {
   }
 
   // The filters narrow the list, then it is sorted
+  const inLists = view === 'lists'
   const isMovie = view === 'movies'
   const items = isMovie ? movies : series
   const shown = sortItems(filterItems(items, filters), sort)
@@ -81,6 +83,7 @@ export default function Library({ onSearch, onAdd }) {
   )
 
   const options = filterOptions(items, isMovie)
+  // the Lists tab has no filters, so these only matter for Movies and Series
   const set = (name) => (value) => setFilters({ ...filters, [name]: value })
   const fields = [
     {
@@ -117,18 +120,21 @@ export default function Library({ onSearch, onAdd }) {
           options={[
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
+            { id: 'lists', label: 'Lists' },
           ]}
           segmented
         />
-        <FilterChips fields={fields} />
+        {!inLists && <FilterChips fields={fields} />}
         <div className="library-tools">
           <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
             <Icon name="search" size={18} />
           </button>
-          <FilterButton
-            filtered={Object.values(filters).some(Boolean)}
-            onClick={() => setChoosing(true)}
-          />
+          {!inLists && (
+            <FilterButton
+              filtered={Object.values(filters).some(Boolean)}
+              onClick={() => setChoosing(true)}
+            />
+          )}
           {isOwner && (
             <button
               type="button"
@@ -141,7 +147,7 @@ export default function Library({ onSearch, onAdd }) {
           )}
         </div>
       </div>
-      {!loading && !error && (
+      {!loading && !error && !inLists && (
         <p className="library-count" aria-live="polite">
           {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
           {' \u00b7 '}
@@ -163,7 +169,9 @@ export default function Library({ onSearch, onAdd }) {
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && !error && inLists && <Lists movies={movies} series={series} />}
+
+      {!loading && !error && !inLists && (
         <div className={selectedCode ? 'library-layout with-panel' : 'library-layout'}>
           <div className="library-main">
             {narrowed && shown.length === 0 && (
