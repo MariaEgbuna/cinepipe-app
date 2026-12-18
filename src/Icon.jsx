@@ -53,6 +53,15 @@ const PATHS = {
   ),
   chevronLeft: <path d="m15 5-7 7 7 7" />,
   chevronRight: <path d="m9 5 7 7-7 7" />,
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  chevronUp: <path d="m6 15 6-6 6 6" />,
+  // six dots to drag a row by
+  grip: (
+    <>
+      <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="3" />
+    </>
+  ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
   info: (
     <>

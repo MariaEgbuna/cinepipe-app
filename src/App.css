@@ -4820,7 +4820,20 @@ h3,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 520px;
+  max-width: 720px;
+}
+
+/* the name and progress on the left, Edit and Add on the right */
+.list-headrow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-headtext {
+  flex: 1;
+  min-width: 0;
 }
 
 .list-title {
@@ -4846,34 +4859,56 @@ h3,
 }
 
 .list-tools {
+  flex: none;
   display: flex;
+  align-items: center;
   gap: 8px;
-  margin-top: 4px;
+}
+
+.list-edit,
+.list-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.list-edit {
+  min-width: 44px;
+  padding: 0;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.list-edit.is-on {
+  padding: 0 14px;
+  background: var(--text);
+  color: var(--on-text);
+  border-color: var(--text);
+}
+
+.list-add {
+  padding: 0 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+
+.list-hint {
+  margin: 0;
+  font-size: 0.875rem;
 }
 
 .list-manage {
   max-width: 520px;
-  margin-top: 0;
+  margin-top: 8px;
 }
 
-.list-item {
-  position: relative;
-}
-
-.list-remove {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  min-height: 32px;
-  padding: 0 10px;
-  background: rgb(0 0 0 / 0.75);
-  color: var(--error);
-  border: 0;
-  border-radius: var(--radius-control);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
 
 /* the heart: outlined, and filled when the title is a favorite */
 .heart-button.heart-on {
@@ -4936,4 +4971,163 @@ h3,
   color: var(--muted);
   font-size: 0.8125rem;
   font-style: normal;
+}
+
+/* a list opened: one row for each title */
+.list-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 84px; /* every row the same, so dragging can move by whole rows */
+  padding: 6px 10px 6px 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  transition: transform 0.15s;
+}
+
+.list-row.is-dragging {
+  z-index: 2;
+  border-color: var(--blue);
+  box-shadow: 0 8px 24px var(--shadow);
+  transition: none;
+}
+
+.list-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 56px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: grab;
+  touch-action: none;
+}
+
+.list-handle:active {
+  cursor: grabbing;
+}
+
+.list-pos {
+  flex: none;
+  min-width: 18px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.list-row-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: var(--radius-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-row-main.selected .list-row-poster {
+  box-shadow: 0 0 0 2px var(--accent-text);
+}
+
+.list-row-poster {
+  flex: none;
+  width: 48px;
+  border-radius: var(--radius-control);
+}
+
+.list-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-row-text strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-row-text em {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-row-text em {
+  margin-top: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-style: normal;
+}
+
+.list-row-text .status-dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+
+/* up, down and Remove, in edit mode */
+.list-row-edit {
+  flex: none;
+  display: grid;
+  grid-template-columns: 36px 36px;
+  gap: 4px;
+  justify-items: stretch;
+}
+
+.list-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0;
+  background: var(--raised);
+  color: var(--text);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.list-arrow:disabled {
+  color: var(--faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.list-remove {
+  grid-column: 1 / -1;
+  min-height: 28px;
+  padding: 0;
+  background: none;
+  color: var(--error);
+  border: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
 }

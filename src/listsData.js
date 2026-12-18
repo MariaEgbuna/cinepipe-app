@@ -107,3 +107,10 @@ export const addToList = (id, type, code) =>
   call('add_to_list', { p_list_id: id, p_media_type: type, p_code: String(code) })
 export const removeFromList = (id, type, code) =>
   call('remove_from_list', { p_list_id: id, p_media_type: type, p_code: String(code) })
+export const moveInList = (id, type, code, position) =>
+  call('move_in_list', {
+    p_list_id: id,
+    p_media_type: type,
+    p_code: String(code),
+    p_new_position: position,
+  })

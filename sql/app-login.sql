@@ -85,7 +85,8 @@ BEGIN
               'hold_series_season', 'finish_series_season', 'drop_series_season',
               'edit_series_season', 'delete_series_season',
               'add_title', 'refresh_title', 'remove_title',
-              'create_list', 'rename_list', 'delete_list', 'add_to_list', 'remove_from_list'
+              'create_list', 'rename_list', 'delete_list', 'add_to_list', 'remove_from_list',
+              'move_in_list'
           )
     LOOP
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);

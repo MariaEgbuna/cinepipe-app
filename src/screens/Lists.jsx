@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOwner } from '../owner'
 import Icon from '../Icon'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
 import { opensAsDialog } from '../detailsLayout'
-import { statusTone } from '../format'
+import { statusLabel, statusTone } from '../format'
 import {
   addToList,
   createList,
   deleteList,
   fetchLists,
   libraryLookup,
+  moveInList,
   progressOf,
   progressText,
   removeFromList,
@@ -100,12 +101,20 @@ function Overview({ data, lookup, onOpen }) {
             <button type="submit" className="log-btn" disabled={busy || !name.trim()}>
               Create
             </button>
-            <button type="button" className="log-btn log-btn-quiet" onClick={() => setMaking(false)}>
+            <button
+              type="button"
+              className="log-btn log-btn-quiet"
+              onClick={() => setMaking(false)}
+            >
               Cancel
             </button>
           </form>
         ) : (
-          <button type="button" className="log-btn log-btn-quiet new-list" onClick={() => setMaking(true)}>
+          <button
+            type="button"
+            className="log-btn log-btn-quiet new-list"
+            onClick={() => setMaking(true)}
+          >
             + New list
           </button>
         ))}
@@ -153,14 +162,36 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState(null)
+  // the new order while a move is being saved, so the list does not jump back
+  const [order, setOrder] = useState(null)
   const progress = progressOf(titles)
   const open = selected ? lookup.get(selected) : null
   const panel = open !== null && open !== undefined
 
+  const keys = titles.map((t) => titleKey(t.type, t.code))
+  const usable = order && order.length === keys.length && order.every((k) => keys.includes(k))
+  const shown = usable ? order.map((k) => lookup.get(k)) : titles
+
   async function remove(t) {
     setError(null)
+    setOrder(null)
     const res = await removeFromList(list.list_id, t.type, t.code)
     if (res.error) setError(res.error)
+  }
+
+  // Move the title at index from to index to (both start at 0)
+  async function move(from, to) {
+    if (to < 0 || to >= shown.length || to === from) return
+    setError(null)
+    const next = [...shown]
+    const [title] = next.splice(from, 1)
+    next.splice(to, 0, title)
+    setOrder(next.map((t) => titleKey(t.type, t.code)))
+    const res = await moveInList(list.list_id, title.type, title.code, to + 1)
+    if (res.error) {
+      setError(res.error)
+      setOrder(null)
+    }
   }
 
   return (
@@ -169,71 +200,56 @@ function ListPage({ list, titles, lookup, onBack }) {
         <button type="button" className="list-back" onClick={onBack}>
           <Icon name="chevronLeft" size={16} /> Lists
         </button>
-        <h2 className="list-title">
-          {list.is_favorites && <Icon name="heart" size={20} />}
-          {list.name}
-        </h2>
-        <p className="list-progress">{progressText(progress)}</p>
-        <ProgressBar {...progress} />
-        {isOwner && (
-          <div className="list-tools">
-            <button type="button" className="log-btn" onClick={() => setAdding(true)}>
-              Add titles
-            </button>
-            <button
-              type="button"
-              className="log-btn log-btn-quiet"
-              aria-pressed={editing}
-              onClick={() => setEditing(!editing)}
-            >
-              {editing ? 'Done' : 'Edit'}
-            </button>
+        <div className="list-headrow">
+          <div className="list-headtext">
+            <h2 className="list-title">
+              {list.is_favorites && <Icon name="heart" size={20} />}
+              {list.name}
+            </h2>
+            <p className="list-progress">{progressText(progress)}</p>
           </div>
-        )}
+          {isOwner && (
+            <div className="list-tools">
+              <button
+                type="button"
+                className={editing ? 'list-edit is-on' : 'list-edit'}
+                aria-label={editing ? 'Done editing' : `Edit ${list.name}`}
+                title={editing ? 'Done editing' : 'Edit list'}
+                aria-pressed={editing}
+                onClick={() => {
+                  setEditing(!editing)
+                  setOrder(null)
+                }}
+              >
+                <Icon name={editing ? 'check' : 'pencil'} size={18} />
+                {editing && <span>Done</span>}
+              </button>
+              <button type="button" className="list-add" onClick={() => setAdding(true)}>
+                <Icon name="plus" size={18} />
+                Add
+              </button>
+            </div>
+          )}
+        </div>
+        <ProgressBar {...progress} />
       </div>
-      {isOwner && editing && !list.is_favorites && (
-        <ManageList list={list} onDeleted={onBack} />
-      )}
       {error && <p className="note note-error">{error}</p>}
-      {titles.length === 0 && <p className="note">Nothing here yet.</p>}
+      {shown.length === 0 && <p className="note">Nothing here yet.</p>}
+      {isOwner && editing && shown.length > 1 && (
+        <p className="note list-hint">Drag a row by its handle, or use the arrows.</p>
+      )}
 
       <div className={panel ? 'library-layout with-panel' : 'library-layout'}>
         <div className="library-main">
-          <ul className="grid">
-            {titles.map((t) => {
-              const key = titleKey(t.type, t.code)
-              const tone = statusTone(t.watch_status, t.type === 'movie')
-              return (
-                <li key={key} className="list-item">
-                  <button
-                    type="button"
-                    className={key === selected ? 'tile selected' : 'tile'}
-                    aria-haspopup={opensAsDialog(true) ? 'dialog' : undefined}
-                    onClick={() => setSelected(key)}
-                  >
-                    <span className="tile-cover">
-                      <Poster path={t.poster_path} title={t.title} />
-                      <span className={`status-dot tone-${tone}`} />
-                    </span>
-                    <span className="tile-title">{t.title}</span>
-                    <span className="tile-sub">
-                      {[t.year_released, t.type === 'series' && 'Series'].filter(Boolean).join(' \u00b7 ')}
-                    </span>
-                  </button>
-                  {editing && (
-                    <button
-                      type="button"
-                      className="list-remove"
-                      aria-label={`Remove ${t.title} from ${list.name}`}
-                      onClick={() => remove(t)}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          <Rows
+            titles={shown}
+            editing={isOwner && editing}
+            selected={selected}
+            onSelect={setSelected}
+            onMove={move}
+            onRemove={remove}
+            listName={list.name}
+          />
         </div>
         {panel && (
           <TitleDetails
@@ -246,15 +262,186 @@ function ListPage({ list, titles, lookup, onBack }) {
         )}
       </div>
 
+      {isOwner && editing && !list.is_favorites && <ManageList list={list} onDeleted={onBack} />}
+
       {adding && (
         <AddTitles
           list={list}
           lookup={lookup}
-          inList={new Set(titles.map((t) => titleKey(t.type, t.code)))}
+          inList={new Set(keys)}
           onClose={() => setAdding(false)}
         />
       )}
     </div>
+  )
+}
+
+// The titles of a list, one row each. In edit mode a row has a handle to
+// drag by, up and down arrows, and Remove.
+function Rows({ titles, editing, selected, onSelect, onMove, onRemove, listName }) {
+  const rows = useRef(null)
+  const [drag, setDrag] = useState(null) // { from, to, dy } while dragging
+  const live = useRef(null)
+
+  // Dragging works from the handle only, so scrolling never moves a row
+  function start(e, index) {
+    if (e.button > 0) return
+    const items = [...rows.current.children]
+    const tops = items.map((li) => li.getBoundingClientRect().top)
+    const step = items.length > 1 ? tops[1] - tops[0] : items[0].offsetHeight
+    live.current = {
+      index,
+      step,
+      count: items.length,
+      startY: e.clientY,
+      startScroll: window.scrollY,
+      y: e.clientY,
+      last: '',
+      frame: 0,
+    }
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDrag({ from: index, to: index, dy: 0, step })
+    live.current.frame = requestAnimationFrame(follow)
+  }
+
+  // Each frame: scroll if the finger is near an edge, then place the row
+  function follow() {
+    const d = live.current
+    if (!d) return
+    if (d.y < 90) window.scrollBy(0, -14)
+    else if (d.y > window.innerHeight - 90) window.scrollBy(0, 14)
+    const raw = d.y - d.startY + (window.scrollY - d.startScroll)
+    const dy = Math.max(-d.index * d.step, Math.min((d.count - 1 - d.index) * d.step, raw))
+    const to = Math.max(0, Math.min(d.count - 1, Math.round(d.index + dy / d.step)))
+    const sig = `${to}:${Math.round(dy)}`
+    if (sig !== d.last) {
+      d.last = sig
+      setDrag({ from: d.index, to, dy, step: d.step })
+    }
+    d.frame = requestAnimationFrame(follow)
+  }
+
+  function track(e) {
+    if (live.current) live.current.y = e.clientY
+  }
+
+  function finish(commit) {
+    const d = live.current
+    if (!d) return
+    cancelAnimationFrame(d.frame)
+    live.current = null
+    const to = drag ? drag.to : d.index
+    setDrag(null)
+    if (commit && to !== d.index) onMove(d.index, to)
+  }
+
+  useEffect(() => () => live.current && cancelAnimationFrame(live.current.frame), [])
+
+  function shift(i) {
+    if (!drag || i === drag.from) return undefined
+    if (drag.from < drag.to && i > drag.from && i <= drag.to) return -drag.step
+    if (drag.from > drag.to && i >= drag.to && i < drag.from) return drag.step
+    return 0
+  }
+
+  return (
+    <ol className="list-rows" ref={rows}>
+      {titles.map((t, i) => {
+        const key = titleKey(t.type, t.code)
+        const isMovie = t.type === 'movie'
+        const tone = statusTone(t.watch_status, isMovie)
+        const dragging = drag && drag.from === i
+        const offset = dragging ? drag.dy : shift(i)
+        return (
+          <li
+            key={key}
+            className={dragging ? 'list-row is-dragging' : 'list-row'}
+            style={offset ? { transform: `translateY(${offset}px)` } : undefined}
+          >
+            {editing && (
+              <button
+                type="button"
+                className="list-handle"
+                aria-label={`Move ${t.title}. Drag, or use the up and down arrow keys.`}
+                onPointerDown={(e) => start(e, i)}
+                onPointerMove={track}
+                onPointerUp={() => finish(true)}
+                onPointerCancel={() => finish(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp') {
+                    e.preventDefault()
+                    onMove(i, i - 1)
+                  } else if (e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    onMove(i, i + 1)
+                  }
+                }}
+              >
+                <Icon name="grip" size={20} />
+              </button>
+            )}
+            <span className="list-pos">{i + 1}</span>
+            <button
+              type="button"
+              className={key === selected ? 'list-row-main selected' : 'list-row-main'}
+              aria-haspopup={opensAsDialog(true) ? 'dialog' : undefined}
+              onClick={() => onSelect(key)}
+            >
+              <span className="list-row-poster">
+                <Poster path={t.poster_path} title={t.title} />
+              </span>
+              <span className="list-row-text">
+                <strong>{t.title}</strong>
+                <em>
+                  <i className={`status-dot tone-${tone}`} />
+                  {(editing
+                    ? // a narrow phone has room for one short thing here
+                      [isMovie ? t.year_released : 'Series']
+                    : [
+                        t.year_released,
+                        isMovie ? 'Movie' : 'Series',
+                        statusLabel(t.watch_status, isMovie),
+                      ]
+                  )
+                    .filter(Boolean)
+                    .join(' \u00b7 ')}
+                </em>
+              </span>
+            </button>
+            {editing && (
+              <span className="list-row-edit">
+                <button
+                  type="button"
+                  className="list-arrow"
+                  aria-label={`Move ${t.title} up`}
+                  disabled={i === 0}
+                  onClick={() => onMove(i, i - 1)}
+                >
+                  <Icon name="chevronUp" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="list-arrow"
+                  aria-label={`Move ${t.title} down`}
+                  disabled={i === titles.length - 1}
+                  onClick={() => onMove(i, i + 1)}
+                >
+                  <Icon name="chevronDown" size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="list-remove"
+                  aria-label={`Remove ${t.title} from ${listName}`}
+                  onClick={() => onRemove(t)}
+                >
+                  Remove
+                </button>
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -304,10 +491,19 @@ function ManageList({ list, onDeleted }) {
         <>
           <p>Delete this list? The titles stay in your Library.</p>
           <div className="list-form">
-            <button type="button" className="log-btn log-btn-danger" disabled={busy} onClick={remove}>
+            <button
+              type="button"
+              className="log-btn log-btn-danger"
+              disabled={busy}
+              onClick={remove}
+            >
               Delete list
             </button>
-            <button type="button" className="log-btn log-btn-quiet" onClick={() => setConfirming(false)}>
+            <button
+              type="button"
+              className="log-btn log-btn-quiet"
+              onClick={() => setConfirming(false)}
+            >
               Keep it
             </button>
           </div>
@@ -351,7 +547,7 @@ function AddTitles({ list, lookup, inList, onClose }) {
   return (
     <>
       <div className="rw-shade" onClick={onClose} />
-      <div className="rw-sheet" role="dialog" aria-label={`Add titles to ${list.name}`}>
+      <div className="rw-sheet" role="dialog" aria-label={`Add to ${list.name}`}>
         <p className="sheet-label">Add to {list.name}</p>
         <input
           className="list-search"
@@ -374,7 +570,9 @@ function AddTitles({ list, lookup, inList, onClose }) {
                 <span className="list-result-text">
                   <strong>{t.title}</strong>
                   <em>
-                    {[t.year_released, t.type === 'series' ? 'Series' : 'Movie'].filter(Boolean).join(' \u00b7 ')}
+                    {[t.year_released, t.type === 'series' ? 'Series' : 'Movie']
+                      .filter(Boolean)
+                      .join(' \u00b7 ')}
                   </em>
                 </span>
                 <Icon name="plus" size={18} />

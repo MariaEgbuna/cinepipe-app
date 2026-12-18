@@ -3,15 +3,16 @@
 -- ║  My own lists of movies and series, such as Marvel           ║
 -- ╠══════════════════════════════════════════════════════════════╣
 -- ║  RUN ON        Supabase, after app-views.sql and             ║
--- ║                app-logging.sql (it uses require_owner), then  ║
+-- ║                app-logging.sql (it uses require_owner), then ║
 -- ║                run app-login.sql again. Safe to run again:   ║
 -- ║                nothing is dropped or deleted.                ║
 -- ║  TABLES        app_private.list and app_private.list_item    ║
--- ║                (the website cannot touch them directly)     ║
+-- ║                (the website cannot touch them directly)      ║
 -- ║  VIEWS         app.lists and app.list_items, readable by     ║
 -- ║                anyone: lists are public                      ║
 -- ║  FUNCTIONS     create, rename and delete a list, and add or  ║
--- ║                remove a title. Only the owner can run them.  ║
+-- ║                remove or move a title. Only the owner can    ║
+-- ║                run them.                                     ║
 -- ║  FAVORITES     One list called Favorites always exists. It   ║
 -- ║                cannot be renamed or deleted.                 ║
 -- ╚══════════════════════════════════════════════════════════════╝
@@ -203,6 +204,51 @@ BEGIN
 END;
 $$;
 
+-- Moves a title to a new place in a list (1 is the top). The titles in
+-- between shuffle along by one. A place past the end means the end.
+CREATE OR REPLACE FUNCTION app.move_in_list(
+    p_list_id BIGINT, p_media_type TEXT, p_code TEXT, p_new_position INTEGER)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    v_old INTEGER;
+    v_count INTEGER;
+    v_new INTEGER;
+BEGIN
+    PERFORM app_private.require_owner();
+    PERFORM 1 FROM app_private.list WHERE list_id = p_list_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'That list does not exist.';
+    END IF;
+    SELECT position INTO v_old
+      FROM app_private.list_item
+     WHERE list_id = p_list_id AND media_type = p_media_type AND code = p_code;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'That title is not in this list.';
+    END IF;
+    SELECT COUNT(*) INTO v_count FROM app_private.list_item WHERE list_id = p_list_id;
+    v_new := GREATEST(1, LEAST(COALESCE(p_new_position, 1), v_count));
+    IF v_new = v_old THEN
+        RETURN;
+    END IF;
+    IF v_new < v_old THEN
+        UPDATE app_private.list_item
+           SET position = position + 1
+         WHERE list_id = p_list_id AND position >= v_new AND position < v_old;
+    ELSE
+        UPDATE app_private.list_item
+           SET position = position - 1
+         WHERE list_id = p_list_id AND position > v_old AND position <= v_new;
+    END IF;
+    UPDATE app_private.list_item
+       SET position = v_new
+     WHERE list_id = p_list_id AND media_type = p_media_type AND code = p_code;
+END;
+$$;
+
 -- Anyone may read the lists. Signed-in users may call the functions, and
 -- require_owner then allows only me.
 REVOKE ALL ON FUNCTION app.create_list(TEXT) FROM PUBLIC, anon;
@@ -210,11 +256,13 @@ REVOKE ALL ON FUNCTION app.rename_list(BIGINT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.delete_list(BIGINT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.add_to_list(BIGINT, TEXT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.remove_from_list(BIGINT, TEXT, TEXT) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION app.move_in_list(BIGINT, TEXT, TEXT, INTEGER) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION app.create_list(TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.rename_list(BIGINT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.delete_list(BIGINT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.add_to_list(BIGINT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.remove_from_list(BIGINT, TEXT, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION app.move_in_list(BIGINT, TEXT, TEXT, INTEGER) TO authenticated;
 GRANT SELECT ON app.lists, app.list_items TO anon, authenticated;
 
 COMMIT;
