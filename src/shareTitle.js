@@ -31,13 +31,8 @@ const REVIEW_BOTTOM = PAD // a review's card reaches down to the margin
 const CARD_PAD = 13
 
 // The shapes to post in, taken from the shared list so a size is only ever
-// written once. Post is 4:5. Story is 9:16, kept clear of what Instagram lays
-// over the top and bottom. Pin is 2:3, with the most room. This picture counts
-// its height without the story inset and lists Story before Pin.
-const SIZES = ['post', 'story', 'pin'].map((id) => {
-  const { label, height, inset } = SHARED_SIZES.find((one) => one.id === id)
-  return { id, label, height: height - inset * 2, inset }
-})
+// written once. Post is 4:5. Pin is 2:3, with the most room.
+const SIZES = SHARED_SIZES
 const MAX_BAR = 33 // the height of a 10.0
 
 const LABEL_W = 54 // beside the values, when the title is long
@@ -489,8 +484,7 @@ async function draw({ item, rows, isMovie, pick, season }, shape) {
     loadAssets(),
   ])
   const c = pictureColours()
-  const { canvas, ctx } = newCanvas(shape.height + shape.inset * 2)
-  ctx.translate(0, shape.inset)
+  const { canvas, ctx } = newCanvas(shape.height)
 
   // A season's picture shows how that watch went, not the whole show.
   // Pre-Watched reads "Pre-logged" elsewhere, so the picture skips it

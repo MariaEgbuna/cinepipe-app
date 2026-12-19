@@ -3,13 +3,8 @@ import { currentTheme } from './theme'
 export const WIDTH = 360
 const SCALE = 3
 
-// Pictures are 360 wide and drawn at 3x, so 1080 across. The tallest is 640,
-// which makes 1080 x 1920: an Instagram story.
-export const HEIGHT = 640
-
-// A story keeps this much clear at the top and at the bottom, where Instagram
-// lays its buttons. It is 55 x 3 = 165 pixels on the finished picture.
-export const STORY_INSET = 55
+// Pictures are 360 wide and drawn at 3x, so 1080 across. The tallest is 540,
+// which makes 1080 x 1620: a Pin (2:3). A Post (4:5) is 450, or 1080 x 1350.
 
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
@@ -57,8 +52,8 @@ export function loadAssets() {
   return Promise.allSettled([logo.decode(), ...fonts.map((f) => document.fonts.load(f))])
 }
 
-// Each picture passes the height of its shape; without one it is a story
-export function newCanvas(height = HEIGHT) {
+// Each picture passes the height of its shape
+export function newCanvas(height) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH * SCALE
   canvas.height = height * SCALE

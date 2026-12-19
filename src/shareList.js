@@ -26,9 +26,8 @@ const INNER = WIDTH - PAD * 2
 const GAP = 6
 const MAX_PICTURES = 20 // what one Instagram post can hold
 
-// Posters across a picture. A story is narrower to look at, so it has fewer
-// and bigger posters.
-const ACROSS = { post: 5, pin: 5, story: 4 }
+// Posters across a picture
+const ACROSS = 5
 
 // How far the heading reaches below the top, with and without the progress.
 // Every picture has the same heading, so every picture holds the same number.
@@ -117,7 +116,7 @@ function drawHeading(ctx, { name, progress, showProgress, number, count }, top) 
 async function draw({ name, titles }, size, look) {
   const progress = progressOf(titles)
   const showProgress = look === 'watched'
-  const across = ACROSS[size.id]
+  const across = ACROSS
   const width = (INNER - GAP * (across - 1)) / across
   const height = width * 1.5
   const { top, bottom, handle } = frame(size)

@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post, Pin or Story, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post, Pin or Story. Dropped has no picture here.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. Dropped has no picture here.
 
 ![Diary](screenshots/diary.png)
 
@@ -34,7 +34,7 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
 
-The share button on the **Lists** back row (mine only) turns a list into pictures: Post, Pin or Story, like the other share pictures. The posters go in the saved order with a number on each corner. Every picture has the same heading: the list name, "34 of 50 watched", a progress bar and "2 / 4". Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves the progress out. Each picture is filled before the next one starts: 15 posters on a Post, 20 on a Pin and 12 on a Story, and only the last picture has empty space (50 titles make 4 Post pictures, 3 Pin and 5 Story), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
+The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order with a number on each corner. Every picture has the same heading: the list name, "34 of 50 watched", a progress bar and "2 / 4". Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves the progress out. Each picture is filled before the next one starts: 15 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 4 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
 
 Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
 
@@ -52,7 +52,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 The **Years** tab. A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post, Pin or Story.
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin.
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -60,7 +60,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post, Pin or Story. Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post or Pin. Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 
@@ -112,7 +112,7 @@ A title's details also have a share button (beside Log) that makes a 1080 x 1350
   </tr>
 </table>
 
-Every other picture comes as a Post (4:5), Pin (2:3) or Story (9:16), picked above the preview, and opens in the size used last. The Story size keeps the top and bottom clear of Instagram's buttons.
+Every other picture comes as a Post (4:5) or Pin (2:3), picked above the preview, and opens in the size used last.
 
 The pictures use the theme on screen, light or dark.
 
@@ -120,7 +120,7 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**. The title card also comes as a Story or a Pin; pick the size above the preview. All three title cards show the whole synopsis, with a smaller poster when it is long.
+Every picture is signed **@thecineinks**. The title card also comes as a Pin; pick the size above the preview. Both title cards show the whole synopsis, with a smaller poster when it is long.
 
 Only the signed-in owner sees the share buttons.
 

@@ -12,7 +12,7 @@ const INNER = WIDTH - PAD * 2
 const GAP = 7
 
 // the most tiles in each size, the last one "+N more" if needed
-const MAX = { post: 15, pin: 20, story: 20 }
+const MAX = { post: 15, pin: 20 }
 
 // word goes in the heading: "15 movies dropped"
 const KINDS = [

@@ -13,7 +13,7 @@ import { ratingColour } from './topRated'
 const PAD = 18
 const GAP = 7
 // the height of the favorites card in each size
-const FAVS_HEIGHT = { post: 100, pin: 156, story: 142 }
+const FAVS_HEIGHT = { post: 100, pin: 156 }
 const LETTERS = 'JFMAMJJASOND'
 
 // The rewatch line on the page, in parts, leaving out a part that is 0.

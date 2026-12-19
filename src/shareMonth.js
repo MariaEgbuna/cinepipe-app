@@ -14,10 +14,10 @@ const INNER = WIDTH - PAD * 2
 
 const LIST_MAX = 4 // this many titles or fewer are listed with reviews
 // tiles in the wall in each size, the last one "+N more" if needed
-const WALL_MAX = { post: 10, pin: 15, story: 15 }
+const WALL_MAX = { post: 10, pin: 15 }
 // the most height the review under the wall may take; a shorter picture
 // gives it less, so the posters stay big enough to recognise
-const REVIEW_H = { post: 56, pin: 72, story: 72 }
+const REVIEW_H = { post: 56, pin: 72 }
 const GAP = 7
 const ROW_GAP = 6
 const RATING_H = 17 // the rating under each poster
