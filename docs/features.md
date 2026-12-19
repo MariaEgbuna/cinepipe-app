@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, Finished, First watches, Rewatches or Dropped. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post (4:5), Pin (2:3) or Story (9:16). Dropped has no picture here.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, Finished, First watches, Rewatches or Dropped. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post, Pin or Story. Dropped has no picture here.
 
 ![Diary](screenshots/diary.png)
 
@@ -56,7 +56,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post (4:5), Pin (2:3) or Story (9:16).
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post, Pin or Story.
 
 ![Year in review](screenshots/year-in-review.png)
 
@@ -64,7 +64,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post (4:5), Pin (2:3) or Story (9:16). Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post, Pin or Story. Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
 
@@ -118,7 +118,7 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**. The title card also comes as a Story (9:16) or a Pin (2:3); pick the size above the preview. All three title cards show the whole synopsis, with a smaller poster when it is long.
+Every picture is signed **@thecineinks**. The title card also comes as a Story or a Pin; pick the size above the preview. All three title cards show the whole synopsis, with a smaller poster when it is long.
 
 Only the signed-in owner sees the share buttons.
 
