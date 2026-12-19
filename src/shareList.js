@@ -91,11 +91,12 @@ function drawHeading(ctx, { name, progress, showProgress, number, count }, top) 
   const c = pictureColours()
   drawLogo(ctx, PAD, top, 44)
   const headX = PAD + 56
-  const kicker = 'CINEPIPE'.split('').join('\u200a')
-  text(ctx, kicker, headX, top + 8, `600 10px ${MONO}`, c.best)
-  if (count > 1)
-    text(ctx, `${number} / ${count}`, WIDTH - PAD, top + 8, `10px ${MONO}`, c.faint, 'right')
-  drawName(ctx, name, headX, top + 30, WIDTH - PAD - headX)
+  // the logo and the list name, level with each other
+  if (count > 1) {
+    text(ctx, `${number} / ${count}`, WIDTH - PAD, top + 22, `10px ${MONO}`, c.faint, 'right')
+  }
+  const room = WIDTH - PAD - headX - (count > 1 ? 44 : 0)
+  drawName(ctx, name, headX, top + 22, room)
 
   if (!showProgress) return
   const share = progress.total === 0 ? 0 : progress.done / progress.total
