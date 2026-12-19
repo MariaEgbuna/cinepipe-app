@@ -445,7 +445,7 @@ function MonthShare({ label, monthKey, type, show, dump }) {
 }
 
 // The share button for the In progress view. It makes a picture of the
-// posters on screen, each series with its season and episode count.
+// titles on screen, each with its poster, season and how far in.
 function ProgressShare({ items, type }) {
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
@@ -539,6 +539,7 @@ export default function Diary({ active, onSearch }) {
   // what the In progress picture needs from each of them
   const inProgress = watching
     ? shownWatches.map((w) => ({
+        name: titles.get(`${w.media_type}:${w.code}`)?.title ?? w.code,
         type: w.media_type,
         poster: titles.get(`${w.media_type}:${w.code}`)?.poster_path,
         season: w.season_no,

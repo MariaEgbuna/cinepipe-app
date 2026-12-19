@@ -9,7 +9,7 @@ import { frame, sendSized } from './shareSizes'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
-export const GAP = 7
+const GAP = 7
 
 // the most tiles in each size, the last one "+N more" if needed
 const MAX = { post: 15, pin: 20, story: 20 }
@@ -21,9 +21,8 @@ const KINDS = [
   { id: 'series', label: 'Series', word: () => 'series ' },
 ]
 
-// The poster size that fills the space best, for this many tiles.
-// The In progress picture uses it too.
-export function layOut(tiles, space) {
+// The poster size that fills the space best, for this many tiles
+function layOut(tiles, space) {
   let best = { width: 0 }
   for (let cols = Math.min(2, tiles); cols <= 5; cols += 1) {
     const rows = Math.ceil(tiles / cols)

@@ -1,88 +1,89 @@
-// What I am watching now, as a picture: a wall of posters, each series with
-// its season and how far in I am. It has the same three sizes as the other
-// list pictures.
+// What I am watching now, as a picture: one row for each, with the poster on
+// the left, and the title, season and how far in I am on the right. It has the
+// same three sizes as the other list pictures. When the rows do not fit in one
+// picture, they carry on in the next.
 import {
   BODY, HEADING, WIDTH,
   box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { GAP, layOut } from './shareDropped'
 import { frame, sendSized } from './shareSizes'
 
 const PAD = 20
+const INNER = WIDTH - PAD * 2
+const ROW = 72
+const GAP = 8
+const POSTER_H = ROW - 12
+const POSTER_W = POSTER_H / 1.5
+// where the writing starts, from the left edge of the row
+const TEXT_X = 6 + POSTER_W + 12
 
-// the most tiles in each size, the last one "+N more" if needed
-const MAX = { post: 15, pin: 20, story: 20 }
+// One row. y is its top edge.
+function drawRow(ctx, item, img, y, c) {
+  box(ctx, PAD, y, INNER, ROW, c.card, 8)
+  poster(ctx, img, PAD + 6, y + 6, POSTER_W, POSTER_H)
 
-// "S02 · 10/20" in a label on a series poster, with a thin bar under it.
-// x and y are the poster's left edge and bottom edge.
-function progress(ctx, item, x, y, w, c) {
-  if (item.type !== 'series') return
-  const font = `600 8px ${BODY}`
-  ctx.font = font
-  const season = String(item.season).padStart(2, '0')
-  const label = fit(ctx, `S${season} · ${item.watched}/${item.total ?? '?'}`, w - 8)
-  const width = ctx.measureText(label).width + 8
-  box(ctx, x + 3, y - 24, width, 13, 'rgba(0,0,0,0.72)', 3)
-  text(ctx, label, x + 7, y - 17, font, '#f4f4f5')
-
+  const left = PAD + TEXT_X
+  const right = PAD + INNER - 12
+  const isSeries = item.type === 'series'
   const total = Number(item.total)
-  if (total > 0) {
-    box(ctx, x + 3, y - 8, w - 6, 3, 'rgba(255,255,255,0.3)', 2)
-    box(ctx, x + 3, y - 8, (w - 6) * Math.min(1, item.watched / total), 3, c.series, 2)
+  const hasBar = isSeries && total > 0
+  // a movie has no bar, so its writing sits lower to stay centred
+  const shift = hasBar ? 0 : 6
+
+  const titleFont = `700 14px ${HEADING}`
+  ctx.font = titleFont
+  text(ctx, fit(ctx, item.name, right - left), left, y + 24 + shift, titleFont, c.text)
+
+  let facts = 'Movie'
+  if (isSeries) {
+    const season = item.season === null ? '' : `S${String(item.season).padStart(2, '0')} · `
+    facts = `${season}${item.watched} of ${item.total ?? '?'} episodes`
+  }
+  text(ctx, facts, left, y + 42 + shift, `11px ${BODY}`, c.muted)
+
+  if (hasBar) {
+    const done = Math.min(1, item.watched / total)
+    const barWidth = right - left - 36
+    box(ctx, left, y + 52, barWidth, 5, c.track, 3)
+    if (done > 0) box(ctx, left, y + 52, Math.max(5, barWidth * done), 5, c.series, 3)
+    text(ctx, `${Math.round(done * 100)}%`, right, y + 58, `600 10px ${BODY}`, c.muted, 'right')
   }
 }
 
 async function draw(items, type, size) {
-  const max = MAX[size.id]
-  const shown = items.length > max ? items.slice(0, max - 1) : items
-  const more = items.length - shown.length
-
   const [posters] = await Promise.all([
-    Promise.all(shown.map((item) => loadPoster(item.poster))),
+    Promise.all(items.map((item) => loadPoster(item.poster))),
     // text must be measured in its own font
     loadAssets(),
   ])
   const c = pictureColours()
-  const { canvas, ctx } = newCanvas(size.height)
-
-  const { top, bottom: bodyBottom, handle } = frame(size)
+  const { top, bottom, handle } = frame(size)
   const bodyTop = top + 60 // below the logo and heading
+  const perPicture = Math.max(1, Math.floor((bottom - bodyTop + GAP) / (ROW + GAP)))
 
-  drawLogo(ctx, PAD, top, 44)
-  text(ctx, 'Now watching', PAD + 56, top + 13, `800 22px ${HEADING}`, c.text)
   const what = { movie: 'movies ', series: 'series ' }[type] ?? ''
-  text(ctx, `${items.length} ${what}in progress`, PAD + 56, top + 35, `12px ${BODY}`, c.muted)
+  const pictures = []
+  for (let first = 0; first < items.length; first += perPicture) {
+    const { canvas, ctx } = newCanvas(size.height)
 
-  const { width, cols, rows } = layOut(shown.length + (more ? 1 : 0), bodyBottom - bodyTop)
-  const height = width * 1.5
-  const left = (WIDTH - cols * width - (cols - 1) * GAP) / 2
-  // any spare height is shared above and below the wall
-  const startY = bodyTop + (bodyBottom - bodyTop - rows * height - (rows - 1) * GAP) / 2
-  const at = (i) => [
-    left + (i % cols) * (width + GAP),
-    startY + Math.floor(i / cols) * (height + GAP),
-  ]
+    // every picture has the same heading
+    drawLogo(ctx, PAD, top, 44)
+    text(ctx, 'Now watching', PAD + 56, top + 13, `800 22px ${HEADING}`, c.text)
+    text(ctx, `${items.length} ${what}in progress`, PAD + 56, top + 35, `12px ${BODY}`, c.muted)
 
-  shown.forEach((item, i) => {
-    const [x, y] = at(i)
-    poster(ctx, posters[i], x, y, width, height)
-    progress(ctx, item, x, y + height, width, c)
-  })
+    items.slice(first, first + perPicture).forEach((item, i) => {
+      drawRow(ctx, item, posters[first + i], bodyTop + i * (ROW + GAP), c)
+    })
 
-  if (more) {
-    const [x, y] = at(shown.length)
-    box(ctx, x, y, width, height, c.card)
-    text(ctx, `+${more}`, x + width / 2, y + height / 2 - 8, `700 15px ${HEADING}`, c.muted, 'center')
-    text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
+    drawHandle(ctx, handle)
+    pictures.push(canvas)
   }
-
-  drawHandle(ctx, handle)
-  return canvas
+  return pictures.length === 1 ? pictures[0] : pictures
 }
 
-// items are { type, poster, season, watched, total }, and type is the Movies /
-// Series choice on the Diary ('all', 'movie' or 'series').
+// items are { name, type, poster, season, watched, total }, and type is the
+// Movies / Series choice on the Diary ('all', 'movie' or 'series').
 // Returns 'shared', 'cancelled' or 'saved'
 export function shareWatching(items, type) {
   const about = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
