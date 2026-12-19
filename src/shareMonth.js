@@ -108,20 +108,48 @@ function marks(ctx, item, x, y, w, h) {
   if (item.seasons.length) seasonTag(ctx, seasonList(item.seasons), x + 3, y + h - 20, w - 6)
 }
 
-// The best title of the month under the wall. Its height follows the review.
+const NAME_STEP = 17 // from one line of the title to the next
+
+// The title in one line, or two when it is long, with room for the rating after
+// the last line. "S4" stays in full; only a name too long for two lines is cut.
+function titleLines(ctx, name, season, width, ratingSpace) {
+  ctx.font = `700 13px ${HEADING}`
+  const room = width - ratingSpace - ctx.measureText(season).width // on the last line
+  if (ctx.measureText(name).width <= room) return [name + season]
+
+  // the first line takes as many words as fit across the whole card
+  const words = name.split(' ')
+  let used = 1
+  let first = words[0]
+  while (used < words.length && ctx.measureText(`${first} ${words[used]}`).width <= width) {
+    first = `${first} ${words[used]}`
+    used += 1
+  }
+  // a name that fits across but leaves no room for the rating sends its last word down
+  if (used === words.length && used > 1) {
+    used -= 1
+    first = words.slice(0, used).join(' ')
+  }
+  const rest = words.slice(used).join(' ')
+  if (!rest) return [fit(ctx, first, room) + season] // one word, too long
+  return [fit(ctx, first, width), fit(ctx, rest, room) + season]
+}
+
+// The best title of the month under the wall. Its height follows the title and
+// the review.
 function bestCard(ctx, item, reviewHeight) {
   const textX = PAD + 10 + 48 + 10
   const width = WIDTH - PAD - 10 - textX
-  ctx.font = `700 13px ${HEADING}`
-  const ratingSpace = 36
-  // "S4" stays in full; a long name is what gets shortened
+  // the rating needs its own width and a gap, not a fixed amount
+  ctx.font = `700 11px ${MONO}`
+  const ratingSpace = ctx.measureText(formatRating(item.rating)).width + 7
   const season = item.season === null ? '' : ` · S${item.season}`
-  const seasonSpace = ctx.measureText(season).width
-  const name = fit(ctx, item.name, width - ratingSpace - seasonSpace) + season
+  const lines = titleLines(ctx, item.name, season, width, ratingSpace)
   const review = tidy(item.review)
   const fitted = review ? fitReview(ctx, review, width, reviewHeight, 9.5) : null
-  const textHeight = 32 + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
-  return { textX, name, fitted, textHeight, height: Math.max(72, textHeight) + 18 }
+  const textHeight =
+    32 + (lines.length - 1) * NAME_STEP + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
+  return { textX, lines, fitted, textHeight, height: Math.max(72, textHeight) + 18 }
 }
 
 function drawBest(ctx, item, img, card, y, heading) {
@@ -132,11 +160,16 @@ function drawBest(ctx, item, img, card, y, heading) {
   if (item.rewatch) rewatchMark(ctx, PAD + 10 + 48 - 8, middle - 28, 6.5)
   let top = middle - card.textHeight / 2
   text(ctx, heading, card.textX, top + 6, `600 9px ${MONO}`, c.best)
-  text(ctx, card.name, card.textX, top + 23, `700 13px ${HEADING}`, c.text)
+  card.lines.forEach((line, i) => {
+    text(ctx, line, card.textX, top + 23 + i * NAME_STEP, `700 13px ${HEADING}`, c.text)
+  })
+  // the rating follows the last line of the title
+  const last = card.lines.length - 1
   ctx.font = `700 13px ${HEADING}`
-  const after = card.textX + ctx.measureText(card.name).width + 7
-  text(ctx, formatRating(item.rating), after, top + 23, `700 11px ${MONO}`, ratingColour(item.rating))
-  top += 35
+  const after = card.textX + ctx.measureText(card.lines[last]).width + 7
+  const ratingY = top + 23 + last * NAME_STEP
+  text(ctx, formatRating(item.rating), after, ratingY, `700 11px ${MONO}`, ratingColour(item.rating))
+  top += 35 + last * NAME_STEP
   card.fitted?.lines.forEach((line) => {
     const step = card.fitted.size + 3
     text(ctx, line, card.textX, top + step / 2, `${card.fitted.size}px ${BODY}`, c.muted)
