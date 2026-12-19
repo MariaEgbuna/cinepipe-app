@@ -965,6 +965,16 @@
   color: var(--muted);
 }
 
+/* In progress: the title that stands where the month picker would be */
+.switcher-title {
+  margin: 0 auto;
+  cursor: default;
+}
+
+.switcher-title:hover {
+  background: none;
+}
+
 .diary-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

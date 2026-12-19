@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. It hides the month picker, and a season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post, Pin or Story. Dropped has no picture here.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture of the posters, each series with its season and episode count (Post, Pin or Story, following the Movies / Series choice). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post, Pin or Story. Dropped has no picture here.
 
 ![Diary](screenshots/diary.png)
 
