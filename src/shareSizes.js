@@ -38,17 +38,22 @@ function rememberSize(id) {
   }
 }
 
-// Shows one picture with a button for each size. draw(size, ...picks) gives the
-// canvas and name(...picks) the file name without its ending. rows are any
+// Shows the pictures with a button for each size. draw(size, ...picks) gives the
+// canvas, or a list of canvases when it takes more than one, and name(...picks) the file name without its ending. rows are any
 // other buttons, as sendPictures takes them, and picks are the ids chosen there.
 export async function sendSized({ draw, name, rows = [] }) {
   const make = async (values) => {
     const picks = values.slice(0, -1)
     const size = SIZES.find((one) => one.id === values.at(-1))
-    const canvas = await draw(size, ...picks)
+    const drawn = await draw(size, ...picks)
     rememberSize(size.id)
     const shape = size.id === 'post' ? '' : `-${size.id}`
-    return [{ canvas, fileName: `${name(...picks)}${shape}.png` }]
+    // a picture can come back as several, numbered in their file names
+    const canvases = Array.isArray(drawn) ? drawn : [drawn]
+    return canvases.map((canvas, i) => ({
+      canvas,
+      fileName: `${name(...picks)}${shape}${canvases.length > 1 ? `-${i + 1}` : ''}.png`,
+    }))
   }
 
   const all = [...rows, { options: SIZES, value: lastSize() }]

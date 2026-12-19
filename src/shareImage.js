@@ -166,7 +166,8 @@ function showPictures(first, choices) {
     let result = 'cancelled'
     let files = first
     let urls = []
-    const many = files.length > 1
+    let many = files.length > 1
+    let save = null // the Download button, made below
     const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
 
     const note = element('p', {
@@ -182,6 +183,10 @@ function showPictures(first, choices) {
     function show(next) {
       urls.forEach((url) => URL.revokeObjectURL(url))
       files = next
+      // a new size or look can make more or fewer pictures
+      many = files.length > 1
+      previews.className = many ? 'picture-previews many' : 'picture-previews'
+      if (save) save.textContent = many ? `Download all ${files.length}` : 'Download'
       urls = files.map((file) => URL.createObjectURL(file))
       previews.replaceChildren(
         ...urls.map((url, i) => element('img', { src: url, alt: `Picture ${i + 1}` })),
@@ -189,7 +194,7 @@ function showPictures(first, choices) {
     }
     show(files)
 
-    const save = element('button', {
+    save = element('button', {
       type: 'button',
       className: 'picture-btn',
       textContent: many ? `Download all ${files.length}` : 'Download',

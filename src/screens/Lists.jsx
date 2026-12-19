@@ -8,6 +8,8 @@ import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
+import { shareFailure } from '../shareImage'
+import { shareList, TooLongError } from '../shareList'
 import {
   addToList,
   arrangeTitles,
@@ -180,6 +182,7 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [selected, setSelected] = useState(null) // 'type:code'
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [error, setError] = useState(null)
   // the new order while a move is being saved, so the list does not jump back
   const [order, setOrder] = useState(null)
@@ -229,12 +232,42 @@ function ListPage({ list, titles, lookup, onBack }) {
     }
   }
 
+  // The picture of the list, in its saved order. It loads when this is tapped.
+  async function share() {
+    setError(null)
+    setSharing(true)
+    try {
+      await shareList({ name: list.name, titles: shown })
+    } catch (e) {
+      setError(
+        e instanceof TooLongError
+          ? 'This list is too long for one set of pictures. Try a bigger size.'
+          : shareFailure(e),
+      )
+    }
+    setSharing(false)
+  }
+
   return (
     <div className="list-page">
       <div className="list-head">
-        <button type="button" className="list-back" onClick={onBack}>
-          <Icon name="chevronLeft" size={16} /> Lists
-        </button>
+        <div className="list-toprow">
+          <button type="button" className="list-back" onClick={onBack}>
+            <Icon name="chevronLeft" size={16} /> Lists
+          </button>
+          {isOwner && shown.length > 0 && (
+            <button
+              type="button"
+              className="list-share"
+              aria-label={`Share ${list.name} as pictures`}
+              title="Share as pictures"
+              disabled={sharing}
+              onClick={share}
+            >
+              <Icon name="share" size={18} />
+            </button>
+          )}
+        </div>
         <div className="list-headrow">
           <div className="list-headtext">
             <h2 className="list-title">

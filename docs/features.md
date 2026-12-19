@@ -34,6 +34,8 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
 
+The share button on the **Lists** back row (mine only) turns a list into pictures: Post, Pin or Story, like the other share pictures. The posters go in the saved order with a number on each corner. Every picture has the same heading: the list name, "34 of 50 watched", a progress bar and "2 / 4". Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves the progress out. Each picture is filled before the next one starts: 15 posters on a Post, 20 on a Pin and 12 on a Story, and only the last picture has empty space (50 titles make 4 Post pictures, 3 Pin and 5 Story), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
+
 Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
 
 ## Rewatch

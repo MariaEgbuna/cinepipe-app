@@ -4847,6 +4847,32 @@ h3,
   max-width: 720px;
 }
 
+/* Back on the left, the share button on the right */
+.list-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.list-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.list-share:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* the name and progress on the left, Edit and Add on the right */
 .list-headrow {
   display: flex;
