@@ -47,7 +47,7 @@ function drawRow(ctx, item, img, y, c) {
     const barWidth = right - left - 36
     box(ctx, left, y + 52, barWidth, 5, c.track, 3)
     if (done > 0) box(ctx, left, y + 52, Math.max(5, barWidth * done), 5, c.series, 3)
-    text(ctx, `${Math.round(done * 100)}%`, right, y + 58, `600 10px ${BODY}`, c.muted, 'right')
+    text(ctx, `${Math.round(done * 100)}%`, right, y + 54.5, `600 10px ${BODY}`, c.muted, 'right')
   }
 }
 
