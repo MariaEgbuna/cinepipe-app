@@ -2,12 +2,14 @@ import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
 import ThemeSwitch from './ThemeSwitch'
 
-// Your initial in a circle, with the theme switch, About & credits (phones only)
-// and Sign out
+// My photo in a circle (public/profile.jpg), or my initial if there is no photo,
+// with the theme switch, About & credits (phones only) and Sign out
 // behind it. Visitors see G for guest, and Sign in instead.
 // wide is the sidebar version, a row that reads "My profile".
 export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide = false }) {
   const [open, setOpen] = useState(false)
+  // goes false if public/profile.jpg is missing, so the initial shows instead
+  const [photoOk, setPhotoOk] = useState(true)
   const area = useRef(null)
   const trigger = useRef(null)
   const close = useCallback(() => setOpen(false), [])
@@ -33,7 +35,16 @@ export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide 
         onClick={() => setOpen(!open)}
       >
         <span className="avatar" aria-hidden="true">
-          {initial}
+          {/* the photo is mine, so visitors only ever see the G */}
+          {!onSignIn && photoOk ? (
+            <img
+              src={`${import.meta.env.BASE_URL}profile.jpg`}
+              alt=""
+              onError={() => setPhotoOk(false)}
+            />
+          ) : (
+            initial
+          )}
         </span>
         {wide && <span>{onSignIn ? 'Guest' : 'My profile'}</span>}
       </button>
