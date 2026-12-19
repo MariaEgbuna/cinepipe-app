@@ -5,7 +5,7 @@
 import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
-  BODY, HEADING, MONO, WIDTH,
+  BODY, HEADING, HEIGHT as FULL_HEIGHT, MONO, STORY_INSET, WIDTH,
   box, drawHandle, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
 } from './shareImage'
 import { fitReview } from './shareMonth'
@@ -34,7 +34,7 @@ const CARD_PAD = 13
 // Instagram lays over the top and bottom. Pin is 2:3, with the most room.
 const SIZES = [
   { id: 'post', label: 'Post 4:5', height: HEIGHT, inset: 0 },
-  { id: 'story', label: 'Story 9:16', height: 474, inset: 83 },
+  { id: 'story', label: 'Story 9:16', height: FULL_HEIGHT - STORY_INSET * 2, inset: STORY_INSET },
   { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
 ]
 const MAX_BAR = 33 // the height of a 10.0

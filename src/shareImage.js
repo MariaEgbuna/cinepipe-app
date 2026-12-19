@@ -7,6 +7,10 @@ const SCALE = 3
 // which makes 1080 x 1920: an Instagram story.
 export const HEIGHT = 640
 
+// A story keeps this much clear at the top and at the bottom, where Instagram
+// lays its buttons. It is 55 x 3 = 165 pixels on the finished picture.
+export const STORY_INSET = 55
+
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
 export const MONO = "'IBM Plex Mono', ui-monospace, monospace"

@@ -1,12 +1,12 @@
 // The three shapes of a list picture, and the window that offers them.
-import { HEIGHT, sendPictures } from './shareImage'
+import { HEIGHT, STORY_INSET, sendPictures } from './shareImage'
 
 // A story keeps the inset clear at the top and bottom, where Instagram puts
 // its buttons
 const SIZES = [
   { id: 'post', label: 'Post 4:5', height: 450, inset: 0 },
   { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
-  { id: 'story', label: 'Story 9:16', height: HEIGHT, inset: 83 },
+  { id: 'story', label: 'Story 9:16', height: HEIGHT, inset: STORY_INSET },
 ]
 
 // where the heading starts, where the space under the list ends, and the handle
