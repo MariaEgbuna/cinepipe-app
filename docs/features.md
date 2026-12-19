@@ -26,7 +26,7 @@ A poster grid with a status dot on each poster. Filter by status, genre and year
 
 A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel"). Each list shows how many of its titles are watched, like "12 of 30 watched". A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
 
-A list opens as rows, one title each, in the order I chose: poster, title, year, and its status. The pencil turns on Edit (it becomes a **Done** button with a check) and arranging: drag a row by its handle, or use the up and down arrows. **Add** opens a search box over the Library. Removing and arranging only happen in Edit mode, so scrolling never moves a row by accident.
+A list opens as rows, one title each, in the order I chose: poster, title, year, and its status. The pencil turns on Edit (it becomes a **Done** button with a check) and arranging: drag a row by its handle, or use the up and down arrows. **Add** opens a search box over the Library. On a wide screen a list reads like a double page, like Rankings: the left column down, then the right, twenty to a page. Edit mode goes back to one column so dragging stays simple, and a title opens as a pop-up so the list does not shift. Removing and arranging only happen in Edit mode, so scrolling never moves a row by accident.
 
 Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
 

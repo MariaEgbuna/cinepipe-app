@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOwner } from '../owner'
 import Icon from '../Icon'
+import Pager from '../Pager'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
-import { opensAsDialog } from '../detailsLayout'
+import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import {
   addToList,
@@ -156,6 +157,21 @@ function ProgressBar({ done, total }) {
   )
 }
 
+// Two columns need room, the same as Rankings
+const WIDE = '(min-width: 1000px)'
+const PER_PAGE = 20
+
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches)
+  useEffect(() => {
+    const query = window.matchMedia(WIDE)
+    const update = () => setWide(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return wide
+}
+
 function ListPage({ list, titles, lookup, onBack }) {
   const isOwner = useOwner()
   const [selected, setSelected] = useState(null) // 'type:code'
@@ -166,11 +182,20 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [order, setOrder] = useState(null)
   const progress = progressOf(titles)
   const open = selected ? lookup.get(selected) : null
-  const panel = open !== null && open !== undefined
 
   const keys = titles.map((t) => titleKey(t.type, t.code))
   const usable = order && order.length === keys.length && order.every((k) => keys.includes(k))
   const shown = usable ? order.map((k) => lookup.get(k)) : titles
+
+  // On a wide screen a list reads like a double page: the left column down,
+  // then the right, ten rows each, with pages. Arranging is one column.
+  const editingNow = isOwner && editing
+  const twoUp = useWide() && !editingNow
+  const pages = usePages(
+    shown,
+    `${list.list_id}|${twoUp}`,
+    twoUp ? PER_PAGE : Math.max(shown.length, 1),
+  )
 
   async function remove(t) {
     setError(null)
@@ -239,28 +264,26 @@ function ListPage({ list, titles, lookup, onBack }) {
         <p className="note list-hint">Drag a row by its handle, or use the arrows.</p>
       )}
 
-      <div className={panel ? 'library-layout with-panel' : 'library-layout'}>
-        <div className="library-main">
-          <Rows
-            titles={shown}
-            editing={isOwner && editing}
-            selected={selected}
-            onSelect={setSelected}
-            onMove={move}
-            onRemove={remove}
-            listName={list.name}
-          />
-        </div>
-        {panel && (
-          <TitleDetails
-            key={selected}
-            type={open.type}
-            code={open.code}
-            panel
-            onClose={() => setSelected(null)}
-          />
-        )}
-      </div>
+      <Rows
+        titles={pages.pageItems}
+        start={pages.start}
+        twoUp={twoUp}
+        editing={editingNow}
+        selected={selected}
+        onSelect={setSelected}
+        onMove={move}
+        onRemove={remove}
+        listName={list.name}
+      />
+      {twoUp && <Pager {...pages} stay />}
+      {open && (
+        <TitleDetails
+          key={selected}
+          type={open.type}
+          code={open.code}
+          onClose={() => setSelected(null)}
+        />
+      )}
 
       {isOwner && editing && !list.is_favorites && <ManageList list={list} onDeleted={onBack} />}
 
@@ -278,7 +301,17 @@ function ListPage({ list, titles, lookup, onBack }) {
 
 // The titles of a list, one row each. In edit mode a row has a handle to
 // drag by, up and down arrows, and Remove.
-function Rows({ titles, editing, selected, onSelect, onMove, onRemove, listName }) {
+function Rows({
+  titles,
+  start: first,
+  twoUp,
+  editing,
+  selected,
+  onSelect,
+  onMove,
+  onRemove,
+  listName,
+}) {
   const rows = useRef(null)
   const [drag, setDrag] = useState(null) // { from, to, dy } while dragging
   const live = useRef(null)
@@ -345,7 +378,13 @@ function Rows({ titles, editing, selected, onSelect, onMove, onRemove, listName 
   }
 
   return (
-    <ol className="list-rows" ref={rows}>
+    <ol
+      className={twoUp ? 'list-rows two-up' : 'list-rows'}
+      ref={rows}
+      style={
+        twoUp ? { gridTemplateRows: `repeat(${Math.ceil(titles.length / 2)}, auto)` } : undefined
+      }
+    >
       {titles.map((t, i) => {
         const key = titleKey(t.type, t.code)
         const isMovie = t.type === 'movie'
@@ -380,11 +419,10 @@ function Rows({ titles, editing, selected, onSelect, onMove, onRemove, listName 
                 <Icon name="grip" size={20} />
               </button>
             )}
-            <span className="list-pos">{i + 1}</span>
+            <span className="list-pos">{first + i + 1}</span>
             <button
               type="button"
               className={key === selected ? 'list-row-main selected' : 'list-row-main'}
-              aria-haspopup={opensAsDialog(true) ? 'dialog' : undefined}
               onClick={() => onSelect(key)}
             >
               <span className="list-row-poster">

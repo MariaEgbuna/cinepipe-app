@@ -9,6 +9,7 @@ import ListButtons from './ListButtons'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
 import TitleManage from './TitleManage'
+import { useMemberships } from './listsData'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { ratingThemeColour } from './topRated'
@@ -312,6 +313,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const changes = useWatchChanges()
   const removed = useRef(false) // nothing to load once it is gone
   const isMovie = type === 'movie'
+  const memberships = useMemberships(type, code, isOwner)
   const [isPage] = useState(() => window.matchMedia(PHONE).matches)
   const [isPanel] = useState(() => panel && window.matchMedia(PANEL).matches)
   const back = usePageHistory(isPage, onClose)
@@ -493,7 +495,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             className="log-btn"
             onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
-            {seen ? 'Watch again' : 'Log'}
+            {seen ? 'Rewatch' : 'Log'}
           </button>
         )}
         <button
@@ -507,7 +509,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
         >
           <Icon name="share" size={18} />
         </button>
-        <ListButtons type={type} code={code} title={item.title} />
+        <ListButtons type={type} code={code} title={item.title} memberships={memberships} />
       </div>
       {choosing && (
         <fieldset className="td-confirm share-choice" ref={chooser} tabIndex={-1}>

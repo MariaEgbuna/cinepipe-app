@@ -1298,6 +1298,16 @@ button.cal-day {
   margin-bottom: 12px;
 }
 
+/* the count sits under the row on wide screens */
+.library .library-row {
+  flex-wrap: wrap;
+}
+
+.library .library-row .library-count {
+  flex: 0 0 100%;
+  order: 3;
+}
+
 .filter-chips {
   display: flex;
   flex: 1;
@@ -1344,7 +1354,7 @@ button.cal-day {
 }
 
 .library-count {
-  margin: 0 0 16px;
+  margin: 0 0 4px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -4315,6 +4325,40 @@ h3,
     margin-left: auto;
   }
 
+  /* Library on a phone: the tabs get the whole row, and the buttons sit
+     on the line below, opposite the count */
+  .library .library-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 8px;
+    align-items: center;
+  }
+
+  .library .library-row .toggle {
+    grid-column: 1 / -1;
+    display: flex;
+  }
+
+  .library .library-row .toggle-btn {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .library .library-row .library-count {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .library .library-row .library-tools {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px 10px;
@@ -5130,4 +5174,19 @@ h3,
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* a wide screen reads a list like a double page, as Rankings does */
+@media (min-width: 1000px) {
+  .list-head {
+    max-width: none;
+  }
+
+  .list-rows.two-up {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    max-width: none;
+  }
 }

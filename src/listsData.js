@@ -55,6 +55,23 @@ export async function fetchMemberships(type, code) {
   return { lists: lists.data, held: new Set(held.data.map((r) => r.list_id)) }
 }
 
+// The same, as a hook for a title page. It starts as soon as the page opens
+// (and only for the owner), alongside the title's own loading.
+export function useMemberships(type, code, enabled) {
+  const changes = useListChanges()
+  const [state, setState] = useState(null)
+  const id = titleKey(type, code)
+  useEffect(() => {
+    if (!enabled) return undefined
+    let current = true
+    fetchMemberships(type, code).then((res) => current && setState({ id, ...res }))
+    return () => {
+      current = false
+    }
+  }, [type, code, id, enabled, changes])
+  return state && state.id === id ? state : null
+}
+
 export const titleKey = (type, code) => `${type}:${code}`
 
 // Every library title by key, from the Library's own movies and series

@@ -1,37 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Icon from './Icon'
-import {
-  addToList,
-  createList,
-  fetchMemberships,
-  removeFromList,
-  useListChanges,
-} from './listsData'
+import { addToList, createList, removeFromList } from './listsData'
 
 // The heart and the "Lists" button on a title page (owner only).
 // The lists are only loaded when a title page opens, not when the app starts.
-export default function ListButtons({ type, code, title }) {
-  const changes = useListChanges()
-  const [state, setState] = useState(null) // { lists, held } once loaded
+export default function ListButtons({ type, code, title, memberships }) {
   const [open, setOpen] = useState(false)
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    let current = true
-    fetchMemberships(type, code).then((res) => {
-      if (!current) return
-      if (res.error) setError(res.error)
-      else setState(res)
-    })
-    return () => {
-      current = false
-    }
-  }, [type, code, changes])
-
-  if (!state) return error ? <p className="note note-error list-note">{error}</p> : null
+  // The buttons show at once, dimmed, so nothing jumps when the lists arrive
+  const state = memberships && !memberships.error ? memberships : null
+  const failed = memberships?.error ?? error
+  if (!state) {
+    return (
+      <>
+        <button
+          type="button"
+          className="share-button heart-button"
+          aria-label="Favorites"
+          disabled
+          aria-busy={!failed}
+        >
+          <Icon name="heart" size={18} />
+        </button>
+        <button type="button" className="log-btn log-btn-quiet list-open" disabled>
+          Lists
+        </button>
+        {failed && <p className="note note-error list-note">{failed}</p>}
+      </>
+    )
+  }
 
   const favorites = state.lists.find((l) => l.is_favorites)
   const others = state.lists.filter((l) => !l.is_favorites)

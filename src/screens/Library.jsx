@@ -146,14 +146,14 @@ export default function Library({ onSearch, onAdd }) {
             </button>
           )}
         </div>
+        {!loading && !error && !inLists && (
+          <p className="library-count" aria-live="polite">
+            {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
+            {' \u00b7 '}
+            {sortName}
+          </p>
+        )}
       </div>
-      {!loading && !error && !inLists && (
-        <p className="library-count" aria-live="polite">
-          {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
-          {' \u00b7 '}
-          {sortName}
-        </p>
-      )}
 
       {choosing && (
         <FilterSheet
