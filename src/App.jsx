@@ -4,7 +4,6 @@ import Home from './screens/Home'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
 import Stats from './screens/Stats'
-import Rewatch from './screens/Rewatch'
 import Header from './Header'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
@@ -155,9 +154,6 @@ export default function App({ email, onSignOut, onSignIn }) {
         </div>
         <div hidden={tab !== 'library'}>
           <Library onSearch={openSearch} onAdd={openAdd} />
-        </div>
-        <div hidden={tab !== 'rewatch'}>
-          <Rewatch />
         </div>
         <div hidden={tab !== 'stats'}>
           <Stats active={tab === 'stats'} />

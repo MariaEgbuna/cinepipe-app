@@ -6,6 +6,7 @@ import TitleDetails from '../TitleDetails'
 import { fetchAll } from '../fetchAll'
 import Icon from '../Icon'
 import { watchDate } from '../watchDate'
+import Rewatch from './Rewatch'
 import YearReview from './YearReview'
 import TopRated from './TopRated'
 import { topRated } from '../topRated'
@@ -414,16 +415,17 @@ export default function Stats({ active }) {
           onChange={setView}
           options={[
             { id: 'all', label: 'All time' },
-            { id: 'year', label: 'Year in review' },
+            { id: 'year', label: 'Years' },
             { id: 'top', label: 'Rankings' },
+            { id: 'rewatch', label: 'Rewatch' },
           ]}
         />
       </div>
 
       {open && <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />}
 
-      {error && <p className="note note-error">{error}</p>}
-      {!error && !data && <p className="note">Loading...</p>}
+      {view !== 'rewatch' && error && <p className="note note-error">{error}</p>}
+      {view !== 'rewatch' && !error && !data && <p className="note">Loading...</p>}
 
       {data && view === 'all' && <AllTime {...data} />}
       {data && view === 'year' && (
@@ -432,6 +434,8 @@ export default function Stats({ active }) {
       {data && view === 'top' && (
         <TopRated watches={data.watches} titles={titles} onOpen={setOpen} />
       )}
+      {/* Rewatch loads its own data, so it does not wait for the rest */}
+      {view === 'rewatch' && <Rewatch />}
     </section>
   )
 }

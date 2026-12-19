@@ -38,13 +38,9 @@ The share button on the **Lists** back row (mine only) turns a list into picture
 
 Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
 
-## Rewatch
-
-How my ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
-
-![Rewatch](screenshots/rewatch-stats.png)
-
 ## Stats
+
+Four tabs: **All time**, **Years**, **Rankings** and **Rewatch**.
 
 ### All time
 
@@ -54,7 +50,7 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 ### Year in review
 
-A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
+The **Years** tab. A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
 Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post, Pin or Story.
 
@@ -67,6 +63,12 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post, Pin or Story. Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.png)
+
+### Rewatch
+
+How my ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+
+![Rewatch](screenshots/rewatch-stats.png)
 
 ## Share pictures
 
@@ -139,4 +141,4 @@ Only the signed-in owner sees the share buttons.
 
 The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows the phone or computer.
 
-Wide screens have the menu down the left, with **Sign out** under **My profile**. Phones have five tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).
+Wide screens have the menu down the left, with **Sign out** under **My profile**. Phones have four tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).
