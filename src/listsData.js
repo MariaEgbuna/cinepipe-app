@@ -1,6 +1,7 @@
 // My lists: loading them, the sums behind their progress, and the calls that
 // change them (see sql/app-lists.sql). Nothing here runs until a screen asks.
 import { useEffect, useState } from 'react'
+import { callDatabase } from './database'
 import { supabase } from './supabaseClient'
 import { statusTone } from './format'
 
@@ -136,12 +137,7 @@ export function progressText({ done, total }) {
 }
 
 // Calls one of the list functions in the database
-async function call(name, args) {
-  const { data, error } = await supabase.rpc(name, args)
-  if (error) return { error: error.message }
-  window.dispatchEvent(new Event(CHANGED))
-  return { data }
-}
+const call = (name, args) => callDatabase(name, args, CHANGED)
 
 export const createList = (name) => call('create_list', { p_name: name })
 export const renameList = (id, name) => call('rename_list', { p_list_id: id, p_name: name })

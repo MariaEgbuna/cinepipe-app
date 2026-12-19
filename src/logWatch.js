@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+import { callDatabase } from './database'
 
 const CHANGED = 'watches-changed'
 
@@ -49,12 +49,7 @@ export function useWatchChanges() {
 }
 
 // Calls one of the logging functions in the database (see sql/app-logging.sql)
-async function call(name, args) {
-  const { data, error } = await supabase.rpc(name, args)
-  if (error) return { error: error.message }
-  window.dispatchEvent(new Event(CHANGED))
-  return { data }
-}
+const call = (name, args) => callDatabase(name, args, CHANGED)
 
 export const startMovie = (code, device, start) =>
   call('start_movie_watch', { p_movie_code: code, p_device: device, p_start_date: start })

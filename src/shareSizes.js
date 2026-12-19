@@ -2,8 +2,8 @@
 import { HEIGHT, STORY_INSET, sendPictures } from './shareImage'
 
 // A story keeps the inset clear at the top and bottom, where Instagram puts
-// its buttons
-const SIZES = [
+// its buttons. Here height is the whole picture, the inset included.
+export const SIZES = [
   { id: 'post', label: 'Post 4:5', height: 450, inset: 0 },
   { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
   { id: 'story', label: 'Story 9:16', height: HEIGHT, inset: STORY_INSET },

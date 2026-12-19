@@ -5,14 +5,14 @@
 import { currentTheme } from './theme'
 import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
 import {
-  BODY, HEADING, HEIGHT as FULL_HEIGHT, MONO, STORY_INSET, WIDTH,
+  BODY, HEADING, MONO, WIDTH,
   box, drawHandle, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
 } from './shareImage'
 import { fitReview } from './shareMonth'
+import { SIZES as SHARED_SIZES } from './shareSizes'
 import { loadPoster, poster } from './shareTop'
 import { ratingColour } from './topRated'
 
-const HEIGHT = 450 // 360 x 450 at 3x
 const PAD = 24
 const TOP = 24
 const LOGO = 44 // as on the other pictures, with a headline beside it
@@ -30,13 +30,14 @@ const CARD_H = 90
 const REVIEW_BOTTOM = PAD // a review's card reaches down to the margin
 const CARD_PAD = 13
 
-// The shapes to post in. Post is 4:5. Story is 9:16, kept clear of what
-// Instagram lays over the top and bottom. Pin is 2:3, with the most room.
-const SIZES = [
-  { id: 'post', label: 'Post 4:5', height: HEIGHT, inset: 0 },
-  { id: 'story', label: 'Story 9:16', height: FULL_HEIGHT - STORY_INSET * 2, inset: STORY_INSET },
-  { id: 'pin', label: 'Pin 2:3', height: 540, inset: 0 },
-]
+// The shapes to post in, taken from the shared list so a size is only ever
+// written once. Post is 4:5. Story is 9:16, kept clear of what Instagram lays
+// over the top and bottom. Pin is 2:3, with the most room. This picture counts
+// its height without the story inset and lists Story before Pin.
+const SIZES = ['post', 'story', 'pin'].map((id) => {
+  const { label, height, inset } = SHARED_SIZES.find((one) => one.id === id)
+  return { id, label, height: height - inset * 2, inset }
+})
 const MAX_BAR = 33 // the height of a 10.0
 
 const LABEL_W = 54 // beside the values, when the title is long
