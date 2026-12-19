@@ -295,15 +295,10 @@ function ListPage({ list, titles, lookup, onBack }) {
       {isOwner && editing && isDefault && shown.length > 1 && (
         <p className="note list-hint">Drag a row by its handle, or use the arrows.</p>
       )}
-      {!isDefault && (
-        <p className="note list-hint">
-          {kindNow !== 'all' && `Showing ${arranged.length} of ${shown.length}. `}
-          {isOwner && 'Rearranging is off. Set Sort to Default and show All to drag rows.'}
-        </p>
-      )}
 
       <Rows
         titles={pages.pageItems}
+        start={pages.start}
         twoUp={twoUp}
         fill={pages.total > 1}
         editing={editingNow}
@@ -343,6 +338,7 @@ function ListPage({ list, titles, lookup, onBack }) {
 // arrows (canMove).
 function Rows({
   titles,
+  start: first,
   twoUp,
   fill,
   editing,
@@ -460,7 +456,7 @@ function Rows({
                 <Icon name="grip" size={20} />
               </button>
             )}
-            <span className="list-pos">{t.rank}</span>
+            <span className="list-pos">{first + i + 1}</span>
             <button
               type="button"
               className={key === selected ? 'list-row-main selected' : 'list-row-main'}

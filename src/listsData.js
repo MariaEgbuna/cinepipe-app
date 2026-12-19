@@ -103,13 +103,11 @@ export const LIST_SORTS = [
   { id: 'az', label: 'A to Z', short: 'A to Z' },
 ]
 
-// Only changes how a list is shown, never the saved order. Each title keeps
-// its saved rank, so a filtered or sorted list still shows its real numbers.
+// Only changes how a list is shown, never the saved order in the database.
 // kind is 'all', 'movie' or 'series'. Titles with no year go last, and
 // titles that tie are put in alphabetical order.
 export function arrangeTitles(titles, kind, sort) {
-  const ranked = titles.map((t, i) => ({ ...t, rank: i + 1 }))
-  const kept = kind === 'all' ? ranked : ranked.filter((t) => t.type === kind)
+  const kept = kind === 'all' ? titles : titles.filter((t) => t.type === kind)
   if (sort === 'default') return kept
 
   const byTitle = (a, b) => a.title.localeCompare(b.title)
