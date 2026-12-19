@@ -4345,12 +4345,6 @@ h3,
     text-align: center;
   }
 
-  .library .library-row .library-newlist {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-  }
-
   .library .library-row .library-count,
   .library .library-row .rw-showing {
     grid-column: 1;

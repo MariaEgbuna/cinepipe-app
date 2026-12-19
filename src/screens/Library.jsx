@@ -1,5 +1,5 @@
 import { useOwner } from '../owner'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
@@ -26,10 +26,6 @@ export default function Library({ onSearch, onAdd }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
   const [choosing, setChoosing] = useState(false)
-  // the Lists tab: its New list button lives in this top row
-  const [makingList, setMakingList] = useState(false)
-  const [listOpen, setListOpen] = useState(false)
-  const onListOpen = useCallback((open) => setListOpen(open), [])
   const [selectedCode, setSelectedCode] = useState(null)
   const changes = useWatchChanges()
   const [movies, setMovies] = useState([])
@@ -129,37 +125,27 @@ export default function Library({ onSearch, onAdd }) {
           segmented
         />
         {!inLists && <FilterChips fields={fields} />}
-        {inLists && isOwner && !listOpen && (
-          <button
-            type="button"
-            className="log-btn log-btn-quiet library-newlist"
-            aria-expanded={makingList}
-            onClick={() => setMakingList(!makingList)}
-          >
-            + New list
-          </button>
-        )}
-        <div className="library-tools">
-          <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
-            <Icon name="search" size={18} />
-          </button>
-          {!inLists && (
+        {!inLists && (
+          <div className="library-tools">
+            <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
+              <Icon name="search" size={18} />
+            </button>
             <FilterButton
               filtered={Object.values(filters).some(Boolean)}
               onClick={() => setChoosing(true)}
             />
-          )}
-          {isOwner && (
-            <button
-              type="button"
-              className="icon-button add-button"
-              aria-label="Add to library"
-              onClick={onAdd}
-            >
-              <Icon name="plus" size={20} />
-            </button>
-          )}
-        </div>
+            {isOwner && (
+              <button
+                type="button"
+                className="icon-button add-button"
+                aria-label="Add to library"
+                onClick={onAdd}
+              >
+                <Icon name="plus" size={20} />
+              </button>
+            )}
+          </div>
+        )}
         {!loading && !error && !inLists && (
           <p className="library-count" aria-live="polite">
             {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
@@ -184,13 +170,7 @@ export default function Library({ onSearch, onAdd }) {
       {error && <p className="note note-error">{error}</p>}
 
       {!loading && !error && inLists && (
-        <Lists
-          movies={movies}
-          series={series}
-          making={makingList}
-          onMade={() => setMakingList(false)}
-          onOpenChange={onListOpen}
-        />
+        <Lists movies={movies} series={series} />
       )}
 
       {!loading && !error && !inLists && (
