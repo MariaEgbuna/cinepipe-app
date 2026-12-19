@@ -95,6 +95,34 @@ export function titlesOf(items, listId, lookup) {
     .filter(Boolean)
 }
 
+// The ways to view a list. Default is the saved order of the list.
+export const LIST_SORTS = [
+  { id: 'default', label: 'Default', short: 'Default' },
+  { id: 'newest', label: 'Newest first', short: 'Newest' },
+  { id: 'oldest', label: 'Oldest first', short: 'Oldest' },
+  { id: 'az', label: 'A to Z', short: 'A to Z' },
+]
+
+// Only changes how a list is shown, never the saved order. Each title keeps
+// its saved rank, so a filtered or sorted list still shows its real numbers.
+// kind is 'all', 'movie' or 'series'. Titles with no year go last, and
+// titles that tie are put in alphabetical order.
+export function arrangeTitles(titles, kind, sort) {
+  const ranked = titles.map((t, i) => ({ ...t, rank: i + 1 }))
+  const kept = kind === 'all' ? ranked : ranked.filter((t) => t.type === kind)
+  if (sort === 'default') return kept
+
+  const byTitle = (a, b) => a.title.localeCompare(b.title)
+  return [...kept].sort((a, b) => {
+    if (sort === 'az') return byTitle(a, b)
+    if (!a.year_released || !b.year_released) {
+      return Number(!a.year_released) - Number(!b.year_released) || byTitle(a, b)
+    }
+    const gap = a.year_released - b.year_released
+    return (sort === 'newest' ? -gap : gap) || byTitle(a, b)
+  })
+}
+
 // A movie counts once finished. A series counts when every season that is out
 // is finished (the Library calls that Finished or Caught Up), so a new season
 // makes it unwatched again. Dropped titles do not count.

@@ -4920,6 +4920,78 @@ h3,
   font-size: 0.875rem;
 }
 
+/* Favorites: the Movies / Series switch on the left, the sort button on the right */
+.list-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.list-filter-row .toggle-btn {
+  padding: 0 12px;
+}
+
+/* the sort button, in the list header or in the Favorites row */
+.list-sort {
+  position: relative;
+}
+
+.list-sort-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.list-sort-btn.has-label {
+  padding: 0 12px;
+}
+
+.list-sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 190px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 16px 40px var(--shadow);
+}
+
+.list-sort-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0 12px;
+  background: none;
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-control);
+  text-align: left;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.list-sort-menu button:hover {
+  background: var(--raised);
+}
+
 .list-manage {
   max-width: 520px;
   margin-top: 8px;

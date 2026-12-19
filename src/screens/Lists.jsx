@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOwner } from '../owner'
 import Icon from '../Icon'
+import ListSort from '../ListSort'
 import Pager from '../Pager'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
+import Toggle from '../Toggle'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import {
   addToList,
+  arrangeTitles,
   createList,
   deleteList,
   fetchLists,
@@ -180,6 +183,9 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [error, setError] = useState(null)
   // the new order while a move is being saved, so the list does not jump back
   const [order, setOrder] = useState(null)
+  // How the list is shown. The type filter is for Favorites only.
+  const [kind, setKind] = useState('all') // 'all', 'movie' or 'series'
+  const [sort, setSort] = useState('default')
   const progress = progressOf(titles)
   const open = selected ? lookup.get(selected) : null
 
@@ -191,10 +197,14 @@ function ListPage({ list, titles, lookup, onBack }) {
   // then the right, ten rows each, with pages. Arranging is one column.
   const editingNow = isOwner && editing
   const twoUp = useWide() && !editingNow
+  // The filter and sort change what is shown, not the saved order
+  const kindNow = list.is_favorites ? kind : 'all'
+  const arranged = arrangeTitles(shown, kindNow, sort)
+  const isDefault = kindNow === 'all' && sort === 'default'
   const pages = usePages(
-    shown,
-    `${list.list_id}|${twoUp}`,
-    twoUp ? PER_PAGE : Math.max(shown.length, 1),
+    arranged,
+    `${list.list_id}|${twoUp}|${kindNow}|${sort}`,
+    twoUp ? PER_PAGE : Math.max(arranged.length, 1),
   )
 
   async function remove(t) {
@@ -233,43 +243,71 @@ function ListPage({ list, titles, lookup, onBack }) {
             </h2>
             <p className="list-progress">{progressText(progress)}</p>
           </div>
-          {isOwner && (
-            <div className="list-tools">
-              <button
-                type="button"
-                className={editing ? 'list-edit is-on' : 'list-edit'}
-                aria-label={editing ? 'Done editing' : `Edit ${list.name}`}
-                title={editing ? 'Done editing' : 'Edit list'}
-                aria-pressed={editing}
-                onClick={() => {
-                  setEditing(!editing)
-                  setOrder(null)
-                }}
-              >
-                <Icon name={editing ? 'check' : 'pencil'} size={18} />
-                {editing && <span>Done</span>}
-              </button>
-              <button type="button" className="list-add" onClick={() => setAdding(true)}>
-                <Icon name="plus" size={18} />
-                Add
-              </button>
-            </div>
-          )}
+          <div className="list-tools">
+            {/* Favorites has its sort button in the row below */}
+            {!list.is_favorites && <ListSort sort={sort} onChange={setSort} />}
+            {isOwner && (
+              <>
+                <button
+                  type="button"
+                  className={editing ? 'list-edit is-on' : 'list-edit'}
+                  aria-label={editing ? 'Done editing' : `Edit ${list.name}`}
+                  title={editing ? 'Done editing' : 'Edit list'}
+                  aria-pressed={editing}
+                  onClick={() => {
+                    setEditing(!editing)
+                    setOrder(null)
+                  }}
+                >
+                  <Icon name={editing ? 'check' : 'pencil'} size={18} />
+                  {editing && <span>Done</span>}
+                </button>
+                <button type="button" className="list-add" onClick={() => setAdding(true)}>
+                  <Icon name="plus" size={18} />
+                  Add
+                </button>
+              </>
+            )}
+          </div>
         </div>
         <ProgressBar {...progress} />
+        {list.is_favorites && (
+          <div className="list-filter-row">
+            <Toggle
+              view={kind}
+              onChange={setKind}
+              segmented
+              options={[
+                { id: 'all', label: 'All' },
+                { id: 'movie', label: 'Movies' },
+                { id: 'series', label: 'Series' },
+              ]}
+            />
+            <ListSort sort={sort} onChange={setSort} showLabel />
+          </div>
+        )}
       </div>
       {error && <p className="note note-error">{error}</p>}
       {shown.length === 0 && <p className="note">Nothing here yet.</p>}
-      {isOwner && editing && shown.length > 1 && (
+      {shown.length > 0 && arranged.length === 0 && (
+        <p className="note">No {kindNow} titles in this list.</p>
+      )}
+      {isOwner && editing && isDefault && shown.length > 1 && (
         <p className="note list-hint">Drag a row by its handle, or use the arrows.</p>
+      )}
+      {!isDefault && (
+        <p className="note list-hint">
+          {kindNow !== 'all' && `Showing ${arranged.length} of ${shown.length}. `}
+          {isOwner && 'Rearranging is off. Set Sort to Default and show All to drag rows.'}
+        </p>
       )}
 
       <Rows
         titles={pages.pageItems}
-        start={pages.start}
         twoUp={twoUp}
         fill={pages.total > 1}
         editing={editingNow}
+        canMove={editingNow && isDefault}
         selected={selected}
         onSelect={setSelected}
         onMove={move}
@@ -300,14 +338,15 @@ function ListPage({ list, titles, lookup, onBack }) {
   )
 }
 
-// The titles of a list, one row each. In edit mode a row has a handle to
-// drag by, up and down arrows, and Remove.
+// The titles of a list, one row each. In edit mode a row has Remove, and,
+// when the list is in its saved order, a handle to drag by and up and down
+// arrows (canMove).
 function Rows({
   titles,
-  start: first,
   twoUp,
   fill,
   editing,
+  canMove,
   selected,
   onSelect,
   onMove,
@@ -399,7 +438,7 @@ function Rows({
             className={dragging ? 'list-row is-dragging' : 'list-row'}
             style={offset ? { transform: `translateY(${offset}px)` } : undefined}
           >
-            {editing && (
+            {canMove && (
               <button
                 type="button"
                 className="list-handle"
@@ -421,7 +460,7 @@ function Rows({
                 <Icon name="grip" size={20} />
               </button>
             )}
-            <span className="list-pos">{first + i + 1}</span>
+            <span className="list-pos">{t.rank}</span>
             <button
               type="button"
               className={key === selected ? 'list-row-main selected' : 'list-row-main'}
@@ -450,24 +489,28 @@ function Rows({
             </button>
             {editing && (
               <span className="list-row-edit">
-                <button
-                  type="button"
-                  className="list-arrow"
-                  aria-label={`Move ${t.title} up`}
-                  disabled={i === 0}
-                  onClick={() => onMove(i, i - 1)}
-                >
-                  <Icon name="chevronUp" size={18} />
-                </button>
-                <button
-                  type="button"
-                  className="list-arrow"
-                  aria-label={`Move ${t.title} down`}
-                  disabled={i === titles.length - 1}
-                  onClick={() => onMove(i, i + 1)}
-                >
-                  <Icon name="chevronDown" size={18} />
-                </button>
+                {canMove && (
+                  <>
+                    <button
+                      type="button"
+                      className="list-arrow"
+                      aria-label={`Move ${t.title} up`}
+                      disabled={i === 0}
+                      onClick={() => onMove(i, i - 1)}
+                    >
+                      <Icon name="chevronUp" size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="list-arrow"
+                      aria-label={`Move ${t.title} down`}
+                      disabled={i === titles.length - 1}
+                      onClick={() => onMove(i, i + 1)}
+                    >
+                      <Icon name="chevronDown" size={18} />
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   className="list-remove"
