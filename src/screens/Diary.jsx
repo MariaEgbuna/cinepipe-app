@@ -361,13 +361,13 @@ function Calendar({ monthKey, days }) {
 
 // type is the Movies / Series filter, named in the label so the
 // numbers say what they count
-function MonthTotals({ watches, single, type }) {
+function MonthTotals({ watches, single, type, watching }) {
   const finished = watches.filter((w) => w.watch_status === 'Finished').length
   const rewatches = watches.filter((w) => w.is_rewatch).length
   return (
     <div className="card rail-totals">
       <p className="card-label">
-        {single ? 'This month' : 'This period'}
+        {watching ? 'In progress' : single ? 'This month' : 'This period'}
         {type !== 'all' && (
           <span className="card-label-soft">{type === 'movie' ? 'movies' : 'series'}</span>
         )}
@@ -375,8 +375,12 @@ function MonthTotals({ watches, single, type }) {
       <dl>
         <dt>Logged</dt>
         <dd>{watches.length}</dd>
-        <dt>Finished</dt>
-        <dd>{finished}</dd>
+        {!watching && (
+          <>
+            <dt>Finished</dt>
+            <dd>{finished}</dd>
+          </>
+        )}
         <dt>Rewatches</dt>
         <dd>{rewatches}</dd>
       </dl>
@@ -391,6 +395,7 @@ const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "t
 // The Show menu: how a watch ended, or whether it was a rewatch
 const SHOW = [
   { id: 'all', label: 'Everything', matches: () => true },
+  { id: 'ongoing', label: 'In progress', matches: (w) => w.watch_status === 'Ongoing' },
   { id: 'finished', label: 'Finished', matches: (w) => w.watch_status === 'Finished' },
   { id: 'first', label: 'First watches', matches: (w) => !w.is_rewatch },
   { id: 'rewatch', label: 'Rewatches', matches: (w) => w.is_rewatch },
@@ -464,13 +469,18 @@ export default function Diary({ active, onSearch }) {
     year: latest?.slice(0, 4) ?? 'all',
     month: latest?.slice(5) ?? 'all',
   }
-  const single = year !== 'all' && month !== 'all'
+  // In progress looks at every month, since a show still being watched has no
+  // end date and would otherwise only appear in the month it was started
+  const watching = show === 'ongoing'
+  const single = !watching && year !== 'all' && month !== 'all'
   const matchesShow = SHOW.find((s) => s.id === show).matches
-  const inPeriod = months.filter(
-    (m) =>
-      (year === 'all' || m.key.startsWith(`${year}-`)) &&
-      (month === 'all' || m.key.endsWith(`-${month}`)),
-  )
+  const inPeriod = watching
+    ? months
+    : months.filter(
+        (m) =>
+          (year === 'all' || m.key.startsWith(`${year}-`)) &&
+          (month === 'all' || m.key.endsWith(`-${month}`)),
+      )
   // Show and Movies / Series narrow the entries. The counts follow Show.
   const periodWatches = inPeriod.flatMap((m) => m.watches).filter(matchesShow)
   const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
@@ -546,7 +556,7 @@ export default function Diary({ active, onSearch }) {
     <section className="diary">
       <h1 className="sr-only">Diary</h1>
       <div className="diary-bar">
-        {ready && (
+        {ready && !watching && (
           <div className={canShare ? 'month-head has-share' : 'month-head'}>
             <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
             {canShare && (
@@ -615,7 +625,9 @@ export default function Diary({ active, onSearch }) {
           <div className="diary-list">
             {shown.length === 0 && (
               <p className="note">
-                Nothing matches these filters in this period.
+                {watching
+                  ? 'Nothing is in progress right now.'
+                  : 'Nothing matches these filters in this period.'}
               </p>
             )}
             {shown.map((m) => (
@@ -667,7 +679,12 @@ export default function Diary({ active, onSearch }) {
                 days={byDay(shownWatches)}
               />
             )}
-            <MonthTotals watches={shownWatches} single={single} type={type} />
+            <MonthTotals
+              watches={shownWatches}
+              single={single}
+              type={type}
+              watching={watching}
+            />
           </aside>
         </div>
       )}
