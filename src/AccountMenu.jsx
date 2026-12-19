@@ -5,7 +5,7 @@ import ThemeSwitch from './ThemeSwitch'
 // Your initial in a circle, with the theme switch, About & credits (phones only)
 // and Sign out
 // behind it. Visitors see G for guest, and Sign in instead.
-// wide is the sidebar version, a row that reads "Your profile".
+// wide is the sidebar version, a row that reads "My profile".
 export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide = false }) {
   const [open, setOpen] = useState(false)
   const area = useRef(null)
@@ -35,7 +35,7 @@ export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide 
         <span className="avatar" aria-hidden="true">
           {initial}
         </span>
-        {wide && <span>{onSignIn ? 'Guest' : 'Your profile'}</span>}
+        {wide && <span>{onSignIn ? 'Guest' : 'My profile'}</span>}
       </button>
       {open && (
         <div className="account-menu">
