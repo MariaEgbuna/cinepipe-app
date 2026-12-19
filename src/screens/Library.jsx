@@ -1,5 +1,5 @@
 import { useOwner } from '../owner'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Toggle from '../Toggle'
 import Pager from '../Pager'
@@ -26,6 +26,10 @@ export default function Library({ onSearch, onAdd }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState('title')
   const [choosing, setChoosing] = useState(false)
+  // the Lists tab: its New list button lives in this top row
+  const [makingList, setMakingList] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
+  const onListOpen = useCallback((open) => setListOpen(open), [])
   const [selectedCode, setSelectedCode] = useState(null)
   const changes = useWatchChanges()
   const [movies, setMovies] = useState([])
@@ -125,6 +129,16 @@ export default function Library({ onSearch, onAdd }) {
           segmented
         />
         {!inLists && <FilterChips fields={fields} />}
+        {inLists && isOwner && !listOpen && (
+          <button
+            type="button"
+            className="log-btn log-btn-quiet library-newlist"
+            aria-expanded={makingList}
+            onClick={() => setMakingList(!makingList)}
+          >
+            + New list
+          </button>
+        )}
         <div className="library-tools">
           <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
             <Icon name="search" size={18} />
@@ -169,7 +183,15 @@ export default function Library({ onSearch, onAdd }) {
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
 
-      {!loading && !error && inLists && <Lists movies={movies} series={series} />}
+      {!loading && !error && inLists && (
+        <Lists
+          movies={movies}
+          series={series}
+          making={makingList}
+          onMade={() => setMakingList(false)}
+          onOpenChange={onListOpen}
+        />
+      )}
 
       {!loading && !error && !inLists && (
         <div className={selectedCode ? 'library-layout with-panel' : 'library-layout'}>

@@ -24,7 +24,9 @@ import {
 
 // The Lists tab of the Library: every list, and one list opened.
 // The lists load when this tab opens, not when the app starts.
-export default function Lists({ movies, series }) {
+// making and onMade belong to the Library's "New list" button, which sits in
+// its top row. onOpenChange says whether a single list is open.
+export default function Lists({ movies, series, making, onMade, onOpenChange }) {
   const changes = useListChanges()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -45,6 +47,11 @@ export default function Lists({ movies, series }) {
     }
   }, [changes])
 
+  useEffect(() => {
+    onOpenChange(openId !== null)
+    return () => onOpenChange(false)
+  }, [openId, onOpenChange])
+
   const lookup = useMemo(() => libraryLookup(movies, series), [movies, series])
 
   if (error) return <p className="note note-error">{error}</p>
@@ -61,12 +68,11 @@ export default function Lists({ movies, series }) {
       />
     )
   }
-  return <Overview data={data} lookup={lookup} onOpen={setOpenId} />
+  return <Overview data={data} lookup={lookup} onOpen={setOpenId} making={making} onMade={onMade} />
 }
 
-function Overview({ data, lookup, onOpen }) {
+function Overview({ data, lookup, onOpen, making, onMade }) {
   const isOwner = useOwner()
-  const [making, setMaking] = useState(false)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -82,43 +88,30 @@ function Overview({ data, lookup, onOpen }) {
       return
     }
     setName('')
-    setMaking(false)
+    onMade()
     onOpen(res.data)
   }
 
   return (
     <div className="lists">
-      {isOwner &&
-        (making ? (
-          <form className="list-form" onSubmit={make}>
-            <input
-              value={name}
-              maxLength={60}
-              placeholder="List name"
-              aria-label="New list name"
-              autoFocus
-              onChange={(e) => setName(e.target.value)}
-            />
-            <button type="submit" className="log-btn" disabled={busy || !name.trim()}>
-              Create
-            </button>
-            <button
-              type="button"
-              className="log-btn log-btn-quiet"
-              onClick={() => setMaking(false)}
-            >
-              Cancel
-            </button>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="log-btn log-btn-quiet new-list"
-            onClick={() => setMaking(true)}
-          >
-            + New list
+      {isOwner && making && (
+        <form className="list-form" onSubmit={make}>
+          <input
+            value={name}
+            maxLength={60}
+            placeholder="List name"
+            aria-label="New list name"
+            autoFocus
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button type="submit" className="log-btn" disabled={busy || !name.trim()}>
+            Create
           </button>
-        ))}
+          <button type="button" className="log-btn log-btn-quiet" onClick={onMade}>
+            Cancel
+          </button>
+        </form>
+      )}
       {error && <p className="note note-error">{error}</p>}
       <ul className="list-cards">
         {data.lists.map((l) => {

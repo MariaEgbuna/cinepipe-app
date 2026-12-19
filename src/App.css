@@ -4345,7 +4345,14 @@ h3,
     text-align: center;
   }
 
-  .library .library-row .library-count {
+  .library .library-row .library-newlist {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .library .library-row .library-count,
+  .library .library-row .rw-showing {
     grid-column: 1;
     grid-row: 2;
     margin: 0;
@@ -4388,40 +4395,11 @@ h3,
     margin: 0 auto;
   }
 
-  /* Rewatch: the sort stays, the filters scroll sideways, rows become cards */
-  .rw-row-top {
-    flex-wrap: wrap;
-  }
-
+  /* Rewatch: tabs, then one line of totals and the filter button, as in the
+     Library. Rows become cards. */
+  .rw-filters-row,
   .rewatch .library-row .filter-chips {
-    display: flex;
-    flex: 0 0 auto;
-    margin-left: auto;
-  }
-
-  .rewatch .chip-sort select {
-    width: 44px;
-    padding: 0;
-    color: transparent;
-  }
-
-  .rewatch .chip-icon {
-    left: 14px;
-    color: var(--soft);
-  }
-
-  .rw-filters-row {
-    order: 3;
-    width: calc(100% + 32px);
-    margin: 0 -16px;
-    padding: 0 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .rw-filters-row .toggle-btn {
-    flex-shrink: 0;
-    white-space: nowrap;
+    display: none;
   }
 
   .rw-summary,

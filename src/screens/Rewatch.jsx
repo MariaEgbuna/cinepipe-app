@@ -8,7 +8,7 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
-import { FilterChips } from '../Filters'
+import { FilterButton, FilterChips, FilterSheet } from '../Filters'
 import {
   FILTERS,
   SORTS,
@@ -101,10 +101,25 @@ function Row({ item, seasons, onDetails }) {
   )
 }
 
+const upOf = (items) => items.filter((i) => i.outcome === 'up')
+const downOf = (items) => items.filter((i) => i.outcome === 'down')
+
+// The totals in one line, for phones
+function Showing({ items }) {
+  const up = upOf(items).length
+  const down = downOf(items).length
+  return (
+    <p className="rw-showing">
+      {up + down} changed {'\u00b7'} <span className="rw-big-up">{up} up</span> {'\u00b7'}{' '}
+      <span className="rw-big-down">{down} down</span>
+    </p>
+  )
+}
+
 // How many went up and down, and the biggest rise, over the whole list
 function Summary({ items }) {
-  const up = items.filter((i) => i.outcome === 'up')
-  const down = items.filter((i) => i.outcome === 'down')
+  const up = upOf(items)
+  const down = downOf(items)
   const best = [...up].sort((a, b) => b.change - a.change)[0]
   return (
     <>
@@ -128,12 +143,6 @@ function Summary({ items }) {
           </p>
         </div>
       </div>
-      {/* the same, in one line on phones */}
-      <p className="rw-showing">
-        {up.length + down.length} changed {'\u00b7'}{' '}
-        <span className="rw-big-up">{up.length} up</span> {'\u00b7'}{' '}
-        <span className="rw-big-down">{down.length} down</span>
-      </p>
     </>
   )
 }
@@ -146,6 +155,7 @@ export default function Rewatch() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [detail, setDetail] = useState(null)
+  const [choosing, setChoosing] = useState(false)
   const [filter, setFilter] = useState('changed')
   const [sort, setSort] = useState('default')
   const changes = useWatchChanges()
@@ -199,7 +209,29 @@ export default function Rewatch() {
         <FilterChips
           fields={[{ label: 'Sort by', value: sort, onChange: setSort, choices: SORTS }]}
         />
+        {/* phones: the totals in one line, and one button for filter and sort */}
+        {!loading && !error && <Showing items={items} />}
+        <div className="library-tools">
+          <FilterButton
+            filtered={filter !== 'changed' || sort !== 'default'}
+            onClick={() => setChoosing(true)}
+          />
+        </div>
       </div>
+
+      {choosing && (
+        <FilterSheet
+          fields={[
+            { label: 'Show', value: filter, onChange: setFilter, choices: FILTERS },
+            { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
+          ]}
+          onClear={() => {
+            setFilter('changed')
+            setSort('default')
+          }}
+          onClose={() => setChoosing(false)}
+        />
+      )}
 
       {detail && (
         <TitleDetails key={detail.code} {...detail} onClose={() => setDetail(null)} />
