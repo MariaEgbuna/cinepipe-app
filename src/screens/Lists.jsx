@@ -268,6 +268,7 @@ function ListPage({ list, titles, lookup, onBack }) {
         titles={pages.pageItems}
         start={pages.start}
         twoUp={twoUp}
+        fill={pages.total > 1}
         editing={editingNow}
         selected={selected}
         onSelect={setSelected}
@@ -305,6 +306,7 @@ function Rows({
   titles,
   start: first,
   twoUp,
+  fill,
   editing,
   selected,
   onSelect,
@@ -379,7 +381,7 @@ function Rows({
 
   return (
     <ol
-      className={twoUp ? 'list-rows two-up' : 'list-rows'}
+      className={twoUp ? (fill ? 'list-rows two-up fill' : 'list-rows two-up') : 'list-rows'}
       ref={rows}
       style={
         twoUp ? { gridTemplateRows: `repeat(${Math.ceil(titles.length / 2)}, auto)` } : undefined

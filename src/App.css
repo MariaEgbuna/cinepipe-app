@@ -5161,4 +5161,11 @@ h3,
     gap: 8px 16px;
     max-width: none;
   }
+
+  /* With several pages, every page is as tall as the first (ten rows of 84px
+     and the gaps between), so the page buttons stay where they are */
+  .list-rows.two-up.fill {
+    align-content: start;
+    min-height: calc(10 * 84px + 9 * 8px);
+  }
 }
