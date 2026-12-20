@@ -986,6 +986,41 @@
   background: var(--accent);
 }
 
+/* wide screens: no bar behind the month and filters, and the filters are
+   plain tabs with a line under the chosen one */
+@media (min-width: 761px) {
+  .diary-bar {
+    min-height: 0;
+    padding: 0 0 12px;
+    background: none;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .diary-bar .filters-icon {
+    background: none;
+  }
+
+  .diary-bar .toggle-btn {
+    min-height: 44px;
+    padding: 0 6px;
+    background: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  .diary-bar .toggle-btn.active {
+    background: none;
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--accent-text);
+  }
+
+  .diary-filters {
+    gap: 16px;
+  }
+}
+
 .switcher {
   display: flex;
   align-items: center;
@@ -2486,7 +2521,7 @@ h3,
 .rw-ring {
   width: 18px;
   height: 18px;
-  background: var(--card);
+  background: var(--bg);
   border: 2px solid var(--text);
 }
 
@@ -2640,16 +2675,16 @@ h3,
   border-radius: 0;
 }
 
-.genres-card,
-.binge-card,
-.years-card,
-.spread-card {
+.stats-grid > .genres-card,
+.stats-grid > .binge-card,
+.stats-grid > .years-card,
+.stats-grid > .spread-card {
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
 /* one line between Movies and Series */
-.kind-card + .kind-card {
+.stats-grid > .kind-card + .kind-card {
   padding-left: 32px;
   border-left: 1px solid var(--line);
 }
@@ -2664,6 +2699,81 @@ h3,
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* "by avg rating" stays small beside the heading */
+.stats-grid .card-label .card-label-soft {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* Years, Rankings and Rewatch: the same, no boxes. :where keeps this at the
+   weight of .card, so the section rules above and below still win. */
+:where(.stats) .card {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.stats .rw-summary .card {
+  padding: 0;
+}
+
+.stats .recap-main {
+  padding: 0 0 24px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 1101px) {
+  .stats .recap-main {
+    padding: 0 28px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+}
+
+.stats .review-side > .card + .card,
+.stats .dropped-card {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.stats .review-compare p,
+.stats .dropped-numbers div {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.stats .review-compare p + p,
+.stats .dropped-numbers div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+
+.stats .recap-box,
+.stats .recap-phone .recap-favs {
+  padding: 16px 0;
+  background: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.stats .recap-hours-box {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stats .rw-summary {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stats .rw-table {
+  background: none;
+  border-radius: 0;
 }
 
 .card-head {
@@ -4324,6 +4434,12 @@ h3,
     border-left: 0;
   }
 
+  /* keep the View button and the arrow off the edge of the screen */
+  .home-side > .daily-pick,
+  .home-bottom .memories-line {
+    padding-right: 8px;
+  }
+
   .month-hours {
     font-size: 2.25rem;
   }
@@ -4897,6 +5013,11 @@ h3,
     padding: 0 0 0 32px;
     border-top: 0;
     border-left: 1px solid var(--line);
+  }
+
+  /* room between the View button and the line after it */
+  .home-side > .daily-pick {
+    padding-right: 32px;
   }
 
   /* all the same height, until On this day is opened and grows on its own */
