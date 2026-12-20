@@ -35,7 +35,6 @@
   --rating-poor: #f87171;
   /* surfaces and borders */
   --hover: #1d1d22; /* a diary entry under the mouse */
-  --cal-logged: #2c3354; /* calendar days with a watch */
   --disabled: #1c1c20; /* months you cannot pick */
   --empty-bar: #3a3a44; /* a month with nothing finished */
   --divider: #27272a; /* lines between search results */
@@ -84,7 +83,6 @@
   --rating-average: #855900;
   --rating-poor: #bd2626;
   --hover: #ececef;
-  --cal-logged: #dde1fb;
   --disabled: #efeff1;
   --empty-bar: #d4d4d8;
   --divider: #e4e4e7;
