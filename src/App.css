@@ -2626,10 +2626,44 @@ h3,
   grid-column: span 5;
 }
 
+.stats-grid {
+  gap: 32px 48px;
+}
+
+/* sections sit on the page: a line above each row, no boxes */
 .stats-grid .card {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.genres-card,
+.binge-card,
+.years-card,
+.spread-card {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* one line between Movies and Series */
+.kind-card + .kind-card {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+.genres-card .card-label,
+.binge-card .card-label,
+.years-card .card-label,
+.spread-card .card-label {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .card-head {
@@ -4612,10 +4646,20 @@ h3,
     margin-top: 8px;
   }
 
-  /* Stats: one card under another */
+  /* Stats: one section under another, with a line between */
   .stats-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 24px;
+  }
+
+  .stats-grid > .kind-card {
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .stats-grid > .kind-card + .kind-card {
+    padding-left: 0;
+    border-left: 0;
   }
 
   .stats-grid > .card,
