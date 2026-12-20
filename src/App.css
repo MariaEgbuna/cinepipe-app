@@ -531,13 +531,29 @@
   list-style: none;
 }
 
+/* an outline on phones, where each one is a card you swipe to; a plain
+   row with a line under it on wider screens */
 .now-card {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   gap: 16px;
   padding: 16px;
-  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
+}
+
+@media (min-width: 761px) {
+  .now-list {
+    gap: 0 48px;
+  }
+
+  .now-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
 }
 
 .now-info {
@@ -696,6 +712,38 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* the month, Today's Pick and On this day sit on the page with lines
+   between them, not in three boxes */
+.home-bottom {
+  gap: 0 32px;
+}
+
+.home-bottom .card {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.home-bottom .memories-line {
+  padding: 0;
+}
+
+.home-bottom .memories-list {
+  padding: 0 0 6px;
+}
+
+.home-side {
+  gap: 0;
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+.home-side > .card + .card {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .month-top {
@@ -4206,8 +4254,11 @@ h3,
     gap: 12px;
   }
 
+  /* stacked: lines go across instead of down */
   .home-side {
-    gap: 12px;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 
   .month-hours {
@@ -4755,6 +4806,23 @@ h3,
 
   .home-side {
     display: contents;
+  }
+
+  /* three columns with a line between each */
+  .home-bottom {
+    column-gap: 0;
+  }
+
+  .home-bottom > .month-card {
+    padding-right: 32px;
+  }
+
+  .home-side > .card,
+  .home-side > .card + .card {
+    margin-top: 0;
+    padding: 0 0 0 32px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
   }
 
   /* all the same height, until On this day is opened and grows on its own */
