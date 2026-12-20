@@ -95,6 +95,8 @@ function Watch({ watch, onEdit }) {
 // "1 / 4" from the database reads "Watched 1 of 4"
 const watched = (progress) => progress && `Watched ${progress.replace(' / ', ' of ')}`
 
+const GENRES_SHOWN = 3
+
 // The synopsis shows three lines first. "Read more" appears only when the
 // text is longer than that, and it re-checks when the window changes size.
 function Synopsis({ text }) {
@@ -191,15 +193,16 @@ function SeasonRatings({ rows }) {
 function DetailsBody({ item, rows, isMovie, actions, children }) {
   // A pending movie reads "Unwatched"
   const statusText = statusLabel(item.watch_status, isMovie)
-  const meta = [
-    item.year_released,
-    item.country,
-    isMovie ? formatRuntime(item.runtime_mins) : watched(item.progress),
-  ]
+  // A series' progress sits beside its status instead
+  const meta = [item.year_released, item.country, isMovie ? formatRuntime(item.runtime_mins) : null]
     .filter(Boolean)
     .join(' \u00b7 ')
+  const progress = isMovie ? null : watched(item.progress)
   const by = isMovie ? item.director : item.platform
-  const genres = item.genres?.length > 0 ? item.genres.join(', ') : null
+  // the first three genres as chips, and how many more there are
+  const genreList = item.genres ?? []
+  const genres = genreList.slice(0, GENRES_SHOWN)
+  const moreGenres = genreList.length - genres.length
   // Movies show "Pre-logged" beside the status instead
   const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
 
@@ -221,19 +224,21 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
             {isMovie && item.seen_before_logging && (
               <span className="td-status tone-pre">Pre-logged</span>
             )}
+            {progress && <span className="td-progress">{progress}</span>}
           </p>
           {isMovie && rows && <MovieRating rows={rows} />}
-          {/* beside the poster, ending level with its bottom edge */}
-          {(by || genres) && (
-            <p className="td-by">
-              {by && (
-                <>
-                  {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
-                </>
-              )}
-              {by && genres && <br />}
-              {genres}
+          {by && (
+            <p className="td-by td-credit">
+              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
             </p>
+          )}
+          {genres.length > 0 && (
+            <ul className="td-genres" aria-label="Genres">
+              {genres.map((genre) => (
+                <li key={genre}>{genre}</li>
+              ))}
+              {moreGenres > 0 && <li aria-label={`${moreGenres} more genres`}>+{moreGenres}</li>}
+            </ul>
           )}
         </div>
       </div>

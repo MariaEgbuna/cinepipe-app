@@ -26,8 +26,13 @@ export default function ListButtons({ type, code, title, memberships }) {
         >
           <Icon name="heart" size={18} />
         </button>
-        <button type="button" className="log-btn log-btn-quiet list-open" disabled>
-          Lists
+        <button
+          type="button"
+          className="share-button list-open"
+          aria-label="Add to a list"
+          disabled
+        >
+          <Icon name="listAdd" size={18} />
         </button>
         {failed && <p className="note note-error list-note">{failed}</p>}
       </>
@@ -84,11 +89,13 @@ export default function ListButtons({ type, code, title, memberships }) {
       )}
       <button
         type="button"
-        className="log-btn log-btn-quiet list-open"
+        className="share-button list-open"
+        aria-label="Add to a list"
+        title="Lists"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        Lists
+        <Icon name="listAdd" size={18} />
       </button>
       {error && <p className="note note-error list-note">{error}</p>}
       {open && (

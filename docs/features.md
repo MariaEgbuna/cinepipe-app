@@ -18,7 +18,7 @@ Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or
 
 ## Library
 
-A poster grid with a status dot on each poster. Filter by status, genre and year, and sort it. A series part way through shows how far, like "2 of 5". On wide screens the details open beside the grid.
+A poster grid with a status dot on each poster. Filter by status, genre and year, and sort it. A series part way through shows how far, like "2 of 5". On wide screens the details open beside the grid. A title's details show the poster with the title, the year and country, a status tag (a series' "Watched 2 of 5" sits beside it), the channel or director, and the first three genres as small tags with a count for any more. Under that are the buttons: Log, share, the heart and the list button.
 
 ![Library](screenshots/library-light.png)
 
@@ -36,7 +36,7 @@ Every list has a sort button: **Default** (the order I chose), **Newest first**,
 
 The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order with a number on each corner. Every picture has the same heading: the list name, "34 of 50 watched", a progress bar and "2 / 4". Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves the progress out. Each picture is filled before the next one starts: 15 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 4 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
 
-Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and **Lists** adds it to any other list. They only load when the Lists tab or a title page opens.
+Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 
 ## Stats
 

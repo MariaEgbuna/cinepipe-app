@@ -73,6 +73,8 @@ const PATHS = {
   heart: <path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" />,
   // an arrow out of a tray, as on the Rankings share button
   share: <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />,
+  // lines of a list with a plus, for adding a title to a list
+  listAdd: <path d="M4 7h11M4 12h11M4 17h6M18 14v6M15 17h6" />,
 }
 
 export default function Icon({ name, size = 20 }) {

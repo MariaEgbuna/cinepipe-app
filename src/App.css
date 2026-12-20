@@ -1672,25 +1672,40 @@ body:has(.details[open]:modal) {
 .td-head {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
-  align-items: stretch; /* the details are as tall as the poster */
+  align-items: start;
   gap: 18px;
 }
 
-.td-poster {
-  align-self: start;
-}
-
-/* the title and facts above, the channel and genres level with the
-   poster's bottom edge */
+/* the title, then its facts, all from the top, with no gap under the status */
 .td-info {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.td-info .td-by {
-  margin: auto 0 0;
-  padding-top: 12px;
+.td-info .td-credit {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* the genres, as small tags that wrap */
+.td-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-genres li {
+  padding: 3px 9px;
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  line-height: 1.3;
 }
 
 .td-poster .poster-fallback {
@@ -1717,16 +1732,27 @@ body:has(.details[open]:modal) {
 .td-statuses {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 8px 0 0;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 0 0;
 }
 
+/* the status as a small tag, with a series' progress in plain text beside it */
 .td-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 10px 4px 9px;
+  background: var(--raised);
   color: var(--tone-text, var(--muted));
-  font-size: 0.9375rem;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.td-progress {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .td-status::before {
