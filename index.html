@@ -7,6 +7,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0e0e10" />
+    <!-- The page colour before the app's styles arrive, so a browser never shows
+         plain white first. Same colours as --bg in src/index.css. -->
+    <style>
+      html {
+        background: #0e0e10;
+        color-scheme: dark;
+      }
+      html[data-theme='light'] {
+        background: #f6f6f7;
+        color-scheme: light;
+      }
+    </style>
     <!-- Apply the saved theme before anything is drawn, to avoid a dark flash -->
     <script>
       try {
