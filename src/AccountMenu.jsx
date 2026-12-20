@@ -5,8 +5,16 @@ import ThemeSwitch from './ThemeSwitch'
 // My photo in a circle (public/profile.jpg), or my initial if there is no photo,
 // with the theme switch, About & credits (phones only) and Sign out
 // behind it. Visitors see G for guest, and Sign in instead.
-// wide is the sidebar version, a row that reads "My profile".
-export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide = false }) {
+// wide is the sidebar version, a row with my name and the hours I have
+// watched (hours is null until it loads). Visitors see Guest.
+export default function AccountMenu({
+  email,
+  onAbout,
+  onSignOut,
+  onSignIn,
+  hours = null,
+  wide = false,
+}) {
   const [open, setOpen] = useState(false)
   // goes false if public/profile.jpg is missing, so the initial shows instead
   const [photoOk, setPhotoOk] = useState(true)
@@ -46,7 +54,14 @@ export default function AccountMenu({ email, onAbout, onSignOut, onSignIn, wide 
             initial
           )}
         </span>
-        {wide && <span>{onSignIn ? 'Guest' : 'My profile'}</span>}
+        {wide && (
+          <span className="account-name">
+            {onSignIn ? 'Guest' : 'Maria'}
+            {!onSignIn && hours !== null && (
+              <small>{hours.toLocaleString('en-GB')} hours watched</small>
+            )}
+          </span>
+        )}
       </button>
       {open && (
         <div className="account-menu">

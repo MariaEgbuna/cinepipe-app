@@ -1,10 +1,12 @@
 import { TABS } from './nav'
 import Icon from './Icon'
 import AccountMenu from './AccountMenu'
-import TmdbCredit from './TmdbCredit'
+import { useLifetimeHours } from './useLifetimeHours'
 
 // The menu down the left on wider screens. Phones use BottomNav.
 export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignIn }) {
+  const hours = useLifetimeHours()
+
   return (
     <aside className="sidebar">
       <div className="side-brand">
@@ -12,12 +14,7 @@ export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignI
         <span>CinePipe</span>
       </div>
 
-      <AccountMenu email={email} onAbout={onAbout} onSignOut={onSignOut} onSignIn={onSignIn} wide />
-
-      <p className="side-label" id="side-main">
-        Main
-      </p>
-      <nav className="side-nav" aria-labelledby="side-main">
+      <nav className="side-nav" aria-label="Main">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -37,8 +34,16 @@ export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignI
           <Icon name="info" />
           About &amp; credits
         </button>
-        <TmdbCredit />
       </div>
+
+      <AccountMenu
+        email={email}
+        onAbout={onAbout}
+        onSignOut={onSignOut}
+        onSignIn={onSignIn}
+        hours={hours}
+        wide
+      />
     </aside>
   )
 }

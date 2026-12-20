@@ -141,4 +141,4 @@ Only the signed-in owner sees the share buttons.
 
 The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows the phone or computer.
 
-Wide screens have the menu down the left, with **Sign out** under **My profile**. Phones have four tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).
+Wide screens have the menu down the left, with my name and total hours at the bottom, and **Sign out** in the menu that opens from it. Phones have four tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).

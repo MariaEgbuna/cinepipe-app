@@ -50,15 +50,6 @@
   border-radius: 9px;
 }
 
-.side-label {
-  margin: 20px 0 6px;
-  padding: 0 12px;
-  color: var(--faint);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .side-nav {
   display: flex;
   flex-direction: column;
@@ -96,13 +87,6 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 16px;
-}
-
-.side-foot .tmdb {
-  padding: 0 12px;
-  color: var(--faint);
-  font-size: 0.6875rem;
-  line-height: 1.4;
 }
 
 .brand-accent {
@@ -154,11 +138,29 @@
   box-shadow: 0 0 0 2px var(--side), 0 0 0 4px var(--text);
 }
 
+.account-wide {
+  margin-top: 8px;
+}
+
 .account-wide .account-button {
   width: 100%;
   padding: 12px;
   background: var(--card);
   border-radius: var(--radius-control);
+  text-align: left;
+}
+
+.account-name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+.account-name small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .account-menu {
@@ -176,8 +178,11 @@
   box-shadow: 0 16px 40px var(--shadow);
 }
 
+/* at the bottom of the sidebar, so the menu opens upwards */
 .account-wide .account-menu {
+  top: auto;
   right: auto;
+  bottom: calc(100% + 8px);
   left: 0;
   width: 100%;
 }
