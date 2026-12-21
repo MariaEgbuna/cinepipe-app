@@ -35,23 +35,15 @@ export function pictureColours() {
   return PALETTES[currentTheme()]
 }
 
-let logo = null
-
 // signs every picture, so a repost still leads back
 export function drawHandle(ctx, y) {
   text(ctx, '@thecineinks', WIDTH - 20, y, `600 9px ${MONO}`, pictureColours().muted, 'right')
 }
 
-// The new signature: the logo and the handle together, at the bottom right.
+// The signature: the handle alone, at the bottom right.
 // height is the picture's height, so it sits the same way in every size.
 export function drawFooter(ctx, height) {
-  const font = `600 9.5px ${BODY}`
-  const y = height - 26
-  const right = WIDTH - 26
-  ctx.font = font
-  const handleWidth = ctx.measureText('@thecineinks').width
-  text(ctx, '@thecineinks', right, y, font, pictureColours().muted, 'right')
-  drawLogo(ctx, right - handleWidth - 7 - 20, y - 10, 20)
+  text(ctx, '@thecineinks', WIDTH - 26, height - 26, `600 9.5px ${BODY}`, pictureColours().muted, 'right')
 }
 
 // Small capitals with wide spacing, centred on x (or starting at x when align is 'left'). A canvas has no spacing of
@@ -68,9 +60,8 @@ export function spacedText(ctx, string, x, y, font, colour, tracking = 2, align 
   })
 }
 
-// the fonts and the logo have to be ready before the canvas can use them
+// the fonts have to be ready before the canvas can use them
 export function loadAssets() {
-  logo ??= Object.assign(new Image(), { src: '/icon-192.png' })
   const fonts = [
     `800 40px ${HEADING}`,
     `800 22px ${HEADING}`,
@@ -82,7 +73,7 @@ export function loadAssets() {
     `500 10px ${BODY}`,
     `700 10px ${HEADING}`,
   ]
-  return Promise.allSettled([logo.decode(), ...fonts.map((f) => document.fonts.load(f))])
+  return Promise.allSettled(fonts.map((f) => document.fonts.load(f)))
 }
 
 // Each picture passes the height of its shape
@@ -113,11 +104,6 @@ export function text(ctx, string, x, y, font, colour, align = 'left') {
   ctx.textAlign = align
   ctx.fillText(string, x, y)
   ctx.textAlign = 'left'
-}
-
-// The CinePipe logo, `size` pixels wide. loadAssets gets the picture ready.
-export function drawLogo(ctx, x, y, size) {
-  ctx.drawImage(logo, x, y, size, size)
 }
 
 // A card behind part of a picture. In the light look it has a thin edge, so it
