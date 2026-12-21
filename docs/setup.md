@@ -18,6 +18,8 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 5. `sql/app-lists.sql`: my lists (Favorites and ones I make) and the functions that change them
 6. `sql/app-login.sql`: anyone can read the views in `app`, and only my login can run the functions that change things.
 
+After an update that adds a column to a view (the title picture's episode count added `total_episodes` to `app.library_series`), run `app-views.sql` again. It is safe to run again, and the app keeps working until you do.
+
 Upgrading from owner-only reading: run `app-views.sql`, `app-daily-pick.sql`, `app-lists.sql` and then `app-login.sql`. To add Lists to an app that already works, run `app-lists.sql`, then `app-login.sql`, then the checks. `app-lists.sql` is safe to run again, so run it again after an update that adds list functions (the arranging update added `move_in_list`).
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.

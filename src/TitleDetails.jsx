@@ -14,7 +14,7 @@ import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { ratingThemeColour } from './topRated'
 import { shareFailure } from './shareImage'
-import { reviewChoices, seasonChoices, shareTitles } from './shareTitle'
+import { pickOf, seasonChoices, shareOptions, shareTitles } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
@@ -365,11 +365,11 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const [sheet, setSheet] = useState(null)
   const [sharing, setSharing] = useState(false)
   const [shareNote, setShareNote] = useState('')
-  // with two or more reviews, you choose which watch the picture is about
+  // the pictures to make are ticked from a list
   const [choosing, setChoosing] = useState(false)
-  const [pickId, setPickId] = useState(null) // a watch's log_id, or 'none'
-  // a show with several seasons: tick the whole show and any of the watches
-  const [ticked, setTicked] = useState([]) // 'show' and log_ids
+  // 'show' and log_ids for a show with several seasons, or 'details', log_ids and
+  // 'none' (the rating alone) for a movie or a show with one season
+  const [ticked, setTicked] = useState([])
   const chooser = useRef(null)
   const changes = useWatchChanges()
   const removed = useRef(false) // nothing to load once it is gone
@@ -489,20 +489,21 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const seasonWatches = isMovie ? [] : seasonChoices(rows)
   const bySeason = new Set(seasonWatches.map((w) => w.season_no)).size > 1
 
-  // A show with several seasons asks which pictures you want. Otherwise one
-  // review or none needs no question, and two or more ask which watch.
+  // Pictures are ticked from a list. A show with several seasons has the whole
+  // show and each season. Anything else has its details, each review and the
+  // rating alone. Nothing logged yet leaves only the details, so no question.
+  const options = bySeason ? [] : shareOptions(rows, isMovie)
   function startShare() {
     if (bySeason) {
       setTicked(['show'])
       setChoosing(true)
       return
     }
-    const { choices, auto } = reviewChoices(rows, isMovie)
-    if (choices.length < 2) {
-      shareCards([{}])
+    if (options.length === 1) {
+      shareCards([pickOf(options[0])])
       return
     }
-    setPickId(auto?.log_id ?? 'none')
+    setTicked(['details'])
     setChoosing(true)
   }
 
@@ -522,7 +523,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   function makePicture() {
     setChoosing(false)
     if (!bySeason) {
-      shareCards([{ pick: pickId === 'none' ? 'none' : rows.find((r) => r.log_id === pickId) }])
+      shareCards(options.filter((o) => ticked.includes(o.id)).map(pickOf))
       return
     }
     shareCards([
@@ -589,9 +590,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       </div>
       {choosing && (
         <fieldset className="td-confirm share-choice" ref={chooser} tabIndex={-1}>
-          <legend>
-            {bySeason ? 'Which pictures do you want?' : 'Which watch should the picture show?'}
-          </legend>
+          <legend>Which pictures do you want?</legend>
           {bySeason ? (
             <>
               <button type="button" className="read-more" onClick={tickEverySeason}>
@@ -624,42 +623,43 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             </>
           ) : (
             <>
-              {reviewChoices(rows, isMovie).choices.map((w) => (
-                <label key={w.log_id} className="share-option">
+              {options.map((option) => (
+                <label key={option.id} className="share-option">
                   <input
-                    type="radio"
-                    name="share-watch"
-                    checked={pickId === w.log_id}
-                    onChange={() => setPickId(w.log_id)}
+                    type="checkbox"
+                    checked={ticked.includes(option.id)}
+                    onChange={() => toggle(option.id)}
                   />
                   <span>
-                    <strong>{watchLabel(w)}</strong>
-                    <em>{w.review}</em>
+                    {option.id === 'details' ? (
+                      <>
+                        <strong>Details</strong>
+                        <em>{isMovie ? 'Poster, runtime and synopsis' : 'Poster, seasons and synopsis'}</em>
+                      </>
+                    ) : option.id === 'none' ? (
+                      <>
+                        <strong>Rating only</strong>
+                        <em>No review</em>
+                      </>
+                    ) : (
+                      <>
+                        <strong>{watchLabel(option.watch)}</strong>
+                        <em>{option.watch.review}</em>
+                      </>
+                    )}
                   </span>
                 </label>
               ))}
-              <label className="share-option">
-                <input
-                  type="radio"
-                  name="share-watch"
-                  checked={pickId === 'none'}
-                  onChange={() => setPickId('none')}
-                />
-                <span>
-                  <strong>No review</strong>
-                  <em>Only the rating</em>
-                </span>
-              </label>
             </>
           )}
           <div className="td-manage-row">
             <button
               type="button"
               className="log-btn"
-              disabled={bySeason && ticked.length === 0}
+              disabled={ticked.length === 0}
               onClick={makePicture}
             >
-              {bySeason && ticked.length > 1 ? `Make ${ticked.length} pictures` : 'Make picture'}
+              {ticked.length > 1 ? `Make ${ticked.length} pictures` : 'Make picture'}
             </button>
             <button type="button" className="log-btn log-btn-quiet" onClick={() => setChoosing(false)}>
               Cancel

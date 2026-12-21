@@ -1,8 +1,9 @@
 // One title as a picture to post, in two shapes: a Post (4:5) and a Pin (2:3).
 // Everything is centred: the poster, the title in a serif, then what the
 // picture is about. That is one of three things:
-//  - a title with nothing to say yet (on my list, now watching, or just seen):
-//    the facts, the genres and the synopsis
+//  - the details, which are only about the title: the facts, the genres and the
+//    synopsis, with no rating or review. It is also what a title with nothing
+//    logged yet shows.
 //  - a show with several rated seasons: the poster on the left with the title,
 //    genres and a bar for each season beside it, and the synopsis underneath
 //  - one rating, with its review: a movie, or one season of a show
@@ -118,22 +119,28 @@ function movieFacts(item) {
   return [facts, item.director ? `Directed by ${item.director}` : null].filter(Boolean)
 }
 
+// A show's facts: year and country, then how many seasons and episodes it has
 function showFacts(item) {
   const total = item.total_seasons
+  const episodes = Number(item.total_episodes)
   return [
-    dot([item.year_released, item.country, total ? `${total} ${seasonsWord(total)}` : null]),
+    dot([item.year_released, item.country]),
+    dot([
+      total ? `${total} ${seasonsWord(total)}` : null,
+      episodes > 0 ? `${episodes} ${episodes === 1 ? 'Episode' : 'Episodes'}` : null,
+    ]),
   ].filter(Boolean)
 }
 
 // Everything the picture says, before it is laid out
-function specOf({ item, rows, isMovie, pick, season }) {
+function specOf({ item, rows, isMovie, pick, season, details }) {
   const c = pictureColours()
-  const kind = isMovie ? 'Movie' : 'Series'
   const total = item.total_seasons
   const title = item.title ?? ''
   const synopsis = tidy(item.synopsis)
   const unwatched = isUnwatched(item, rows, isMovie)
-  const ratings = unwatched ? null : ratingsOf(rows, isMovie, pick, season)
+  // the details picture is only about the title, so it never shows ratings
+  const ratings = unwatched || details ? null : ratingsOf(rows, isMovie, pick, season)
 
   if (ratings?.kind === 'bars') {
     return {
@@ -155,7 +162,9 @@ function specOf({ item, rows, isMovie, pick, season }) {
     const of = total ? ` of ${total}` : ''
     const subline = isMovie
       ? 'Movie Review'
-      : watch.season_no !== null && watch.season_no !== undefined
+      : total === 1
+        ? 'Series Review'
+        : watch.season_no !== null && watch.season_no !== undefined
         ? `Season ${watch.season_no}${of}`
         : 'Series Review'
     const month = monthOf(watch)
@@ -175,27 +184,9 @@ function specOf({ item, rows, isMovie, pick, season }) {
     }
   }
 
-  // nothing to say yet
-  const nothingYet = !rows.some((r) => hasRating(r) || hasReview(r))
-  const now = nothingYet ? rows.find((r) => r.watch_status === 'Ongoing') : null
-  let kicker
-  if (unwatched) {
-    kicker = `On my list \u2022 ${kind}`
-  } else if (now) {
-    const of = total ? ` of ${total}` : ''
-    kicker = `Now watching \u2022 ${isMovie ? 'Movie' : `Season ${now.season_no}${of}`}`
-  } else if (item.watch_status === 'Dropped') {
-    kicker = `Dropped \u2022 ${kind}`
-  } else if (isMovie) {
-    const month = monthOf(rows[0])
-    kicker = month ? `Watched ${month} \u2022 Movie` : 'Movie'
-  } else {
-    const [done, all] = String(item.progress ?? '').split('/').map((n) => n.trim())
-    kicker = all ? `Series \u2022 ${done} of ${all} ${seasonsWord(all)}` : 'Series'
-  }
+  // the details: poster, facts, genres and synopsis. No small line above the
+  // poster, so it suits a recommendation as well as a title not watched yet.
   return {
-    kicker,
-    kickerColour: item.watch_status === 'Dropped' && !unwatched ? c.worst : c.best,
     title,
     meta: isMovie ? movieFacts(item) : showFacts(item),
     genres: (item.genres ?? []).slice(0, 3),
@@ -204,6 +195,21 @@ function specOf({ item, rows, isMovie, pick, season }) {
     bodyIsReview: false,
   }
 }
+
+// What to offer when sharing a movie, or a show without several rated seasons:
+// the details, then each review, then the rating alone. With only the details
+// there is nothing to ask. A show with several rated seasons has its own list.
+export function shareOptions(rows, isMovie) {
+  const all = rows ?? []
+  const { choices } = reviewChoices(all, isMovie)
+  const options = [{ id: 'details' }, ...choices.map((watch) => ({ id: watch.log_id, watch }))]
+  if (candidatesOf(all, isMovie).some(hasRating)) options.push({ id: 'none' })
+  return options
+}
+
+// What one option asks of the picture
+export const pickOf = (option) =>
+  option.id === 'details' ? { details: true } : option.id === 'none' ? { pick: 'none' } : { pick: option.watch }
 
 // ---- measuring ----
 
@@ -499,7 +505,7 @@ function compose(ctx, c, spec, img, look, height) {
   }
 }
 
-async function draw({ item, rows, isMovie, pick, season }, shape) {
+async function draw({ item, rows, isMovie, pick, season, details }, shape) {
   const [posterImage] = await Promise.all([
     // drawn up to 226px wide at 3x, so the usual 342px copy would look soft
     loadPoster(item.poster_path, 'w500'),
@@ -508,7 +514,7 @@ async function draw({ item, rows, isMovie, pick, season }, shape) {
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(shape.height)
-  const spec = specOf({ item, rows: rows ?? [], isMovie, pick, season })
+  const spec = specOf({ item, rows: rows ?? [], isMovie, pick, season, details })
   compose(ctx, c, spec, posterImage, { ...LOOK[shape.id], id: shape.id }, shape.height)
   drawFooter(ctx, shape.height)
   return canvas
@@ -533,7 +539,8 @@ export function seasonChoices(rows) {
 
 // Each pick makes one picture. A pick is left out (undefined) to let the
 // picture choose, or is one of your watches, or 'none' for the rating without
-// a review. season: true makes a watch's picture about its season.
+// a review. season: true makes a watch's picture about its season, and
+// details: true makes the picture of the title itself, with no review.
 // Returns 'shared', 'cancelled' or 'saved'
 export async function shareTitles({ item, rows, isMovie }, picks) {
   const make = async (id) => {
@@ -541,14 +548,14 @@ export async function shareTitles({ item, rows, isMovie }, picks) {
     const name = slug(item.title) || 'title'
     const used = new Map() // two watches of a season need two file names
     const pictures = []
-    for (const { pick, season } of picks) {
-      const about = season ? `-s${pick.season_no}` : ''
+    for (const { pick, season, details } of picks) {
+      const about = season ? `-s${pick.season_no}` : details ? '-details' : ''
       const kind = id === 'post' ? '' : `-${id}`
       const base = `cinepipe-${name}${about}${kind}`
       const count = (used.get(base) ?? 0) + 1
       used.set(base, count)
       pictures.push({
-        canvas: await draw({ item, rows, isMovie, pick, season }, shape),
+        canvas: await draw({ item, rows, isMovie, pick, season, details }, shape),
         fileName: count > 1 ? `${base}-${count}.png` : `${base}.png`,
       })
     }

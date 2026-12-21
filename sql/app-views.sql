@@ -96,7 +96,7 @@ COMMENT ON VIEW app.now_watching_movies IS 'Movies you are watching right now';
 -- ║  ONE ROW PER   series                                        ║
 -- ║  SHOWS         year, country, genres, platform, progress,    ║
 -- ║                watch status, season count, show_status,      ║
--- ║                poster, synopsis and tmdb_id                  ║
+-- ║                poster, synopsis, tmdb_id and episode count   ║
 -- ║  SORTED BY     title                                         ║
 -- ╚══════════════════════════════════════════════════════════════╝
 
@@ -114,7 +114,9 @@ SELECT
     sm.status AS show_status,
     sm.poster_path,
     sm.synopsis,
-    sm.tmdb_id
+    sm.tmdb_id,
+    -- added last: CREATE OR REPLACE VIEW can only add columns at the end
+    sm.total_episodes
 FROM registry.v_series_status AS ss
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = ss.series_id
 ORDER BY ss.title;

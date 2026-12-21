@@ -23,7 +23,7 @@ const PALETTES = {
     movie: '#8ea2ff', series: '#2fc4c2', best: '#2fd1c2', worst: '#fb7b7b', barFade: 0.4,
   },
   light: {
-    bg: '#f5f4f0', card: '#ffffff', text: '#18181b', muted: '#52525b', faint: '#71717a',
+    bg: '#efefee', card: '#ffffff', text: '#18181b', muted: '#52525b', faint: '#71717a',
     placeholder: '#e4e4e7', track: '#e5e4df', emptyBar: '#dcdad3',
     line: '#d4d3cd', rule: '#e7e6e1',
     movie: '#4453c9', series: '#017372', best: '#12807a', worst: '#bd2626', barFade: 0.65,
