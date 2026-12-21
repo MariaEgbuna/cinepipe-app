@@ -74,7 +74,7 @@ How my ratings changed, on a short 0 to 10 line for each title. One button opens
 
 - Open a movie or series and tap **Log**. For a series, pick a season, then start it or add it as already watched.
 - A review or drop note is kept on the device as I type, so closing the sheet or reloading does not lose it. Opening the same form again brings it back, with **Clear it** to start over. Saving removes the draft.
-- Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened movies and series and results from the whole library.
+- Search opens from Home, the Library and **+ Log**. It shows recent searches, recently opened movies and series and results from the whole library. Capitals, accents and punctuation do not matter ("spiderman" finds "Spider-Man"), and the box that adds titles to a list matches the same way. When I am signed in, a search that finds nothing offers **Look it up on TMDB**, which opens Add with the search already run. Under other results it is a small "Not here?" link.
 
 ## Adding and keeping titles up to date
 

@@ -26,6 +26,7 @@ import {
   titlesOf,
   useListChanges,
 } from '../listsData'
+import { matchTitle } from '../searchMatch'
 
 // The Lists tab of the Library: every list, and one list opened.
 // The lists load when this tab opens, not when the app starts.
@@ -634,13 +635,13 @@ function ManageList({ list, onDeleted }) {
 function AddTitles({ list, lookup, inList, onClose }) {
   const [text, setText] = useState('')
   const [error, setError] = useState(null)
-  const query = text.trim().toLowerCase()
+  const query = text.trim()
 
   const results = useMemo(() => {
     if (!query) return []
     return [...lookup.values()]
       .filter((t) => !inList.has(titleKey(t.type, t.code)))
-      .filter((t) => t.title.toLowerCase().includes(query))
+      .filter((t) => matchTitle(t.title, query) >= 0)
       .slice(0, 40)
   }, [lookup, inList, query])
 

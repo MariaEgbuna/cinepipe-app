@@ -47,6 +47,7 @@ export default function App({ email, onSignOut, onSignIn }) {
   const [tab, setTab] = useState(tabFromAddress)
   const [about, setAbout] = useState(false)
   const [searching, setSearching] = useState(false)
+  // false, or what the Add page starts with: {} or { query, type }
   const [adding, setAdding] = useState(false)
 
   // the tab on screen, for the Back listener below
@@ -131,10 +132,12 @@ export default function App({ email, onSignOut, onSignIn }) {
     setSearching(true)
   }
 
-  // the + on the Library: search TMDB and save to the library
-  function openAdd() {
-    window.history.pushState({ add: 1 }, '')
-    setAdding(true)
+  // the + on the Library, or a search that did not find it: search TMDB and
+  // save to the library. The step keeps what is under it, so Back returns to
+  // the search page when it was opened from there.
+  function openAdd(start = {}) {
+    window.history.pushState({ ...window.history.state, add: 1 }, '')
+    setAdding(start)
   }
 
   const account = { email, onAbout: () => setAbout(true), onSignOut, onSignIn }
@@ -153,7 +156,7 @@ export default function App({ email, onSignOut, onSignIn }) {
           <Diary active={tab === 'diary'} onSearch={openSearch} />
         </div>
         <div hidden={tab !== 'library'}>
-          <Library onSearch={openSearch} onAdd={openAdd} />
+          <Library onSearch={openSearch} onAdd={() => openAdd()} />
         </div>
         <div hidden={tab !== 'stats'}>
           <Stats active={tab === 'stats'} />
@@ -162,8 +165,8 @@ export default function App({ email, onSignOut, onSignIn }) {
 
       <BottomNav tab={tab} onTab={openTab} />
       <Toast />
-      {searching && <SearchPage onClose={() => setSearching(false)} />}
-      {adding && <AddPage onClose={() => setAdding(false)} />}
+      {searching && <SearchPage onClose={() => setSearching(false)} onAdd={openAdd} />}
+      {adding && <AddPage {...adding} onClose={() => setAdding(false)} />}
       {about && <About onClose={() => setAbout(false)} />}
     </div>
   )

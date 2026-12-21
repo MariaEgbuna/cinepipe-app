@@ -136,11 +136,12 @@ function Confirm({ type, pick, info, saving, saveError, onRetry, onSave }) {
 // The page behind the + button. It has two steps: search TMDB, then confirm.
 // Each step is one history entry (state.add is 1 or 2), so the phone's back
 // button works. After a save the new title's details open.
-export default function AddPage({ onClose }) {
+// query and type are given when a library search sends you here
+export default function AddPage({ onClose, query: startQuery = '', type: startType = 'movie' }) {
   const [step, setStep] = useState('search')
-  const [type, setType] = useState('movie')
-  const [text, setText] = useState('')
-  const [results, setResults] = useState({ status: 'idle' })
+  const [type, setType] = useState(startType)
+  const [text, setText] = useState(startQuery)
+  const [results, setResults] = useState({ status: startQuery ? 'loading' : 'idle' })
   const [owned, setOwned] = useState({ movie: new Map(), series: new Map() })
   const [pick, setPick] = useState(null)
   const [info, setInfo] = useState({ loading: true })
@@ -163,6 +164,20 @@ export default function AddPage({ onClose }) {
       alive.current = false
     }
   }, [])
+
+  // run the search you arrived with
+  useEffect(() => {
+    if (!startQuery) return
+    const ticket = ++latestSearch.current
+    searchTmdb(startType, startQuery).then(({ data, error }) => {
+      if (ticket !== latestSearch.current) return
+      setResults(
+        error
+          ? { status: 'error', error, query: startQuery }
+          : { status: 'done', rows: data.results, query: startQuery },
+      )
+    })
+  }, [startQuery, startType])
 
   // what you have already, loaded again after something is added
   useEffect(() => {
@@ -235,7 +250,7 @@ export default function AddPage({ onClose }) {
     setSaveError(null)
     current.current = 'confirm'
     setStep('confirm')
-    window.history.pushState({ add: 2 }, '')
+    window.history.pushState({ ...window.history.state, add: 2 }, '')
     loadInfo(type, row)
   }
 
@@ -298,7 +313,7 @@ export default function AddPage({ onClose }) {
               aria-label="Search TMDB"
               placeholder="Search TMDB"
               maxLength={100}
-              autoFocus
+              autoFocus={!startQuery}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />

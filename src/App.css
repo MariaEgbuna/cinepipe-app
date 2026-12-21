@@ -4101,6 +4101,30 @@ h3,
   display: none;
 }
 
+/* under the results: look further, on TMDB */
+.search-add {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.search-add .log-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 18px;
+}
+
+.search-add-link {
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: var(--blue-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
 .search-results .toggle {
   margin-top: 14px;
 }

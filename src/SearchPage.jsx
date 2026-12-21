@@ -5,18 +5,20 @@ import Poster, { PosterButton } from './Poster'
 import TitleDetails from './TitleDetails'
 import { statusLabel } from './format'
 import { useWatchChanges } from './logWatch'
+import { useOwner } from './owner'
+import Icon from './Icon'
+import { matchTitle } from './searchMatch'
 import { addSearch, clearSearches, getOpened, getSearches, removeSearch } from './recent'
 
 // Titles that start with the words come first, then titles that contain them.
 // Each group is A to Z.
 function find(items, query) {
-  const term = query.toLowerCase()
   const starts = []
   const contains = []
   for (const item of items) {
-    const at = item.title.toLowerCase().indexOf(term)
+    const at = matchTitle(item.title, query)
     if (at === 0) starts.push(item)
-    else if (at > 0) contains.push(item)
+    else if (at === 1) contains.push(item)
   }
   const byTitle = (a, b) => a.title.localeCompare(b.title)
   return [...starts.sort(byTitle), ...contains.sort(byTitle)]
@@ -25,7 +27,8 @@ function find(items, query) {
 // The full search page, opened from the search icon. It has two steps: the
 // search box with what you did before, then the results. Each step is one
 // history entry (state.search is 1 or 2), so the phone's back button works.
-export default function SearchPage({ onClose }) {
+export default function SearchPage({ onClose, onAdd }) {
+  const isOwner = useOwner()
   const [stage, setStage] = useState('search')
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
@@ -94,6 +97,8 @@ export default function SearchPage({ onClose }) {
     picked ?? (found.movies.length || !found.series.length ? 'movies' : 'series')
   const isMovie = view === 'movies'
   const rows = found[view]
+  // the Add page, with these words already searched
+  const lookUp = () => onAdd({ query, type: isMovie ? 'movie' : 'series' })
 
   return (
     <div className="search-page">
@@ -245,6 +250,19 @@ export default function SearchPage({ onClose }) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {isOwner && (
+                  <div className="search-add">
+                    {rows.length === 0 ? (
+                      <button type="button" className="log-btn" onClick={lookUp}>
+                        <Icon name="plus" size={18} /> Look it up on TMDB
+                      </button>
+                    ) : (
+                      <button type="button" className="search-add-link" onClick={lookUp}>
+                        Not here? Look it up on TMDB
+                      </button>
+                    )}
+                  </div>
                 )}
               </>
             )}
