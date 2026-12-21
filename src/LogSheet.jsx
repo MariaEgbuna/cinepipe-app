@@ -13,6 +13,7 @@ import {
 } from './logWatch'
 import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
 import { useSheet } from './useSheet'
+import { useDraft } from './useDraft'
 
 // The bottom sheet for logging a movie. kind says where it starts:
 //   log      "Start watching" or "Already watched"
@@ -30,7 +31,6 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   const [rating, setRating] = useState(
     kind === 'edit' && watch.rating !== null ? Number(watch.rating).toFixed(1) : '',
   )
-  const [review, setReview] = useState(kind === 'edit' ? (watch.review ?? '') : '')
   const [device, setDevice] = useState((kind === 'edit' && watch.device) || 'Phone')
 
   const editing = kind === 'edit'
@@ -39,16 +39,31 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   const hasEnd = step === 'new' || step === 'finish' || (editing && status !== 'Ongoing')
   const endLabel = editing && status === 'Dropped' ? 'Dropped' : 'Finished'
 
+  // drafts of a saved watch are filed under its number, new ones under the movie
+  const logId = watch?.log_id
+  const draftsOf = logId ? `movie:log:${logId}:` : `movie:new:${movie.code}:`
+  const draft = useDraft(
+    draftsOf + (step === 'delete' ? 'edit' : step),
+    editing ? (watch.review ?? '') : '',
+  )
+  const saveAndForget = (action, done) => run(draft.forgetAfter(draftsOf, action), done)
+
   function save() {
     const value = parseRating(rating)
     if (value === undefined) return
-    const text = review.trim()
+    const text = draft.value.trim()
     if (step === 'new') {
-      run(() => addMovie(movie.code, start || null, end || null, value, text, device), 'Saved.')
+      saveAndForget(
+        () => addMovie(movie.code, start || null, end || null, value, text, device),
+        'Saved.',
+      )
     } else if (step === 'finish') {
-      run(() => finishMovie(ongoing.log_id, end || null, value, text, device), 'Finished.')
+      saveAndForget(
+        () => finishMovie(ongoing.log_id, end || null, value, text, device),
+        'Finished.',
+      )
     } else {
-      run(
+      saveAndForget(
         () =>
           editMovie(
             watch.log_id,
@@ -138,8 +153,8 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
           </div>
           {canRate && <Rating text={rating} onText={setRating} />}
           <Review
-            value={review}
-            onChange={setReview}
+            key={draft.key}
+            draft={draft}
             rows={3}
             dropped={status === 'Dropped'}
           />
@@ -164,10 +179,14 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
           end={end}
           today={today}
           onEnd={setEnd}
-          note={review}
-          onNote={setReview}
+          draft={draft}
           busy={busy}
-          onDrop={() => run(() => dropMovie(ongoing.log_id, end || null, review.trim()), 'Dropped.')}
+          onDrop={() =>
+            saveAndForget(
+              () => dropMovie(ongoing.log_id, end || null, draft.value.trim()),
+              'Dropped.',
+            )
+          }
           onCancel={close}
         />
       )}
@@ -175,7 +194,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
       {step === 'delete' && (
         <DeleteForm
           busy={busy}
-          onDelete={() => run(() => deleteMovie(watch.log_id), 'Deleted.')}
+          onDelete={() => saveAndForget(() => deleteMovie(watch.log_id), 'Deleted.')}
           onCancel={() => setStep('edit')}
         >
           The watch from {formatDate(watch.start_date)} will be removed. A copy stays in your

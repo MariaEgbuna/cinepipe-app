@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { parseRating } from './logWatch'
 import './LogSheet.css'
 
@@ -130,29 +130,46 @@ export function Actions({ label, danger = false, busy, onConfirm, onCancel }) {
 }
 
 // The review box. On a dropped watch it asks for a note instead.
-export function Review({ value, onChange, rows, dropped = false }) {
+// draft comes from useDraft. Give this key={draft.key}, so each form checks
+// for itself whether it opened with a draft.
+export function Review({ draft, rows, dropped = false }) {
+  const [restored] = useState(draft.stored)
+  const id = useId()
   return (
-    <label className="log-block">
-      <span className="log-label">{dropped ? 'Note (optional)' : 'Review (optional)'}</span>
+    <div className="log-block">
+      <div className="log-label-row">
+        <label className="log-label" htmlFor={id}>
+          {dropped ? 'Note (optional)' : 'Review (optional)'}
+        </label>
+        {restored && draft.changed && (
+          <p className="log-draft">
+            Draft restored
+            <button type="button" onClick={draft.clear}>
+              Clear it
+            </button>
+          </p>
+        )}
+      </div>
       <textarea
+        id={id}
         rows={rows}
         placeholder={dropped ? 'Why did you stop?' : 'What did you think?'}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={draft.value}
+        onChange={(e) => draft.change(e.target.value)}
       />
-    </label>
+    </div>
   )
 }
 
 // Drop: the date it was dropped and a note. what is "watch" or "season".
-export function DropForm({ what, end, today, onEnd, note, onNote, busy, onDrop, onCancel }) {
+export function DropForm({ what, end, today, onEnd, draft, busy, onDrop, onCancel }) {
   return (
     <>
       <p className="log-note">A dropped {what} keeps no rating. It stays in your history.</p>
       <div className="log-dates">
         <DateField label="Dropped on" value={end} max={today} onChange={onEnd} />
       </div>
-      <Review value={note} onChange={onNote} rows={2} dropped />
+      <Review key={draft.key} draft={draft} rows={2} dropped />
       <Actions label="Drop" danger busy={busy} onConfirm={onDrop} onCancel={onCancel} />
     </>
   )

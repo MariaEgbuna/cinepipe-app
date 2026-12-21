@@ -17,6 +17,7 @@ import {
 } from './logWatch'
 import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
 import { useSheet } from './useSheet'
+import { useDraft } from './useDraft'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
 
@@ -98,7 +99,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const [rating, setRating] = useState(
     editing && watch.rating !== null ? Number(watch.rating).toFixed(1) : '',
   )
-  const [review, setReview] = useState(editing ? (watch.review ?? '') : '')
 
   // The picker needs to know how each season stands
   useEffect(() => {
@@ -139,6 +139,17 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     step === 'new' || step === 'finish' || (editing && ['Finished', 'Dropped'].includes(status))
   const endLabel = editing && status === 'Dropped' ? 'Dropped' : 'Finished'
 
+  // drafts of a saved season are filed under its number, new ones under the
+  // series and season
+  const logId = editing ? watch.log_id : current?.log_id
+  const draftsOf =
+    logId && step !== 'new' ? `series:log:${logId}:` : `series:new:${series.code}:${season}:`
+  const draft = useDraft(
+    draftsOf + (step === 'delete' ? 'edit' : step),
+    editing ? (watch.review ?? '') : '',
+  )
+  const saveAndForget = (action, done) => run(draft.forgetAfter(draftsOf, action), done)
+
   function choose(n) {
     const row = latest(n)
     setError(null)
@@ -172,7 +183,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       }
       setError(null)
       setRating('')
-      setReview('')
       setStep('finish')
       return
     }
@@ -195,7 +205,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     } else if (step === 'new') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
       if (ratingNum === undefined) return
-      run(
+      saveAndForget(
         () =>
           addSeason(
             series.code,
@@ -204,7 +214,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             start || null,
             end || null,
             ratingNum,
-            review.trim(),
+            draft.value.trim(),
             wtype,
             device,
           ),
@@ -212,8 +222,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       )
     } else if (step === 'finish') {
       if (ratingNum === undefined) return
-      run(
-        () => finishSeason(current.log_id, end || null, ratingNum, review.trim(), device),
+      saveAndForget(
+        () => finishSeason(current.log_id, end || null, ratingNum, draft.value.trim(), device),
         `${label(season)} finished.`,
       )
     } else if (step === 'edit') {
@@ -223,7 +233,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         return setError(`Episodes watched is a number from 0 to ${totalNum}.`)
       }
       if (ratingNum === undefined) return
-      run(
+      saveAndForget(
         () =>
           editSeason(
             watch.log_id,
@@ -233,7 +243,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             totalNum,
             wtype,
             canRate ? ratingNum : null,
-            review.trim(),
+            draft.value.trim(),
             device,
           ),
         'Saved.',
@@ -384,8 +394,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
           {showTypes && <WatchTypes value={wtype} onChange={setWtype} />}
           {canRate && <Rating text={rating} onText={setRating} />}
           <Review
-            value={review}
-            onChange={setReview}
+            key={draft.key}
+            draft={draft}
             rows={2}
             dropped={status === 'Dropped'}
           />
@@ -410,10 +420,14 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
           end={end}
           today={today}
           onEnd={setEnd}
-          note={review}
-          onNote={setReview}
+          draft={draft}
           busy={busy}
-          onDrop={() => run(() => dropSeason(current.log_id, end || null, review.trim()), 'Dropped.')}
+          onDrop={() =>
+            saveAndForget(
+              () => dropSeason(current.log_id, end || null, draft.value.trim()),
+              'Dropped.',
+            )
+          }
           onCancel={close}
         />
       )}
@@ -421,7 +435,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       {step === 'delete' && (
         <DeleteForm
           busy={busy}
-          onDelete={() => run(() => deleteSeason(watch.log_id), 'Deleted.')}
+          onDelete={() => saveAndForget(() => deleteSeason(watch.log_id), 'Deleted.')}
           onCancel={() => setStep('edit')}
         >
           {label(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy stays

@@ -138,6 +138,31 @@
   font-size: 0.75rem;
 }
 
+/* the label, with "Draft restored" at the other end */
+.log-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.log-draft {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.log-draft button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--error);
+  font: inherit;
+  cursor: pointer;
+}
+
 .log-block textarea {
   display: block;
   width: 100%;
