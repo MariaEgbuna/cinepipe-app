@@ -58,25 +58,17 @@ function Watch({ watch, onEdit }) {
               <p className="watch-name">
                 Season {watch.season_no}
                 {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
+                {state && <span className={`watch-tag watch-state tone-${tone}`}>{state}</span>}
               </p>
-              <p className="watch-dates">
-                {watchDates(watch)}
-                {state && <span className={`watch-state tone-${tone}`}>{state}</span>}
-              </p>
+              <p className="watch-dates">{watchDates(watch)}</p>
             </>
           ) : (
             // a movie has no season to name, so its dates lead
-            <>
-              <p className="watch-name watch-name-plain">
-                {watchDates(watch)}
-                {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
-              </p>
-              {state && (
-                <p className="watch-dates">
-                  <span className={`watch-state watch-state-first tone-${tone}`}>{state}</span>
-                </p>
-              )}
-            </>
+            <p className="watch-name watch-name-plain">
+              {watchDates(watch)}
+              {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
+              {state && <span className={`watch-tag watch-state tone-${tone}`}>{state}</span>}
+            </p>
           )}
         </div>
         {watch.rating !== null && (

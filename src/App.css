@@ -2179,8 +2179,9 @@ body:has(.details[open]:modal) {
 
 .watch-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   margin: 0;
   font-family: var(--font-heading);
   font-size: 1rem;
@@ -2191,10 +2192,6 @@ body:has(.details[open]:modal) {
   font-family: var(--font-body);
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-.watch-state-first {
-  margin-left: 0;
 }
 
 .watch-tag {
@@ -2214,9 +2211,8 @@ body:has(.details[open]:modal) {
 }
 
 .watch-state {
-  margin-left: 8px;
   color: var(--tone-text);
-  font-weight: 600;
+  border-color: var(--tone-text);
 }
 
 .history + .read-more {
