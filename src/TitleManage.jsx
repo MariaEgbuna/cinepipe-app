@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { refreshTitle, removeTitle } from './addTitle'
+import Icon from './Icon'
 import { libraryChanged, showToast } from './logWatch'
 import { forgetOpened } from './recent'
 import './TitleManage.css'
 
-// The bottom of a title page: Refresh (from TMDB) and Remove (from the library).
-// The labels are short so both stay on one line, and the full names are read
-// out by screen readers.
+// Refresh (from TMDB) and Remove (from the library) for a title page.
+// They sit behind a "..." button in the top corner, so it comes back in two
+// parts: the menu (the button and its list) and the panels (the Remove question
+// and the Refresh result), which show under the top bar.
 // watches is how many are logged. onRemoved closes the page.
-export default function TitleManage({ type, code, item, watches, onRemoved }) {
+// Both parts are null until there is a title to manage.
+export default function useTitleManage({ type, code, item, watches, onRemoved }) {
+  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(null) // 'refresh' or 'remove'
   const [asking, setAsking] = useState(false)
   const [result, setResult] = useState(null) // { changes } or { error }
   const alive = useRef(true)
+  const wrap = useRef(null)
   const isMovie = type === 'movie'
 
   useEffect(() => {
@@ -22,11 +27,35 @@ export default function TitleManage({ type, code, item, watches, onRemoved }) {
     }
   }, [])
 
+  // an outside tap or Escape closes the menu. Escape closes only the menu,
+  // not the page behind it
+  useEffect(() => {
+    if (!open) return
+    function onPointer(e) {
+      if (!wrap.current?.contains(e.target)) setOpen(false)
+    }
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [open])
+
+  if (!item) return { menu: null, panels: null }
+
   // Watched before you started logging? A series with no watches counts
   // those seasons in progress, like "2 / 4"
   const preLogged = isMovie ? item.seen_before_logging : parseInt(item.progress, 10) > 0
 
   async function refresh() {
+    setOpen(false)
     setBusy('refresh')
     setAsking(false)
     setResult(null)
@@ -55,34 +84,62 @@ export default function TitleManage({ type, code, item, watches, onRemoved }) {
     libraryChanged()
   }
 
-  return (
-    <section className="td-manage" aria-label="Manage">
-      <div className="td-manage-row">
-        <button
-          type="button"
-          className="log-btn log-btn-quiet"
-          aria-label={busy === 'refresh' ? 'Refreshing from TMDB' : 'Refresh from TMDB'}
-          title="Refresh from TMDB"
-          disabled={!!busy}
-          onClick={refresh}
+  const menu = (
+    <div className="td-menu" ref={wrap}>
+      <button
+        type="button"
+        className="td-menu-button"
+        aria-label="More"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-busy={!!busy}
+        disabled={!!busy}
+        onClick={() => setOpen(!open)}
+      >
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
         >
-          {busy === 'refresh' ? 'Refreshing...' : 'Refresh'}
-        </button>
-        <button
-          type="button"
-          className="log-delete"
-          aria-label="Remove from library"
-          title="Remove from library"
-          aria-expanded={asking}
-          disabled={!!busy}
-          onClick={() => {
-            setResult(null)
-            setAsking(true)
-          }}
-        >
-          Remove
-        </button>
-      </div>
+          <path d="M5 12h.01M12 12h.01M19 12h.01" />
+        </svg>
+      </button>
+      {open && (
+        <div className="td-menu-list" role="menu">
+          <button type="button" role="menuitem" onClick={refresh}>
+            <Icon name="redo" size={18} />
+            Refresh from TMDB
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="td-menu-remove"
+            onClick={() => {
+              setOpen(false)
+              setResult(null)
+              setAsking(true)
+            }}
+          >
+            <Icon name="trash" size={18} />
+            Remove from library
+          </button>
+        </div>
+      )}
+    </div>
+  )
+
+  const panels = (
+    <div className="td-panels">
+      {busy === 'refresh' && (
+        <p className="note" role="status">
+          Refreshing from TMDB...
+        </p>
+      )}
 
       {asking && (
         <div className="td-confirm">
@@ -129,6 +186,8 @@ export default function TitleManage({ type, code, item, watches, onRemoved }) {
           </ul>
         )}
       </div>
-    </section>
+    </div>
   )
+
+  return { menu, panels }
 }

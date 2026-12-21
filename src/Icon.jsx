@@ -84,6 +84,8 @@ const PATHS = {
       <path d="m6.3 6.3 11.4 11.4" />
     </>
   ),
+  // a bin: remove
+  trash: <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />,
   // an arrow going round: rewatch
   redo: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
 }

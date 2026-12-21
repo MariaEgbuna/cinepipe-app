@@ -1,27 +1,120 @@
-/* Refresh and Remove, at the bottom of a title page */
-.td-manage {
-  margin-top: 28px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-strong);
+/* The "..." menu in the top corner of a title page, and the panels under it */
+
+/* takes no room of its own, so the button floats in the corner of the top bar */
+.td-menu {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  align-self: flex-end;
+  flex-shrink: 0;
+  height: 0;
+}
+
+.td-menu-button {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.td-menu-button:hover,
+.td-menu-button[aria-expanded='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.td-menu-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.td-menu-list {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+  right: -4px;
+  width: 232px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
+}
+
+.td-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: none;
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.td-menu-list button:hover {
+  background: var(--raised);
+}
+
+.td-menu-list .td-menu-remove {
+  color: var(--red-text);
+}
+
+/* on the wide window and side panel the close button is in the corner, and
+   the menu goes beside it */
+.details:not(.title-page) .td-menu {
+  top: 12px;
+}
+
+.details:not(.title-page) .td-menu-button {
+  top: -8px;
+  right: 28px;
+}
+
+.details:not(.title-page) .td-menu-list {
+  top: 40px;
+  right: 28px;
+}
+
+/* room so a long title never runs under the two buttons */
+.details:not(.title-page):has(.td-menu) .td-title {
+  padding-right: 76px;
+}
+
+.td-panels:empty {
+  display: none;
+}
+
+.td-panels > * + * {
+  margin-top: 12px;
 }
 
 .td-manage-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 8px 16px;
 }
 
-/* these are smaller than the wide Log button above */
-.details .td-manage .log-btn {
+/* smaller than the wide Log button */
+.details .td-manage-row .log-btn {
   flex: 0 0 auto;
   min-height: 44px;
   font-size: 0.9375rem;
-}
-
-.td-manage .log-delete {
-  margin: 0;
 }
 
 .td-confirm {

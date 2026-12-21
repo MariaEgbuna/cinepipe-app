@@ -8,7 +8,7 @@ import Icon from './Icon'
 import ListButtons from './ListButtons'
 import LogSheet from './LogSheet'
 import SeriesSheet from './SeriesSheet'
-import TitleManage from './TitleManage'
+import useTitleManage from './TitleManage'
 import { useMemberships } from './listsData'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
@@ -440,6 +440,15 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   }, [type, code, isMovie, changes])
 
   const { loading, item, rows, error, historyError } = result
+  // Refresh and Remove, behind the "..." in the top corner
+  const manage = useTitleManage({
+    type,
+    code,
+    // only once the watches are known, so Remove never guesses there are none
+    item: isOwner && rows ? item : null,
+    watches: rows?.length ?? 0,
+    onRemoved: () => closeRemoved(),
+  })
 
   // Movies and series can be logged here. A movie in progress is finished or
   // dropped. A season in progress gets its episodes updated, or is dropped.
@@ -710,6 +719,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       onClick={(e) => !isPanel && e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div className="details-body">
+        {manage.menu}
         {isPage ? (
           <button type="button" className="title-back" aria-label="Back" onClick={back}>
             <Icon name="chevronLeft" size={24} />
@@ -717,6 +727,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
         ) : (
           <CloseButton onClick={() => dialog.current.close()} />
         )}
+        {manage.panels}
 
         {loading && <p className="note">Loading...</p>}
         {error && <p className="note note-error">{error}</p>}
@@ -731,15 +742,6 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               </section>
             )}
             {watches}
-            {isOwner && (
-              <TitleManage
-                type={type}
-                code={code}
-                item={item}
-                watches={rows.length}
-                onRemoved={closeRemoved}
-              />
-            )}
           </DetailsBody>
         )}
       </div>

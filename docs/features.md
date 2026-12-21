@@ -134,8 +134,8 @@ Only the signed-in owner sees the share buttons.
 ![Logging](screenshots/logging.png)
 
 - **Add:** the **+** on the Library searches TMDB and saves a movie or series.
-- **Refresh:** (from TMDB) at the bottom of a title's details. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
-- **Remove:** (from the library) beside it, with a confirm step. Only for a title with no logged watches. A copy goes to the database's recycle bin.
+- **Refresh:** (from TMDB) in the "..." menu at the top right of a title's details (beside the close button on wide screens). The result shows under the top bar and stays until I do something else. It updates things such as runtime, release date, poster and new seasons, and lists what changed. It never touches my title, code, watches or ratings, and seasons never go down.
+- **Remove:** (from the library) in the same menu, with a confirm step under the top bar. Only for a title with no logged watches. A copy goes to the database's recycle bin.
 
 ## Getting around
 
