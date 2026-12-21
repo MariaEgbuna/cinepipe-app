@@ -3809,6 +3809,22 @@ h3,
     position: relative;
   }
 
+  /* Rewatch: Movies / Series and the filter button sit up beside the
+     tabs, as the filter does in Rankings */
+  .rewatch .rw-row-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+
+  .rewatch .rw-choice {
+    min-height: 40px;
+    padding: 0 16px;
+    background: var(--card);
+    border-radius: var(--radius-control);
+  }
+
   .rank-columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
