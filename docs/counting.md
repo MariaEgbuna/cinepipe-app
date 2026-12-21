@@ -25,4 +25,4 @@
 - The busiest month has the most finished movies and seasons.
 - Hours by year shows the last six years, counting finished watches only.
 - Rating spread rounds every rated watch to a whole number from 1 to 10. Rewatches count too.
-- Ratings have a colour, in the app and on the share pictures: green from 8.0, violet from 6.5, yellow above 5.0, and red for 5.0 and below.
+- Ratings have a colour, in the app and on the share pictures: green from 8.0, violet from 6.5, yellow above 5.0 (burnt orange in the light look), and red for 5.0 and below.

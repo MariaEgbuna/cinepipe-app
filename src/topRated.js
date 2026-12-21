@@ -91,7 +91,7 @@ function ratingBand(rating) {
 // Colours for the share picture, which follows the theme on screen
 const PICTURE_COLOURS = {
   dark: { great: '#2fc4c2', good: '#c79bff', average: '#facc15', poor: '#f87171' },
-  light: { great: '#017372', good: '#7c3aad', average: '#855900', poor: '#bd2626' },
+  light: { great: '#017372', good: '#7c3aad', average: '#b45309', poor: '#bd2626' },
 }
 
 export function ratingColour(rating) {
