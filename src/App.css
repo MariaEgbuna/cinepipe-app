@@ -1928,6 +1928,23 @@ body:has(.details[open]:modal) {
   font-weight: 500;
 }
 
+.td-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 0;
+  font-size: 0.875rem;
+}
+
+.td-fact span {
+  color: var(--muted);
+}
+
+.td-fact strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
 .details .log-actions {
   display: flex;
   flex-wrap: wrap;

@@ -165,6 +165,10 @@ function MovieRating({ rows }) {
   )
 }
 
+function ratedSeasons(rows) {
+  return new Set(rows.filter((r) => r.rating !== null).map((r) => r.season_no)).size
+}
+
 // One bar for each rated season, using its newest rating, in the rating's colour
 function SeasonRatings({ rows }) {
   const bySeason = new Map()
@@ -205,7 +209,7 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
   const genres = allGenres ? genreList : genreList.slice(0, GENRES_SHOWN)
   const moreGenres = genreList.length - GENRES_SHOWN
   // Movies show "Pre-logged" beside the status instead
-  const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
+  const showStatus = isMovie ? null : item.show_status
 
   return (
     <>
@@ -256,7 +260,12 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
       </div>
       {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
-      {extra && <p className="td-by">{extra}</p>}
+      {showStatus && (
+        <p className="td-fact">
+          <span>Show status</span>
+          <strong>{showStatus}</strong>
+        </p>
+      )}
       {children}
     </>
   )
@@ -679,7 +688,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
 
         {item && (
           <DetailsBody key={code} item={item} rows={rows} isMovie={isMovie} actions={actions}>
-            {!isMovie && rows.some((r) => r.rating !== null) && (
+            {/* one bar says no more than the rating already shown, so wait for two */}
+            {!isMovie && ratedSeasons(rows) > 1 && (
               <section>
                 <h3 className="section-title">My rating</h3>
                 <SeasonRatings rows={rows} />
