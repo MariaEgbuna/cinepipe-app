@@ -1,8 +1,8 @@
 // The best or worst movies or series as a picture: posters and ratings in
 // order, in three sizes. Also loads and draws posters for the other pictures.
 import {
-  HEADING, MONO, WIDTH,
-  PosterError, box, drawLogo, loadAssets, newCanvas, pictureColours, text, drawHandle,
+  HEADING, MONO, TITLE_SERIF, WIDTH,
+  PosterError, box, drawFooter, loadAssets, newCanvas, pictureColours, spacedText, text,
 } from './shareImage'
 import { frame, sendSized } from './shareSizes'
 
@@ -96,15 +96,13 @@ async function draw({ type, worst, kicker, rows }, size) {
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(size.height)
-  const { top, bottom, handle } = frame(size)
+  const { top, bottom } = frame(size)
 
-  // the logo, with what the list is beside it
-  drawLogo(ctx, PAD, top, 44)
-  const headX = PAD + 56
-  text(ctx, kicker.toUpperCase().split('').join('\u200a'), headX, top + 8, `600 10px ${MONO}`, worst ? c.worst : c.best)
-  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', headX, top + 30, `800 28px ${HEADING}`, c.text)
+  // what the list is, small and spaced, over the headline, both centred
+  spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 9.5px ${HEADING}`, worst ? c.worst : c.best, 2.2)
+  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', WIDTH / 2, top + 30, `30px ${TITLE_SERIF}`, c.text, 'center')
 
-  const listTop = top + 56 // below the logo and headline
+  const listTop = top + 66 // below the headline
   const counts = rowsFor(rows.length, type, size)
   const across = Math.max(...counts)
   // the largest poster that fits both across and down
@@ -130,7 +128,7 @@ async function draw({ type, worst, kicker, rows }, size) {
     y += cell + GAP
   }
 
-  drawHandle(ctx, handle)
+  drawFooter(ctx, size.height)
   return canvas
 }
 

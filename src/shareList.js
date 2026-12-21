@@ -1,15 +1,12 @@
-// A list as pictures to share: its posters in list order, each with its number.
-// The first picture has the list's name and how much of it is watched. A long
+// A list as pictures to share: its posters in list order. Every picture has the
+// list's name and how much of it is watched. A long
 // list goes across several pictures, as evenly as it can. Nothing here runs
 // until the share button is tapped.
 import {
   BODY,
-  HEADING,
-  MONO,
+  TITLE_SERIF,
   WIDTH,
-  box,
-  drawHandle,
-  drawLogo,
+  drawFooter,
   fit,
   loadAssets,
   newCanvas,
@@ -29,10 +26,10 @@ const MAX_PICTURES = 20 // what one Instagram post can hold
 // Posters across a picture
 const ACROSS = 5
 
-// How far the heading reaches below the top, with and without the progress.
+// How far the heading reaches below the top, with and without "9 of 20 watched".
 // Every picture has the same heading, so every picture holds the same number.
-const HEAD_PROGRESS = 84
-const HEAD_PLAIN = 56
+const HEAD_PROGRESS = 60
+const HEAD_PLAIN = 44
 
 // The two looks. Watched titles are in colour either way.
 const LOOKS = [
@@ -54,14 +51,6 @@ export function splitCounts(total, each) {
   return counts
 }
 
-// the place in the list, on the poster's top corner. Long lists need a wider one.
-function badge(ctx, number, x, y) {
-  const label = String(number)
-  const width = label.length > 2 ? 7 + label.length * 5.5 : 16
-  box(ctx, x + 3, y + 3, width, 16, 'rgba(0,0,0,0.78)', 8)
-  text(ctx, label, x + 3 + width / 2, y + 11.5, `700 9px ${MONO}`, '#ffffff', 'center')
-}
-
 // A title with no poster gets its name on the plain card
 function nameCard(ctx, title, x, y, w, h, colour) {
   ctx.font = `600 8px ${BODY}`
@@ -74,43 +63,24 @@ function nameCard(ctx, title, x, y, w, h, colour) {
   }
 }
 
-// The name in the largest size that fits one line
-function drawName(ctx, name, x, y, width) {
+// The list name, centred, in the largest serif size that fits one line
+function drawName(ctx, name, y) {
   const c = pictureColours()
   let size = 26
-  ctx.font = `800 ${size}px ${HEADING}`
-  while (size > 16 && ctx.measureText(name).width > width) {
+  ctx.font = `${size}px ${TITLE_SERIF}`
+  while (size > 16 && ctx.measureText(name).width > INNER) {
     size -= 2
-    ctx.font = `800 ${size}px ${HEADING}`
+    ctx.font = `${size}px ${TITLE_SERIF}`
   }
-  text(ctx, fit(ctx, name, width), x, y, `800 ${size}px ${HEADING}`, c.text)
+  text(ctx, fit(ctx, name, INNER), WIDTH / 2, y, `${size}px ${TITLE_SERIF}`, c.text, 'center')
 }
 
-function drawHeading(ctx, { name, progress, showProgress, number, count }, top) {
+function drawHeading(ctx, { name, progress, showProgress }, top) {
   const c = pictureColours()
-  drawLogo(ctx, PAD, top, 44)
-  const headX = PAD + 56
-  // the logo and the list name, level with each other
-  if (count > 1) {
-    text(ctx, `${number} / ${count}`, WIDTH - PAD, top + 22, `10px ${MONO}`, c.faint, 'right')
+  drawName(ctx, name, top + 15)
+  if (showProgress) {
+    text(ctx, progressText(progress), WIDTH / 2, top + 41, `600 11px ${BODY}`, c.best, 'center')
   }
-  const room = WIDTH - PAD - headX - (count > 1 ? 44 : 0)
-  drawName(ctx, name, headX, top + 22, room)
-
-  if (!showProgress) return
-  const share = progress.total === 0 ? 0 : progress.done / progress.total
-  text(ctx, progressText(progress), PAD, top + 57, `600 12px ${BODY}`, c.muted)
-  text(
-    ctx,
-    `${Math.round(share * 100)}%`,
-    WIDTH - PAD,
-    top + 57,
-    `600 12px ${MONO}`,
-    c.best,
-    'right',
-  )
-  box(ctx, PAD, top + 68, INNER, 6, c.track, 3)
-  if (share > 0) box(ctx, PAD, top + 68, Math.max(6, INNER * share), 6, c.best, 3)
 }
 
 async function draw({ name, titles }, size, look) {
@@ -119,16 +89,13 @@ async function draw({ name, titles }, size, look) {
   const across = ACROSS
   const width = (INNER - GAP * (across - 1)) / across
   const height = width * 1.5
-  const { top, bottom, handle } = frame(size)
+  const { top, bottom } = frame(size)
 
   const listTop = top + (showProgress ? HEAD_PROGRESS : HEAD_PLAIN)
   const counts = splitCounts(titles.length, rowsFit(bottom - listTop, height) * across)
   if (counts.length > MAX_PICTURES) throw new TooLongError()
 
-  await loadAssets()
-    // the heading uses a weight that loadAssets does not ask for
-    .then(() => document.fonts.load(`800 26px ${HEADING}`))
-    .catch(() => {})
+  await loadAssets().catch(() => {})
   const c = pictureColours()
 
   const canvases = []
@@ -138,7 +105,7 @@ async function draw({ name, titles }, size, look) {
     const posters = await Promise.all(slice.map((t) => loadPoster(t.poster_path)))
     const { canvas, ctx } = newCanvas(size.height)
 
-    drawHeading(ctx, { name, progress, showProgress, number: index + 1, count: counts.length }, top)
+    drawHeading(ctx, { name, progress, showProgress }, top)
 
     slice.forEach((title, i) => {
       const x = PAD + (i % across) * (width + GAP)
@@ -148,10 +115,13 @@ async function draw({ name, titles }, size, look) {
       poster(ctx, posters[i], x, y, width, height)
       if (!posters[i]) nameCard(ctx, title.title ?? '', x, y, width, height, c.muted)
       ctx.globalAlpha = 1
-      badge(ctx, start + i + 1, x, y)
     })
 
-    drawHandle(ctx, handle)
+    // which picture of the set this is, level with the signature
+    if (counts.length > 1) {
+      text(ctx, `${index + 1} / ${counts.length}`, PAD, size.height - 26, `500 9px ${BODY}`, c.faint)
+    }
+    drawFooter(ctx, size.height)
     canvases.push(canvas)
     start += count
   }

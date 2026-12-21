@@ -12,7 +12,7 @@
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. Dropped has no picture here.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with a centred "Now watching" heading and one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. Dropped has no picture here.
 
 ![Diary](screenshots/diary.jpg)
 
@@ -34,7 +34,7 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
 
-The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order with a number on each corner. Every picture has the same heading: the list name, "34 of 50 watched", a progress bar and "2 / 4". Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves the progress out. Each picture is filled before the next one starts: 15 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 4 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
+The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order, with no numbers on them. Every picture has the same centred heading: the list name in a serif and "34 of 50 watched" in teal under it. A list with more than one picture shows "2 / 4" at the bottom left. Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves "34 of 50 watched" out. Each picture is filled before the next one starts: 15 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 4 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
 
 Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 
@@ -60,7 +60,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post or Pin. Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post or Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.jpg)
 
@@ -120,7 +120,7 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**, with the logo beside it at the bottom right. On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is rare.
+Every picture is signed **@thecineinks**, with the logo beside it at the bottom right (the year review, dropped and monthly pictures still have the older look, with the logo at the top). On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is rare.
 
 Only the signed-in owner sees the share buttons.
 

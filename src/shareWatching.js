@@ -1,10 +1,10 @@
-// What I am watching now, as a picture: one row for each, with the poster on
-// the left, and the title, season and how far in I am on the right. It has the
+// What I am watching now, as a picture: a centred heading, then one row for each,
+// with the poster on the left, and the title, season and how far in I am on the right. It has the
 // same three sizes as the other list pictures. When the rows do not fit in one
 // picture, they carry on in the next.
 import {
-  BODY, HEADING, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
+  BODY, TITLE_SERIF, WIDTH,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -31,7 +31,7 @@ function drawRow(ctx, item, img, y, c) {
   // a movie has no bar, so its writing sits lower to stay centred
   const shift = hasBar ? 0 : 6
 
-  const titleFont = `700 14px ${HEADING}`
+  const titleFont = `15px ${TITLE_SERIF}`
   ctx.font = titleFont
   text(ctx, fit(ctx, item.name, right - left), left, y + 24 + shift, titleFont, c.text)
 
@@ -40,7 +40,7 @@ function drawRow(ctx, item, img, y, c) {
     const season = item.season === null ? '' : `S${String(item.season).padStart(2, '0')} · `
     facts = `${season}${item.watched} of ${item.total ?? '?'} episodes`
   }
-  text(ctx, facts, left, y + 42 + shift, `11px ${BODY}`, c.muted)
+  text(ctx, facts, left, y + 42 + shift, `500 10.5px ${BODY}`, c.muted)
 
   if (hasBar) {
     const done = Math.min(1, item.watched / total)
@@ -58,8 +58,8 @@ async function draw(items, type, size) {
     loadAssets(),
   ])
   const c = pictureColours()
-  const { top, bottom, handle } = frame(size)
-  const bodyTop = top + 60 // below the logo and heading
+  const { top, bottom } = frame(size)
+  const bodyTop = top + 60 // below the heading
   const perPicture = Math.max(1, Math.floor((bottom - bodyTop + GAP) / (ROW + GAP)))
 
   const what = { movie: 'movies ', series: 'series ' }[type] ?? ''
@@ -68,15 +68,14 @@ async function draw(items, type, size) {
     const { canvas, ctx } = newCanvas(size.height)
 
     // every picture has the same heading
-    drawLogo(ctx, PAD, top, 44)
-    text(ctx, 'Now watching', PAD + 56, top + 13, `800 22px ${HEADING}`, c.text)
-    text(ctx, `${items.length} ${what}in progress`, PAD + 56, top + 35, `12px ${BODY}`, c.muted)
+    text(ctx, 'Now watching', WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, `${items.length} ${what}in progress`, WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
 
     items.slice(first, first + perPicture).forEach((item, i) => {
       drawRow(ctx, item, posters[first + i], bodyTop + i * (ROW + GAP), c)
     })
 
-    drawHandle(ctx, handle)
+    drawFooter(ctx, size.height)
     pictures.push(canvas)
   }
   return pictures.length === 1 ? pictures[0] : pictures
