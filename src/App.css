@@ -2331,25 +2331,6 @@ h3,
   margin-left: auto;
 }
 
-.rw-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 8px 0 20px;
-}
-
-.rw-summary .card {
-  padding: 18px 22px;
-}
-
-.rw-big {
-  margin: 6px 0 0;
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.1;
-}
-
 .rw-big-up {
   color: var(--green-text);
 }
@@ -2358,12 +2339,12 @@ h3,
   color: var(--red-text);
 }
 
-.rw-best {
-  margin: 14px 0 0;
-  overflow: hidden;
-  font-size: 1.125rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+/* the number beside a choice in the filter card */
+.rw-count {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 /* the one-line version is for phones */
@@ -2668,10 +2649,6 @@ h3,
   border-radius: 0;
 }
 
-.stats .rw-summary .card {
-  padding: 0;
-}
-
 .stats .recap-main {
   padding: 0 0 40px;
   border: 0;
@@ -2709,10 +2686,6 @@ h3,
 
 .stats .recap-hours-box {
   padding-top: 0;
-}
-
-.stats .rw-summary {
-  padding-bottom: 40px;
 }
 
 .card-head {
@@ -4186,10 +4159,6 @@ h3,
     display: none;
   }
 
-  .rw-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .filter-chips .chip-select:not(.chip-sort) select {
     padding-right: 32px;
   }
@@ -4624,10 +4593,6 @@ h3,
 
   /* Rewatch: tabs, then one line of totals and the filter button, as in the
      Library. Rows become cards. */
-  .rw-summary {
-    display: none;
-  }
-
   .rw-showing {
     display: block;
   }

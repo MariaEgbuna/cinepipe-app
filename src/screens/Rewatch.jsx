@@ -115,37 +115,6 @@ function Showing({ items }) {
   )
 }
 
-// How many went up and down, and the biggest rise, over the whole list
-function Summary({ items }) {
-  const up = upOf(items)
-  const down = downOf(items)
-  const best = [...up].sort((a, b) => b.change - a.change)[0]
-  return (
-    <>
-      <div className="rw-summary">
-        <div className="card">
-          <p className="card-label">Changed</p>
-          <p className="rw-big">{up.length + down.length}</p>
-        </div>
-        <div className="card">
-          <p className="card-label">Went up</p>
-          <p className="rw-big rw-big-up">{up.length}</p>
-        </div>
-        <div className="card">
-          <p className="card-label">Went down</p>
-          <p className="rw-big rw-big-down">{down.length}</p>
-        </div>
-        <div className="card">
-          <p className="card-label">Biggest rise</p>
-          <p className="rw-best">
-            {best ? `${best.title} ${formatChange(best.change)}` : 'None yet'}
-          </p>
-        </div>
-      </div>
-    </>
-  )
-}
-
 export default function Rewatch() {
   const [view, setView] = useState('movies')
   const [movies, setMovies] = useState([])
@@ -188,6 +157,11 @@ export default function Rewatch() {
   const items = view === 'movies' ? groupMovies(movies) : seriesItems(series)
   const shown = sortItems(filterItems(items, filter), sort)
   const pages = usePages(shown, `${view}|${filter}|${sort}`)
+
+  // how many titles each choice in the card would show
+  const counts = Object.fromEntries(
+    FILTERS.map((f) => [f.id, filterItems(items, f.id).length]),
+  )
 
   // what the button says: what is shown, and the sorting if it is not the default
   const choiceLabel = [
@@ -242,7 +216,7 @@ export default function Rewatch() {
                   aria-pressed={filter === f.id}
                   onClick={() => setFilter(f.id)}
                 >
-                  {f.label}
+                  {f.label} <span className="rw-count">{counts[f.id]}</span>
                 </button>
               ))}
             </div>
@@ -276,7 +250,6 @@ export default function Rewatch() {
 
       {!loading && !error && (
         <>
-          <Summary items={items} />
           {shown.length === 0 && <p className="note">Nothing here.</p>}
           {shown.length > 0 && (
             <div className="rw-table">
