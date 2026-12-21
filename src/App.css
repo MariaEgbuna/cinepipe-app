@@ -4654,10 +4654,15 @@ h3,
   /* Stats: one section under another, with space between */
   .stats-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    gap: 30px;
   }
 
-  .stats-grid > .kind-card {
+  /* the gap above already separates them, so no extra space on top */
+  .stats-grid > .kind-card,
+  .stats-grid > .genres-card,
+  .stats-grid > .binge-card,
+  .stats-grid > .years-card,
+  .stats-grid > .spread-card {
     padding-top: 0;
   }
 
