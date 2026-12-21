@@ -397,6 +397,13 @@
   text-align: center;
 }
 
+/* under a box that was filled in for you */
+.log-source {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .log-progress {
   height: 6px;
   background: var(--line);

@@ -462,6 +462,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
           title: item.title,
           year: item.year_released,
           seasons: item.total_seasons,
+          tmdbId: item.tmdb_id,
         },
         kind,
         watch,

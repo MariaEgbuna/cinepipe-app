@@ -18,6 +18,7 @@ import {
 import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
 import { useSheet } from './useSheet'
 import { useDraft } from './useDraft'
+import { tmdbDetails } from './addTitle'
 import { lastChoices, remembering } from './lastChoices'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
@@ -77,7 +78,7 @@ function seasonState(row) {
 //   progress  update the episodes of the season in progress (or resume one on hold)
 //   drop      straight to the drop form
 //   edit      change a saved season (watch = a row from watch_history)
-// series is { code, title, year, seasons }. For progress and drop, watch is the
+// series is { code, title, year, seasons, tmdbId }. For progress and drop, watch is the
 // season in progress.
 export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const { dialog, close, busy, error, setError, run } = useSheet()
@@ -87,9 +88,9 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const [rows, setRows] = useState(null)
   const [current, setCurrent] = useState(editing ? null : watch)
   const [season, setSeason] = useState(watch?.season_no ?? null)
-  const [total, setTotal] = useState(
-    editing ? String(watch.total_episodes) : '',
-  )
+  // null until there is a number of your own, so TMDB's can fill the box
+  const [typedTotal, setTotal] = useState(editing ? String(watch.total_episodes) : null)
+  const [counts, setCounts] = useState(null) // TMDB's episodes for each season
   const [done, setDone] = useState(
     watch ? String(watch.episodes_watched ?? 0) : '',
   )
@@ -123,6 +124,22 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       cancelled = true
     }
   }, [kind, series.code, setError])
+
+  // Asked as the sheet opens, so it is ready once a season is picked. If it
+  // fails, the box is simply left for you to fill in.
+  useEffect(() => {
+    if (kind !== 'pick' || !series.tmdbId) return
+    let cancelled = false
+    tmdbDetails('series', series.tmdbId).then(({ data }) => {
+      if (!cancelled) setCounts(data?.details?.season_episodes ?? null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [kind, series.tmdbId])
+
+  const fromTmdb = typedTotal === null && counts?.[season] ? String(counts[season]) : ''
+  const total = typedTotal ?? fromTmdb
 
   // now_watching_series calls the season size season_episodes
   const size = current ? (current.total_episodes ?? current.season_episodes) : null
@@ -171,7 +188,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       setDevice(newest.find((r) => r.device)?.device ?? last.device)
       setWtype(newest.find((r) => r.watch_type)?.watch_type ?? last.watchType)
       setCurrent(null)
-      setTotal(row ? String(row.total_episodes) : '')
+      // a number from an earlier watch of yours comes before TMDB's
+      setTotal(row ? String(row.total_episodes) : null)
       setStep('choose')
     }
   }
@@ -406,6 +424,9 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
                 hint="8"
               />
             </div>
+          )}
+          {showTypes && fromTmdb && (
+            <p className="log-source">From TMDB. Change it if it&rsquo;s wrong.</p>
           )}
           {showTypes && <WatchTypes value={wtype} onChange={setWtype} />}
           {canRate && <Rating text={rating} onText={setRating} />}

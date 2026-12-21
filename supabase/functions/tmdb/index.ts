@@ -1,14 +1,3 @@
-// tmdb Edge Function: searches TMDB, adds your pick to the library and
-// refreshes what you already have.
-// Only the owner can use it. The TMDB key stays on the server.
-//
-//   { action: 'search',  type, query }
-//   { action: 'details', type, tmdb_id }
-//   { action: 'add',     type, tmdb_id, seen }            movie
-//   { action: 'add',     type, tmdb_id, seasons_before }  series
-//   { action: 'refresh', type, tmdb_id }
-//   type is 'movie' or 'series'
-
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.0/cors'
 
@@ -123,6 +112,10 @@ async function details(kind: Kind, id: number) {
     completed: over ? yearOf(d.last_air_date) : null,
     seasons: aired.length,
     episodes: aired.reduce((sum: number, s: any) => sum + (s.episode_count || 0), 0),
+    // season number -> episodes, to fill in the box when a season is logged
+    season_episodes: Object.fromEntries(
+      aired.map((s: any) => [s.season_number, s.episode_count || 0]),
+    ),
   }
 }
 

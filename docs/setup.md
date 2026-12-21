@@ -50,6 +50,8 @@ The app searches and refreshes from TMDB through a Supabase Edge Function, so th
 2. Choose **Deploy a new function**, then **Via Editor**. Name it `tmdb`, paste in `supabase/functions/tmdb/index.ts` and deploy.
 3. In the function's settings, turn off JWT verification. The function checks that the caller is the owner itself, and the built-in check can reject newer Supabase keys.
 
+Pushing to GitHub does not update this function. After an update that changes `supabase/functions/tmdb/index.ts`, paste it into the Supabase editor and deploy it again.
+
 It accepts calls from the live app and `http://localhost:5173`. To allow another address, add it to an `ALLOWED_ORIGINS` secret (commas between addresses). If a separate copy is hosted somewhere else, change the list at the top of the function.
 
 ## 2. Environment
