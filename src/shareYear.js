@@ -3,8 +3,8 @@
 // and the months.
 
 import {
-  BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
+  BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -68,7 +68,7 @@ async function draw(year, s, colours, size) {
   ])
 
   const { canvas, ctx } = newCanvas(size.height)
-  const { top, bottom: end, handle } = frame(size)
+  const { top, bottom: end } = frame(size)
   const c = pictureColours()
   const inner = WIDTH - PAD * 2
   const half = (inner - GAP) / 2
@@ -77,7 +77,7 @@ async function draw(year, s, colours, size) {
   // the cards from the top down. With no favorites that card is left out and
   // the months take its room, so the picture is always the same size.
   const favsHeight = FAVS_HEIGHT[size.id]
-  const tilesY = top + 52
+  const tilesY = top + 46
   const pairY = tilesY + 56 + GAP
   const favsY = pairY + 50 + GAP
   const busyY = hasFavs ? favsY + favsHeight + GAP : favsY
@@ -86,8 +86,7 @@ async function draw(year, s, colours, size) {
   const split = size.id === 'post' ? null : s.busiestSplit
   const bar = busyHeight - (split ? 66 : 44) // height of the busiest month's bar
 
-  drawLogo(ctx, PAD, top, 42)
-  text(ctx, `${year} in review`, PAD + 54, top + 22, `800 24px ${HEADING}`, c.text)
+  text(ctx, `${year} in review`, WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
 
   // the hours, movies and series in one row
   const third = (inner - GAP * 2) / 3
@@ -195,7 +194,7 @@ async function draw(year, s, colours, size) {
     }
   }
 
-  drawHandle(ctx, handle)
+  drawFooter(ctx, size.height)
   return canvas
 }
 

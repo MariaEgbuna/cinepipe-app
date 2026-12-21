@@ -114,13 +114,13 @@ A title's details also have a share button (beside Log) that makes pictures of t
 
 Every other picture comes as a Post (4:5) or Pin (2:3), picked above the preview, and opens in the size used last.
 
-The pictures use the theme on screen, light or dark.
+Every picture has the same look: a centred heading in a serif (the title, the list name, "Hall of Fame", "Now watching", the month, "2026 in review" or "Didn't make the cut"), with a small line of facts under it, then the posters or cards. The pictures use the theme on screen, light or dark.
 
 Every share button first shows the finished picture, with **Download** (saves it to the device) and **Share** (where the browser can). The Rankings picture has no reviews.
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**, with the logo beside it at the bottom right (the year review, dropped and monthly pictures still have the older look, with the logo at the top). On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is rare.
+Every picture is signed **@thecineinks**, with the logo beside it at the bottom right. On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is rare.
 
 Only the signed-in owner sees the share buttons.
 

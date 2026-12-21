@@ -1,8 +1,8 @@
 // A year's drops as a picture: a wall of posters, without the notes.
 // It can show all drops, movies or series, in three sizes.
 import {
-  BODY, HEADING, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, drawHandle,
+  BODY, HEADING, TITLE_SERIF, WIDTH,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -60,13 +60,12 @@ async function draw(year, items, kind, size) {
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(size.height)
 
-  const { top, bottom: bodyBottom, handle } = frame(size)
-  const bodyTop = top + 60 // below the logo and heading
+  const { top, bottom: bodyBottom } = frame(size)
+  const bodyTop = top + 60 // below the heading
 
-  drawLogo(ctx, PAD, top, 44)
-  text(ctx, "Didn't make the cut", PAD + 56, top + 13, `800 22px ${HEADING}`, c.text)
+  text(ctx, "Didn't make the cut", WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
   const what = kind.word?.(dropped.length) ?? ''
-  text(ctx, `${year} · ${dropped.length} ${what}dropped`, PAD + 56, top + 35, `12px ${BODY}`, c.muted)
+  text(ctx, `${year} · ${dropped.length} ${what}dropped`, WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
 
   const { width, cols, rows } = layOut(shown.length + (more ? 1 : 0), bodyBottom - bodyTop)
   const height = width * 1.5
@@ -91,7 +90,7 @@ async function draw(year, items, kind, size) {
     text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
 
-  drawHandle(ctx, handle)
+  drawFooter(ctx, size.height)
   return canvas
 }
 

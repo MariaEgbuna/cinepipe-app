@@ -1,8 +1,8 @@
 // One month as a picture, in three sizes. More than four titles make a wall of
 // posters; four or fewer get a bigger row each, with the reviews.
 import {
-  BODY, HEADING, MONO, WIDTH,
-  box, drawLogo, fit, loadAssets, newCanvas, pictureColours, text, wrap, drawHandle,
+  BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -44,14 +44,13 @@ export function fitReview(ctx, review, width, height, largest = 10, gap = 3) {
 
 function header(ctx, label, dump, top) {
   const c = pictureColours()
-  drawLogo(ctx, PAD, top, 44)
-  text(ctx, label, PAD + 56, top + 13, `800 24px ${HEADING}`, c.text)
+  text(ctx, label, WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
   const facts = [
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
     dump.series ? count(dump.series, 'series', 'series') : null,
   ].filter(Boolean)
-  text(ctx, facts.join(' · '), PAD + 56, top + 35, `12px ${BODY}`, c.muted)
+  text(ctx, facts.join(' · '), WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
 }
 
 // The season numbers on a poster: dark on white, so they are hard to miss.
@@ -113,7 +112,7 @@ const NAME_STEP = 17 // from one line of the title to the next
 // The title in one line, or two when it is long, with room for the rating after
 // the last line. "S4" stays in full; only a name too long for two lines is cut.
 function titleLines(ctx, name, season, width, ratingSpace) {
-  ctx.font = `700 13px ${HEADING}`
+  ctx.font = `15px ${TITLE_SERIF}`
   const room = width - ratingSpace - ctx.measureText(season).width // on the last line
   if (ctx.measureText(name).width <= room) return [name + season]
 
@@ -161,11 +160,11 @@ function drawBest(ctx, item, img, card, y, heading) {
   let top = middle - card.textHeight / 2
   text(ctx, heading, card.textX, top + 6, `600 9px ${MONO}`, c.best)
   card.lines.forEach((line, i) => {
-    text(ctx, line, card.textX, top + 23 + i * NAME_STEP, `700 13px ${HEADING}`, c.text)
+    text(ctx, line, card.textX, top + 23 + i * NAME_STEP, `15px ${TITLE_SERIF}`, c.text)
   })
   // the rating follows the last line of the title
   const last = card.lines.length - 1
-  ctx.font = `700 13px ${HEADING}`
+  ctx.font = `15px ${TITLE_SERIF}`
   const after = card.textX + ctx.measureText(card.lines[last]).width + 7
   const ratingY = top + 23 + last * NAME_STEP
   text(ctx, formatRating(item.rating), after, ratingY, `700 11px ${MONO}`, ratingColour(item.rating))
@@ -251,7 +250,7 @@ function drawList(ctx, dump, posters, space) {
     poster(ctx, posters[i], PAD, middle - posterH / 2, posterW, posterH)
     if (item.rewatch) rewatchMark(ctx, PAD + posterW - 12, middle - posterH / 2 + 12)
 
-    ctx.font = `700 14px ${HEADING}`
+    ctx.font = `16px ${TITLE_SERIF}`
     const name = wrap(ctx, item.name, width - 40, 2)
     const kind = item.type === 'movie' ? 'Movie' : seasonList(item.seasons)
     const used = name.length * 17 + 16
@@ -264,7 +263,7 @@ function drawList(ctx, dump, posters, space) {
       text(ctx, formatRating(item.rating), WIDTH - PAD, y + 9, `700 14px ${MONO}`, ratingColour(item.rating), 'right')
     }
     name.forEach((line) => {
-      text(ctx, line, textX, y + 8.5, `700 14px ${HEADING}`, c.text)
+      text(ctx, line, textX, y + 8.5, `16px ${TITLE_SERIF}`, c.text)
       y += 17
     })
     text(ctx, kind, textX, y + 7, `10px ${BODY}`, c.faint)
@@ -288,15 +287,15 @@ async function draw(label, dump, type, size) {
       .catch(() => {}),
   ])
   const { canvas, ctx } = newCanvas(size.height)
-  const { top, bottom, handle } = frame(size)
-  const space = { top: top + 60, bottom } // below the logo and month
+  const { top, bottom } = frame(size)
+  const space = { top: top + 60, bottom } // below the month
   header(ctx, label, dump, top)
   if (dump.items.length > LIST_MAX) {
     drawWall(ctx, dump, posters, bestPoster, type, size, space)
   } else {
     drawList(ctx, dump, posters, space)
   }
-  drawHandle(ctx, handle)
+  drawFooter(ctx, size.height)
   return canvas
 }
 
