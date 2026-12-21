@@ -9,20 +9,24 @@ const SCALE = 3
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
 export const MONO = "'IBM Plex Mono', ui-monospace, monospace"
+// the big titles on the new pictures. Each picture can have its own serif.
+export const TITLE_SERIF = "'DM Serif Display', Georgia, serif"
 
 // A canvas cannot read the page's CSS colours, so the pictures have their own.
 // movie and series are for words and numbers; the filled blocks and bars keep
 // the colours passed in by the page.
 const PALETTES = {
   dark: {
-    bg: '#09090b', card: '#18181b', text: '#f4f4f5', muted: '#a1a1aa', faint: '#71717a',
+    bg: '#111113', card: '#1b1b1f', text: '#f4f4f5', muted: '#a1a1aa', faint: '#71717a',
     placeholder: '#27272a', track: '#303036', emptyBar: '#3a3a44',
-    movie: '#8ea2ff', series: '#2fc4c2', best: '#2fc4c2', worst: '#fb7b7b', barFade: 0.4,
+    line: '#3a3a42', rule: '#2a2a30',
+    movie: '#8ea2ff', series: '#2fc4c2', best: '#2fd1c2', worst: '#fb7b7b', barFade: 0.4,
   },
   light: {
-    bg: '#f6f6f7', card: '#ffffff', text: '#18181b', muted: '#55555e', faint: '#66666f',
-    placeholder: '#e4e4e7', track: '#dcdce1', emptyBar: '#d4d4d8',
-    movie: '#4453c9', series: '#017372', best: '#017372', worst: '#bd2626', barFade: 0.65,
+    bg: '#faf8f4', card: '#f1ede4', text: '#1b1b1b', muted: '#5d5d63', faint: '#6b6b70',
+    placeholder: '#e6e1d6', track: '#e3ded2', emptyBar: '#d9d3c5',
+    line: '#d6d1c5', rule: '#e3ded3',
+    movie: '#4453c9', series: '#017372', best: '#12807a', worst: '#bd2626', barFade: 0.65,
   },
 }
 
@@ -38,6 +42,32 @@ export function drawHandle(ctx, y) {
   text(ctx, '@thecineinks', WIDTH - 20, y, `600 9px ${MONO}`, pictureColours().muted, 'right')
 }
 
+// The new signature: the logo and the handle together, at the bottom right.
+// height is the picture's height, so it sits the same way in every size.
+export function drawFooter(ctx, height) {
+  const font = `600 9.5px ${BODY}`
+  const y = height - 26
+  const right = WIDTH - 26
+  ctx.font = font
+  const handleWidth = ctx.measureText('@thecineinks').width
+  text(ctx, '@thecineinks', right, y, font, pictureColours().muted, 'right')
+  drawLogo(ctx, right - handleWidth - 7 - 20, y - 10, 20)
+}
+
+// Small capitals with wide spacing, centred on x. A canvas has no spacing of
+// its own that every browser understands, so each letter is placed by hand.
+export function spacedText(ctx, string, x, y, font, colour, tracking = 2) {
+  ctx.font = font
+  const letters = [...string]
+  const widths = letters.map((letter) => ctx.measureText(letter).width)
+  const total = widths.reduce((sum, w) => sum + w, 0) + tracking * (letters.length - 1)
+  let at = x - total / 2
+  letters.forEach((letter, i) => {
+    text(ctx, letter, at, y, font, colour)
+    at += widths[i] + tracking
+  })
+}
+
 // the fonts and the logo have to be ready before the canvas can use them
 export function loadAssets() {
   logo ??= Object.assign(new Image(), { src: '/icon-192.png' })
@@ -48,6 +78,9 @@ export function loadAssets() {
     `600 13px ${HEADING}`,
     `14px ${BODY}`,
     `600 12px ${MONO}`,
+    `400 27px ${TITLE_SERIF}`,
+    `500 10px ${BODY}`,
+    `700 10px ${HEADING}`,
   ]
   return Promise.allSettled([logo.decode(), ...fonts.map((f) => document.fonts.load(f))])
 }
@@ -58,6 +91,8 @@ export function newCanvas(height) {
   canvas.width = WIDTH * SCALE
   canvas.height = height * SCALE
   const ctx = canvas.getContext('2d')
+  // posters are shrunk to fit, so ask for the best shrinking the browser has
+  ctx.imageSmoothingQuality = 'high'
   ctx.scale(SCALE, SCALE)
   ctx.textBaseline = 'middle'
   ctx.fillStyle = pictureColours().bg

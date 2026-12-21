@@ -1,161 +1,41 @@
-// One title as a 4:5 picture (1080 x 1350): a headline (Season, Series or Movie
-// Review), the poster with its facts beside it, the synopsis, and your ratings. A show with several rated seasons shows
-// a bar for each, unless you asked for one season's picture. A movie, or a show with one rated season, shows its rating
-// beside the review of the same watch. Nothing else from your watches goes in.
-import { currentTheme } from './theme'
-import { formatRating, formatRuntime, statusLabel, statusTone } from './format'
+// One title as a picture to post, in two shapes: a Post (4:5) and a Pin (2:3).
+// Everything is centred: the poster, the title in a serif, then what the
+// picture is about. That is one of three things:
+//  - a title with nothing to say yet (on my list, now watching, or just seen):
+//    the facts, the genres and the synopsis
+//  - a show with several rated seasons: its synopsis and a bar for each season
+//  - one rating, with its review: a movie, or one season of a show
+// Nothing else from your watches goes in.
+import { formatRating, formatRuntime, statusLabel } from './format'
 import {
-  BODY, HEADING, MONO, WIDTH,
-  box, drawHandle, drawLogo, loadAssets, newCanvas, pictureColours, sendPictures, text, wrap,
+  BODY, HEADING, TITLE_SERIF, WIDTH,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
 } from './shareImage'
-import { fitReview } from './shareMonth'
-import { SIZES as SHARED_SIZES } from './shareSizes'
+import { SIZES } from './shareSizes'
 import { loadPoster, poster } from './shareTop'
 import { ratingColour } from './topRated'
 
-const PAD = 24
-const TOP = 24
-const LOGO = 44 // as on the other pictures, with a headline beside it
+const TEXT_W = 276 // the width of the synopsis and the review
+const TITLE_W = 300
+const TOP = 26
+const FOOT = 46 // room kept under everything for the signature
+const POSTER_SHAPE = 2 / 3
+const POSTER_RADIUS = 8
 
-// The poster, and the column of facts beside it, which is exactly as tall.
-// The poster gets smaller when the synopsis needs the room.
-const POSTER_Y = 78
-const POSTER_MAX = 200
-const POSTER_COMFY = 170 // try smaller synopsis type before going under this
-const POSTER_MIN = 140
-const POSTER_SHAPE = 133 / 200
-const COLUMN_GAP = 16
-const GAP = 10 // above and below the synopsis
-const CARD_H = 90
-const REVIEW_BOTTOM = PAD // a review's card reaches down to the margin
-const CARD_PAD = 13
-
-// The shapes to post in, taken from the shared list so a size is only ever
-// written once. Post is 4:5. Pin is 2:3, with the most room.
-const SIZES = SHARED_SIZES
-const MAX_BAR = 33 // the height of a 10.0
-
-const LABEL_W = 54 // beside the values, when the title is long
-const MIN_GAP = 4 // the least space between two facts
-
-// Status dots, in words the canvas can use (it cannot read the page's CSS)
-const TONES = {
-  dark: { done: '#5fd3a5', watching: '#8ea2ff', dropped: '#fb7b7b', hold: '#ffc72c', unseen: '#a1a1aa' },
-  light: { done: '#0f7a55', watching: '#4453c9', dropped: '#bd2626', hold: '#855900', unseen: '#55555e' },
+// How big the poster may be in each shape. The poster shrinks to make room for
+// a long synopsis, but only down to `comfy` before the type gets smaller, and
+// never under `least`. body is the biggest size of the text under the title.
+const LOOK = {
+  post: { posterMax: 172, comfy: 152, least: 124, body: 11 },
+  pin: { posterMax: 226, comfy: 184, least: 150, body: 12 },
 }
 
-// The title starts big. If it needs too many lines it steps down, and past
-// 20px the facts also change from a label above each value to a label beside
-// it, which saves the height for a third line of title. Only a title that is
-// still too long at 16px is cut short. One long word, such as Bloodhounds,
-// also steps the size down until it fits the column.
-const TITLE_TRIES = [
-  { size: 24, lines: 2, beside: false },
-  { size: 22, lines: 2, beside: false },
-  { size: 20, lines: 2, beside: false },
-  { size: 19, lines: 3, beside: true },
-  { size: 18, lines: 3, beside: true },
-  { size: 17, lines: 3, beside: true },
-  { size: 16, lines: 3, beside: true },
-]
+const PILL = { font: `500 9.5px ${BODY}`, h: 20, padX: 10, gap: 6 }
+const RATING_PILL = { font: `600 10.5px ${BODY}`, h: 24, padX: 14, gap: 6 }
+const MAX_BAR = 32 // the height of a 10.0
+const BARS_H = 62
 
-// letter spacing for the small capitals, as the other pictures do it
-const spaced = (string) => string.split('').join(' ')
-
-// ---- the facts beside the poster ----
-
-// season is the watch a single season's picture is about
-function factsOf(item, isMovie, season) {
-  const facts = isMovie
-    ? [
-        ['YEAR', item.year_released],
-        ['COUNTRY', item.country],
-        ['RUNTIME', formatRuntime(item.runtime_mins)],
-        ['DIRECTOR', item.director],
-        ['GENRE', item.genres?.length > 0 ? item.genres.join(', ') : null],
-      ]
-    : [
-        ['YEAR', item.year_released],
-        ['COUNTRY', item.country],
-        ['WATCHED', season ? monthOf(season) : null],
-        ['PLATFORM', item.platform],
-        ['GENRE', item.genres?.length > 0 ? item.genres.join(', ') : null],
-      ]
-  return facts
-    .filter(([, value]) => value !== null && value !== undefined && value !== '')
-    .map(([label, value]) => [label, String(value)])
-}
-
-function measureFacts(ctx, facts, beside, width) {
-  ctx.font = `11px ${BODY}`
-  return facts.map(([label, value]) => {
-    const lines = wrap(ctx, value, beside ? width - LABEL_W : width, 2)
-    const valueHeight = lines.length * 13
-    return { label, lines, height: beside ? valueHeight : 10 + valueHeight }
-  })
-}
-
-// Picks the biggest title that fits with the facts, and the even space
-// between the title and each fact
-function planColumn(ctx, title, hasStatus, facts, column) {
-  const statusHeight = hasStatus ? 5 + 12 : 0
-  let plan = null
-  for (const [i, tryout] of TITLE_TRIES.entries()) {
-    const isLast = i === TITLE_TRIES.length - 1
-    ctx.font = `800 ${tryout.size}px ${HEADING}`
-    const all = wrap(ctx, title, column.width, Infinity)
-    // the last size cuts the title instead of failing
-    const lines = isLast ? wrap(ctx, title, column.width, tryout.lines) : all
-    // wrap cuts a word wider than the column, so check the words themselves
-    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= column.width)
-    const lineHeight = Math.round(tryout.size * 1.08)
-    const rows = measureFacts(ctx, facts, tryout.beside, column.width)
-    const used =
-      lines.length * lineHeight + statusHeight + rows.reduce((sum, r) => sum + r.height, 0)
-    const gap = rows.length > 0 ? (column.height - used) / rows.length : 0
-    const fits = used + rows.length * 2 <= column.height
-    plan = { ...tryout, lines, lineHeight, rows, fits, gap: Math.max(2, gap) }
-    if (wordsFit && lines.length <= tryout.lines && gap >= MIN_GAP) break
-  }
-  return plan
-}
-
-function drawColumn(ctx, c, plan, status, column) {
-  let y = POSTER_Y
-  plan.lines.forEach((line, i) => {
-    text(ctx, line, column.x, y + plan.lineHeight * (i + 0.5), `800 ${plan.size}px ${HEADING}`, c.text)
-  })
-  y += plan.lines.length * plan.lineHeight
-
-  if (status) {
-    y += 5
-    ctx.fillStyle = status.colour
-    ctx.beginPath()
-    ctx.arc(column.x + 2.5, y + 6, 2.5, 0, Math.PI * 2)
-    ctx.fill()
-    text(ctx, status.label, column.x + 9, y + 6, `10px ${BODY}`, status.colour)
-    y += 12
-  }
-
-  for (const row of plan.rows) {
-    y += plan.gap
-    const labelFont = `600 7px ${MONO}`
-    if (plan.beside) {
-      text(ctx, spaced(row.label), column.x, y + 6.5, labelFont, c.faint)
-      row.lines.forEach((line, i) =>
-        text(ctx, line, column.x + LABEL_W, y + 13 * i + 6.5, `11px ${BODY}`, c.text),
-      )
-    } else {
-      text(ctx, spaced(row.label), column.x, y + 4, labelFont, c.faint)
-      row.lines.forEach((line, i) =>
-        text(ctx, line, column.x, y + 10 + 13 * i + 6.5, `11px ${BODY}`, c.text),
-      )
-    }
-    y += row.height
-  }
-}
-
-// ---- the ratings ----
+// ---- what is shown ----
 
 const hasRating = (watch) => watch.rating !== null && watch.rating !== undefined
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim() ?? ''
@@ -201,146 +81,8 @@ function ratingsOf(rows, isMovie, pick, season) {
   const rating = hasRating(watch) ? Number(watch.rating) : null
   const review = pick === 'none' ? '' : tidy(watch.review)
   if (rating === null && !review) return null
-  return {
-    kind: 'one',
-    rating,
-    review,
-    caption: isMovie ? watch.score_verdict || '' : season ? '' : `Season ${watch.season_no}`,
-    // a review without a rating is usually the reason for dropping it
-    label: rating === null ? (watch.watch_status === 'Dropped' ? 'WHY I DROPPED IT' : 'MY REVIEW') : 'MY RATING',
-  }
+  return { kind: 'one', watch, rating, review, season: !!season }
 }
-
-const SCORE_FONT = `600 34px ${MONO}`
-const CAPTION_FONT = `600 8px ${MONO}`
-const CAPTION_W = 72 // a longer verdict takes two lines
-
-// How wide the number beside a review is, so the review gets all the rest
-function scoreColumn(ctx, rating, caption) {
-  if (rating === null) return { width: 0, lines: [] }
-  ctx.font = CAPTION_FONT
-  const lines = caption ? wrap(ctx, caption, CAPTION_W, 2) : []
-  const widths = lines.map((line) => ctx.measureText(line).width)
-  ctx.font = SCORE_FONT
-  return { width: Math.max(ctx.measureText(formatRating(rating)).width, ...widths), lines }
-}
-
-// where the review's text starts
-const reviewStart = (column) => PAD + CARD_PAD + (column.width ? column.width + 11 : 0) + 10.5
-
-const leastCard = (ratings) => {
-  if (ratings?.kind !== 'one' || !ratings.review) return CARD_H
-  return ratings.rating !== null ? 84 : 66
-}
-
-// The height the card would like, with the review at a readable size
-function cardNeed(ctx, ratings) {
-  if (ratings?.kind !== 'one' || !ratings.review) return CARD_H
-  const column = scoreColumn(ctx, ratings.rating, ratings.caption)
-  ctx.font = `10px ${BODY}`
-  const lines = wrap(ctx, ratings.review, WIDTH - PAD - CARD_PAD - reviewStart(column), Infinity)
-  return Math.min(130, Math.max(leastCard(ratings), 37 + lines.length * 14))
-}
-
-function drawRatings(ctx, c, top, ratings, bottom) {
-  // A review gets the card's full depth and the biggest type that fits, since
-  // it is the part people read
-  const reviewing = ratings?.kind === 'one' && !!ratings.review
-  const cardH = bottom - REVIEW_BOTTOM - top
-  // without a review, what is in a taller card sits in its middle
-  const middle = top + (cardH - CARD_H) / 2
-  box(ctx, PAD, top, WIDTH - PAD * 2, cardH, c.card, 9)
-  const left = PAD + CARD_PAD
-  const right = WIDTH - PAD - CARD_PAD
-  const label = ratings?.label ?? 'MY RATING'
-  const dropped = label === 'WHY I DROPPED IT'
-  // the colour of the rating, and of the label and bar beside a review
-  const score = ratings?.kind === 'one' && ratings.rating !== null ? ratingColour(ratings.rating) : c.best
-  const accent = dropped ? TONES[currentTheme()].dropped : score
-  text(
-    ctx,
-    spaced(label),
-    left,
-    top + 12,
-    `600 ${reviewing ? 8.5 : 7.5}px ${MONO}`,
-    reviewing ? accent : c.muted,
-  )
-
-  if (!ratings) {
-    text(ctx, 'Not rated yet', WIDTH / 2, middle + CARD_H / 2 + 5, `12px ${BODY}`, c.faint, 'center')
-    return
-  }
-
-  if (ratings.kind === 'one') {
-    const { rating, review, caption } = ratings
-    if (rating !== null && !review) {
-      // only a rating: one big number
-      text(ctx, formatRating(rating), right, middle + CARD_H / 2 + 4, `600 44px ${MONO}`, score, 'right')
-      if (caption) text(ctx, caption, left, middle + 29, `600 8.5px ${MONO}`, c.faint)
-      return
-    }
-    // The review in the largest size that fits whole, or else cut short, set
-    // in the main text colour beside a bar in the label's colour
-    const column = scoreColumn(ctx, rating, caption)
-    const textLeft = reviewStart(column)
-    const area = { top: top + 26, height: cardH - 26 - 11 }
-    const fit = fitReview(ctx, review, right - textLeft, area.height, rating !== null ? 12 : 14, 4)
-    const step = fit.size + 4
-    // centred in the space beside the number
-    const startY = area.top + (area.height - fit.lines.length * step) / 2
-    ctx.save()
-    ctx.fillStyle = accent
-    ctx.beginPath()
-    ctx.roundRect(textLeft - 10.5, area.top, 2.5, area.height, 1.5)
-    ctx.fill()
-    ctx.restore()
-    fit.lines.forEach((line, i) =>
-      text(ctx, line, textLeft, startY + step * (i + 0.5), `${fit.size}px ${BODY}`, c.text),
-    )
-    if (rating !== null) {
-      text(ctx, formatRating(rating), left, top + 46, SCORE_FONT, score)
-      column.lines.forEach((line, i) =>
-        text(ctx, line, left, top + 68 + 10 * i, CAPTION_FONT, c.faint),
-      )
-    }
-    return
-  }
-
-  const { seasons } = ratings
-  const count = seasons.length
-  const many = count > 10
-  const best = Math.max(...seasons.map(([, r]) => r))
-  const worst = Math.min(...seasons.map(([, r]) => r))
-  const space = many ? 3 : 7
-  const inner = right - left
-  const width = Math.min(40, (inner - space * (count - 1)) / count)
-  const startX = left + (inner - (width * count + space * (count - 1))) / 2
-  const base = middle + CARD_H - 21
-
-  seasons.forEach(([season, rating], i) => {
-    const x = startX + i * (width + space)
-    const height = Math.max(2, (rating / 10) * MAX_BAR)
-    const colour = ratingColour(rating)
-    ctx.save()
-    ctx.fillStyle = colour
-    ctx.beginPath()
-    ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
-    ctx.fill()
-    ctx.restore()
-
-    // With many seasons only the best and the worst show a number, and every
-    // second season shows its label
-    const showNumber = !many || rating === best || rating === worst
-    if (showNumber) {
-      text(ctx, formatRating(rating), x + width / 2, base - height - 6, `600 8px ${MONO}`, colour, 'center')
-    }
-    if (!many || i % 2 === 0) {
-      text(ctx, many ? String(season) : `S${season}`, x + width / 2, base + 8, `600 7.5px ${MONO}`, c.faint, 'center')
-    }
-  })
-}
-
-// ---- the headline ----
 
 // Never watched: no logs, and not marked as seen before logging
 const isUnwatched = (item, rows, isMovie) =>
@@ -356,110 +98,337 @@ function monthOf(watch) {
   return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 }
 
-const seasonsWord = (n) => (Number(n) === 1 ? 'season' : 'seasons')
+const seasonsWord = (n) => (Number(n) === 1 ? 'Season' : 'Seasons')
+const dot = (parts) => parts.filter(Boolean).join('  \u2022  ')
 
-// The small line and the big title beside the logo
-function headingOf({ item, rows, isMovie, pick, season, unwatched }) {
-  if (season) {
-    const of = item.total_seasons ? ` of ${item.total_seasons}` : ''
-    return { kicker: `Season ${pick.season_no}${of}`, title: 'Season Review' }
-  }
+// The movie's facts: year, country and runtime, then who directed it
+function movieFacts(item) {
+  const facts = dot([item.year_released, item.country, formatRuntime(item.runtime_mins)])
+  return [facts, item.director ? `Directed by ${item.director}` : null].filter(Boolean)
+}
 
+function showFacts(item) {
   const total = item.total_seasons
-  const allSeasons = total ? `${total} ${seasonsWord(total)}` : null
-  if (unwatched) {
-    const kind = isMovie ? 'Movie' : ['Series', allSeasons].filter(Boolean).join(' \u00b7 ')
-    return { kicker: kind, title: 'On My List' }
+  return [
+    dot([item.year_released, item.country, total ? `${total} ${seasonsWord(total)}` : null]),
+  ].filter(Boolean)
+}
+
+// Everything the picture says, before it is laid out
+function specOf({ item, rows, isMovie, pick, season }) {
+  const c = pictureColours()
+  const kind = isMovie ? 'Movie' : 'Series'
+  const total = item.total_seasons
+  const title = item.title ?? ''
+  const synopsis = tidy(item.synopsis)
+  const unwatched = isUnwatched(item, rows, isMovie)
+  const ratings = unwatched ? null : ratingsOf(rows, isMovie, pick, season)
+
+  if (ratings?.kind === 'bars') {
+    return {
+      subline: dot([
+        total ? `${total} ${seasonsWord(total)}` : null,
+        item.year_released,
+        item.country,
+      ]),
+      title,
+      genres: (item.genres ?? []).slice(0, 3),
+      body: synopsis,
+      bodyIsReview: false,
+      bars: ratings.seasons,
+    }
   }
 
-  // still on the first go, with nothing to say about it yet
-  const nothingYet = !rows.some((r) => hasRating(r) || hasReview(r))
-  const watching = nothingYet && rows.some((r) => r.watch_status === 'Ongoing')
-  const title = watching ? 'Now Watching' : isMovie ? 'Movie Review' : 'Series Review'
-
-  if (isMovie) {
-    const about = pick && pick !== 'none' ? pick : (reviewChoices(rows, true).auto ?? rows[0])
-    const month = monthOf(about)
-    if (about?.watch_status === 'Ongoing') return { kicker: 'In progress', title }
-    return { kicker: month ? `Watched ${month}` : 'Movie', title }
-  }
-
-  // "0 of 4 seasons" says little, so name the season on screen now
-  if (watching) {
-    const now = rows.find((r) => r.watch_status === 'Ongoing')
+  if (ratings?.kind === 'one') {
+    const { watch, rating, review } = ratings
     const of = total ? ` of ${total}` : ''
-    return { kicker: `Season ${now.season_no}${of}`, title }
+    const subline = isMovie
+      ? 'Movie Review'
+      : watch.season_no !== null && watch.season_no !== undefined
+        ? `Season ${watch.season_no}${of}`
+        : 'Series Review'
+    const month = monthOf(watch)
+    const verdict =
+      rating !== null ? `${formatRating(rating)} / 10` : statusLabel(watch.watch_status, isMovie)
+    const dropped = watch.watch_status === 'Dropped'
+    return {
+      subline,
+      title,
+      meta: isMovie ? movieFacts(item) : [],
+      ratingPill: dot([verdict, month]),
+      // a review without a rating is usually the reason for dropping it
+      bodyLabel: review && rating === null ? (dropped ? 'Why I dropped it' : 'My review') : null,
+      labelColour: dropped ? c.worst : c.best,
+      body: review || synopsis,
+      bodyIsReview: !!review,
+    }
   }
 
-  // progress reads "2 / 4"
-  const [done, all] = String(item.progress ?? '').split('/').map((n) => n.trim())
-  const kicker = all ? `${done} of ${all} ${seasonsWord(all)}` : (allSeasons ?? 'Series')
-  return { kicker, title }
-}
-
-// the column beside a poster of this height
-function columnBeside(posterH) {
-  const x = PAD + posterH * POSTER_SHAPE + COLUMN_GAP
-  return { x, width: WIDTH - PAD - x, height: posterH }
-}
-
-// The smallest poster whose column still holds the title and every fact
-function leastPoster(ctx, title, hasStatus, facts) {
-  let height = POSTER_MIN
-  while (height < POSTER_MAX && !planColumn(ctx, title, hasStatus, facts, columnBeside(height)).fits) {
-    height += 5
+  // nothing to say yet
+  const nothingYet = !rows.some((r) => hasRating(r) || hasReview(r))
+  const now = nothingYet ? rows.find((r) => r.watch_status === 'Ongoing') : null
+  let kicker
+  if (unwatched) {
+    kicker = `On my list \u2022 ${kind}`
+  } else if (now) {
+    const of = total ? ` of ${total}` : ''
+    kicker = `Now watching \u2022 ${isMovie ? 'Movie' : `Season ${now.season_no}${of}`}`
+  } else if (item.watch_status === 'Dropped') {
+    kicker = `Dropped \u2022 ${kind}`
+  } else if (isMovie) {
+    const month = monthOf(rows[0])
+    kicker = month ? `Watched ${month} \u2022 Movie` : 'Movie'
+  } else {
+    const [done, all] = String(item.progress ?? '').split('/').map((n) => n.trim())
+    kicker = all ? `Series \u2022 ${done} of ${all} ${seasonsWord(all)}` : 'Series'
   }
-  return height
+  return {
+    kicker,
+    kickerColour: item.watch_status === 'Dropped' && !unwatched ? c.worst : c.best,
+    title,
+    meta: isMovie ? movieFacts(item) : showFacts(item),
+    genres: (item.genres ?? []).slice(0, 3),
+    rule: true,
+    body: synopsis,
+    bodyIsReview: false,
+  }
 }
 
-// ---- the synopsis ----
+// ---- measuring ----
 
-// The whole synopsis, and the poster height that leaves room for it. The poster
-// shrinks first, then the type. Only a very long one loses its last sentences,
-// so that it still ends on a full stop. room is what the two can share, and
-// the poster never goes under smallest.
-function planSynopsis(ctx, synopsis, room, smallest) {
-  const string = (synopsis ?? '').replace(/\s+/g, ' ').trim()
-  if (!string) return { lines: [], height: 0, posterH: Math.min(POSTER_MAX, room) }
+// The title in the biggest size that fits in two lines. Only a title still too
+// long at the smallest size is cut short.
+function titleLines(ctx, title) {
+  for (const size of [27, 25, 23, 21, 19, 17]) {
+    ctx.font = `400 ${size}px ${TITLE_SERIF}`
+    const lines = wrap(ctx, title, TITLE_W, Infinity)
+    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= TITLE_W)
+    if (wordsFit && lines.length <= 2) return { size, lines }
+  }
+  ctx.font = `400 17px ${TITLE_SERIF}`
+  return { size: 17, lines: wrap(ctx, title, TITLE_W, 2) }
+}
+
+// The text under the title (the synopsis or a review) and the poster height
+// that leaves room for it. The poster shrinks first, then the type. Only a very
+// long synopsis loses its last sentences, so that it still ends on a full stop;
+// a review is only cut short with ... at the end. room is what the poster and
+// the text share.
+function planBody(ctx, string, room, look, isReview) {
+  if (!string) return { lines: [], size: 0, step: 0, h: 0, posterH: Math.min(look.posterMax, room) }
 
   const tryAt = (body, size) => {
     ctx.font = `${size}px ${BODY}`
-    const lines = wrap(ctx, body, WIDTH - PAD * 2, Infinity)
+    const lines = wrap(ctx, body, TEXT_W, Infinity)
     const step = size + 4.5
-    const height = lines.length * step
-    return { lines, size, step, height, posterH: Math.min(POSTER_MAX, room - height) }
+    const h = lines.length * step
+    return { lines, size, step, h, posterH: Math.min(look.posterMax, room - h) }
   }
 
-  const comfy = Math.max(POSTER_COMFY, smallest)
-  for (const [size, least] of [
-    [9.5, comfy],
-    [9, comfy],
-    [8.5, comfy],
-    [9, smallest],
-    [8.5, smallest],
-    [8, smallest],
-    [7.5, smallest],
+  // the type goes down to 9 before the poster goes under comfy, and to 8 only
+  // after the poster is at its least
+  for (const [smallest, least] of [
+    [9, look.comfy],
+    [9, look.least],
+    [8, look.least],
   ]) {
-    const plan = tryAt(string, size)
-    if (plan.posterH >= least) return plan
+    for (let size = look.body; size >= smallest; size -= 0.5) {
+      const plan = tryAt(string, size)
+      if (plan.posterH >= least) return plan
+    }
   }
 
-  // from here on something is left out, which the caller is told
-  const sentences = string.split(/(?<=[.!?])\s+/)
-  while (sentences.length > 1) {
-    sentences.pop()
-    const plan = tryAt(sentences.join(' '), 8)
-    if (plan.posterH >= smallest) return { ...plan, cut: true }
+  // from here on something is left out
+  if (!isReview) {
+    const sentences = string.split(/(?<=[.!?])\s+/)
+    while (sentences.length > 1) {
+      sentences.pop()
+      const plan = tryAt(sentences.join(' '), 8)
+      if (plan.posterH >= look.least) return plan
+    }
   }
-  // one enormous sentence: cut it short
-  const plan = tryAt(sentences[0], 8)
-  const max = Math.floor((room - smallest) / plan.step)
-  ctx.font = `8px ${BODY}`
-  const lines = wrap(ctx, sentences[0], WIDTH - PAD * 2, max)
-  return { ...plan, lines, height: lines.length * plan.step, posterH: smallest, cut: true }
+  const plan = tryAt(string, 8)
+  const max = Math.max(1, Math.floor((room - look.least) / plan.step))
+  const lines = wrap(ctx, string, TEXT_W, max)
+  return { ...plan, lines, h: lines.length * plan.step, posterH: look.least }
 }
 
-// ---- the picture ----
+// ---- drawing ----
+
+function drawPoster(ctx, c, img, centre, y, h) {
+  const w = h * POSTER_SHAPE
+  const x = centre - w / 2
+  // shadow sizes are in real pixels, not in picture units
+  const scale = ctx.getTransform().a
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,0.28)'
+  ctx.shadowBlur = 16 * scale
+  ctx.shadowOffsetY = 5 * scale
+  box(ctx, x, y, w, h, c.placeholder, POSTER_RADIUS)
+  ctx.restore()
+  poster(ctx, img, x, y, w, h, POSTER_RADIUS)
+}
+
+// A row of small rounded labels, centred
+function drawPills(ctx, c, labels, y, style, { fill, colour }) {
+  ctx.font = style.font
+  const widths = labels.map((label) => ctx.measureText(label).width + style.padX * 2)
+  const total = widths.reduce((sum, w) => sum + w, 0) + style.gap * (labels.length - 1)
+  let x = (WIDTH - total) / 2
+  labels.forEach((label, i) => {
+    if (fill) box(ctx, x, y, widths[i], style.h, fill, style.h / 2)
+    ctx.strokeStyle = c.line
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.roundRect(x + 0.5, y + 0.5, widths[i] - 1, style.h - 1, style.h / 2)
+    ctx.stroke()
+    text(ctx, label, x + widths[i] / 2, y + style.h / 2 + 0.5, style.font, colour, 'center')
+    x += widths[i] + style.gap
+  })
+}
+
+// A bar for each rated season, with its rating above and its number below
+function drawBars(ctx, c, y, seasons) {
+  const count = seasons.length
+  const many = count > 10
+  const best = Math.max(...seasons.map(([, r]) => r))
+  const worst = Math.min(...seasons.map(([, r]) => r))
+  const space = many ? 3 : 7
+  const inner = TITLE_W
+  const width = Math.min(40, (inner - space * (count - 1)) / count)
+  const startX = (WIDTH - (width * count + space * (count - 1))) / 2
+  const base = y + 12 + 9 + MAX_BAR
+
+  spacedText(ctx, 'MY RATING', WIDTH / 2, y + 5, `700 8.5px ${HEADING}`, c.muted, 1.8)
+  seasons.forEach(([season, rating], i) => {
+    const x = startX + i * (width + space)
+    const height = Math.max(2, (rating / 10) * MAX_BAR)
+    const colour = ratingColour(rating)
+    ctx.save()
+    ctx.fillStyle = colour
+    ctx.beginPath()
+    ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
+    ctx.fill()
+    ctx.restore()
+
+    // With many seasons only the best and the worst show a number, and every
+    // second season shows its label
+    if (!many || rating === best || rating === worst) {
+      text(ctx, formatRating(rating), x + width / 2, base - height - 6, `700 9px ${BODY}`, colour, 'center')
+    }
+    if (!many || i % 2 === 0) {
+      text(ctx, many ? String(season) : `S${season}`, x + width / 2, base + 9, `600 8px ${BODY}`, c.muted, 'center')
+    }
+  })
+}
+
+// Puts the blocks in order from the top: each has a height and the space after it.
+// The poster and the text take what the rest leaves, so every picture is full.
+function compose(ctx, c, spec, img, look, height) {
+  const middle = WIDTH / 2
+  const heading = titleLines(ctx, spec.title)
+  const lineH = Math.round(heading.size * 1.12)
+
+  const blocks = []
+  const add = (h, gap, draw) => {
+    const block = { h, gap, draw }
+    blocks.push(block)
+    return block
+  }
+
+  if (spec.kicker) {
+    add(12, 14, (y) =>
+      spacedText(ctx, spec.kicker.toUpperCase(), middle, y + 6, `700 9.5px ${HEADING}`, spec.kickerColour, 2.2),
+    )
+  }
+  let posterH = look.posterMax
+  const posterBlock = add(0, 14, (y) => drawPoster(ctx, c, img, middle, y, posterH))
+  if (spec.subline) {
+    add(12, 7, (y) =>
+      spacedText(ctx, spec.subline.toUpperCase(), middle, y + 6, `600 8.5px ${HEADING}`, c.muted, 1.8),
+    )
+  }
+  const hasFacts = spec.meta?.length > 0
+  add(heading.lines.length * lineH, hasFacts || spec.genres?.length || spec.ratingPill ? 6 : 14, (y) => {
+    heading.lines.forEach((line, i) =>
+      text(ctx, line, middle, y + lineH * (i + 0.5), `400 ${heading.size}px ${TITLE_SERIF}`, c.text, 'center'),
+    )
+  })
+  if (hasFacts) {
+    spec.meta.forEach((line, i) => {
+      const last = i === spec.meta.length - 1
+      add(14, last ? 10 : 0, (y) => {
+        ctx.font = `500 10.5px ${BODY}`
+        text(ctx, fit(ctx, line, TITLE_W), middle, y + 7, `500 10.5px ${BODY}`, c.muted, 'center')
+      })
+    })
+  }
+  if (spec.genres?.length) {
+    add(PILL.h, 12, (y) => drawPills(ctx, c, spec.genres, y, PILL, { colour: c.text }))
+  }
+  if (spec.ratingPill) {
+    add(RATING_PILL.h, 14, (y) =>
+      drawPills(ctx, c, [spec.ratingPill], y, RATING_PILL, { fill: c.card, colour: c.text }),
+    )
+  }
+  if (spec.rule) {
+    add(1, 14, (y) => {
+      ctx.fillStyle = c.rule
+      ctx.fillRect((WIDTH - TEXT_W) / 2, y, TEXT_W, 1)
+    })
+  }
+  if (spec.bodyLabel) {
+    add(12, 4, (y) =>
+      spacedText(ctx, spec.bodyLabel.toUpperCase(), middle, y + 6, `700 8.5px ${HEADING}`, spec.labelColour, 1.8),
+    )
+  }
+  let body = { lines: [], size: 0, step: 0, h: 0 }
+  const bodyBlock = spec.body
+    ? add(0, spec.bars ? 10 : 0, (y) =>
+        body.lines.forEach((line, i) =>
+          text(ctx, line, middle, y + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text, 'center'),
+        ),
+      )
+    : null
+  if (spec.bars) add(BARS_H, 0, (y) => drawBars(ctx, c, y, spec.bars))
+  blocks.at(-1).gap = 0
+
+  // what is left for the poster and the text once everything else is placed
+  const fixed = blocks.reduce(
+    (sum, b) => sum + b.gap + (b === posterBlock || b === bodyBlock ? 0 : b.h),
+    0,
+  )
+  const room = height - TOP - FOOT - fixed
+  body = planBody(ctx, spec.body, room, look, spec.bodyIsReview)
+  posterH = body.posterH
+  posterBlock.h = posterH
+  if (bodyBlock) bodyBlock.h = body.h
+
+  // spare room, if any, goes above and below
+  const used = blocks.reduce((sum, b) => sum + b.h + b.gap, 0)
+  let y = TOP + Math.max(0, (height - TOP - FOOT - used) / 2)
+  for (const block of blocks) {
+    block.draw(y)
+    y += block.h + block.gap
+  }
+}
+
+async function draw({ item, rows, isMovie, pick, season }, shape) {
+  const [posterImage] = await Promise.all([
+    // drawn up to 226px wide at 3x, so the usual 342px copy would look soft
+    loadPoster(item.poster_path, 'w500'),
+    // text must be measured in its own font
+    loadAssets(),
+  ])
+  const c = pictureColours()
+  const { canvas, ctx } = newCanvas(shape.height)
+  const spec = specOf({ item, rows: rows ?? [], isMovie, pick, season })
+  compose(ctx, c, spec, posterImage, LOOK[shape.id], shape.height)
+  drawFooter(ctx, shape.height)
+  return canvas
+}
+
+// ---- the pictures ----
 
 const slug = (title) =>
   String(title ?? '')
@@ -474,67 +443,6 @@ export function seasonChoices(rows) {
   return (rows ?? [])
     .filter((r) => r.season_no !== null && (hasRating(r) || hasReview(r)))
     .sort((a, b) => a.season_no - b.season_no)
-}
-
-async function draw({ item, rows, isMovie, pick, season }, shape) {
-  const [posterImage] = await Promise.all([
-    // drawn 399px wide, so the usual 342px copy would look soft
-    loadPoster(item.poster_path, 'w500'),
-    // text must be measured in its own font
-    loadAssets(),
-  ])
-  const c = pictureColours()
-  const { canvas, ctx } = newCanvas(shape.height)
-
-  // A season's picture shows how that watch went, not the whole show.
-  // Pre-Watched reads "Pre-logged" elsewhere, so the picture skips it
-  const watchStatus = season ? pick.watch_status : item.watch_status
-  const unwatched = isUnwatched(item, rows ?? [], isMovie)
-  const hasStatus = unwatched || (watchStatus && watchStatus !== 'Pre-Watched')
-  const tone = unwatched ? 'unseen' : statusTone(watchStatus, isMovie)
-  const status = hasStatus
-    ? {
-        label: unwatched ? 'Unwatched' : statusLabel(watchStatus, isMovie),
-        colour: TONES[currentTheme()][tone],
-      }
-    : null
-  // the logo, with what the picture is beside it
-  const head = headingOf({ item, rows: rows ?? [], isMovie, pick, season, unwatched })
-  const headX = PAD + LOGO + 12
-  drawLogo(ctx, PAD, TOP, LOGO)
-  const kicker = head.kicker.toUpperCase().split('').join('\u200a')
-  const kickerColour = status ? status.colour : c.muted
-  text(ctx, kicker, headX, TOP + 8, `600 10px ${MONO}`, kickerColour)
-  text(ctx, head.title, headX, TOP + 30, `800 25px ${HEADING}`, c.text)
-
-  // the ratings card says how much room it needs, the synopsis takes what it
-  // needs, and the poster gets the rest
-  const ratings = ratingsOf(rows ?? [], isMovie, pick, season)
-  const roomBeside = (card) => shape.height - REVIEW_BOTTOM - card - POSTER_Y - GAP * 2
-  const facts = factsOf(item, isMovie, season ? pick : null)
-  const title = item.title ?? ''
-  const smallest = leastPoster(ctx, title, !!status, facts)
-  let about = planSynopsis(ctx, item.synopsis, roomBeside(cardNeed(ctx, ratings)), smallest)
-  // the review can go smaller before the synopsis loses anything
-  if (about.cut) {
-    about = planSynopsis(ctx, item.synopsis, roomBeside(leastCard(ratings)), smallest)
-  }
-  const posterW = about.posterH * POSTER_SHAPE
-  poster(ctx, posterImage, PAD, POSTER_Y, posterW, about.posterH)
-
-  const column = columnBeside(about.posterH)
-  const plan = planColumn(ctx, title, !!status, facts, column)
-  drawColumn(ctx, c, plan, status, column)
-
-  const synopsisTop = POSTER_Y + about.posterH + GAP
-  about.lines.forEach((line, i) =>
-    text(ctx, line, PAD, synopsisTop + about.step * (i + 0.5), `${about.size}px ${BODY}`, c.muted),
-  )
-  const cardTop = synopsisTop + (about.height ? about.height + GAP : 0)
-  drawRatings(ctx, c, cardTop, ratings, shape.height)
-  drawHandle(ctx, shape.height - 12)
-
-  return canvas
 }
 
 // Each pick makes one picture. A pick is left out (undefined) to let the

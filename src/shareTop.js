@@ -57,16 +57,16 @@ export async function loadPoster(path, size = 'w342') {
   throw new PosterError(`The poster ${path} did not load`)
 }
 
-export function poster(ctx, img, x, y, w, h) {
+export function poster(ctx, img, x, y, w, h, radius = 4) {
   if (img) {
     ctx.save()
     ctx.beginPath()
-    ctx.roundRect(x, y, w, h, 4)
+    ctx.roundRect(x, y, w, h, radius)
     ctx.clip()
     ctx.drawImage(img, x, y, w, h)
     ctx.restore()
   } else {
-    box(ctx, x, y, w, h, pictureColours().placeholder)
+    box(ctx, x, y, w, h, pictureColours().placeholder, radius)
   }
 }
 
