@@ -4,7 +4,7 @@
 
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
-  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
+  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -96,14 +96,15 @@ async function draw(year, s, colours, size) {
     ['Series', String(s.series), colours[1], '#111111', '#111111'],
   ].forEach(([label, n, fill, number, words], i) => {
     const x = PAD + i * (third + GAP)
-    box(ctx, x, tilesY, third, 56, fill, 9)
+    if (fill === c.card) cardBox(ctx, x, tilesY, third, 56, 9)
+    else box(ctx, x, tilesY, third, 56, fill, 9)
     text(ctx, n, x + third / 2, tilesY + 22, `500 22px ${MONO}`, number, 'center')
     text(ctx, label, x + third / 2, tilesY + 43, `700 11px ${HEADING}`, words, 'center')
   })
 
   // rewatches and the average rating, side by side
   const rewatches = rewatchText(s)
-  box(ctx, PAD, pairY, half, 50, c.card, 9)
+  cardBox(ctx, PAD, pairY, half, 50, 9)
   text(ctx, 'Rewatches', PAD + 12, pairY + 15, `11px ${BODY}`, c.muted)
   const total = String(rewatches.total)
   text(ctx, total, PAD + 12, pairY + 35, `600 17px ${MONO}`, c.text)
@@ -121,7 +122,7 @@ async function draw(year, s, colours, size) {
   text(ctx, fit(ctx, detail, room), detailX, pairY + 36, `${detailSize}px ${BODY}`, c.muted)
 
   const ratingX = PAD + half + GAP
-  box(ctx, ratingX, pairY, half, 50, c.card, 9)
+  cardBox(ctx, ratingX, pairY, half, 50, 9)
   text(ctx, 'Avg rating', ratingX + 12, pairY + 15, `11px ${BODY}`, c.muted)
   // coloured by the figure as it is written, to one decimal
   const averageColour = s.average === null ? c.text : ratingColour(Number(s.average.toFixed(1)))
@@ -136,7 +137,7 @@ async function draw(year, s, colours, size) {
   if (hasFavs) {
     const posterH = favsHeight - 32
     const posterW = posterH / 1.5
-    box(ctx, PAD, favsY, inner, favsHeight, c.card, 9)
+    cardBox(ctx, PAD, favsY, inner, favsHeight, 9)
     text(ctx, 'Favorites of the year', PAD + 13, favsY + 14, `11px ${BODY}`, c.muted)
     // each poster sits in the middle of its half; one alone is centred
     const half = inner / s.favourites.length
@@ -147,7 +148,7 @@ async function draw(year, s, colours, size) {
 
   // the months: one stacked bar each, movies at the bottom and seasons above.
   // Months that are not the busiest are dimmed.
-  box(ctx, PAD, busyY, inner, busyHeight, c.card, 9)
+  cardBox(ctx, PAD, busyY, inner, busyHeight, 9)
   text(ctx, 'Busiest month', PAD + 13, busyY + 14, `11.5px ${BODY}`, c.muted)
   if (s.busiest.length) {
     const label = `${s.busiest.join(', ')} · ${s.busiestCount} finished`

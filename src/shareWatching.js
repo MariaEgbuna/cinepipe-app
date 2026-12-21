@@ -4,7 +4,7 @@
 // picture, they carry on in the next.
 import {
   BODY, TITLE_SERIF, WIDTH,
-  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
+  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -20,7 +20,7 @@ const TEXT_X = 6 + POSTER_W + 12
 
 // One row. y is its top edge.
 function drawRow(ctx, item, img, y, c) {
-  box(ctx, PAD, y, INNER, ROW, c.card, 8)
+  cardBox(ctx, PAD, y, INNER, ROW, 8)
   poster(ctx, img, PAD + 6, y + 6, POSTER_W, POSTER_H)
 
   const left = PAD + TEXT_X

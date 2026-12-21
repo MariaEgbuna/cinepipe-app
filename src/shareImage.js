@@ -23,7 +23,7 @@ const PALETTES = {
     movie: '#8ea2ff', series: '#2fc4c2', best: '#2fd1c2', worst: '#fb7b7b', barFade: 0.4,
   },
   light: {
-    bg: '#efefee', card: '#ffffff', text: '#18181b', muted: '#52525b', faint: '#71717a',
+    bg: '#fbfbfa', card: '#ffffff', cardEdge: '#e4e4e0', text: '#18181b', muted: '#52525b', faint: '#71717a',
     placeholder: '#e4e4e7', track: '#e5e4df', emptyBar: '#dcdad3',
     line: '#d4d3cd', rule: '#e7e6e1',
     movie: '#4453c9', series: '#017372', best: '#12807a', worst: '#bd2626', barFade: 0.65,
@@ -118,6 +118,19 @@ export function text(ctx, string, x, y, font, colour, align = 'left') {
 // The CinePipe logo, `size` pixels wide. loadAssets gets the picture ready.
 export function drawLogo(ctx, x, y, size) {
   ctx.drawImage(logo, x, y, size, size)
+}
+
+// A card behind part of a picture. In the light look it has a thin edge, so it
+// does not fade into the near-white background.
+export function cardBox(ctx, x, y, w, h, radius = 4) {
+  const { card, cardEdge } = pictureColours()
+  box(ctx, x, y, w, h, card, radius)
+  if (!cardEdge) return
+  ctx.strokeStyle = cardEdge
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, radius)
+  ctx.stroke()
 }
 
 // Cuts a line short with ... if it is wider than the space

@@ -2,7 +2,7 @@
 // posters; four or fewer get a bigger row each, with the reviews.
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
-  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
+  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -153,7 +153,7 @@ function bestCard(ctx, item, reviewHeight) {
 
 function drawBest(ctx, item, img, card, y, heading) {
   const c = pictureColours()
-  box(ctx, PAD, y, INNER, card.height, c.card, 9)
+  cardBox(ctx, PAD, y, INNER, card.height, 9)
   const middle = y + card.height / 2
   poster(ctx, img, PAD + 10, middle - 36, 48, 72)
   if (item.rewatch) rewatchMark(ctx, PAD + 10 + 48 - 8, middle - 28, 6.5)
@@ -224,7 +224,7 @@ function drawWall(ctx, dump, posters, bestPoster, type, size, space) {
 
   if (more) {
     const [x, y] = at(shown.length)
-    box(ctx, x, y, width, posterH, c.card)
+    cardBox(ctx, x, y, width, posterH)
     text(ctx, `+${more}`, x + width / 2, y + posterH / 2 - 8, `700 15px ${HEADING}`, c.muted, 'center')
     text(ctx, 'more', x + width / 2, y + posterH / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }

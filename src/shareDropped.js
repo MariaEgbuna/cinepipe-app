@@ -2,7 +2,7 @@
 // It can show all drops, movies or series, in three sizes.
 import {
   BODY, HEADING, TITLE_SERIF, WIDTH,
-  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
+  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
@@ -85,7 +85,7 @@ async function draw(year, items, kind, size) {
 
   if (more) {
     const [x, y] = at(shown.length)
-    box(ctx, x, y, width, height, c.card)
+    cardBox(ctx, x, y, width, height)
     text(ctx, `+${more}`, x + width / 2, y + height / 2 - 8, `700 15px ${HEADING}`, c.muted, 'center')
     text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
   }
