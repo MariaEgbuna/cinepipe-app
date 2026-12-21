@@ -115,6 +115,15 @@ async function draw({ name, titles }, size, look) {
       poster(ctx, posters[i], x, y, width, height)
       if (!posters[i]) nameCard(ctx, title.title ?? '', x, y, width, height, c.muted)
       ctx.globalAlpha = 1
+      // a thin edge in the light look, so a pale poster keeps its shape. It is
+      // drawn at full strength, on dimmed posters too.
+      if (c.posterEdge) {
+        ctx.strokeStyle = c.posterEdge
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.roundRect(x + 0.5, y + 0.5, width - 1, height - 1, 4)
+        ctx.stroke()
+      }
     })
 
     // which picture of the set this is, level with the signature
