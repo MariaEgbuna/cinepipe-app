@@ -549,9 +549,8 @@
 
   .now-card {
     grid-template-columns: 72px minmax(0, 1fr);
-    padding: 16px 0;
+    padding: 20px 0;
     border: 0;
-    border-bottom: 1px solid var(--line);
     border-radius: 0;
   }
 }
@@ -737,13 +736,10 @@
 .home-side {
   gap: 0;
   padding-left: 32px;
-  border-left: 1px solid var(--line);
 }
 
 .home-side > .card + .card {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  margin-top: 32px;
 }
 
 .month-top {
@@ -991,9 +987,8 @@
 @media (min-width: 761px) {
   .diary-bar {
     min-height: 0;
-    padding: 0 0 12px;
+    padding: 0 0 20px;
     background: none;
-    border-bottom: 1px solid var(--line);
     border-radius: 0;
   }
 
@@ -1174,18 +1169,13 @@
   align-items: start;
   gap: 16px;
   width: 100%;
-  padding: 18px 14px;
+  padding: 22px 14px;
   background: none;
   color: inherit;
   border: 0;
-  border-bottom: 1px solid var(--line);
   border-radius: var(--radius-control);
   text-align: left;
   cursor: pointer;
-}
-
-.entries li:last-child .entry {
-  border-bottom-color: transparent;
 }
 
 .entry:hover {
@@ -2679,14 +2669,12 @@ h3,
 .stats-grid > .binge-card,
 .stats-grid > .years-card,
 .stats-grid > .spread-card {
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+  padding-top: 40px;
 }
 
-/* one line between Movies and Series */
+/* space between Movies and Series */
 .stats-grid > .kind-card + .kind-card {
   padding-left: 32px;
-  border-left: 1px solid var(--line);
 }
 
 .genres-card .card-label,
@@ -2721,23 +2709,19 @@ h3,
 }
 
 .stats .recap-main {
-  padding: 0 0 24px;
+  padding: 0 0 40px;
   border: 0;
-  border-bottom: 1px solid var(--line);
 }
 
 @media (min-width: 1101px) {
   .stats .recap-main {
-    padding: 0 28px 0 0;
-    border-bottom: 0;
-    border-right: 1px solid var(--line);
+    padding: 0 48px 0 0;
   }
 }
 
 .stats .review-side > .card + .card,
 .stats .dropped-card {
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+  padding-top: 40px;
 }
 
 .stats .review-compare p,
@@ -2749,26 +2733,22 @@ h3,
 
 .stats .review-compare p + p,
 .stats .dropped-numbers div + div {
-  padding-left: 16px;
-  border-left: 1px solid var(--line);
+  padding-left: 32px;
 }
 
 .stats .recap-box,
 .stats .recap-phone .recap-favs {
-  padding: 16px 0;
+  padding: 40px 0 0;
   background: none;
-  border-top: 1px solid var(--line);
   border-radius: 0;
 }
 
 .stats .recap-hours-box {
   padding-top: 0;
-  border-top: 0;
 }
 
 .stats .rw-summary {
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 40px;
 }
 
 .stats .rw-table {
@@ -3528,9 +3508,7 @@ h3,
 
 /* "Busiest: March · 23 movies · 22 seasons (15 shows)" */
 .review-split {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  margin-top: 20px;
   color: var(--muted);
 }
 
@@ -4424,14 +4402,12 @@ h3,
 
   .home-bottom {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 32px;
   }
 
-  /* stacked: lines go across instead of down */
+  /* stacked: space between them, no line */
   .home-side {
-    padding: 16px 0 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
+    padding: 0;
   }
 
   /* keep the View button and the arrow off the edge of the screen */
@@ -4762,20 +4738,18 @@ h3,
     margin-top: 8px;
   }
 
-  /* Stats: one section under another, with a line between */
+  /* Stats: one section under another, with space between */
   .stats-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 40px;
   }
 
   .stats-grid > .kind-card {
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
+    padding-top: 0;
   }
 
   .stats-grid > .kind-card + .kind-card {
     padding-left: 0;
-    border-left: 0;
   }
 
   .stats-grid > .card,
@@ -4998,7 +4972,7 @@ h3,
     display: contents;
   }
 
-  /* three columns with a line between each */
+  /* three columns with space between each */
   .home-bottom {
     column-gap: 0;
   }
@@ -5011,11 +4985,9 @@ h3,
   .home-side > .card + .card {
     margin-top: 0;
     padding: 0 0 0 32px;
-    border-top: 0;
-    border-left: 1px solid var(--line);
   }
 
-  /* room between the View button and the line after it */
+  /* room between the View button and the next column */
   .home-side > .daily-pick {
     padding-right: 32px;
   }
