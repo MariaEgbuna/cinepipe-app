@@ -23,11 +23,11 @@ const PALETTES = {
     movie: '#8ea2ff', series: '#2fc4c2', best: '#2fd1c2', worst: '#fb7b7b', barFade: 0.4,
   },
   light: {
-    bg: '#faf8f4', card: '#f1ede4', text: '#1b1b1b', muted: '#5d5d63', faint: '#6b6b70',
-    placeholder: '#e6e1d6', track: '#e3ded2', emptyBar: '#d9d3c5',
-    line: '#d6d1c5', rule: '#e3ded3',
+    bg: '#f5f4f0', card: '#ffffff', text: '#18181b', muted: '#52525b', faint: '#71717a',
+    placeholder: '#e4e4e7', track: '#e5e4df', emptyBar: '#dcdad3',
+    line: '#d4d3cd', rule: '#e7e6e1',
     movie: '#4453c9', series: '#017372', best: '#12807a', worst: '#bd2626', barFade: 0.65,
-  },
+  }
 }
 
 // Read when a picture is made, so it matches what is on screen
