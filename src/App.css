@@ -2177,14 +2177,40 @@ body:has(.details[open]:modal) {
   min-width: 0;
 }
 
-.watch-heading {
+.watch-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.history .detail {
-  margin-top: 3px;
+.watch-tag {
+  padding: 1px 6px;
+  color: var(--accent-text);
+  border: 1px solid var(--accent-text);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.watch-dates {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.watch-state {
+  margin-left: 8px;
+  color: var(--tone-text);
+  font-weight: 600;
+}
+
+.history + .read-more {
+  margin-top: 8px;
 }
 
 .watch-rating {
@@ -2328,8 +2354,7 @@ h3,
 .detail,
 .tile-sub,
 .entry-facts,
-.month-title span,
-.watch-heading {
+.month-title span {
   font-family: var(--font-mono);
 }
 

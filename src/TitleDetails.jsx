@@ -37,29 +37,31 @@ function watchLabel(watch) {
 // One logged watch with its rating and review. The three dots open the edit sheet.
 function Watch({ watch, onEdit }) {
   const isSeason = watch.season_no !== null
-  const heading = [
-    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
-    watchDates(watch),
-    watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status,
-  ]
-    .filter(Boolean)
-    .join(' \u00b7 ')
-
-  const info = [
-    watch.is_rewatch ? 'Rewatch' : null,
-    isSeason && watch.watch_status !== 'Finished'
-      ? `${watch.episodes_watched} of ${watch.total_episodes} episodes`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' \u00b7 ')
+  const name = isSeason ? `Season ${watch.season_no}` : 'Watch'
+  // "Finished" is the normal case, so only the other states get a word
+  const state =
+    watch.watch_status === 'Finished'
+      ? null
+      : [
+          watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status,
+          isSeason ? `${watch.episodes_watched} of ${watch.total_episodes}` : null,
+        ]
+          .filter(Boolean)
+          .join(' \u00b7 ')
+  const tone = watch.watch_status === 'Dropped' ? 'dropped' : 'watching'
 
   return (
     <li>
       <div className="watch-top">
         <div>
-          <p className="watch-heading">{heading}</p>
-          {info && <p className="detail">{info}</p>}
+          <p className="watch-name">
+            {name}
+            {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
+          </p>
+          <p className="watch-dates">
+            {watchDates(watch)}
+            {state && <span className={`watch-state tone-${tone}`}>{state}</span>}
+          </p>
         </div>
         {watch.rating !== null && (
           <p className="watch-rating" style={{ color: ratingThemeColour(watch.rating) }}>{formatRating(watch.rating)}</p>
@@ -92,10 +94,35 @@ function Watch({ watch, onEdit }) {
   )
 }
 
+// The watches, newest first. A long history shows the latest few until asked.
+function WatchList({ rows, onEdit }) {
+  const [all, setAll] = useState(false)
+  const long = rows.length > WATCHES_COLLAPSE_ABOVE
+  const shown = long && !all ? rows.slice(0, WATCHES_SHOWN) : rows
+  return (
+    <>
+      <ul className="history">
+        {shown.map((r) => (
+          <Watch key={r.log_id} watch={r} onEdit={onEdit ? () => onEdit(r) : undefined} />
+        ))}
+      </ul>
+      {long && (
+        <button type="button" className="read-more" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show less' : `Show all ${rows.length} watches`}
+        </button>
+      )}
+    </>
+  )
+}
+
 // "1 / 4" from the database reads "Watched 1 of 4"
 const watched = (progress) => progress && `Watched ${progress.replace(' / ', ' of ')}`
 
 const GENRES_SHOWN = 3
+
+// Up to four watches show in full. More than that, the latest three show first.
+const WATCHES_SHOWN = 3
+const WATCHES_COLLAPSE_ABOVE = 4
 
 // The synopsis shows three lines first. "Read more" appears only when the
 // text is longer than that, and it re-checks when the window changes size.
@@ -641,15 +668,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       ) : rows?.length === 0 ? (
         <p className="note">No watches logged yet.</p>
       ) : (
-        <ul className="history">
-          {rows?.map((r) => (
-            <Watch
-              key={r.log_id}
-              watch={r}
-              onEdit={isOwner ? () => openSheet('edit', r) : undefined}
-            />
-          ))}
-        </ul>
+        <WatchList rows={rows} key={code} onEdit={isOwner ? (r) => openSheet('edit', r) : undefined} />
       )}
     </section>
   )
