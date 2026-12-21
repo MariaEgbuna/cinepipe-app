@@ -37,7 +37,6 @@ function watchLabel(watch) {
 // One logged watch with its rating and review. The three dots open the edit sheet.
 function Watch({ watch, onEdit }) {
   const isSeason = watch.season_no !== null
-  const name = isSeason ? `Season ${watch.season_no}` : 'Watch'
   // "Finished" is the normal case, so only the other states get a word
   const state =
     watch.watch_status === 'Finished'
@@ -54,14 +53,31 @@ function Watch({ watch, onEdit }) {
     <li>
       <div className="watch-top">
         <div>
-          <p className="watch-name">
-            {name}
-            {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
-          </p>
-          <p className="watch-dates">
-            {watchDates(watch)}
-            {state && <span className={`watch-state tone-${tone}`}>{state}</span>}
-          </p>
+          {isSeason ? (
+            <>
+              <p className="watch-name">
+                Season {watch.season_no}
+                {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
+              </p>
+              <p className="watch-dates">
+                {watchDates(watch)}
+                {state && <span className={`watch-state tone-${tone}`}>{state}</span>}
+              </p>
+            </>
+          ) : (
+            // a movie has no season to name, so its dates lead
+            <>
+              <p className="watch-name watch-name-plain">
+                {watchDates(watch)}
+                {watch.is_rewatch && <span className="watch-tag">Rewatch</span>}
+              </p>
+              {state && (
+                <p className="watch-dates">
+                  <span className={`watch-state watch-state-first tone-${tone}`}>{state}</span>
+                </p>
+              )}
+            </>
+          )}
         </div>
         {watch.rating !== null && (
           <p className="watch-rating" style={{ color: ratingThemeColour(watch.rating) }}>{formatRating(watch.rating)}</p>

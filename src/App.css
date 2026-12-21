@@ -2187,6 +2187,16 @@ body:has(.details[open]:modal) {
   font-weight: 700;
 }
 
+.watch-name-plain {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.watch-state-first {
+  margin-left: 0;
+}
+
 .watch-tag {
   padding: 1px 6px;
   color: var(--accent-text);
