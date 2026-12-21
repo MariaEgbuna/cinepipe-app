@@ -4,7 +4,7 @@ My personal movie and series journal, a bit like my own Letterboxd.
 
 [Live app](https://cinepipe-app.vercel.app/) (read-only for visitors) · [CinePipe database](https://github.com/MariaEgbuna/cinepipe) · [Docs](docs/README.md)
 
-![Home](docs/screenshots/home.png)
+![Home](docs/screenshots/home.jpg)
 
 ## What it does
 
