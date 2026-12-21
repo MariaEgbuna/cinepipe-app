@@ -24,14 +24,18 @@ function find(items, query) {
   return [...starts.sort(byTitle), ...contains.sort(byTitle)]
 }
 
-// The full search page, opened from the search icon. It has two steps: the
-// search box with what you did before, then the results. Each step is one
-// history entry (state.search is 1 or 2), so the phone's back button works.
+// Results show as you type from this many letters. Pressing search works
+// from one.
+const LIVE_FROM = 2
+
+// The full search page, opened from the search icon. It shows what you did
+// before until you type, then the results. It is one history entry
+// (state.search), so the phone's back button closes it.
 export default function SearchPage({ onClose, onAdd }) {
   const isOwner = useOwner()
-  const [stage, setStage] = useState('search')
   const [text, setText] = useState('')
-  const [query, setQuery] = useState('')
+  // the last words you pressed search on
+  const [sent, setSent] = useState('')
   const [picked, setPicked] = useState(null)
   const [recent, setRecent] = useState(getSearches)
   const [opened, setOpened] = useState(getOpened)
@@ -59,31 +63,34 @@ export default function SearchPage({ onClose, onAdd }) {
     load()
   }, [changes])
 
-  // back and forward move between the two steps. Back from the first closes.
+  // going back past the search step closes the page
   useEffect(() => {
     function onPop() {
       // still on a title page opened from here
       if (window.history.state?.details) return
-      const step = window.history.state?.search
-      if (!step) onClose()
-      else setStage(step === 2 ? 'results' : 'search')
+      if (!window.history.state?.search) onClose()
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [onClose])
 
-  function run(words) {
-    const q = words.trim()
+  const words = text.trim()
+  const query = words.length >= LIVE_FROM || words === sent ? words : ''
+
+  // other words start again on whichever tab has matches
+  function type(next) {
+    setText(next)
+    setPicked(null)
+  }
+
+  // pressing search, or tapping a recent one
+  function run(next) {
+    const q = next.trim()
     if (!q) return
     input.current?.blur()
-    setText(q)
-    setQuery(q)
-    setPicked(null)
+    type(q)
+    setSent(q)
     setRecent(addSearch(q))
-    if (stage === 'search') {
-      window.history.pushState({ search: 2 }, '')
-      setStage('results')
-    }
   }
 
   const found = useMemo(
@@ -139,7 +146,7 @@ export default function SearchPage({ onClose, onAdd }) {
             placeholder="Search movies and series"
             autoFocus
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => type(e.target.value)}
           />
           <button type="submit" className="search-go" aria-label="Search">
             <svg
@@ -158,7 +165,7 @@ export default function SearchPage({ onClose, onAdd }) {
           </button>
         </form>
 
-        {stage === 'search' && (
+        {!query && (
           <>
             {recent.length > 0 && (
               <section className="search-block">
@@ -207,7 +214,7 @@ export default function SearchPage({ onClose, onAdd }) {
           </>
         )}
 
-        {stage === 'results' && (
+        {query && (
           <div className="search-results">
             {data.loading && <p className="note">Loading...</p>}
             {data.error && <p className="note">{data.error}</p>}
@@ -233,9 +240,11 @@ export default function SearchPage({ onClose, onAdd }) {
                         <button
                           type="button"
                           className="result-row"
-                          onClick={() =>
+                          onClick={() => {
+                            // a search that led somewhere is worth keeping
+                            setRecent(addSearch(query))
                             setOpen({ type: isMovie ? 'movie' : 'series', code: i.code })
-                          }
+                          }}
                         >
                           <Poster path={i.poster_path} title={i.title} />
                           <span className="result-text">
