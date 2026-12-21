@@ -66,7 +66,7 @@ Movies and series ranked best or worst, for all time or one year. Page 1 is the 
 
 ### Rewatch
 
-How my ratings changed, on a 0 to 10 line, with totals. Filter by what changed and sort by the biggest rise or drop.
+How my ratings changed, on a short 0 to 10 line for each title, with totals. One button opens a card, as in Rankings, to filter by what changed and sort by the biggest rise or drop.
 
 ![Rewatch](screenshots/rewatch-stats.png)
 

@@ -2326,23 +2326,9 @@ h3,
 
 /* ---- Rewatch: totals, then a row per title on a 0 to 10 line ---- */
 
-.rw-filters-row {
-  display: flex;
-  margin-left: 12px;
-  min-width: 0;
-}
-
-.rw-filters-row .toggle {
-  flex-wrap: nowrap;
-}
-
-.rw-filters-row .toggle-btn.active {
-  background: var(--text);
-  color: var(--on-text);
-}
-
-.rewatch .filter-chips {
-  justify-content: flex-end;
+/* Movies / Series on the left, the one filter button on the right */
+.rewatch .library-tools {
+  margin-left: auto;
 }
 
 .rw-summary {
@@ -2390,33 +2376,15 @@ h3,
 }
 
 .rw-table {
-  --rw-columns: 48px minmax(160px, 300px) minmax(0, 1fr) 150px 64px;
-  overflow: hidden;
-  background: var(--card);
-  border-radius: var(--radius-panel);
+  --rw-columns: 48px minmax(0, 1fr) 280px 150px 64px;
 }
 
-.rw-header,
 .rw-row {
   display: grid;
   grid-template-columns: var(--rw-columns);
   align-items: center;
   gap: 20px;
-  padding: 0 16px;
-}
-
-.rw-header {
-  min-height: 56px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  text-transform: uppercase;
-}
-
-.rw-axis {
-  display: flex;
-  justify-content: space-between;
+  padding: 0;
 }
 
 .rw-list {
@@ -2427,13 +2395,9 @@ h3,
 
 .rw-row {
   --tone: var(--muted);
-  min-height: 98px;
+  min-height: 88px;
   padding-top: 14px;
   padding-bottom: 14px;
-}
-
-.rw-row + .rw-row {
-  border-top: 1px solid var(--line);
 }
 
 .rw-up {
@@ -2479,6 +2443,7 @@ h3,
 .rw-slider {
   position: relative;
   display: block;
+  margin: 0 10px;
   height: 2px;
   background: var(--line);
   border-radius: 1px;
@@ -2540,8 +2505,7 @@ h3,
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
+  padding: 6px 0;
   font-size: 0.875rem;
 }
 
@@ -2749,11 +2713,6 @@ h3,
 
 .stats .rw-summary {
   padding-bottom: 40px;
-}
-
-.stats .rw-table {
-  background: none;
-  border-radius: 0;
 }
 
 .card-head {
@@ -4190,7 +4149,7 @@ h3,
   }
 
   .rw-table {
-    --rw-columns: 44px minmax(140px, 240px) minmax(0, 1fr) 120px 56px;
+    --rw-columns: 44px minmax(0, 1fr) 200px 120px 56px;
   }
 
   .stats-grid > .card {
@@ -4203,18 +4162,6 @@ h3,
 }
 
 @media (max-width: 1100px) {
-  .rw-row-top {
-    flex-wrap: wrap;
-  }
-
-  .rw-filters-row {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
   .diary-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4661,23 +4608,12 @@ h3,
 
   /* Rewatch: tabs, then one line of totals and the filter button, as in the
      Library. Rows become cards. */
-  .rw-filters-row,
-  .rewatch .library-row .filter-chips {
-    display: none;
-  }
-
-  .rw-summary,
-  .rw-header {
+  .rw-summary {
     display: none;
   }
 
   .rw-showing {
     display: block;
-  }
-
-  .rw-table {
-    overflow: visible;
-    background: none;
   }
 
   .rw-list {
@@ -4696,10 +4632,6 @@ h3,
     padding: 14px;
     background: var(--card);
     border-radius: var(--radius-panel);
-  }
-
-  .rw-row + .rw-row {
-    border-top: 0;
   }
 
   .rw-row > .poster-button {

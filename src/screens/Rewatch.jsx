@@ -8,7 +8,6 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
-import { FilterButton, FilterChips, FilterSheet } from '../Filters'
 import {
   FILTERS,
   SORTS,
@@ -18,7 +17,7 @@ import {
   sortItems,
 } from '../rewatchData'
 
-// A line from 0 to 10: the ring is the first rating, the dot the latest
+// A short line from 0 to 10: the ring is the first rating, the dot the latest
 function Slider({ first, now }) {
   const at = (rating) => `${rating * 10}%`
   return (
@@ -190,6 +189,14 @@ export default function Rewatch() {
   const shown = sortItems(filterItems(items, filter), sort)
   const pages = usePages(shown, `${view}|${filter}|${sort}`)
 
+  // what the button says: what is shown, and the sorting if it is not the default
+  const choiceLabel = [
+    FILTERS.find((f) => f.id === filter)?.label,
+    sort !== 'default' && SORTS.find((s) => s.id === sort)?.label,
+  ]
+    .filter(Boolean)
+    .join(' \u00b7 ')
+
   return (
     <section className="library rewatch">
       <h1 className="sr-only">Rewatch</h1>
@@ -203,34 +210,61 @@ export default function Rewatch() {
           ]}
           segmented
         />
-        <div className="rw-filters-row">
-          <Toggle view={filter} onChange={setFilter} options={FILTERS} />
-        </div>
-        <FilterChips
-          fields={[{ label: 'Sort by', value: sort, onChange: setSort, choices: SORTS }]}
-        />
-        {/* phones: the totals in one line, and one button for filter and sort */}
+        {/* phones: the totals in one line */}
         {!loading && !error && <Showing items={items} />}
         <div className="library-tools">
-          <FilterButton
-            filtered={filter !== 'changed' || sort !== 'default'}
-            onClick={() => setChoosing(true)}
-          />
+          <button
+            type="button"
+            className="rw-choice"
+            aria-label={`Filters, showing ${choiceLabel}`}
+            aria-expanded={choosing}
+            onClick={() => setChoosing(!choosing)}
+          >
+            {choiceLabel} {'\u25BE'}
+          </button>
         </div>
       </div>
 
       {choosing && (
-        <FilterSheet
-          fields={[
-            { label: 'Show', value: filter, onChange: setFilter, choices: FILTERS },
-            { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
-          ]}
-          onClear={() => {
-            setFilter('changed')
-            setSort('default')
-          }}
-          onClose={() => setChoosing(false)}
-        />
+        <>
+          <div className="rw-shade" onClick={() => setChoosing(false)} />
+          <div
+            className="rw-sheet"
+            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
+          >
+            <p className="sheet-label">Show</p>
+            <div className="rw-filters" role="group" aria-label="What to show">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={filter === f.id ? 'rw-pill active' : 'rw-pill'}
+                  aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <p className="sheet-label">Sort by</p>
+            <div className="rw-filters" role="group" aria-label="Sort by">
+              {SORTS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={sort === s.id ? 'rw-pill active' : 'rw-pill'}
+                  aria-pressed={sort === s.id}
+                  onClick={() => setSort(s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
+              Done
+            </button>
+          </div>
+        </>
       )}
 
       {detail && (
@@ -246,17 +280,6 @@ export default function Rewatch() {
           {shown.length === 0 && <p className="note">Nothing here.</p>}
           {shown.length > 0 && (
             <div className="rw-table">
-              <div className="rw-header" aria-hidden="true">
-                <span />
-                <span>Name</span>
-                <span className="rw-axis">
-                  <span>0</span>
-                  <span>5</span>
-                  <span>10</span>
-                </span>
-                <span>First {'\u2192'} now</span>
-                <span />
-              </div>
               <ul className="rw-list">
                 {pages.pageItems.map((item) => (
                   <Row
