@@ -4768,14 +4768,14 @@ h3,
     grid-template-columns: 90px minmax(0, 1fr) auto;
   }
 
-  /* a title's details fill the screen above the bottom tabs */
+  /* a title's details fill the whole screen, and the bottom tabs sit in front of them */
   .details {
     max-height: min(640px, calc(100dvh - 48px));
   }
 
   .details.title-page {
     position: fixed;
-    inset: 0 0 calc(61px + max(8px, env(safe-area-inset-bottom))) 0;
+    inset: 0;
     z-index: 22;
     width: 100%;
     max-width: none;
@@ -4795,8 +4795,14 @@ h3,
     z-index: 36;
   }
 
+  /* room at the bottom so the last card is not hidden behind the tabs */
   .title-page .details-body {
-    padding: 0 16px 24px;
+    padding: 0 16px calc(94px + max(8px, env(safe-area-inset-bottom)));
+  }
+
+  /* opened from search, the tabs are covered, so no extra room is needed */
+  .title-page.over .details-body {
+    padding-bottom: 24px;
   }
 
   .title-back {
