@@ -1824,6 +1824,21 @@ body:has(.details[open]:modal) {
   line-height: 1.3;
 }
 
+.td-genres li:has(.td-genres-more) {
+  padding: 0;
+  border-color: var(--accent-text);
+}
+
+.td-genres-more {
+  padding: 3px 9px;
+  background: none;
+  border: 0;
+  color: var(--accent-text);
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
 .td-poster .poster-fallback {
   visibility: hidden;
 }
@@ -2083,6 +2098,9 @@ body:has(.details[open]:modal) {
   flex: 1;
   min-height: 48px;
   font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .synopsis {

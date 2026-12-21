@@ -75,6 +75,17 @@ const PATHS = {
   share: <path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" />,
   // lines of a list with a plus, for adding a title to a list
   listAdd: <path d="M4 7h11M4 12h11M4 17h6M18 14v6M15 17h6" />,
+  // two arrows forward: update progress
+  forward: <path d="m5 5 7 7-7 7M13 5l7 7-7 7" />,
+  // a circle with a line through it: drop
+  ban: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="m6.3 6.3 11.4 11.4" />
+    </>
+  ),
+  // an arrow going round: rewatch
+  redo: <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />,
 }
 
 export default function Icon({ name, size = 20 }) {

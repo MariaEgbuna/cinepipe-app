@@ -201,8 +201,9 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
   const by = isMovie ? item.director : item.platform
   // the first three genres as chips, and how many more there are
   const genreList = item.genres ?? []
-  const genres = genreList.slice(0, GENRES_SHOWN)
-  const moreGenres = genreList.length - genres.length
+  const [allGenres, setAllGenres] = useState(false)
+  const genres = allGenres ? genreList : genreList.slice(0, GENRES_SHOWN)
+  const moreGenres = genreList.length - GENRES_SHOWN
   // Movies show "Pre-logged" beside the status instead
   const extra = isMovie ? null : item.show_status && `Show status: ${item.show_status}`
 
@@ -237,7 +238,18 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
               {genres.map((genre) => (
                 <li key={genre}>{genre}</li>
               ))}
-              {moreGenres > 0 && <li aria-label={`${moreGenres} more genres`}>+{moreGenres}</li>}
+              {moreGenres > 0 && (
+                <li>
+                  <button
+                    type="button"
+                    className="td-genres-more"
+                    aria-expanded={allGenres}
+                    onClick={() => setAllGenres(!allGenres)}
+                  >
+                    {allGenres ? 'Show less' : `+${moreGenres}`}
+                  </button>
+                </li>
+              )}
             </ul>
           )}
         </div>
@@ -482,25 +494,31 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             <button
               type="button"
               className="log-btn"
+              aria-label={isMovie ? 'Finish' : 'Update progress'}
+              title={isMovie ? 'Finish' : 'Update progress'}
               onClick={() => openSheet(isMovie ? 'finish' : 'progress', ongoingWatch)}
             >
-              {isMovie ? 'Finish' : 'Update progress'}
+              <Icon name={isMovie ? 'check' : 'forward'} size={22} />
             </button>
             <button
               type="button"
-              className="log-btn log-btn-quiet"
+              className="share-button"
+              aria-label="Drop"
+              title="Drop"
               onClick={() => openSheet('drop', ongoingWatch)}
             >
-              Drop
+              <Icon name="ban" size={18} />
             </button>
           </>
         ) : (
           <button
             type="button"
             className="log-btn"
+            aria-label={seen ? 'Rewatch' : 'Log'}
+            title={seen ? 'Rewatch' : 'Log'}
             onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
-            {seen ? 'Rewatch' : 'Log'}
+            <Icon name={seen ? 'redo' : 'pencil'} size={22} />
           </button>
         )}
         <button
