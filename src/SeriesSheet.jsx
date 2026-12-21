@@ -18,6 +18,7 @@ import {
 import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
 import { useSheet } from './useSheet'
 import { useDraft } from './useDraft'
+import { lastChoices, remembering } from './lastChoices'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
 
@@ -92,8 +93,10 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const [done, setDone] = useState(
     watch ? String(watch.episodes_watched ?? 0) : '',
   )
-  const [wtype, setWtype] = useState((editing && watch.watch_type) || 'Casual')
-  const [device, setDevice] = useState((watch && watch.device) || 'Phone')
+  const [wtype, setWtype] = useState(
+    () => (editing && watch.watch_type) || lastChoices().watchType,
+  )
+  const [device, setDevice] = useState(() => watch?.device || lastChoices().device)
   const [start, setStart] = useState(editing ? day(watch.start_date) : today)
   const [end, setEnd] = useState(editing ? day(watch.end_date) : today)
   const [rating, setRating] = useState(
@@ -106,7 +109,9 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     let cancelled = false
     supabase
       .from('watch_history')
-      .select('log_id, season_no, watch_status, episodes_watched, total_episodes, rating, is_rewatch')
+      .select(
+        'log_id, season_no, watch_status, episodes_watched, total_episodes, rating, is_rewatch, device, watch_type',
+      )
       .eq('media_type', 'series')
       .eq('code', series.code)
       .then(({ data, error: err }) => {
@@ -159,6 +164,12 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       setDone(String(row.episodes_watched))
       setStep('progress')
     } else {
+      // a new log starts like the last one for this show, or else like the
+      // last one you saved anywhere
+      const newest = [...rows].sort((a, b) => b.log_id - a.log_id)
+      const last = lastChoices()
+      setDevice(newest.find((r) => r.device)?.device ?? last.device)
+      setWtype(newest.find((r) => r.watch_type)?.watch_type ?? last.watchType)
       setCurrent(null)
       setTotal(row ? String(row.total_episodes) : '')
       setStep('choose')
@@ -199,14 +210,16 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     if (step === 'start') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
       run(
-        () => startSeason(series.code, season, totalNum, wtype, device, start || null),
+        remembering({ device, watchType: wtype }, () =>
+          startSeason(series.code, season, totalNum, wtype, device, start || null),
+        ),
         `Started ${label(season)}. Update the episodes from Home.`,
       )
     } else if (step === 'new') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
       if (ratingNum === undefined) return
       saveAndForget(
-        () =>
+        remembering({ device, watchType: wtype }, () =>
           addSeason(
             series.code,
             season,
@@ -218,12 +231,15 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             wtype,
             device,
           ),
+        ),
         'Saved.',
       )
     } else if (step === 'finish') {
       if (ratingNum === undefined) return
       saveAndForget(
-        () => finishSeason(current.log_id, end || null, ratingNum, draft.value.trim(), device),
+        remembering({ device }, () =>
+          finishSeason(current.log_id, end || null, ratingNum, draft.value.trim(), device),
+        ),
         `${label(season)} finished.`,
       )
     } else if (step === 'edit') {

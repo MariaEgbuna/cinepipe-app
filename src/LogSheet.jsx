@@ -14,6 +14,7 @@ import {
 import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
 import { useSheet } from './useSheet'
 import { useDraft } from './useDraft'
+import { lastChoices, remembering } from './lastChoices'
 
 // The bottom sheet for logging a movie. kind says where it starts:
 //   log      "Start watching" or "Already watched"
@@ -31,7 +32,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
   const [rating, setRating] = useState(
     kind === 'edit' && watch.rating !== null ? Number(watch.rating).toFixed(1) : '',
   )
-  const [device, setDevice] = useState((kind === 'edit' && watch.device) || 'Phone')
+  const [device, setDevice] = useState(() => watch?.device || lastChoices().device)
 
   const editing = kind === 'edit'
   const status = editing ? watch.watch_status : null
@@ -54,12 +55,16 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
     const text = draft.value.trim()
     if (step === 'new') {
       saveAndForget(
-        () => addMovie(movie.code, start || null, end || null, value, text, device),
+        remembering({ device }, () =>
+          addMovie(movie.code, start || null, end || null, value, text, device),
+        ),
         'Saved.',
       )
     } else if (step === 'finish') {
       saveAndForget(
-        () => finishMovie(ongoing.log_id, end || null, value, text, device),
+        remembering({ device }, () =>
+          finishMovie(ongoing.log_id, end || null, value, text, device),
+        ),
         'Finished.',
       )
     } else {
@@ -129,7 +134,10 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
             label="Start"
             busy={busy}
             onConfirm={() =>
-              run(() => startMovie(movie.code, device, start || null), 'Started. Find it on Home.')
+              run(
+                remembering({ device }, () => startMovie(movie.code, device, start || null)),
+                'Started. Find it on Home.',
+              )
             }
             onCancel={close}
           />
