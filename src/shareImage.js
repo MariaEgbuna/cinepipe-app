@@ -54,14 +54,14 @@ export function drawFooter(ctx, height) {
   drawLogo(ctx, right - handleWidth - 7 - 20, y - 10, 20)
 }
 
-// Small capitals with wide spacing, centred on x. A canvas has no spacing of
+// Small capitals with wide spacing, centred on x (or starting at x when align is 'left'). A canvas has no spacing of
 // its own that every browser understands, so each letter is placed by hand.
-export function spacedText(ctx, string, x, y, font, colour, tracking = 2) {
+export function spacedText(ctx, string, x, y, font, colour, tracking = 2, align = 'center') {
   ctx.font = font
   const letters = [...string]
   const widths = letters.map((letter) => ctx.measureText(letter).width)
   const total = widths.reduce((sum, w) => sum + w, 0) + tracking * (letters.length - 1)
-  let at = x - total / 2
+  let at = align === 'left' ? x : x - total / 2
   letters.forEach((letter, i) => {
     text(ctx, letter, at, y, font, colour)
     at += widths[i] + tracking

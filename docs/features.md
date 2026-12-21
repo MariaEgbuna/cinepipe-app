@@ -91,7 +91,7 @@ How my ratings changed, on a short 0 to 10 line for each title. One button opens
   </tr>
 </table>
 
-A title's details also have a share button (beside Log) that makes a picture of the title, as a Post (4:5) or a Pin (2:3), picked above the preview. Everything is centred: the poster, the title in a serif, then what the picture is about. A title with nothing to say yet has a small line above the poster (**On my list**, **Now watching**, or how far I am in a show), then the year, country and seasons (a movie shows its runtime and director), up to three genres and the synopsis. A show with several rated seasons shows its synopsis and a bar for each season, with no review. A movie, or one season of a show, shows its rating and the month beside it, then my review (a dropped title with no rating shows "Why I dropped it"). With two or more reviews, sharing asks which watch to show. A show with several logged seasons asks which pictures you want: the whole show, any of the seasons, or both. Each season gets its own picture with its number, its rating and its review. The channel or platform is not shown. A long title shrinks and is only cut if it still doesn't fit, and a show with many seasons shows a number only on its best and worst season.
+A title's details also have a share button (beside Log) that makes a picture of the title, as a Post (4:5) or a Pin (2:3), picked above the preview. Everything is centred: the poster, the title in a serif, then what the picture is about. A title with nothing to say yet has a small line above the poster (**On my list**, **Now watching**, or how far I am in a show), then the year, country and seasons (a movie shows its runtime and director), up to three genres and the synopsis. A show with several rated seasons puts the poster on the left, with the title, genres and a bar for each season beside it, and the whole synopsis underneath. It has no review. A movie, or one season of a show, shows its rating and the month beside it, then my review (a dropped title with no rating shows "Why I dropped it"). With two or more reviews, sharing asks which watch to show. A show with several logged seasons asks which pictures you want: the whole show, any of the seasons, or both. Each season gets its own picture with its number, its rating and its review. The channel or platform is not shown. A long title shrinks and is only cut if it still doesn't fit, and a show with many seasons shows a number only on its best and worst season.
 
 <table>
   <tr>
@@ -120,7 +120,7 @@ Every share button first shows the finished picture, with **Download** (saves it
 
 Long reviews are shown in smaller text, and only trimmed if they still don't fit.
 
-Every picture is signed **@thecineinks**, with the logo beside it at the bottom right. On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is most likely on a Post.
+Every picture is signed **@thecineinks**, with the logo beside it at the bottom right. On a title picture a long synopsis or review makes the poster smaller first, then the text. Only a very long synopsis loses its last sentences, which is rare.
 
 Only the signed-in owner sees the share buttons.
 

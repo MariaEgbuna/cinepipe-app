@@ -3,7 +3,8 @@
 // picture is about. That is one of three things:
 //  - a title with nothing to say yet (on my list, now watching, or just seen):
 //    the facts, the genres and the synopsis
-//  - a show with several rated seasons: its synopsis and a bar for each season
+//  - a show with several rated seasons: the poster on the left with the title,
+//    genres and a bar for each season beside it, and the synopsis underneath
 //  - one rating, with its review: a movie, or one season of a show
 // Nothing else from your watches goes in.
 import { formatRating, formatRuntime, statusLabel } from './format'
@@ -30,10 +31,20 @@ const LOOK = {
   pin: { posterMax: 226, comfy: 184, least: 150, body: 12 },
 }
 
+// A show with bars puts its poster on the left and the title, genres and bars
+// beside it, so the whole synopsis can run underneath
+const SIDE = {
+  post: { posterMax: 200, comfy: 176, least: 150, body: 10.5 },
+  pin: { posterMax: 216, comfy: 192, least: 160, body: 11.5 },
+}
+const SIDE_W = WIDTH - 48 // the synopsis, across the whole picture
+const SIDE_GAP = 14 // between the poster and its column
+const MIN_BAR = 30
+const MAX_SIDE_BAR = 78
+
 const PILL = { font: `500 9.5px ${BODY}`, h: 20, padX: 10, gap: 6 }
+const SIDE_PILL = { font: `500 8.5px ${BODY}`, h: 19, padX: 7, gap: 4 }
 const RATING_PILL = { font: `600 10.5px ${BODY}`, h: 24, padX: 14, gap: 6 }
-const MAX_BAR = 32 // the height of a 10.0
-const BARS_H = 62
 
 // ---- what is shown ----
 
@@ -198,15 +209,16 @@ function specOf({ item, rows, isMovie, pick, season }) {
 
 // The title in the biggest size that fits in two lines. Only a title still too
 // long at the smallest size is cut short.
-function titleLines(ctx, title) {
-  for (const size of [27, 25, 23, 21, 19, 17]) {
+function titleLines(ctx, title, width = TITLE_W, sizes = [27, 25, 23, 21, 19, 17], maxLines = 2) {
+  for (const size of sizes) {
     ctx.font = `400 ${size}px ${TITLE_SERIF}`
-    const lines = wrap(ctx, title, TITLE_W, Infinity)
-    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= TITLE_W)
-    if (wordsFit && lines.length <= 2) return { size, lines }
+    const lines = wrap(ctx, title, width, Infinity)
+    const wordsFit = title.split(' ').every((w) => ctx.measureText(w).width <= width)
+    if (wordsFit && lines.length <= maxLines) return { size, lines }
   }
-  ctx.font = `400 17px ${TITLE_SERIF}`
-  return { size: 17, lines: wrap(ctx, title, TITLE_W, 2) }
+  const size = sizes.at(-1)
+  ctx.font = `400 ${size}px ${TITLE_SERIF}`
+  return { size, lines: wrap(ctx, title, width, maxLines) }
 }
 
 // The text under the title (the synopsis or a review) and the poster height
@@ -214,12 +226,12 @@ function titleLines(ctx, title) {
 // long synopsis loses its last sentences, so that it still ends on a full stop;
 // a review is only cut short with ... at the end. room is what the poster and
 // the text share.
-function planBody(ctx, string, room, look, isReview) {
+function planBody(ctx, string, room, look, isReview, width = TEXT_W) {
   if (!string) return { lines: [], size: 0, step: 0, h: 0, posterH: Math.min(look.posterMax, room) }
 
   const tryAt = (body, size) => {
     ctx.font = `${size}px ${BODY}`
-    const lines = wrap(ctx, body, TEXT_W, Infinity)
+    const lines = wrap(ctx, body, width, Infinity)
     const step = size + 4.5
     const h = lines.length * step
     return { lines, size, step, h, posterH: Math.min(look.posterMax, room - h) }
@@ -249,7 +261,7 @@ function planBody(ctx, string, room, look, isReview) {
   }
   const plan = tryAt(string, 8)
   const max = Math.max(1, Math.floor((room - look.least) / plan.step))
-  const lines = wrap(ctx, string, TEXT_W, max)
+  const lines = wrap(ctx, string, width, max)
   return { ...plan, lines, h: lines.length * plan.step, posterH: look.least }
 }
 
@@ -269,12 +281,26 @@ function drawPoster(ctx, c, img, centre, y, h) {
   poster(ctx, img, x, y, w, h, POSTER_RADIUS)
 }
 
-// A row of small rounded labels, centred
-function drawPills(ctx, c, labels, y, style, { fill, colour }) {
+// The labels that fit in a row this wide, so a narrow column never overflows
+function pillsThatFit(ctx, labels, style, width) {
+  ctx.font = style.font
+  const shown = []
+  let used = 0
+  for (const label of labels) {
+    const next = used + ctx.measureText(label).width + style.padX * 2 + (shown.length ? style.gap : 0)
+    if (next > width) break
+    shown.push(label)
+    used = next
+  }
+  return shown
+}
+
+// A row of small rounded labels, centred (or from `left` when it is given)
+function drawPills(ctx, c, labels, y, style, { fill, colour, left }) {
   ctx.font = style.font
   const widths = labels.map((label) => ctx.measureText(label).width + style.padX * 2)
   const total = widths.reduce((sum, w) => sum + w, 0) + style.gap * (labels.length - 1)
-  let x = (WIDTH - total) / 2
+  let x = left ?? (WIDTH - total) / 2
   labels.forEach((label, i) => {
     if (fill) box(ctx, x, y, widths[i], style.h, fill, style.h / 2)
     ctx.strokeStyle = c.line
@@ -287,44 +313,105 @@ function drawPills(ctx, c, labels, y, style, { fill, colour }) {
   })
 }
 
-// A bar for each rated season, with its rating above and its number below
-function drawBars(ctx, c, y, seasons) {
+// A bar for each rated season, in the column beside the poster. The bars are
+// as tall as the column leaves room for. y is the top of the whole block.
+function drawBars(ctx, c, x0, y, width, maxBar, seasons) {
   const count = seasons.length
   const many = count > 10
   const best = Math.max(...seasons.map(([, r]) => r))
   const worst = Math.min(...seasons.map(([, r]) => r))
-  const space = many ? 3 : 7
-  const inner = TITLE_W
-  const width = Math.min(40, (inner - space * (count - 1)) / count)
-  const startX = (WIDTH - (width * count + space * (count - 1))) / 2
-  const base = y + 12 + 9 + MAX_BAR
+  const space = many ? 3 : 6
+  const barW = Math.min(44, (width - space * (count - 1)) / count)
+  const base = y + 16 + 12 + maxBar
 
-  spacedText(ctx, 'MY RATING', WIDTH / 2, y + 5, `700 8.5px ${HEADING}`, c.muted, 1.8)
+  spacedText(ctx, 'MY RATING', x0, y + 5, `700 8.5px ${HEADING}`, c.muted, 1.8, 'left')
   seasons.forEach(([season, rating], i) => {
-    const x = startX + i * (width + space)
-    const height = Math.max(2, (rating / 10) * MAX_BAR)
+    const x = x0 + i * (barW + space)
+    const height = Math.max(2, (rating / 10) * maxBar)
     const colour = ratingColour(rating)
     ctx.save()
     ctx.fillStyle = colour
     ctx.beginPath()
-    ctx.roundRect(x, base - height, width, height, [3, 3, 0, 0])
+    ctx.roundRect(x, base - height, barW, height, [3, 3, 0, 0])
     ctx.fill()
     ctx.restore()
 
     // With many seasons only the best and the worst show a number, and every
     // second season shows its label
     if (!many || rating === best || rating === worst) {
-      text(ctx, formatRating(rating), x + width / 2, base - height - 6, `700 9px ${BODY}`, colour, 'center')
+      text(ctx, formatRating(rating), x + barW / 2, base - height - 6, `700 9px ${BODY}`, colour, 'center')
     }
     if (!many || i % 2 === 0) {
-      text(ctx, many ? String(season) : `S${season}`, x + width / 2, base + 9, `600 8px ${BODY}`, c.muted, 'center')
+      text(ctx, many ? String(season) : `S${season}`, x + barW / 2, base + 9, `600 8px ${BODY}`, c.muted, 'center')
     }
   })
+}
+
+// What goes in the column beside the poster, and how tall it needs to be
+function columnPlan(ctx, spec, width) {
+  const heading = titleLines(ctx, spec.title, width, [26, 24, 22, 20, 18], 3)
+  const lineH = Math.round(heading.size * 1.1)
+  const genres = pillsThatFit(ctx, spec.genres ?? [], SIDE_PILL, width)
+  // the line above the title, the title, the genres, then the bars (a label,
+  // the ratings above the bars, and the season numbers below them)
+  const fixed =
+    19 + heading.lines.length * lineH + 10 + (genres.length ? SIDE_PILL.h + 14 : 0) + 16 + 12 + 12
+  return { heading, lineH, genres, fixed, need: fixed + MIN_BAR }
+}
+
+// A show with bars: the poster on the left, its title, genres and bars on the
+// right, and the whole synopsis across the bottom. The poster is as big as the
+// synopsis lets it be.
+function composeSide(ctx, c, spec, img, look, height) {
+  const side = SIDE[look.id]
+  // the narrowest the column can be, to be sure its writing fits
+  const narrow = WIDTH - 48 - side.posterMax * POSTER_SHAPE - SIDE_GAP
+  const roughly = columnPlan(ctx, spec, narrow)
+  const sized = {
+    ...side,
+    posterMax: Math.max(side.posterMax, roughly.need),
+    comfy: Math.max(side.comfy, roughly.need),
+    least: Math.max(side.least, roughly.need),
+  }
+
+  const gap = 18
+  const body = planBody(ctx, spec.body, height - TOP - FOOT - gap, sized, false, SIDE_W)
+  const posterH = body.posterH
+  const posterW = posterH * POSTER_SHAPE
+  const columnX = 24 + posterW + SIDE_GAP
+  const columnW = WIDTH - 24 - columnX
+  const col = columnPlan(ctx, spec, columnW)
+  const maxBar = Math.min(MAX_SIDE_BAR, Math.max(MIN_BAR, posterH - col.fixed))
+
+  const used = posterH + gap + body.h
+  const top = TOP + Math.max(0, (height - TOP - FOOT - used) / 2)
+
+  // the poster sits on the left edge of the text, not centred
+  drawPoster(ctx, c, img, 24 + posterW / 2, top, posterH)
+  let y = top
+  spacedText(ctx, spec.subline.toUpperCase(), columnX, y + 6, `600 8.5px ${HEADING}`, c.muted, 1.8, 'left')
+  y += 19
+  col.heading.lines.forEach((line, i) =>
+    text(ctx, line, columnX, y + col.lineH * (i + 0.5), `400 ${col.heading.size}px ${TITLE_SERIF}`, c.text),
+  )
+  y += col.heading.lines.length * col.lineH + 10
+  if (col.genres.length) {
+    drawPills(ctx, c, col.genres, y, SIDE_PILL, { colour: c.text, left: columnX })
+  }
+  // the bars end level with the bottom of the poster
+  const barsTop = top + posterH - (16 + 12 + maxBar + 12)
+  drawBars(ctx, c, columnX, barsTop, columnW, maxBar, spec.bars)
+
+  const textTop = top + posterH + gap
+  body.lines.forEach((line, i) =>
+    text(ctx, line, 24, textTop + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text),
+  )
 }
 
 // Puts the blocks in order from the top: each has a height and the space after it.
 // The poster and the text take what the rest leaves, so every picture is full.
 function compose(ctx, c, spec, img, look, height) {
+  if (spec.bars) return composeSide(ctx, c, spec, img, look, height)
   const middle = WIDTH / 2
   const heading = titleLines(ctx, spec.title)
   const lineH = Math.round(heading.size * 1.12)
@@ -384,13 +471,12 @@ function compose(ctx, c, spec, img, look, height) {
   }
   let body = { lines: [], size: 0, step: 0, h: 0 }
   const bodyBlock = spec.body
-    ? add(0, spec.bars ? 10 : 0, (y) =>
+    ? add(0, 0, (y) =>
         body.lines.forEach((line, i) =>
           text(ctx, line, middle, y + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text, 'center'),
         ),
       )
     : null
-  if (spec.bars) add(BARS_H, 0, (y) => drawBars(ctx, c, y, spec.bars))
   blocks.at(-1).gap = 0
 
   // what is left for the poster and the text once everything else is placed
@@ -423,7 +509,7 @@ async function draw({ item, rows, isMovie, pick, season }, shape) {
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(shape.height)
   const spec = specOf({ item, rows: rows ?? [], isMovie, pick, season })
-  compose(ctx, c, spec, posterImage, LOOK[shape.id], shape.height)
+  compose(ctx, c, spec, posterImage, { ...LOOK[shape.id], id: shape.id }, shape.height)
   drawFooter(ctx, shape.height)
   return canvas
 }
