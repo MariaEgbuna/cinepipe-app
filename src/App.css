@@ -911,6 +911,34 @@
   margin-top: 2px;
 }
 
+/* a line of its own under the pick */
+.daily-skip,
+.daily-error {
+  grid-column: 1 / -1;
+}
+
+.daily-skip {
+  margin: -6px 0 -8px;
+  padding: 10px 0 2px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: var(--blue-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.daily-skip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.daily-error {
+  margin: 0;
+  text-align: center;
+}
+
 /* ---- dropdowns in the filter sheet ---- */
 
 .filter {

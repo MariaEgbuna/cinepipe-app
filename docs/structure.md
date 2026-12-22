@@ -8,6 +8,7 @@ sql/
   app-logging.sql   The functions that log, change and delete watches
   app-library.sql   The functions that add, refresh and remove a movie or series
   app-daily-pick.sql  Stores Today's Pick
+  app-skip-pick.sql   Titles skipped today
   app-lists.sql     My lists and the functions that change them
   app-login.sql     Owner-only access
   check-access.sql  Read-only checks

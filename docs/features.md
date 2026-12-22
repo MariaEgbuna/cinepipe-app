@@ -5,7 +5,7 @@
 - **Currently watching:** update, resume or finish from each card. The ⋯ button holds hold, edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
-- **Today's Pick:** one suggestion a day.
+- **Today's Pick:** one suggestion a day. When signed in, **Not this one** swaps it for another; skipped titles stay away until tomorrow.
 - **On this day:** what was finished on this date in earlier years.
 
 ![Home](screenshots/home.jpg)

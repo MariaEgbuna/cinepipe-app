@@ -10,6 +10,11 @@ import { useWatchChanges } from './logWatch'
 // is nothing to start or it could not load.
 export default function DailyPick({ onOpen }) {
   const [pick, setPick] = useState(null)
+  // false until the database can remember skips (app-skip-pick.sql)
+  const [canSkip, setCanSkip] = useState(false)
+  const [skipping, setSkipping] = useState(false)
+  const [skips, setSkips] = useState(0)
+  const [error, setError] = useState(null)
   const changes = useWatchChanges()
   const isOwner = useOwner()
 
@@ -37,8 +42,12 @@ export default function DailyPick({ onOpen }) {
         // what has been shown lately, shared by all your devices
         supabase.rpc('recent_daily_picks'),
       ])
+      // what you said "Not this one" to today. The card still works if this
+      // fails, only without the link.
+      const skipped = isOwner ? await supabase.rpc('skipped_today') : null
       if (cancelled || results.some((r) => r.error)) return
       const [movieRows, seriesRows, genreRatings, history] = results.map((r) => r.data)
+      setCanSkip(Boolean(skipped && !skipped.error))
       const movies = movieRows.map((m) => ({
         ...m,
         type: 'movie',
@@ -62,13 +71,16 @@ export default function DailyPick({ onOpen }) {
         return
       }
 
+      const passed = new Set((skipped?.data ?? []).map(keyOf))
+
       // Recommendations only come from things you haven't started
       // Skip anything due in a later year, going by the Lagos date
       const thisYear = Number(day.slice(0, 4))
       const isOut = (t) => !(Number(t.year_released) > thisYear)
+      const isOpen = (t) => isOut(t) && !passed.has(t.key)
       const { pool } = recommendationPool(
-        movies.filter((m) => m.watch_status === 'Pending' && isOut(m)),
-        series.filter((s) => s.watch_status === 'Not Started' && isOut(s)),
+        movies.filter((m) => m.watch_status === 'Pending' && isOpen(m)),
+        series.filter((s) => s.watch_status === 'Not Started' && isOpen(s)),
         genreRatings,
       )
       const choice = choosePick(pool, history, day)
@@ -96,10 +108,22 @@ export default function DailyPick({ onOpen }) {
     return () => {
       cancelled = true
     }
-  }, [changes, visits, isOwner])
+  }, [changes, visits, skips, isOwner])
 
   if (!pick) return null
   const open = () => onOpen({ type: pick.type, code: pick.code })
+
+  async function skip() {
+    setSkipping(true)
+    setError(null)
+    const { error } = await supabase.rpc('skip_daily_pick', {
+      p_media_type: pick.type,
+      p_code: String(pick.code),
+    })
+    setSkipping(false)
+    if (error) setError('Could not skip it. Check your internet and try again.')
+    else setSkips((n) => n + 1)
+  }
 
   return (
     <div className="card daily-pick">
@@ -114,6 +138,12 @@ export default function DailyPick({ onOpen }) {
       <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
         View
       </button>
+      {canSkip && (
+        <button type="button" className="daily-skip" onClick={skip} disabled={skipping}>
+          Not this one
+        </button>
+      )}
+      {error && <p className="note note-error daily-error">{error}</p>}
     </div>
   )
 }

@@ -14,7 +14,7 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 1. `sql/app-views.sql`: the `app` schema, which holds the only views the app reads
 2. `sql/app-logging.sql`: the owner-only functions that log, change and delete movie watches and series seasons
 3. `sql/app-library.sql`: the owner-only functions that add, refresh and remove a movie or series
-4. `sql/app-daily-pick.sql`: saves Today's Pick, so every device shows the same one
+4. `sql/app-daily-pick.sql`: saves Today's Pick, so every device shows the same one. Then `sql/app-skip-pick.sql` for **Not this one**
 5. `sql/app-lists.sql`: my lists (Favorites and ones I make) and the functions that change them
 6. `sql/app-login.sql`: anyone can read the views in `app`, and only my login can run the functions that change things.
 
