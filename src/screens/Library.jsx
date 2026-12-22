@@ -12,6 +12,7 @@ import {
   NO_FILTERS,
   SORTS,
   choices,
+  countryName,
   filterOptions,
   filterItems,
   sortItems,
@@ -43,8 +44,8 @@ export default function Library({ onSearch, onAdd }) {
         return
       }
       const [moviesRes, seriesRes] = await Promise.all([
-        fetchLibrary('library_movies', 'movie_code, title, year_released, genres, watch_status, poster_path'),
-        fetchLibrary('library_series', 'series_code, title, year_released, genres, watch_status, progress, poster_path'),
+        fetchLibrary('library_movies', 'movie_code, title, year_released, country, genres, watch_status, poster_path'),
+        fetchLibrary('library_series', 'series_code, title, year_released, country, genres, watch_status, progress, poster_path'),
       ])
       const failed = moviesRes.error || seriesRes.error
       if (failed) {
@@ -92,6 +93,12 @@ export default function Library({ onSearch, onAdd }) {
       value: filters.genre,
       onChange: set('genre'),
       choices: choices('All genres', options.genres),
+    },
+    {
+      label: 'Country',
+      value: filters.country,
+      onChange: set('country'),
+      choices: choices('All countries', options.countries, countryName),
     },
     {
       label: 'Year',

@@ -2,7 +2,7 @@
 
 import { statusLabel } from './format'
 
-export const NO_FILTERS = { genre: '', year: '', status: '' }
+export const NO_FILTERS = { genre: '', country: '', year: '', status: '' }
 
 // short is shown beside the Movies / Series switch
 export const SORTS = [
@@ -15,6 +15,17 @@ const unique = (values) => [
   ...new Set(values.filter((v) => v !== null && v !== undefined && v !== '')),
 ]
 
+const regions = new Intl.DisplayNames(['en'], { type: 'region' })
+
+// "NG" reads "Nigeria". A code the browser cannot name is shown as it is.
+export function countryName(code) {
+  try {
+    return regions.of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
 // The choices come from your own titles, so each one matches something.
 // Statuses stay as the database spells them; the screen shows their labels.
 export function filterOptions(items, isMovie = false) {
@@ -22,6 +33,10 @@ export function filterOptions(items, isMovie = false) {
     genres: unique(items.flatMap((i) => i.genres ?? [])).sort((a, b) =>
       a.localeCompare(b),
     ),
+    // '??' is how a title with no known country is saved
+    countries: unique(items.map((i) => i.country))
+      .filter((code) => code !== '??')
+      .sort((a, b) => countryName(a).localeCompare(countryName(b))),
     years: unique(items.map((i) => i.year_released)).sort((a, b) => b - a),
     statuses: unique(items.map((i) => i.watch_status)).sort((a, b) =>
       statusLabel(a, isMovie).localeCompare(statusLabel(b, isMovie)),
@@ -35,10 +50,11 @@ export const choices = (all, values, label = String) => [
   ...values.map((v) => ({ id: String(v), label: label(v) })),
 ]
 
-export function filterItems(items, { genre, year, status }) {
+export function filterItems(items, { genre, country, year, status }) {
   return items.filter(
     (i) =>
       (!genre || (i.genres ?? []).includes(genre)) &&
+      (!country || i.country === country) &&
       (!year || String(i.year_released) === year) &&
       (!status || i.watch_status === status),
   )

@@ -1481,6 +1481,7 @@ button.cal-day {
 .filter-chips {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -4282,6 +4283,19 @@ h3,
 
   .filter-chips .chip-select:not(.chip-sort) select {
     padding-right: 32px;
+  }
+}
+
+/* Library: too narrow for the chips beside the tabs, so they get a row of
+   their own. Phones use the sheet instead. */
+@media (min-width: 761px) and (max-width: 1400px) {
+  .library .library-row .filter-chips {
+    order: 2;
+    flex: 0 0 100%;
+  }
+
+  .library .library-row .library-tools {
+    margin-left: auto;
   }
 }
 

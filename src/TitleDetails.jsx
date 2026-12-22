@@ -490,8 +490,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const seasonWatches = isMovie ? [] : seasonChoices(rows)
   const bySeason = new Set(seasonWatches.map((w) => w.season_no)).size > 1
 
-  // Pictures are ticked from a list. A show with several seasons has the whole
-  // show and each season. Anything else has its details and each review, and a
+  // Pictures are ticked from a list. A show with several seasons has the
+  // details, the whole show and each season. Anything else has its details and each review, and a
   // longer show with one season watched also has the rating alone. Nothing logged yet leaves only the details, so no question.
   const options = bySeason ? [] : shareOptions(rows, isMovie, isOneSeason(item, rows))
   function startShare() {
@@ -528,6 +528,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       return
     }
     shareCards([
+      ...(ticked.includes('details') ? [{ details: true }] : []),
       ...(ticked.includes('show') ? [{}] : []),
       ...seasonWatches
         .filter((w) => ticked.includes(w.log_id))
@@ -597,6 +598,17 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               <button type="button" className="read-more" onClick={tickEverySeason}>
                 Tick every season
               </button>
+              <label className="share-option">
+                <input
+                  type="checkbox"
+                  checked={ticked.includes('details')}
+                  onChange={() => toggle('details')}
+                />
+                <span>
+                  <strong>Details</strong>
+                  <em>Poster, seasons and synopsis</em>
+                </span>
+              </label>
               <label className="share-option">
                 <input
                   type="checkbox"
