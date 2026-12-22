@@ -88,7 +88,7 @@ export default function DroppedCard({ year, data }) {
   return (
     <div className="card dropped-card">
       <div className="dropped-head">
-        <h2>Didn't make the cut</h2>
+        <h2>Couldn't Finish</h2>
         {/* a new year starts without the last one's message */}
         {dropped.length > 0 && <DroppedShare key={year} year={year} data={data} />}
       </div>

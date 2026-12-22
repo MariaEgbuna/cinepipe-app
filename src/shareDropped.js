@@ -35,6 +35,22 @@ function layOut(tiles, space) {
   return best
 }
 
+// "2026 · 29 dropped · 14 movies · 15 series" for all drops, leaving out a kind
+// with none. A single kind shows only its own count: "2026 · 14 movies dropped".
+function headline(year, dropped, kind) {
+  if (kind.id !== 'all') return `${year} · ${dropped.length} ${kind.word(dropped.length)}dropped`
+  const movies = dropped.filter((item) => item.type === 'movie').length
+  const series = dropped.length - movies
+  return [
+    year,
+    `${dropped.length} dropped`,
+    movies ? `${movies} ${movies === 1 ? 'movie' : 'movies'}` : null,
+    series ? `${series} series` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 // where a series was stopped, "S1 · 3/12", in a label on its poster
 function stoppedAt(ctx, item, x, y, w) {
   if (item.type !== 'series') return
@@ -63,9 +79,8 @@ async function draw(year, items, kind, size) {
   const { top, bottom: bodyBottom } = frame(size)
   const bodyTop = top + 60 // below the heading
 
-  text(ctx, "Didn't make the cut", WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
-  const what = kind.word?.(dropped.length) ?? ''
-  text(ctx, `${year} · ${dropped.length} ${what}dropped`, WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
+  text(ctx, "Couldn't finish", WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
+  text(ctx, headline(year, dropped, kind), WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
 
   const { width, cols, rows } = layOut(shown.length + (more ? 1 : 0), bodyBottom - bodyTop)
   const height = width * 1.5
