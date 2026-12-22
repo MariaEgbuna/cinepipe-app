@@ -22,7 +22,6 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-    -- anyone may read these, so visitors see the same pick as you
     SELECT d.pick_date, d.media_type, d.code
       FROM app_private.daily_pick AS d
      WHERE d.pick_date >= app_private.lagos_today() - 14
@@ -62,11 +61,11 @@ BEGIN
 END;
 $$;
 
--- Anyone may read the picks. Signed-in users may call save, and
--- require_owner then allows only you
+-- Visitors have no Today's Pick. Signed-in users may read it or call save,
+-- and require_owner allows only you to save
 REVOKE ALL ON FUNCTION app.recent_daily_picks() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.save_daily_pick(TEXT, TEXT) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO authenticated;
 GRANT EXECUTE ON FUNCTION app.save_daily_pick(TEXT, TEXT) TO authenticated;
 
 COMMIT;

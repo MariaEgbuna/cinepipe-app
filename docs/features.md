@@ -2,7 +2,7 @@
 
 ## Visitors
 
-Without signing in, there are two tabs: **Library** (movies and series) and **Rankings**, with my ratings on each title. No Home, Diary, Lists, other stats, statuses, progress, watch dates, reviews or devices. This is what the screens show; see [Security](security.md) for what the database allows.
+Without signing in, there are two tabs: **Library** (movies and series) and **Rankings**, with my ratings on each title. No Home, Diary, Lists, other stats, statuses, progress, watch dates, reviews or devices. The database allows them nothing more; see [Security](security.md).
 
 ## Home
 
@@ -44,7 +44,7 @@ Every list has a sort button: **Default** (the order I chose), **Newest first**,
 
 The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order, with no numbers on them. Every picture has the same centred heading: the list name in a serif and "34 of 50 watched" in teal under it. A list with more than one picture shows "2 / 4" at the bottom left. Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves "34 of 50 watched" out. Each picture is filled before the next one starts: 15 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 4 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
 
-Lists are public: anyone can read them, only my login can change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
+Lists are private: only my login can read or change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 
 ## Stats
 

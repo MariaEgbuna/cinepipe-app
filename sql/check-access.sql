@@ -1,12 +1,14 @@
 -- Read-only checks to run in Supabase after app-login.sql
 
--- 1. Everything visitors can read. Expect only the app's own views, and
---    anon_can_change false on every row.
+-- 1. Every view in app. Expect anon_can_read true on the three guest_ views
+--    only, has_owner_check true on all the others, and anon_can_change false
+--    on every row.
 SELECT
     c.relname AS view_name,
     c.relkind AS kind,  -- v means view
     has_table_privilege('anon', c.oid, 'SELECT') AS anon_can_read,
-    has_table_privilege('anon', c.oid, 'INSERT, UPDATE, DELETE') AS anon_can_change
+    has_table_privilege('anon', c.oid, 'INSERT, UPDATE, DELETE') AS anon_can_change,
+    position('app_private.is_owner' IN pg_get_viewdef(c.oid)) > 0 AS has_owner_check
 FROM pg_class AS c
 INNER JOIN pg_namespace AS n ON n.oid = c.relnamespace
 WHERE n.nspname = 'app' AND c.relkind IN ('v', 'm', 'r')
@@ -35,10 +37,10 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
   AND has_table_privilege(r.role_name, c.oid, 'SELECT, INSERT, UPDATE, DELETE')
 ORDER BY 1, 2, 3;
 
--- 3. The functions. Twenty-five rows once app-logging.sql, app-library.sql,
---    app-daily-pick.sql and app-lists.sql have been run. Expect anon_can_run false,
---    signed_in_can_run true and has_owner_check true, except on
---    recent_daily_picks: anyone may run it, and it only reads.
+-- 3. The functions. Twenty-seven rows once app-logging.sql, app-library.sql,
+--    app-daily-pick.sql, app-skip-pick.sql and app-lists.sql have been run. Expect anon_can_run false
+--    and signed_in_can_run true on every row, and has_owner_check true except
+--    on recent_daily_picks, which only reads.
 SELECT
     p.proname AS function_name,
     has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_run,

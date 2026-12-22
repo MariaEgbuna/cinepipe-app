@@ -32,7 +32,7 @@ npm run dev
 | [Features](docs/features.md) | Every screen |
 | [How things are counted](docs/counting.md) | The rules behind Home, Today's Pick and Stats |
 | [Setup](docs/setup.md) | Database, owner account, deploying, adding it to your phone |
-| [Security](docs/security.md) | Public reading, owner-only changes |
+| [Security](docs/security.md) | What visitors can read, owner-only changes |
 | [Project structure](docs/structure.md) | What lives where in the code |
 
 ## Credits

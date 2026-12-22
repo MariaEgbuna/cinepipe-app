@@ -1,14 +1,13 @@
--- Public reading, owner-only changes, for the CinePipe app.
+-- Owner-only reading and changes, for the CinePipe app. Visitors can read the
+-- guest_ views (app-guest.sql) and nothing else.
 -- Run on Supabase only, after app-views.sql (and the other app-*.sql files).
 -- Safe to run again. It does not change your tables or watch logs.
 --
--- EVERYTHING in the views of the app schema can be read by anyone,
--- including ratings, reviews, dates and devices. Do not add private data.
+-- RUN THIS AGAIN after re-running app-views.sql or app-lists.sql, or after
+-- adding or changing a view in app. That can leave a view without the owner
+-- check. EVERYTHING in a guest_ view can be read by anyone.
 --
--- Upgrading from owner-only reading: run app-views.sql first. That removes
--- the old owner check from the views.
---
--- Until you name the owner (see the README), nobody can change anything.
+-- Until you name the owner (see the README), only the guest_ views can be read.
 
 BEGIN;
 
@@ -40,6 +39,32 @@ REVOKE ALL ON FUNCTION app_private.is_owner() FROM PUBLIC, anon;
 GRANT USAGE ON SCHEMA app_private TO authenticated;
 GRANT EXECUTE ON FUNCTION app_private.is_owner() TO authenticated;
 
+-- Add the owner check to every view in app except the guest_ ones.
+-- Views skip the tables' row rules, so the check has to be in the view.
+DO $$
+DECLARE
+    v RECORD;
+    definition TEXT;
+BEGIN
+    FOR v IN
+        SELECT c.oid, c.relname
+        FROM pg_catalog.pg_class AS c
+        INNER JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'app' AND c.relkind = 'v'
+          AND NOT starts_with(c.relname, 'guest_')
+    LOOP
+        definition := rtrim(pg_catalog.pg_get_viewdef(v.oid), E'; \n');
+        -- Skip views that already have the check
+        CONTINUE WHEN position('app_private.is_owner' IN definition) > 0;
+        EXECUTE format(
+            'CREATE OR REPLACE VIEW app.%I AS SELECT * FROM (%s) AS guarded '
+            'WHERE (SELECT app_private.is_owner())',
+            v.relname, definition
+        );
+    END LOOP;
+END
+$$;
+
 -- Lets the app tell you if you signed in with the wrong account
 CREATE OR REPLACE FUNCTION app.am_i_owner()
 RETURNS BOOLEAN
@@ -47,21 +72,30 @@ LANGUAGE sql
 STABLE
 AS $$ SELECT app_private.is_owner() $$;
 
--- Start from nothing, then allow reading for everyone
+-- Start from nothing
 REVOKE ALL ON ALL TABLES IN SCHEMA app FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app FROM PUBLIC, anon;
 REVOKE ALL ON SCHEMA app FROM PUBLIC, anon;
 
 GRANT USAGE ON SCHEMA app TO anon, authenticated;
-GRANT SELECT ON ALL TABLES IN SCHEMA app TO anon, authenticated;
+-- Signed-in reading: the owner check in each view lets only you see rows
+GRANT SELECT ON ALL TABLES IN SCHEMA app TO authenticated;
 GRANT EXECUTE ON FUNCTION app.am_i_owner() TO authenticated;
 
--- Visitors need today's pick (the function is from app-daily-pick.sql)
+-- Visitors: the guest_ views only
 DO $$
+DECLARE
+    v RECORD;
 BEGIN
-    IF to_regprocedure('app.recent_daily_picks()') IS NOT NULL THEN
-        GRANT EXECUTE ON FUNCTION app.recent_daily_picks() TO anon, authenticated;
-    END IF;
+    FOR v IN
+        SELECT c.relname
+        FROM pg_catalog.pg_class AS c
+        INNER JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'app' AND c.relkind = 'v'
+          AND starts_with(c.relname, 'guest_')
+    LOOP
+        EXECUTE format('GRANT SELECT ON app.%I TO anon', v.relname);
+    END LOOP;
 END
 $$;
 
@@ -86,7 +120,7 @@ BEGIN
               'edit_series_season', 'delete_series_season',
               'add_title', 'refresh_title', 'remove_title',
               'create_list', 'rename_list', 'delete_list', 'add_to_list', 'remove_from_list',
-              'move_in_list'
+              'move_in_list', 'recent_daily_picks'
           )
     LOOP
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);

@@ -12,7 +12,7 @@ CinePipe is a private journal for the movies and series I watch: what I watched,
 | Supabase | Hosts the database and handles sign-in |
 | Vercel | Hosts the app ([live](https://cinepipe-app.vercel.app/)) |
 
-The browser only reads through the views in `app` and only writes through its functions. Both are limited to one account, the owner.
+The browser only reads through the views in `app` and only writes through its functions. Both are limited to one account, the owner, except the `guest_` views, which anyone can read.
 
 ## Pages
 

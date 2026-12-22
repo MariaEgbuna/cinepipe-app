@@ -9,7 +9,7 @@
 -- ║  TABLES        app_private.list and app_private.list_item    ║
 -- ║                (the website cannot touch them directly)      ║
 -- ║  VIEWS         app.lists and app.list_items, readable by     ║
--- ║                anyone: lists are public                      ║
+-- ║                the owner only, after app-login.sql           ║
 -- ║  FUNCTIONS     create, rename and delete a list, and add or  ║
 -- ║                remove or move a title. Only the owner can    ║
 -- ║                run them.                                     ║
@@ -51,7 +51,7 @@ INSERT INTO app_private.list (name, is_favorites)
 SELECT 'Favorites', TRUE
 WHERE NOT EXISTS (SELECT 1 FROM app_private.list WHERE is_favorites);
 
--- What anyone may read. The favorites list comes first, then the rest by
+-- What the app reads. The favorites list comes first, then the rest by
 -- name. A title that has been removed from the library is ignored by the app.
 CREATE OR REPLACE VIEW app.lists AS
 SELECT l.list_id, l.name, l.is_favorites, l.created_at
@@ -249,8 +249,8 @@ BEGIN
 END;
 $$;
 
--- Anyone may read the lists. Signed-in users may call the functions, and
--- require_owner then allows only me.
+-- Signed-in users may call the functions, and require_owner then allows only
+-- me. app-login.sql adds the owner check to the two views.
 REVOKE ALL ON FUNCTION app.create_list(TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.rename_list(BIGINT, TEXT) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION app.delete_list(BIGINT) FROM PUBLIC, anon;
@@ -263,7 +263,7 @@ GRANT EXECUTE ON FUNCTION app.delete_list(BIGINT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.add_to_list(BIGINT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.remove_from_list(BIGINT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION app.move_in_list(BIGINT, TEXT, TEXT, INTEGER) TO authenticated;
-GRANT SELECT ON app.lists, app.list_items TO anon, authenticated;
+GRANT SELECT ON app.lists, app.list_items TO authenticated;
 
 COMMIT;
 
