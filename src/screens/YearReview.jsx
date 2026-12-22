@@ -417,7 +417,7 @@ export default function YearReview({ watches, minutes, titles }) {
     setSharing(true)
     setNote('')
     try {
-      if ((await shareYear(year, s, TILES)) === 'saved') {
+      if ((await shareYear(year, s)) === 'saved') {
         setNote('Picture saved to your downloads.')
       }
     } catch (error) {

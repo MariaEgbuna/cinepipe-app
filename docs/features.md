@@ -54,6 +54,8 @@ Total hours, top genres, binge habits, hours by year and rating spread.
 
 The **Years** tab. A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
+The share button makes a Post or Pin headed "My 2026": the favorite movie and series as big posters with their names and ratings, then hours, movies and series, and one line for rewatches, average rating and busiest month.
+
 Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin.
 
 ![Year in review](screenshots/year-in-review.jpg)
