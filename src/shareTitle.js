@@ -1,14 +1,13 @@
 // One title as a picture to post, in two shapes: a Post (4:5) and a Pin (2:3).
 // A movie, or a show with one season, has its poster on the left, with the title, facts, genres, rating and
 // date watched beside it, and the synopsis or a review across the bottom.
-// A show is centred: the poster, the title in a serif, then what the picture
-// is about. That is one of three things:
-//  - the details, which are only about the title: the facts, the genres and the
-//    synopsis, with no rating or review. It is also what a title with nothing
-//    logged yet shows.
-//  - a show with several rated seasons: the poster on the left with the title,
-//    genres and a bar for each season beside it, and the synopsis underneath
-//  - one rating, with its review: one season of a show
+// A season of a longer show looks the same, with "Season 6 of 8" above the
+// title and no synopsis. The other pictures of a show are one of two things:
+//  - the details, centred: the facts, the genres and the synopsis. It is also
+//    what a title with nothing logged yet shows.
+//  - the whole show, with several rated seasons: the poster on the left with
+//    the title, genres and a bar for each season beside it, and the synopsis
+//    underneath
 // Nothing else from your watches goes in.
 import { formatRating, formatRuntime, statusLabel } from './format'
 import {
@@ -54,7 +53,6 @@ const MAX_SIDE_BAR = 78
 
 const PILL = { font: `500 9.5px ${BODY}`, h: 20, padX: 10, gap: 6 }
 const SIDE_PILL = { font: `500 8.5px ${BODY}`, h: 19, padX: 7, gap: 4 }
-const RATING_PILL = { font: `600 10.5px ${BODY}`, h: 24, padX: 14, gap: 6 }
 
 // ---- what is shown ----
 
@@ -143,7 +141,6 @@ function showFacts(item) {
 
 // Everything the picture says, before it is laid out
 function specOf({ item, rows, isMovie, pick, season, details }) {
-  const c = pictureColours()
   const total = item.total_seasons
   const title = item.title ?? ''
   const synopsis = tidy(item.synopsis)
@@ -151,8 +148,10 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
   // the details picture is only about the title, so it never shows ratings
   const ratings = unwatched || details ? null : ratingsOf(rows, isMovie, pick, season)
 
-  if (isMovie || isOneSeason(item, rows)) {
-    return besideSpec({ item, rows, isMovie, ratings, unwatched, details, title, synopsis })
+  const oneSeason = !isMovie && isOneSeason(item, rows)
+  if (isMovie || oneSeason || ratings?.kind === 'one') {
+    const aSeason = !isMovie && !oneSeason
+    return besideSpec({ item, rows, isMovie, ratings, unwatched, details, title, synopsis, aSeason })
   }
 
   if (ratings?.kind === 'bars') {
@@ -170,30 +169,6 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
     }
   }
 
-  if (ratings?.kind === 'one') {
-    const { watch, rating, review } = ratings
-    const of = total ? ` of ${total}` : ''
-    const subline =
-      watch.season_no !== null && watch.season_no !== undefined
-        ? `Season ${watch.season_no}${of}`
-        : 'Series Review'
-    const month = monthOf(watch)
-    const verdict =
-      rating !== null ? `${formatRating(rating)} / 10` : statusLabel(watch.watch_status, false)
-    const dropped = watch.watch_status === 'Dropped'
-    return {
-      subline,
-      title,
-      meta: [],
-      ratingPill: dot([verdict, month]),
-      // a review without a rating is usually the reason for dropping it
-      bodyLabel: review && rating === null ? (dropped ? 'Why I dropped it' : 'My review') : null,
-      labelColour: dropped ? c.worst : c.best,
-      body: review || synopsis,
-      bodyIsReview: !!review,
-    }
-  }
-
   // the details: poster, facts, genres and synopsis. No small line above the
   // poster, so it suits a recommendation as well as a title not watched yet.
   return {
@@ -208,17 +183,21 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
 
 // A movie, or a show with one season. The details use the latest rated watch for the rating and
 // date; a review uses its own watch's. An unwatched title has neither.
-function besideSpec({ item, rows, isMovie, ratings, unwatched, details, title, synopsis }) {
+function besideSpec({ item, rows, isMovie, ratings, unwatched, details, title, synopsis, aSeason }) {
   const c = pictureColours()
   const watch = details ? (unwatched ? null : rows.find(hasRating)) : ratings?.watch
   const rating = watch && hasRating(watch) ? Number(watch.rating) : null
   const review = ratings?.review ?? ''
   const dropped = watch?.watch_status === 'Dropped'
   const month = monthOf(watch)
-  const body = review || synopsis
+  // the synopsis is about the whole show, so a season's picture leaves it out
+  const body = review || (aSeason ? '' : synopsis)
+  const number = aSeason ? watch?.season_no : null
+  const of = item.total_seasons ? ` of ${item.total_seasons}` : ''
 
   return {
     beside: true,
+    above: number === null || number === undefined ? null : `Season ${number}${of}`,
     title,
     meta: isMovie ? movieFacts(item) : showFacts(item),
     genres: (item.genres ?? []).slice(0, 3),
@@ -475,6 +454,7 @@ function besideColumn(ctx, spec, width) {
 
   const foot = (spec.rating !== null || spec.status ? 28 : 0) + (spec.date ? 14 : 0)
   const h =
+    (spec.above ? 18 : 0) +
     heading.lines.length * lineH + 8 + facts.length * 14 +
     (rows.length ? 6 + rows.length * (SIDE_PILL.h + 4) : 0) +
     (foot ? foot + 8 : 0)
@@ -525,9 +505,15 @@ function composeBeside(ctx, c, spec, img, look, height) {
   }
 
   const { column, x } = head
-  drawPoster(ctx, c, img, 24 + head.posterW / 2, TOP, head.posterH)
+  // with no text underneath, the poster and facts sit in the middle
+  const top = spec.body ? TOP : TOP + Math.max(0, (height - TOP - FOOT - head.h) / 2)
+  drawPoster(ctx, c, img, 24 + head.posterW / 2, top, head.posterH)
 
-  let y = TOP
+  let y = top
+  if (spec.above) {
+    spacedText(ctx, spec.above.toUpperCase(), x, y + 6, `700 8.5px ${HEADING}`, c.best, 1.8, 'left')
+    y += 18
+  }
   column.heading.lines.forEach((line) => {
     text(ctx, line, x, y + column.lineH / 2, `400 ${column.heading.size}px ${TITLE_SERIF}`, c.text)
     y += column.lineH
@@ -544,7 +530,7 @@ function composeBeside(ctx, c, spec, img, look, height) {
   })
 
   // the rating and date end level with the bottom of the poster
-  y = TOP + head.h - column.foot
+  y = top + head.h - column.foot
   if (spec.rating !== null) {
     const font = `700 24px ${MONO}`
     const rating = formatRating(spec.rating)
@@ -558,7 +544,7 @@ function composeBeside(ctx, c, spec, img, look, height) {
   }
   if (spec.date) text(ctx, spec.date, x, y + 7, `500 10px ${BODY}`, c.muted)
 
-  y = TOP + head.h + gap
+  y = top + head.h + gap
   if (spec.bodyLabel) {
     spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, y + 6, `700 8.5px ${HEADING}`, spec.labelColour, 1.8, 'left')
     y += labelH
@@ -591,13 +577,8 @@ function compose(ctx, c, spec, img, look, height) {
   }
   let posterH = look.posterMax
   const posterBlock = add(0, 14, (y) => drawPoster(ctx, c, img, middle, y, posterH))
-  if (spec.subline) {
-    add(12, 7, (y) =>
-      spacedText(ctx, spec.subline.toUpperCase(), middle, y + 6, `600 8.5px ${HEADING}`, c.muted, 1.8),
-    )
-  }
   const hasFacts = spec.meta?.length > 0
-  add(heading.lines.length * lineH, hasFacts || spec.genres?.length || spec.ratingPill ? 6 : 14, (y) => {
+  add(heading.lines.length * lineH, hasFacts || spec.genres?.length ? 6 : 14, (y) => {
     heading.lines.forEach((line, i) =>
       text(ctx, line, middle, y + lineH * (i + 0.5), `400 ${heading.size}px ${TITLE_SERIF}`, c.text, 'center'),
     )
@@ -613,11 +594,6 @@ function compose(ctx, c, spec, img, look, height) {
   }
   if (spec.genres?.length) {
     add(PILL.h, 12, (y) => drawPills(ctx, c, spec.genres, y, PILL, { colour: c.text }))
-  }
-  if (spec.ratingPill) {
-    add(RATING_PILL.h, 14, (y) =>
-      drawPills(ctx, c, [spec.ratingPill], y, RATING_PILL, { fill: c.card, colour: c.text }),
-    )
   }
   if (spec.rule) {
     add(1, 14, (y) => {

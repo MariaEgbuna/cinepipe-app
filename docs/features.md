@@ -22,7 +22,7 @@ A poster grid with a status dot on each poster. Filter by status, genre and year
 
 ![Library](screenshots/library.jpg)
 
-The share button on a title makes a picture as a Post or Pin. A movie or a one-season show has its details (with the latest rating and date watched) and one picture for each review, with that watch's rating and date. The poster sits on the left with the facts beside it, and the synopsis or review runs underneath, always on one picture.
+The share button on a title makes a picture as a Post or Pin. A movie or a one-season show has its details (with the latest rating and date watched) and one picture for each review, with that watch's rating and date. A season of a longer show looks the same, with its season number above the title and no synopsis. The poster sits on the left with the facts beside it, and the synopsis or review runs underneath, always on one picture.
 
 ### Lists
 
