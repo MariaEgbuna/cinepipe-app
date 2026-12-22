@@ -141,6 +141,7 @@ function showFacts(item) {
 
 // Everything the picture says, before it is laid out
 function specOf({ item, rows, isMovie, pick, season, details }) {
+  const c = pictureColours()
   const total = item.total_seasons
   const title = item.title ?? ''
   const synopsis = tidy(item.synopsis)
@@ -163,6 +164,8 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
       ]),
       title,
       genres: (item.genres ?? []).slice(0, 3),
+      bodyLabel: synopsis ? 'Synopsis' : null,
+      labelColour: c.best,
       body: synopsis,
       bodyIsReview: false,
       bars: ratings.seasons,
@@ -175,7 +178,8 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
     title,
     meta: showFacts(item),
     genres: (item.genres ?? []).slice(0, 3),
-    rule: true,
+    bodyLabel: synopsis ? 'Synopsis' : null,
+    labelColour: c.best,
     body: synopsis,
     bodyIsReview: false,
   }
@@ -401,7 +405,8 @@ function composeSide(ctx, c, spec, img, look, height) {
   }
 
   const gap = 18
-  const body = planBody(ctx, spec.body, height - TOP - FOOT - gap, sized, false, SIDE_W)
+  const labelH = spec.bodyLabel ? 18 : 0
+  const body = planBody(ctx, spec.body, height - TOP - FOOT - gap - labelH, sized, false, SIDE_W)
   const posterH = body.posterH
   const posterW = posterH * POSTER_SHAPE
   const columnX = 24 + posterW + SIDE_GAP
@@ -409,7 +414,7 @@ function composeSide(ctx, c, spec, img, look, height) {
   const col = columnPlan(ctx, spec, columnW)
   const maxBar = Math.min(MAX_SIDE_BAR, Math.max(MIN_BAR, posterH - col.fixed))
 
-  const used = posterH + gap + body.h
+  const used = posterH + gap + labelH + body.h
   const top = TOP + Math.max(0, (height - TOP - FOOT - used) / 2)
 
   // the poster sits on the left edge of the text, not centred
@@ -428,7 +433,11 @@ function composeSide(ctx, c, spec, img, look, height) {
   const barsTop = top + posterH - (16 + 12 + maxBar + 12)
   drawBars(ctx, c, columnX, barsTop, columnW, maxBar, spec.bars)
 
-  const textTop = top + posterH + gap
+  if (spec.bodyLabel) {
+    const labelY = top + posterH + gap + 6
+    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, labelY, `700 8.5px ${HEADING}`, spec.labelColour, 1.8, 'left')
+  }
+  const textTop = top + posterH + gap + labelH
   body.lines.forEach((line, i) =>
     text(ctx, line, 24, textTop + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text),
   )
@@ -594,12 +603,6 @@ function compose(ctx, c, spec, img, look, height) {
   }
   if (spec.genres?.length) {
     add(PILL.h, 12, (y) => drawPills(ctx, c, spec.genres, y, PILL, { colour: c.text }))
-  }
-  if (spec.rule) {
-    add(1, 14, (y) => {
-      ctx.fillStyle = c.rule
-      ctx.fillRect((WIDTH - TEXT_W) / 2, y, TEXT_W, 1)
-    })
   }
   if (spec.bodyLabel) {
     add(12, 4, (y) =>
