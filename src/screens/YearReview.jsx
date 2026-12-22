@@ -240,10 +240,6 @@ function RecapCard({ year, s }) {
       </div>
 
       <Favourites s={s} />
-
-      {s.busiest.length > 0 && (
-        <p className="recap-busiest">Busiest month: {s.busiest.join(', ')}</p>
-      )}
     </div>
   )
 }
@@ -338,24 +334,6 @@ function MonthsCard({ s }) {
 
 const signed = (n) => (n > 0 ? `+${n}` : String(n))
 const tone = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
-const capital = (text) => text[0].toUpperCase() + text.slice(1)
-
-// A sentence about the movies and the hours, against the year before
-function sentence(movies, hours) {
-  if (!movies && !hours) return 'The same number of movies and hours as last year.'
-  const moreOrFewer = (n, thing) => `${n > 0 ? 'more' : 'fewer'} ${thing}`
-  if (!movies) {
-    return `${capital(moreOrFewer(hours, 'hours'))} than last year, with the same number of movies.`
-  }
-  if (!hours) {
-    return `${capital(moreOrFewer(movies, 'movies'))} than last year, with the same hours.`
-  }
-  // movies and hours going opposite ways shows where the time went
-  if (movies * hours < 0) {
-    return `${capital(moreOrFewer(movies, 'movies'))} than last year, but ${moreOrFewer(hours, 'hours')} overall, so series took up ${hours > 0 ? 'more' : 'less'} of your time.`
-  }
-  return `${capital(moreOrFewer(movies, 'movies'))} and ${moreOrFewer(hours, 'hours')} than last year.`
-}
 
 // The year against the one before it
 function CompareCard({ s, before, last }) {
@@ -378,9 +356,6 @@ function CompareCard({ s, before, last }) {
           </p>
         ))}
       </div>
-      <p className="review-sentence">
-        {sentence(s.movies - before.movies, s.hours - before.hours)}
-      </p>
     </div>
   )
 }

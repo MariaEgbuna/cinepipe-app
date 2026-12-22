@@ -151,8 +151,11 @@ export default function Library({ onSearch, onAdd }) {
         {!loading && !error && !inLists && (
           <p className="library-count" aria-live="polite">
             {narrowed ? `${shown.length} of ${items.length}` : `${items.length} ${kind}`}
-            {' \u00b7 '}
-            {sortName}
+            {/* wider screens show the sorting on its chip */}
+            <span className="library-count-sort">
+              {' \u00b7 '}
+              {sortName}
+            </span>
           </p>
         )}
       </div>

@@ -1524,6 +1524,13 @@ button.cal-day {
   border-radius: 50%;
 }
 
+/* only phones, where the chips are hidden */
+@media (min-width: 761px) {
+  .library-count-sort {
+    display: none;
+  }
+}
+
 .library-count {
   margin: 0 0 4px;
   color: var(--muted);
@@ -3410,12 +3417,6 @@ h3,
   background: var(--accent);
 }
 
-.recap-busiest {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
 /* Favorites of the year: the best movie and the best series, side by side */
 .recap-favs {
   text-align: left;
@@ -3593,10 +3594,6 @@ h3,
   color: var(--red-text);
 }
 
-.review-sentence {
-  margin-top: 12px;
-  color: var(--soft);
-}
 
 /* below this width the two columns are too tight, so they stack */
 @media (max-width: 1100px) {
@@ -4959,10 +4956,6 @@ h3,
   }
 
   /* the months card beside it already says this */
-  .recap-busiest {
-    display: none;
-  }
-
   .recap-head img {
     width: 44px;
     height: 44px;

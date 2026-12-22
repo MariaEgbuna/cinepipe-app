@@ -77,8 +77,6 @@ function Totals({ totals }) {
             <dd>{grouped(number(t, 'total_logged'))}</dd>
             <dt>Rewatches</dt>
             <dd>{grouped(number(t, 'rewatches'))}</dd>
-            <dt>Hours</dt>
-            <dd>{grouped(number(t, 'hours'), 1)}</dd>
           </dl>
         </div>
       ))}

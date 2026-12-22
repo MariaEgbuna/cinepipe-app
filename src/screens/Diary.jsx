@@ -375,8 +375,6 @@ function MonthTotals({ watches, single, type, watching }) {
         )}
       </p>
       <dl>
-        <dt>Logged</dt>
-        <dd>{watches.length}</dd>
         {!watching && (
           <>
             <dt>Finished</dt>
