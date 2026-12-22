@@ -16,6 +16,7 @@ import { watchDate } from '../watchDate'
 import { shareFailure } from '../shareImage'
 import { shareMonth } from '../shareMonth'
 import { shareWatching } from '../shareWatching'
+import ReviewResults from '../ReviewResults'
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
@@ -500,6 +501,8 @@ export default function Diary({ active, onSearch }) {
   const [type, setType] = useState('all')
   const [show, setShow] = useState('all')
   const [choosing, setChoosing] = useState(false)
+  // null until the search icon is tapped, then what has been typed
+  const [reviewSearch, setReviewSearch] = useState(null)
 
   if (active && !visited) setVisited(true)
 
@@ -592,6 +595,8 @@ export default function Diary({ active, onSearch }) {
   }, [visited, changes])
 
   const ready = !loading && !error && months.length > 0
+  // while searching, the month and filters make way for the search box
+  const searching = isOwner && ready && reviewSearch !== null
 
   // the picture covers the month, narrowed like the list. It only counts
   // finished watches, so Dropped has no picture (Year in review has one).
@@ -609,7 +614,33 @@ export default function Diary({ active, onSearch }) {
     <section className="diary">
       <h1 className="sr-only">Diary</h1>
       <div className="diary-bar">
-        {ready && !watching && (
+        {searching && (
+          <div className="review-search">
+            <input
+              className="list-search"
+              type="search"
+              enterKeyHint="search"
+              aria-label="Search your reviews"
+              placeholder="Search your reviews"
+              autoFocus
+              value={reviewSearch}
+              onChange={(e) => setReviewSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+                if (e.key === 'Escape') setReviewSearch(null)
+              }}
+            />
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close review search"
+              onClick={() => setReviewSearch(null)}
+            >
+              <span aria-hidden="true">{'\u00d7'}</span>
+            </button>
+          </div>
+        )}
+        {ready && !searching && !watching && (
           <div className={canShare ? 'month-head has-share' : 'month-head'}>
             <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
             {canShare && (
@@ -625,7 +656,7 @@ export default function Diary({ active, onSearch }) {
             )}
           </div>
         )}
-        {ready && watching && (
+        {ready && !searching && watching && (
           // no months here, so the picker becomes a title
           <div className={canShareProgress ? 'month-head has-share' : 'month-head'}>
             <div className="switcher">
@@ -636,7 +667,7 @@ export default function Diary({ active, onSearch }) {
             )}
           </div>
         )}
-        {ready && (
+        {ready && !searching && (
           <div className="diary-filters">
             <Toggle
               view={type}
@@ -647,6 +678,17 @@ export default function Diary({ active, onSearch }) {
                 { id: 'series', label: 'Series', count: count('series') },
               ]}
             />
+            {isOwner && (
+              <button
+                type="button"
+                className="icon-button review-search-open"
+                aria-label="Search your reviews"
+                title="Search your reviews"
+                onClick={() => setReviewSearch('')}
+              >
+                <Icon name="search" size={18} />
+              </button>
+            )}
             <FilterButton
               name="Filter"
               filtered={show !== 'all'}
@@ -654,7 +696,7 @@ export default function Diary({ active, onSearch }) {
             />
           </div>
         )}
-        {isOwner && <LogButton onSearch={onSearch} />}
+        {isOwner && !searching && <LogButton onSearch={onSearch} />}
       </div>
 
       {choosing && (
@@ -684,7 +726,16 @@ export default function Diary({ active, onSearch }) {
         <p className="note">No watches logged yet.</p>
       )}
 
-      {ready && (
+      {searching && (
+        <ReviewResults
+          query={reviewSearch}
+          watches={months.flatMap((m) => m.watches)}
+          titles={titles}
+          onOpen={setOpen}
+        />
+      )}
+
+      {ready && !searching && (
         <div className="diary-layout">
           <div className="diary-list">
             {shown.length === 0 && (
