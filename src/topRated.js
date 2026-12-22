@@ -46,7 +46,8 @@ export function topRated(watches, type, worst = false, count = 10) {
     .sort(
       (a, b) =>
         (worst ? a.average - b.average : b.average - a.average) ||
-        newestFirst(a.watch, b.watch),
+        // visitors' ratings have no dates, so their ties go A to Z
+        (a.watch.tie ? a.watch.tie.localeCompare(b.watch.tie) : newestFirst(a.watch, b.watch)),
     )
     .slice(0, count)
 }

@@ -1,3 +1,4 @@
+import { fetchGuestRatings } from '../guestData'
 import { useOwner } from '../owner'
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
@@ -347,6 +348,12 @@ function AllTime({ totals, genres, binges, watches, minutes }) {
   )
 }
 
+const titleMap = (movies, series) =>
+  new Map([
+    ...movies.map((m) => [`movie:${m.movie_code}`, m]),
+    ...series.map((s) => [`series:${s.series_code}`, s]),
+  ])
+
 export default function Stats({ active }) {
   const isOwner = useOwner()
   const [picked, setView] = useState('all')
@@ -368,6 +375,22 @@ export default function Stats({ active }) {
         setError('Missing Supabase settings. Check .env.local, then restart npm run dev.')
         return
       }
+      if (!isOwner) {
+        const [movies, series] = await Promise.all([
+          fetchLibrary('guest_movies', 'movie_code, title, poster_path, year_released'),
+          fetchLibrary('guest_series', 'series_code, title, poster_path, year_released'),
+        ])
+        const byKey = titleMap(movies.data ?? [], series.data ?? [])
+        const ratings = await fetchGuestRatings(byKey)
+        const failed = movies.error || series.error || ratings.error
+        if (failed) {
+          setError(failed.message)
+          return
+        }
+        setTitles(byKey)
+        setData({ watches: ratings.data })
+        return
+      }
       const results = await Promise.all([
         supabase.from('lifetime_totals').select('*').order('media_type'),
         supabase.from('genre_ratings').select('*'),
@@ -385,12 +408,7 @@ export default function Stats({ active }) {
       const [totals, genres, binges, watches, minutes, movies, series] = results.map(
         (r) => r.data,
       )
-      setTitles(
-        new Map([
-          ...movies.map((m) => [`movie:${m.movie_code}`, m]),
-          ...series.map((s) => [`series:${s.series_code}`, s]),
-        ]),
-      )
+      setTitles(titleMap(movies, series))
       setData({
         totals,
         genres,
@@ -402,7 +420,7 @@ export default function Stats({ active }) {
       })
     }
     load()
-  }, [visited, changes])
+  }, [visited, changes, isOwner])
 
   return (
     <section className="stats">

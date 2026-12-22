@@ -4,7 +4,7 @@ import { useLifetimeHours } from './useLifetimeHours'
 
 // The menu down the left on wider screens. Phones use BottomNav.
 export default function Sidebar({ tabs, tab, onTab, email, onAbout, onSignOut, onSignIn }) {
-  const hours = useLifetimeHours()
+  const hours = useLifetimeHours(!onSignIn)
 
   return (
     <aside className="sidebar">

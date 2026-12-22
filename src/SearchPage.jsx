@@ -48,10 +48,12 @@ export default function SearchPage({ onClose, onAdd }) {
   // Loaded again after a change, so a removed title leaves the list.
   useEffect(() => {
     async function load() {
-      const columns = 'title, year_released, watch_status, poster_path'
+      const columns = isOwner
+        ? 'title, year_released, watch_status, poster_path'
+        : 'title, year_released, poster_path'
       const [m, s] = await Promise.all([
-        fetchLibrary('library_movies', `movie_code, ${columns}`),
-        fetchLibrary('library_series', `series_code, ${columns}`),
+        fetchLibrary(isOwner ? 'library_movies' : 'guest_movies', `movie_code, ${columns}`),
+        fetchLibrary(isOwner ? 'library_series' : 'guest_series', `series_code, ${columns}`),
       ])
       setData({
         loading: false,
@@ -61,7 +63,7 @@ export default function SearchPage({ onClose, onAdd }) {
       })
     }
     load()
-  }, [changes])
+  }, [changes, isOwner])
 
   // going back past the search step closes the page
   useEffect(() => {

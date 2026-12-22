@@ -11,6 +11,7 @@ sql/
   app-skip-pick.sql   Titles skipped today
   app-lists.sql     My lists and the functions that change them
   app-login.sql     Owner-only access
+  app-guest.sql     What visitors see
   check-access.sql  Read-only checks
 src/
   screens/      The screens and their larger sections

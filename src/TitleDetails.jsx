@@ -394,14 +394,17 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     let cancelled = false
     async function load() {
       const column = isMovie ? 'movie_code' : 'series_code'
+      const owned = isMovie ? 'library_movies' : 'library_series'
+      const shared = isMovie ? 'guest_movies' : 'guest_series'
       const [info, history] = await Promise.all([
         supabase
-          .from(isMovie ? 'library_movies' : 'library_series')
+          .from(isOwner ? owned : shared)
           .select('*')
           .eq(column, code)
           .single(),
+        // visitors get the ratings alone, with no watches behind them
         supabase
-          .from('watch_history')
+          .from(isOwner ? 'watch_history' : 'guest_ratings')
           .select('*')
           .eq('media_type', type)
           .eq('code', code),
@@ -416,7 +419,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
         })
       }
       // newest first
-      const rows = [...(history.data ?? [])].sort(
+      const rows = (history.data ?? []).map((r) => (isOwner ? r : { ...r, log_id: r.season_no ?? 0 })).sort(
         (a, b) =>
           String(b.start_date).localeCompare(String(a.start_date)) ||
           b.log_id - a.log_id,
@@ -432,7 +435,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     return () => {
       cancelled = true
     }
-  }, [type, code, isMovie, changes])
+  }, [type, code, isMovie, isOwner, changes])
 
   const { loading, item, rows, error, historyError } = result
   // Refresh and Remove, behind the "..." in the top corner

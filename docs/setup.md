@@ -17,6 +17,7 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 4. `sql/app-daily-pick.sql`: saves Today's Pick, so every device shows the same one. Then `sql/app-skip-pick.sql` for **Not this one**
 5. `sql/app-lists.sql`: my lists (Favorites and ones I make) and the functions that change them
 6. `sql/app-login.sql`: anyone can read the views in `app`, and only my login can run the functions that change things.
+7. `sql/app-guest.sql`: the views visitors use (title details and ratings only)
 
 After an update that adds a column to a view (the title picture's episode count added `total_episodes` to `app.library_series`), run `app-views.sql` again. It is safe to run again, and the app keeps working until you do.
 

@@ -43,9 +43,14 @@ export default function Library({ onSearch, onAdd }) {
         setLoading(false)
         return
       }
+      const columns = 'title, year_released, country, genres, poster_path'
       const [moviesRes, seriesRes] = await Promise.all([
-        fetchLibrary('library_movies', 'movie_code, title, year_released, country, genres, watch_status, poster_path'),
-        fetchLibrary('library_series', 'series_code, title, year_released, country, genres, watch_status, progress, poster_path'),
+        isOwner
+          ? fetchLibrary('library_movies', `movie_code, ${columns}, watch_status`)
+          : fetchLibrary('guest_movies', `movie_code, ${columns}`),
+        isOwner
+          ? fetchLibrary('library_series', `series_code, ${columns}, watch_status, progress`)
+          : fetchLibrary('guest_series', `series_code, ${columns}`),
       ])
       const failed = moviesRes.error || seriesRes.error
       if (failed) {
@@ -57,7 +62,7 @@ export default function Library({ onSearch, onAdd }) {
       setLoading(false)
     }
     load()
-  }, [changes])
+  }, [changes, isOwner])
 
   // Movies and series have different genres and statuses,
   // so switching between them clears the filters

@@ -39,5 +39,5 @@ export const fetchLibrary = (view, columns) =>
       .from(view)
       .select(columns)
       .order('title')
-      .order(view === 'library_movies' ? 'movie_code' : 'series_code'),
+      .order(view.endsWith('movies') ? 'movie_code' : 'series_code'),
   )
