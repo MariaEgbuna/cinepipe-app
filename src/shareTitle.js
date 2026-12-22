@@ -218,7 +218,7 @@ function besideSpec({ item, rows, isMovie, ratings, unwatched, details, title, s
 }
 
 export const isOneSeason = (item, rows) =>
-  Math.max(Number(item.total_seasons) || 0, ...(rows ?? []).map((r) => r.season_no ?? 0)) <= 1
+  Math.max(Number(item?.total_seasons) || 0, ...(rows ?? []).map((r) => r.season_no ?? 0)) <= 1
 
 // What to offer when sharing a movie, or a show without several rated seasons:
 // the details, then each review, and for a longer show the rating alone. For a
