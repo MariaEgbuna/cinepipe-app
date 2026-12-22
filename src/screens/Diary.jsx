@@ -8,7 +8,7 @@ import Poster from '../Poster'
 import Icon from '../Icon'
 import TitleDetails from '../TitleDetails'
 import { LogButton } from '../PageBar'
-import { fetchAll } from '../fetchAll'
+import { fetchAll, fetchLibrary } from '../fetchAll'
 import Toggle from '../Toggle'
 import { FilterButton, FilterSheet } from '../Filters'
 import { monthDump } from '../monthDump'
@@ -562,10 +562,8 @@ export default function Diary({ active, onSearch }) {
       }
       const [history, movies, series, lengths] = await Promise.all([
         fetchAll('watch_history'),
-        supabase
-          .from('library_movies')
-          .select('movie_code, title, poster_path, seen_before_logging'),
-        supabase.from('library_series').select('series_code, title, poster_path'),
+        fetchLibrary('library_movies', 'movie_code, title, poster_path, seen_before_logging'),
+        fetchLibrary('library_series', 'series_code, title, poster_path'),
         // only the share picture needs these, so the Diary opens without them
         fetchAll('watch_minutes'),
       ])

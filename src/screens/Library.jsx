@@ -19,6 +19,7 @@ import {
 import { statusLabel, statusTone } from '../format'
 import { useWatchChanges } from '../logWatch'
 import Lists from './Lists'
+import { fetchLibrary } from '../fetchAll'
 
 export default function Library({ onSearch, onAdd }) {
   const isOwner = useOwner()
@@ -42,14 +43,8 @@ export default function Library({ onSearch, onAdd }) {
         return
       }
       const [moviesRes, seriesRes] = await Promise.all([
-        supabase
-          .from('library_movies')
-          .select('movie_code, title, year_released, genres, watch_status, poster_path')
-          .order('title'),
-        supabase
-          .from('library_series')
-          .select('series_code, title, year_released, genres, watch_status, progress, poster_path')
-          .order('title'),
+        fetchLibrary('library_movies', 'movie_code, title, year_released, genres, watch_status, poster_path'),
+        fetchLibrary('library_series', 'series_code, title, year_released, genres, watch_status, progress, poster_path'),
       ])
       const failed = moviesRes.error || seriesRes.error
       if (failed) {

@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
 import TitleDetails from '../TitleDetails'
-import { fetchAll } from '../fetchAll'
+import { fetchAll, fetchLibrary } from '../fetchAll'
 import Icon from '../Icon'
 import { watchDate } from '../watchDate'
 import Rewatch from './Rewatch'
@@ -372,12 +372,8 @@ export default function Stats({ active }) {
         supabase.from('binge_patterns').select('*'),
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        supabase
-          .from('library_movies')
-          .select('movie_code, title, poster_path, year_released, country, runtime_mins, seen_before_logging'),
-        supabase
-          .from('library_series')
-          .select('series_code, title, poster_path, year_released, country, total_seasons'),
+        fetchLibrary('library_movies', 'movie_code, title, poster_path, year_released, country, runtime_mins, seen_before_logging'),
+        fetchLibrary('library_series', 'series_code, title, poster_path, year_released, country, total_seasons'),
       ])
       const failed = results.find((r) => r.error)
       if (failed) {

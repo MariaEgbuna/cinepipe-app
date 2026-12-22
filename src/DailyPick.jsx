@@ -5,6 +5,7 @@ import Poster from './Poster'
 import { recommendationPool } from './recommend'
 import { choosePick, lagosDay } from './dailyPick'
 import { useWatchChanges } from './logWatch'
+import { fetchLibrary } from './fetchAll'
 
 // Today's recommendation. It loads by itself, and shows nothing if there
 // is nothing to start or it could not load.
@@ -36,8 +37,8 @@ export default function DailyPick({ onOpen }) {
     async function load() {
       const results = await Promise.all([
         // every column: the choice also depends on genres and length
-        supabase.from('library_movies').select('*'),
-        supabase.from('library_series').select('*'),
+        fetchLibrary('library_movies', '*'),
+        fetchLibrary('library_series', '*'),
         supabase.from('genre_ratings').select('*'),
         // what has been shown lately, shared by all your devices
         supabase.rpc('recent_daily_picks'),

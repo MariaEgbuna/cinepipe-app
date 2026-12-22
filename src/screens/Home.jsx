@@ -4,7 +4,7 @@ import Poster from '../Poster'
 import Icon from '../Icon'
 import TitleDetails from '../TitleDetails'
 import DailyPick from '../DailyPick'
-import { fetchAll } from '../fetchAll'
+import { fetchAll, fetchLibrary } from '../fetchAll'
 import { monthSummary, onThisDay } from '../homeData'
 import { watchDate } from '../watchDate'
 import { toContinue } from '../recommend'
@@ -130,10 +130,8 @@ export default function Home({ onTab }) {
       const results = await Promise.all([
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        supabase.from('library_movies').select('movie_code, title, poster_path'),
-        supabase
-          .from('library_series')
-          .select('series_code, title, poster_path, progress, watch_status'),
+        fetchLibrary('library_movies', 'movie_code, title, poster_path'),
+        fetchLibrary('library_series', 'series_code, title, poster_path, progress, watch_status'),
         supabase.from('now_watching_series').select('series_code'),
       ])
       if (cancelled) return

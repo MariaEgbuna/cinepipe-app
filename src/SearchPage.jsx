@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { supabase } from './supabaseClient'
 import Toggle from './Toggle'
 import Poster, { PosterButton } from './Poster'
 import TitleDetails from './TitleDetails'
@@ -9,6 +8,7 @@ import { useOwner } from './owner'
 import Icon from './Icon'
 import { matchTitle } from './searchMatch'
 import { addSearch, clearSearches, getOpened, getSearches, removeSearch } from './recent'
+import { fetchLibrary } from './fetchAll'
 
 // Titles that start with the words come first, then titles that contain them.
 // Each group is A to Z.
@@ -50,8 +50,8 @@ export default function SearchPage({ onClose, onAdd }) {
     async function load() {
       const columns = 'title, year_released, watch_status, poster_path'
       const [m, s] = await Promise.all([
-        supabase.from('library_movies').select(`movie_code, ${columns}`),
-        supabase.from('library_series').select(`series_code, ${columns}`),
+        fetchLibrary('library_movies', `movie_code, ${columns}`),
+        fetchLibrary('library_series', `series_code, ${columns}`),
       ])
       setData({
         loading: false,
