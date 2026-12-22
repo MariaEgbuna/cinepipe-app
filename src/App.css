@@ -4219,6 +4219,8 @@ h3,
 .season-bars li {
   display: flex;
   flex: 1 0 32px;
+  /* a show with only a season or two keeps narrow bars */
+  max-width: 64px;
   flex-direction: column;
   gap: 4px;
   color: var(--muted);
@@ -4365,7 +4367,9 @@ h3,
 
   .bottom-bar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* equal columns: four tabs for me, two for visitors */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     padding: 6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
     background: var(--side);

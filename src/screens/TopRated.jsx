@@ -159,20 +159,24 @@ export default function TopRated({ watches, titles, onOpen }) {
                 </button>
               ))}
             </div>
-            <p className="sheet-label">Rewatches</p>
-            <div className="rw-filters" role="group" aria-label="Rewatches">
-              {[false, true].map((on) => (
-                <button
-                  key={String(on)}
-                  type="button"
-                  className={rewatches === on ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={rewatches === on}
-                  onClick={() => setRewatches(on)}
-                >
-                  {on ? 'Included' : 'Hidden'}
-                </button>
-              ))}
-            </div>
+            {isOwner && (
+              <>
+                <p className="sheet-label">Rewatches</p>
+                <div className="rw-filters" role="group" aria-label="Rewatches">
+                  {[false, true].map((on) => (
+                    <button
+                      key={String(on)}
+                      type="button"
+                      className={rewatches === on ? 'rw-pill active' : 'rw-pill'}
+                      aria-pressed={rewatches === on}
+                      onClick={() => setRewatches(on)}
+                    >
+                      {on ? 'Included' : 'Hidden'}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
             <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
               Done
             </button>

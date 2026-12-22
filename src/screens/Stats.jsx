@@ -1,3 +1,4 @@
+import { useOwner } from '../owner'
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
@@ -347,7 +348,10 @@ function AllTime({ totals, genres, binges, watches, minutes }) {
 }
 
 export default function Stats({ active }) {
-  const [view, setView] = useState('all')
+  const isOwner = useOwner()
+  const [picked, setView] = useState('all')
+  // visitors only get the Rankings
+  const view = isOwner ? picked : 'top'
   const [data, setData] = useState(null)
   const [titles, setTitles] = useState(new Map())
   const [error, setError] = useState(null)
@@ -403,17 +407,19 @@ export default function Stats({ active }) {
   return (
     <section className="stats">
       <div className="screen-head">
-        <h1 className="sr-only">Stats</h1>
-        <Toggle
-          view={view}
-          onChange={setView}
-          options={[
-            { id: 'all', label: 'All time' },
-            { id: 'year', label: 'Years' },
-            { id: 'top', label: 'Rankings' },
-            { id: 'rewatch', label: 'Rewatch' },
-          ]}
-        />
+        <h1 className="sr-only">{isOwner ? 'Stats' : 'Rankings'}</h1>
+        {isOwner && (
+          <Toggle
+            view={view}
+            onChange={setView}
+            options={[
+              { id: 'all', label: 'All time' },
+              { id: 'year', label: 'Years' },
+              { id: 'top', label: 'Rankings' },
+              { id: 'rewatch', label: 'Rewatch' },
+            ]}
+          />
+        )}
       </div>
 
       {open && <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />}

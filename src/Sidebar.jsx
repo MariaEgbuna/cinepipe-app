@@ -1,10 +1,9 @@
-import { TABS } from './nav'
 import Icon from './Icon'
 import AccountMenu from './AccountMenu'
 import { useLifetimeHours } from './useLifetimeHours'
 
 // The menu down the left on wider screens. Phones use BottomNav.
-export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignIn }) {
+export default function Sidebar({ tabs, tab, onTab, email, onAbout, onSignOut, onSignIn }) {
   const hours = useLifetimeHours()
 
   return (
@@ -15,7 +14,7 @@ export default function Sidebar({ tab, onTab, email, onAbout, onSignOut, onSignI
       </div>
 
       <nav className="side-nav" aria-label="Main">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"

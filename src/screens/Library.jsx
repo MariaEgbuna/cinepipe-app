@@ -81,13 +81,15 @@ export default function Library({ onSearch, onAdd }) {
   const options = filterOptions(items, isMovie)
   // the Lists tab has no filters, so these only matter for Movies and Series
   const set = (name) => (value) => setFilters({ ...filters, [name]: value })
+  // statuses show what is being watched, so visitors have no status filter
+  const statusField = {
+    label: 'Status',
+    value: filters.status,
+    onChange: set('status'),
+    choices: choices('Any status', options.statuses, (v) => statusLabel(v, isMovie)),
+  }
   const fields = [
-    {
-      label: 'Status',
-      value: filters.status,
-      onChange: set('status'),
-      choices: choices('Any status', options.statuses, (v) => statusLabel(v, isMovie)),
-    },
+    ...(isOwner ? [statusField] : []),
     {
       label: 'Genre',
       value: filters.genre,
@@ -122,7 +124,7 @@ export default function Library({ onSearch, onAdd }) {
           options={[
             { id: 'movies', label: 'Movies' },
             { id: 'series', label: 'Series' },
-            { id: 'lists', label: 'Lists' },
+            ...(isOwner ? [{ id: 'lists', label: 'Lists' }] : []),
           ]}
           segmented
         />
@@ -191,18 +193,18 @@ export default function Library({ onSearch, onAdd }) {
                 [
                   item.year_released,
                   // a series part way through shows how far, like "2 of 5"
-                  item.watch_status === 'Pending' && item.progress?.replace(' / ', ' of '),
+                  isOwner && item.watch_status === 'Pending' && item.progress?.replace(' / ', ' of '),
                 ]
                   .filter(Boolean)
                   .join(' \u00b7 ')
               }
-              tone={(item) => statusTone(item.watch_status, isMovie)}
+              tone={isOwner ? (item) => statusTone(item.watch_status, isMovie) : undefined}
               selected={selectedCode}
               onSelect={setSelectedCode}
               panel
             />
             <div className="grid-foot">
-              <DotKey />
+              {isOwner && <DotKey />}
               <Pager {...pages} />
             </div>
           </div>

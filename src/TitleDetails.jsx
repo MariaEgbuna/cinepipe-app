@@ -184,14 +184,14 @@ function Synopsis({ text }) {
 
 // The newest rating of a movie, with the one before it if it was rated twice.
 // Rows arrive newest first.
-function MovieRating({ rows }) {
+function MovieRating({ rows, latestOnly = false }) {
   const [latest, before] = rows.filter((r) => r.rating !== null)
   if (!latest) return null
   return (
     <p className="td-rating">
       <strong style={{ color: ratingThemeColour(latest.rating) }}>{formatRating(latest.rating)}</strong>
       {latest.score_verdict && <span>{latest.score_verdict}</span>}
-      {before && Number(before.rating) !== Number(latest.rating) && (
+      {!latestOnly && before && Number(before.rating) !== Number(latest.rating) && (
         <span className="td-rating-change">
           was {formatRating(before.rating)}
         </span>
@@ -228,8 +228,9 @@ function SeasonRatings({ rows }) {
 }
 
 // The same layout in the side panel, the window and the phone page.
-// actions are the logging buttons; children go under the synopsis.
-function DetailsBody({ item, rows, isMovie, actions, children }) {
+// actions are the logging buttons; children go under the synopsis. guest
+// leaves out the status, progress and the rating beside the poster.
+function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
   // A pending movie reads "Unwatched"
   const statusText = statusLabel(item.watch_status, isMovie)
   // A series' progress sits beside its status instead
@@ -253,20 +254,22 @@ function DetailsBody({ item, rows, isMovie, actions, children }) {
         <div className="td-info">
           <h2 className="td-title">{item.title}</h2>
           {meta && <p className="td-meta">{meta}</p>}
-          <p className="td-statuses">
-            {/* Skip empty statuses, and skip Pre-Watched: "Pre-logged" says it */}
-            {item.watch_status && item.watch_status !== 'Pre-Watched' && (
-              <span className={`td-status tone-${statusTone(item.watch_status, isMovie)}`}>
-                {statusText}
-              </span>
-            )}
-            {/* Comes from the flag, so it stays after a watch is logged */}
-            {isMovie && item.seen_before_logging && (
-              <span className="td-status tone-pre">Pre-logged</span>
-            )}
-            {progress && <span className="td-progress">{progress}</span>}
-          </p>
-          {isMovie && rows && <MovieRating rows={rows} />}
+          {!guest && (
+            <p className="td-statuses">
+              {/* Skip empty statuses, and skip Pre-Watched: "Pre-logged" says it */}
+              {item.watch_status && item.watch_status !== 'Pre-Watched' && (
+                <span className={`td-status tone-${statusTone(item.watch_status, isMovie)}`}>
+                  {statusText}
+                </span>
+              )}
+              {/* Comes from the flag, so it stays after a watch is logged */}
+              {isMovie && item.seen_before_logging && (
+                <span className="td-status tone-pre">Pre-logged</span>
+              )}
+              {progress && <span className="td-progress">{progress}</span>}
+            </p>
+          )}
+          {!guest && isMovie && rows && <MovieRating rows={rows} />}
           {by && (
             <p className="td-by td-credit">
               {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
@@ -738,15 +741,30 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
         {error && <p className="note note-error">{error}</p>}
 
         {item && (
-          <DetailsBody key={code} item={item} rows={rows} isMovie={isMovie} actions={actions}>
-            {/* one bar says no more than the rating already shown, so wait for two */}
-            {!isMovie && ratedSeasons(rows) > 1 && (
+          <DetailsBody
+            key={code}
+            item={item}
+            rows={rows}
+            isMovie={isMovie}
+            guest={!isOwner}
+            actions={actions}
+          >
+            {/* visitors see a movie's rating here. Nothing rated, no section */}
+            {!isOwner && isMovie && rows?.some((r) => r.rating !== null) && (
+              <section>
+                <h3 className="section-title">My rating</h3>
+                <MovieRating rows={rows} latestOnly />
+              </section>
+            )}
+            {/* for me, one bar says no more than the rating already shown, so
+                wait for two. Visitors have only the bars. */}
+            {!isMovie && rows && ratedSeasons(rows) > (isOwner ? 1 : 0) && (
               <section>
                 <h3 className="section-title">My rating</h3>
                 <SeasonRatings rows={rows} />
               </section>
             )}
-            {watches}
+            {isOwner && watches}
           </DetailsBody>
         )}
       </div>

@@ -1,12 +1,11 @@
-import { TABS } from './nav'
 import Icon from './Icon'
 
 // Phones: every tab along the bottom
-export default function BottomNav({ tab, onTab }) {
+export default function BottomNav({ tabs, tab, onTab }) {
   return (
     <nav className="bottom-nav" aria-label="Main">
       <div className="bottom-bar">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"

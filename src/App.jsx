@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { TABS } from './nav'
+import { TABS, GUEST_TABS } from './nav'
 import Home from './screens/Home'
 import Diary from './screens/Diary'
 import Library from './screens/Library'
@@ -16,16 +16,28 @@ import './App.css'
 
 // we place the scroll ourselves, so going back must not move the list
 window.history.scrollRestoration = 'manual'
-// the tab named in the address, like #library, or Home
-function tabFromAddress() {
+// the tab named in the address, like #library, or the first tab
+function tabFromAddress(tabs) {
   const id = window.location.hash.slice(1)
-  return TABS.some((t) => t.id === id) ? id : 'home'
+  return tabs.some((t) => t.id === id) ? id : tabs[0].id
 }
 
-// The history is kept short, so Back goes: any tab, then Home, then out.
-// Home is the bottom step. One more step above it holds whichever other
-// tab is open. Each of these steps remembers its tab in history.state.
-function prepareHistory() {
+// The history is kept short, so Back goes: any tab, then the first tab, then
+// out. The first tab (Home, or the Library for visitors) is the bottom step.
+// One more step above it holds whichever other tab is open. Each of these
+// steps remembers its tab in history.state.
+let preparedFor = null // the first tab of the history already set up
+
+function prepareHistory(tabs) {
+  const first = tabs[0].id
+  const before = preparedFor
+  preparedFor = first
+  // signed in or out: start the current step again on the new first tab
+  if (before && before !== first) {
+    window.history.replaceState({ tab: first }, '', `#${first}`)
+    return
+  }
+  if (before) return
   const step = window.history.state
   // after a reload no pop-up, title, search or add page is open, so step off
   const page = step?.details || step?.search || step?.add || step?.recap
@@ -34,17 +46,23 @@ function prepareHistory() {
     window.history.go(-leftover)
     return
   }
-  if (step?.tab) return // a reload: the steps are already there
-  const first = tabFromAddress()
-  window.history.replaceState({ tab: 'home' }, '', '#home')
-  // opened straight on another tab: put Home underneath it
-  if (first !== 'home') window.history.pushState({ tab: first }, '', `#${first}`)
+  // a reload: the steps are already there
+  if (step?.tab && tabs.some((t) => t.id === step.tab)) return
+  const opened = tabFromAddress(tabs)
+  window.history.replaceState({ tab: first }, '', `#${first}`)
+  // opened straight on another tab: put the first tab underneath it
+  if (opened !== first) window.history.pushState({ tab: opened }, '', `#${opened}`)
 }
-prepareHistory()
 
 // onSignIn is only passed in for visitors
 export default function App({ email, onSignOut, onSignIn }) {
-  const [tab, setTab] = useState(tabFromAddress)
+  const guest = Boolean(onSignIn)
+  const tabs = guest ? GUEST_TABS : TABS
+  const first = tabs[0].id
+  const [tab, setTab] = useState(() => {
+    prepareHistory(tabs)
+    return tabFromAddress(tabs)
+  })
   const [about, setAbout] = useState(false)
   const [searching, setSearching] = useState(false)
   // false, or what the Add page starts with: {} or { query, type }
@@ -71,11 +89,11 @@ export default function App({ email, onSignOut, onSignIn }) {
   useEffect(() => {
     function onPop() {
       const landed = window.history.state?.tab
-      if (landed) showTab(landed)
+      if (landed) showTab(tabs.some((t) => t.id === landed) ? landed : first)
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [])
+  }, [tabs, first])
 
   // going back takes a moment. Run "then" once it has happened.
   function goBack(back, then) {
@@ -96,10 +114,10 @@ export default function App({ email, onSignOut, onSignIn }) {
     const current = window.history.state?.tab
     showTab(next)
     if (next === current) return
-    if (next === 'home') {
-      // remove the extra step instead of adding a second Home
+    if (next === first) {
+      // remove the extra step instead of adding a second first tab
       goBack(() => window.history.back())
-    } else if (current === 'home') {
+    } else if (current === first) {
       window.history.pushState({ tab: next }, '', `#${next}`)
     } else {
       window.history.replaceState({ tab: next }, '', `#${next}`)
@@ -150,16 +168,23 @@ export default function App({ email, onSignOut, onSignIn }) {
   // Screens stay loaded and are only hidden, so switching tabs is instant
   return (
     <div className="app">
-      <Sidebar tab={tab} onTab={openTab} {...account} />
+      <Sidebar tabs={tabs} tab={tab} onTab={openTab} {...account} />
 
       <main className="page">
-        <div hidden={tab !== 'home'}>
+        {/* visitors have no Home, so the account button sits above both tabs */}
+        {guest ? (
           <Header {...account} />
-          <Home onTab={openTab} />
-        </div>
-        <div hidden={tab !== 'diary'}>
-          <Diary active={tab === 'diary'} onSearch={openSearch} />
-        </div>
+        ) : (
+          <>
+            <div hidden={tab !== 'home'}>
+              <Header {...account} />
+              <Home onTab={openTab} />
+            </div>
+            <div hidden={tab !== 'diary'}>
+              <Diary active={tab === 'diary'} onSearch={openSearch} />
+            </div>
+          </>
+        )}
         <div hidden={tab !== 'library'}>
           <Library onSearch={openSearch} onAdd={() => openAdd()} />
         </div>
@@ -168,7 +193,7 @@ export default function App({ email, onSignOut, onSignIn }) {
         </div>
       </main>
 
-      <BottomNav tab={tab} onTab={openTab} />
+      <BottomNav tabs={tabs} tab={tab} onTab={openTab} />
       <Toast />
       {searching && <SearchPage onClose={() => setSearching(false)} onAdd={openAdd} />}
       {adding && <AddPage {...adding} onClose={() => setAdding(false)} />}

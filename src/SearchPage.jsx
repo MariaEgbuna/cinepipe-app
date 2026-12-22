@@ -250,7 +250,7 @@ export default function SearchPage({ onClose, onAdd }) {
                           <span className="result-text">
                             <span className="result-title">{i.title}</span>
                             <span className="result-meta">
-                              {[i.year_released, statusLabel(i.watch_status, isMovie)]
+                              {[i.year_released, isOwner && statusLabel(i.watch_status, isMovie)]
                                 .filter(Boolean)
                                 .join(' · ')}
                             </span>
