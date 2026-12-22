@@ -253,7 +253,7 @@ function ListPage({ list, titles, lookup, onBack }) {
     <div className="list-page">
       <div className="list-head">
         <div className="list-toprow">
-          <button type="button" className="list-back" onClick={onBack}>
+          <button type="button" className="list-back" data-back onClick={onBack}>
             <Icon name="chevronLeft" size={16} /> Lists
           </button>
           {isOwner && shown.length > 0 && (
@@ -659,7 +659,7 @@ function AddTitles({ list, lookup, inList, onClose }) {
 
   return (
     <>
-      <div className="rw-shade" onClick={onClose} />
+      <div className="rw-shade" data-back onClick={onClose} />
       <div className="rw-sheet" role="dialog" aria-label={`Add to ${list.name}`}>
         <p className="sheet-label">Add to {list.name}</p>
         <input

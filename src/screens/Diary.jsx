@@ -632,6 +632,7 @@ export default function Diary({ active, onSearch }) {
               type="button"
               className="icon-button"
               aria-label="Close review search"
+              data-back
               onClick={() => setReviewSearch(null)}
             >
               <span aria-hidden="true">{'\u00d7'}</span>

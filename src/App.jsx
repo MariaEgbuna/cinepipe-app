@@ -11,7 +11,7 @@ import About from './About'
 import Toast from './Toast'
 import SearchPage from './SearchPage'
 import AddPage from './AddPage'
-import './backClosesPopups'
+import { leavePopups } from './backClosesPopups'
 import './App.css'
 
 // we place the scroll ourselves, so going back must not move the list
@@ -121,6 +121,11 @@ export default function App({ email, onSignOut, onSignIn }) {
       )
       return
     }
+    // something open on this tab: its step comes off before the tab changes
+    if (step?.popup && next !== shown.current) {
+      leavePopups(() => openTab(next))
+      return
+    }
     window.dispatchEvent(new Event('close-details'))
     moveTo(next)
   }
@@ -128,7 +133,7 @@ export default function App({ email, onSignOut, onSignIn }) {
   // the search page is one step in the history, so the back button closes it.
   // "+ Log" opens it too: you log a title from its page.
   function openSearch() {
-    window.history.pushState({ search: 1 }, '')
+    window.history.pushState({ ...window.history.state, search: 1 }, '')
     setSearching(true)
   }
 

@@ -93,6 +93,7 @@ export default function ListButtons({ type, code, title, memberships }) {
         aria-label="Add to a list"
         title="Lists"
         aria-expanded={open}
+        data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
         <Icon name="listAdd" size={18} />

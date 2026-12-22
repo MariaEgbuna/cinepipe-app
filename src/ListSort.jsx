@@ -32,6 +32,7 @@ export default function ListSort({ sort, onChange, showLabel = false }) {
         aria-label={`Sort: ${current.label}`}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
         <Icon name="sort" size={18} />

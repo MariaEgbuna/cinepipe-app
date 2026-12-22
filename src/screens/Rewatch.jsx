@@ -201,7 +201,7 @@ export default function Rewatch() {
 
       {choosing && (
         <>
-          <div className="rw-shade" onClick={() => setChoosing(false)} />
+          <div className="rw-shade" data-back onClick={() => setChoosing(false)} />
           <div
             className="rw-sheet"
             onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}

@@ -40,6 +40,7 @@ export default function AccountMenu({
         className="account-button"
         aria-label={wide ? undefined : 'Account menu'}
         aria-expanded={open}
+        data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
         <span className="avatar" aria-hidden="true">

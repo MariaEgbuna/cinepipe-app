@@ -330,7 +330,7 @@ function usePageHistory(isPage, onClose) {
   useEffect(() => {
     if (!isPage) return
     if (!window.history.state?.details) {
-      window.history.pushState({ details: true }, '')
+      window.history.pushState({ ...window.history.state, details: true }, '')
     }
     // going back from a pop-up above the page lands on the page's own step
     const close = () => {
