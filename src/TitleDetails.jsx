@@ -14,7 +14,7 @@ import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { ratingThemeColour } from './topRated'
 import { shareFailure } from './shareImage'
-import { pickOf, seasonChoices, shareOptions, shareTitles } from './shareTitle'
+import { isOneSeason, pickOf, seasonChoices, shareOptions, shareTitles } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
 // "6 Nov 2026" for one day, "6 Nov - 4 Dec 2026" for longer
@@ -368,7 +368,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   // the pictures to make are ticked from a list
   const [choosing, setChoosing] = useState(false)
   // 'show' and log_ids for a show with several seasons, or 'details', log_ids and
-  // 'none' (the rating alone) for a show with one season
+  // 'none' (the rating alone) for a longer show with one season watched
   const [ticked, setTicked] = useState([])
   const chooser = useRef(null)
   const changes = useWatchChanges()
@@ -492,8 +492,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
 
   // Pictures are ticked from a list. A show with several seasons has the whole
   // show and each season. Anything else has its details and each review, and a
-  // one-season show the rating alone. Nothing logged yet leaves only the details, so no question.
-  const options = bySeason ? [] : shareOptions(rows, isMovie)
+  // longer show with one season watched also has the rating alone. Nothing logged yet leaves only the details, so no question.
+  const options = bySeason ? [] : shareOptions(rows, isMovie, isOneSeason(item, rows))
   function startShare() {
     if (bySeason) {
       setTicked(['show'])
