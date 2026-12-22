@@ -1,16 +1,18 @@
 // One title as a picture to post, in two shapes: a Post (4:5) and a Pin (2:3).
-// Everything is centred: the poster, the title in a serif, then what the
-// picture is about. That is one of three things:
+// A movie has its poster on the left, with the title, facts, genres, rating and
+// date watched beside it, and the synopsis or a review across the bottom.
+// A show is centred: the poster, the title in a serif, then what the picture
+// is about. That is one of three things:
 //  - the details, which are only about the title: the facts, the genres and the
 //    synopsis, with no rating or review. It is also what a title with nothing
 //    logged yet shows.
 //  - a show with several rated seasons: the poster on the left with the title,
 //    genres and a bar for each season beside it, and the synopsis underneath
-//  - one rating, with its review: a movie, or one season of a show
+//  - one rating, with its review: one season of a show
 // Nothing else from your watches goes in.
 import { formatRating, formatRuntime, statusLabel } from './format'
 import {
-  BODY, HEADING, TITLE_SERIF, WIDTH,
+  BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
   box, drawFooter, fit, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
 } from './shareImage'
 import { SIZES } from './shareSizes'
@@ -30,6 +32,13 @@ const POSTER_RADIUS = 8
 const LOOK = {
   post: { posterMax: 172, comfy: 152, least: 124, body: 11 },
   pin: { posterMax: 226, comfy: 184, least: 150, body: 12 },
+}
+
+// A movie's poster width in each shape, the smallest it may shrink to for a
+// long review, and the biggest size of the text underneath
+const MOVIE = {
+  post: { poster: 140, least: 112, body: 11 },
+  pin: { poster: 168, least: 136, body: 13 },
 }
 
 // A show with bars puts its poster on the left and the title, genres and bars
@@ -142,6 +151,8 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
   // the details picture is only about the title, so it never shows ratings
   const ratings = unwatched || details ? null : ratingsOf(rows, isMovie, pick, season)
 
+  if (isMovie) return movieSpec({ item, rows, ratings, unwatched, details, title, synopsis })
+
   if (ratings?.kind === 'bars') {
     return {
       subline: dot([
@@ -160,21 +171,20 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
   if (ratings?.kind === 'one') {
     const { watch, rating, review } = ratings
     const of = total ? ` of ${total}` : ''
-    const subline = isMovie
-      ? 'Movie Review'
-      : total === 1
+    const subline =
+      total === 1
         ? 'Series Review'
         : watch.season_no !== null && watch.season_no !== undefined
         ? `Season ${watch.season_no}${of}`
         : 'Series Review'
     const month = monthOf(watch)
     const verdict =
-      rating !== null ? `${formatRating(rating)} / 10` : statusLabel(watch.watch_status, isMovie)
+      rating !== null ? `${formatRating(rating)} / 10` : statusLabel(watch.watch_status, false)
     const dropped = watch.watch_status === 'Dropped'
     return {
       subline,
       title,
-      meta: isMovie ? movieFacts(item) : [],
+      meta: [],
       ratingPill: dot([verdict, month]),
       // a review without a rating is usually the reason for dropping it
       bodyLabel: review && rating === null ? (dropped ? 'Why I dropped it' : 'My review') : null,
@@ -188,7 +198,7 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
   // poster, so it suits a recommendation as well as a title not watched yet.
   return {
     title,
-    meta: isMovie ? movieFacts(item) : showFacts(item),
+    meta: showFacts(item),
     genres: (item.genres ?? []).slice(0, 3),
     rule: true,
     body: synopsis,
@@ -196,14 +206,42 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
   }
 }
 
+// A movie's picture. The details use the latest rated watch for the rating and
+// date; a review uses its own watch's. An unwatched movie has neither.
+function movieSpec({ item, rows, ratings, unwatched, details, title, synopsis }) {
+  const c = pictureColours()
+  const watch = details ? (unwatched ? null : rows.find(hasRating)) : ratings?.watch
+  const rating = watch && hasRating(watch) ? Number(watch.rating) : null
+  const review = ratings?.review ?? ''
+  const dropped = watch?.watch_status === 'Dropped'
+  const month = monthOf(watch)
+  const body = review || synopsis
+
+  return {
+    movie: true,
+    title,
+    meta: movieFacts(item),
+    genres: (item.genres ?? []).slice(0, 3),
+    rating,
+    // without a rating, a review says what happened instead
+    status: watch && rating === null ? statusLabel(watch.watch_status, true) : null,
+    statusColour: dropped ? c.worst : c.text,
+    date: month && (!dropped ? `Watched ${month}` : rating === null ? month : `Dropped ${month}`),
+    bodyLabel: !body ? null : !review ? 'Synopsis' : dropped && rating === null ? 'Why I dropped it' : 'My review',
+    labelColour: review && dropped && rating === null ? c.worst : c.best,
+    body,
+    bodyIsReview: !!review,
+  }
+}
+
 // What to offer when sharing a movie, or a show without several rated seasons:
-// the details, then each review, then the rating alone. With only the details
-// there is nothing to ask. A show with several rated seasons has its own list.
+// the details, then each review, and for a show the rating alone. A movie's
+// rating is on its details. With only the details there is nothing to ask. A show with several rated seasons has its own list.
 export function shareOptions(rows, isMovie) {
   const all = rows ?? []
   const { choices } = reviewChoices(all, isMovie)
   const options = [{ id: 'details' }, ...choices.map((watch) => ({ id: watch.log_id, watch }))]
-  if (candidatesOf(all, isMovie).some(hasRating)) options.push({ id: 'none' })
+  if (!isMovie && candidatesOf(all, isMovie).some(hasRating)) options.push({ id: 'none' })
   return options
 }
 
@@ -414,9 +452,123 @@ function composeSide(ctx, c, spec, img, look, height) {
   )
 }
 
+// The column beside a movie's poster: the title, facts and genres from the top,
+// and the rating and date at the bottom
+function movieColumn(ctx, spec, width) {
+  const heading = titleLines(ctx, spec.title, width, [22, 20, 18, 16], 3)
+  const lineH = Math.round(heading.size * 1.15)
+  ctx.font = `500 10px ${BODY}`
+  const facts = spec.meta.flatMap((line) => wrap(ctx, line, width, 2))
+
+  // genres carry on to a second row when one is not enough
+  const rows = []
+  let left = spec.genres
+  while (left.length && rows.length < 2) {
+    const shown = pillsThatFit(ctx, left, SIDE_PILL, width)
+    if (!shown.length) break
+    rows.push(shown)
+    left = left.slice(shown.length)
+  }
+
+  const foot = (spec.rating !== null || spec.status ? 28 : 0) + (spec.date ? 14 : 0)
+  const h =
+    heading.lines.length * lineH + 8 + facts.length * 14 +
+    (rows.length ? 6 + rows.length * (SIDE_PILL.h + 4) : 0) +
+    (foot ? foot + 8 : 0)
+  return { heading, lineH, facts, rows, foot, h }
+}
+
+// A movie: poster and column side by side, then the text across the full width.
+// It always stays on one picture. A long review makes the type smaller, then the
+// poster, and only an extremely long one is cut short.
+function composeMovie(ctx, c, spec, img, look, height) {
+  const movie = MOVIE[look.id]
+  const textWidth = WIDTH - 48
+  const gap = 20
+  const labelH = spec.bodyLabel ? 18 : 0
+
+  const headAt = (posterW) => {
+    const x = 24 + posterW + SIDE_GAP
+    const column = movieColumn(ctx, spec, WIDTH - 24 - x)
+    const posterH = posterW / POSTER_SHAPE
+    return { posterW, posterH, x, column, h: Math.max(posterH, column.h) }
+  }
+  const textAt = (head, size) => {
+    ctx.font = `${size}px ${BODY}`
+    const lines = spec.body ? wrap(ctx, spec.body, textWidth, Infinity) : []
+    const step = size * 1.45
+    const room = height - TOP - FOOT - head.h - gap - labelH
+    return { lines, size, step, room, fits: lines.length * step <= room }
+  }
+
+  let head
+  let body
+  for (const [posterW, smallest] of [
+    [movie.poster, 9],
+    [movie.least, 9],
+    [movie.least, 7.5],
+  ]) {
+    head = headAt(posterW)
+    for (let size = movie.body; size >= smallest; size -= 0.5) {
+      body = textAt(head, size)
+      if (body.fits) break
+    }
+    if (body.fits) break
+  }
+  if (!body.fits) {
+    const max = Math.max(1, Math.floor(body.room / body.step))
+    ctx.font = `${body.size}px ${BODY}`
+    body.lines = wrap(ctx, spec.body, textWidth, max)
+  }
+
+  const { column, x } = head
+  drawPoster(ctx, c, img, 24 + head.posterW / 2, TOP, head.posterH)
+
+  let y = TOP
+  column.heading.lines.forEach((line) => {
+    text(ctx, line, x, y + column.lineH / 2, `400 ${column.heading.size}px ${TITLE_SERIF}`, c.text)
+    y += column.lineH
+  })
+  y += 8
+  column.facts.forEach((line) => {
+    text(ctx, line, x, y + 7, `500 10px ${BODY}`, c.muted)
+    y += 14
+  })
+  y += 6
+  column.rows.forEach((labels) => {
+    drawPills(ctx, c, labels, y, SIDE_PILL, { colour: c.text, left: x })
+    y += SIDE_PILL.h + 4
+  })
+
+  // the rating and date end level with the bottom of the poster
+  y = TOP + head.h - column.foot
+  if (spec.rating !== null) {
+    const font = `700 24px ${MONO}`
+    const rating = formatRating(spec.rating)
+    text(ctx, rating, x, y + 13, font, ratingColour(spec.rating))
+    ctx.font = font
+    text(ctx, '/ 10', x + ctx.measureText(rating).width + 6, y + 16, `500 10px ${BODY}`, c.muted)
+    y += 28
+  } else if (spec.status) {
+    text(ctx, spec.status, x, y + 14, `700 16px ${HEADING}`, spec.statusColour)
+    y += 28
+  }
+  if (spec.date) text(ctx, spec.date, x, y + 7, `500 10px ${BODY}`, c.muted)
+
+  y = TOP + head.h + gap
+  if (spec.bodyLabel) {
+    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, y + 6, `700 8.5px ${HEADING}`, spec.labelColour, 1.8, 'left')
+    y += labelH
+  }
+  body.lines.forEach((line, i) =>
+    text(ctx, line, 24, y + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text),
+  )
+}
+
 // Puts the blocks in order from the top: each has a height and the space after it.
 // The poster and the text take what the rest leaves, so every picture is full.
 function compose(ctx, c, spec, img, look, height) {
+  if (spec.movie) return composeMovie(ctx, c, spec, img, look, height)
   if (spec.bars) return composeSide(ctx, c, spec, img, look, height)
   const middle = WIDTH / 2
   const heading = titleLines(ctx, spec.title)
@@ -510,7 +662,10 @@ async function draw({ item, rows, isMovie, pick, season, details }, shape) {
     // drawn up to 226px wide at 3x, so the usual 342px copy would look soft
     loadPoster(item.poster_path, 'w500'),
     // text must be measured in its own font
-    loadAssets(),
+    // the big rating uses a weight that loadAssets does not ask for
+    loadAssets()
+      .then(() => document.fonts.load(`700 24px ${MONO}`))
+      .catch(() => {}),
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(shape.height)

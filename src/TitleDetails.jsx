@@ -368,7 +368,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   // the pictures to make are ticked from a list
   const [choosing, setChoosing] = useState(false)
   // 'show' and log_ids for a show with several seasons, or 'details', log_ids and
-  // 'none' (the rating alone) for a movie or a show with one season
+  // 'none' (the rating alone) for a show with one season
   const [ticked, setTicked] = useState([])
   const chooser = useRef(null)
   const changes = useWatchChanges()
@@ -491,8 +491,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const bySeason = new Set(seasonWatches.map((w) => w.season_no)).size > 1
 
   // Pictures are ticked from a list. A show with several seasons has the whole
-  // show and each season. Anything else has its details, each review and the
-  // rating alone. Nothing logged yet leaves only the details, so no question.
+  // show and each season. Anything else has its details and each review, and a
+  // one-season show the rating alone. Nothing logged yet leaves only the details, so no question.
   const options = bySeason ? [] : shareOptions(rows, isMovie)
   function startShare() {
     if (bySeason) {
