@@ -4,6 +4,8 @@
 
 Without signing in, there are two tabs: **Library** (movies and series) and **Rankings**, with my ratings on each title. No Home, Diary, Lists, other stats, statuses, progress, watch dates, reviews or devices. The database allows them nothing more; see [Security](security.md).
 
+![Guest Mode](screenshots/guest.jpg)
+
 ## Home
 
 - **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
