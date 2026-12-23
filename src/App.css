@@ -2729,32 +2729,13 @@ h3,
   grid-column: span 6;
 }
 
-.stats-grid {
-  gap: 32px 48px;
-}
-
-/* sections sit on the page: a line above each row, no boxes */
 .stats-grid .card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-
-.stats-grid > .genres-card,
-.stats-grid > .binge-card,
-.stats-grid > .years-card,
-.stats-grid > .spread-card,
-.stats-grid > .screens-card,
-.stats-grid > .types-card {
-  padding-top: 40px;
-}
-
-/* space between Movies and Series */
-.stats-grid > .kind-card + .kind-card {
-  padding-left: 32px;
+  padding: 24px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
 }
 
 .genres-card .card-label,
@@ -4909,25 +4890,14 @@ h3,
     margin-top: 8px;
   }
 
-  /* Stats: one section under another, with space between */
+  /* Stats: one box under another */
   .stats-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
+    gap: 12px;
   }
 
-  /* the gap above already separates them, so no extra space on top */
-  .stats-grid > .kind-card,
-  .stats-grid > .genres-card,
-  .stats-grid > .binge-card,
-  .stats-grid > .years-card,
-  .stats-grid > .spread-card,
-  .stats-grid > .screens-card,
-  .stats-grid > .types-card {
-    padding-top: 0;
-  }
-
-  .stats-grid > .kind-card + .kind-card {
-    padding-left: 0;
+  .stats-grid .card {
+    padding: 16px;
   }
 
   .stats-grid > .card,
@@ -4945,7 +4915,7 @@ h3,
   }
 
   .types-name {
-    font-size: 0.625rem;
+    font-size: 0.5625rem;
   }
 
   .stats .toggle {
