@@ -101,12 +101,6 @@ function rowsFor(count, size) {
   return rows
 }
 
-// the place in the list, on the poster's top corner
-function rank(ctx, number, x, y) {
-  box(ctx, x + 3, y + 3, 16, 16, 'rgba(0,0,0,0.78)', 8)
-  text(ctx, String(number), x + 11, y + 11.5, `700 9px ${MONO}`, '#ffffff', 'center')
-}
-
 async function draw({ worst, kicker, rows }, size) {
   const [posters] = await Promise.all([
     Promise.all(rows.map((r) => loadPoster(r.poster))),
@@ -141,7 +135,6 @@ async function draw({ worst, kicker, rows }, size) {
     let x = (WIDTH - count * width - (count - 1) * GAP) / 2
     for (let n = 0; n < count; n += 1) {
       poster(ctx, posters[i], x, y, width, height)
-      rank(ctx, i + 1, x, y)
       if (rows[i].seasons) seasonTag(ctx, rows[i].seasons, x + 3, y + height - 20, width - 6)
       text(ctx, rows[i].rating, x + width / 2, y + height + 11, `700 11px ${MONO}`, rows[i].colour, 'center')
       x += width + GAP
