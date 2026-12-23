@@ -9,6 +9,7 @@ import Toggle from '../Toggle'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import { shareFailure } from '../shareImage'
+import { useShare } from '../useShare'
 import { shareList, TooLongError } from '../shareList'
 import {
   addToList,
@@ -183,7 +184,8 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [selected, setSelected] = useState(null) // 'type:code'
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
-  const [sharing, setSharing] = useState(false)
+  // a picture that could not be made says why in the same place as other errors
+  const { sharing, note: shareError, setNote: setShareError, share } = useShare()
   const [error, setError] = useState(null)
   // the new order while a move is being saved, so the list does not jump back
   const [order, setOrder] = useState(null)
@@ -213,6 +215,7 @@ function ListPage({ list, titles, lookup, onBack }) {
 
   async function remove(t) {
     setError(null)
+    setShareError('')
     setOrder(null)
     const res = await removeFromList(list.list_id, t.type, t.code)
     if (res.error) setError(res.error)
@@ -222,6 +225,7 @@ function ListPage({ list, titles, lookup, onBack }) {
   async function move(from, to) {
     if (to < 0 || to >= shown.length || to === from) return
     setError(null)
+    setShareError('')
     const next = [...shown]
     const [title] = next.splice(from, 1)
     next.splice(to, 0, title)
@@ -234,19 +238,15 @@ function ListPage({ list, titles, lookup, onBack }) {
   }
 
   // The picture of the list, in its saved order. It loads when this is tapped.
-  async function share() {
+  function shareAsPictures() {
     setError(null)
-    setSharing(true)
-    try {
-      await shareList({ name: list.name, titles: shown })
-    } catch (e) {
-      setError(
+    share(() => shareList({ name: list.name, titles: shown }), {
+      saved: '',
+      explain: (e) =>
         e instanceof TooLongError
           ? 'This list is too long for one set of pictures. Try a bigger size.'
           : shareFailure(e),
-      )
-    }
-    setSharing(false)
+    })
   }
 
   return (
@@ -263,7 +263,7 @@ function ListPage({ list, titles, lookup, onBack }) {
               aria-label={`Share ${list.name} as pictures`}
               title="Share as pictures"
               disabled={sharing}
-              onClick={share}
+              onClick={shareAsPictures}
             >
               <Icon name="share" size={18} />
             </button>
@@ -321,7 +321,7 @@ function ListPage({ list, titles, lookup, onBack }) {
           </div>
         )}
       </div>
-      {error && <p className="note note-error">{error}</p>}
+      {(error || shareError) && <p className="note note-error">{error || shareError}</p>}
       {shown.length === 0 && <p className="note">Nothing here yet.</p>}
       {shown.length > 0 && arranged.length === 0 && (
         <p className="note">No {kindNow} titles in this list.</p>

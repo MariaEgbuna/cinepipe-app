@@ -6,7 +6,7 @@ import Pager from '../Pager'
 import { usePages } from '../usePages'
 import Toggle from '../Toggle'
 import { topRated, rankings, ratedYears, inYear, ratingColour } from '../topRated'
-import { shareFailure } from '../shareImage'
+import { useShare } from '../useShare'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
@@ -68,17 +68,14 @@ export default function TopRated({ watches, titles, onOpen }) {
   const [rewatches, setRewatches] = useState(false)
   const [worst, setWorst] = useState(false)
   const [choosing, setChoosing] = useState(false)
-  const [sharing, setSharing] = useState(false)
-  const [shareNote, setShareNote] = useState('')
+  const { sharing, note: shareNote, share } = useShare()
   const counted = rewatches ? watches : watches.filter((w) => !w.is_rewatch)
   const inPicked = inYear(counted, year)
   const side = worst ? 'Bottom' : 'Top'
   const choices = ['', ...ratedYears(watches)]
   const label = (y) => y || 'All time'
 
-  async function share({ type, kind }, top) {
-    setSharing(true)
-    setShareNote('')
+  function makeRanking({ type, kind }, top) {
     const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
@@ -87,19 +84,13 @@ export default function TopRated({ watches, titles, onOpen }) {
         colour: ratingColour(rating),
       }
     })
-    try {
-      const result = await shareTop({
-        type,
-        worst,
-        kicker: `${side} ${rows.length} ${kind} \u00b7 ${label(year)}`,
-        rows,
-        fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}`,
-      })
-      if (result === 'saved') setShareNote('Picture saved to your downloads.')
-    } catch (error) {
-      setShareNote(shareFailure(error))
-    }
-    setSharing(false)
+    return shareTop({
+      type,
+      worst,
+      kicker: `${side} ${rows.length} ${kind} \u00b7 ${label(year)}`,
+      rows,
+      fileName: `cinepipe-${side.toLowerCase()}-${kind}-${year || 'all-time'}`,
+    })
   }
 
   return (
@@ -211,7 +202,7 @@ export default function TopRated({ watches, titles, onOpen }) {
                     className="share-button"
                     aria-label={`Share ${side.toLowerCase()} ${SHARE_ROWS[k.type]} ${k.kind}`}
                     disabled={sharing || top.length === 0}
-                    onClick={() => share(k, top)}
+                    onClick={() => share(() => makeRanking(k, top))}
                   >
                     <Icon name="share" size={16} />
                   </button>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Poster from './Poster'
 import Icon from './Icon'
 import { shareDropped } from './shareDropped'
-import { shareFailure } from './shareImage'
+import { useShare } from './useShare'
 
 const SHOWN = 8 // the latest drops, until "Show all" is tapped
 
@@ -44,26 +44,12 @@ function List({ label, items, year }) {
 // Turns the year's drops into a picture to share
 function DroppedShare({ year, data }) {
   const isOwner = useOwner()
-  const [sharing, setSharing] = useState(false)
-  const [note, setNote] = useState('')
-
-  async function share() {
-    setSharing(true)
-    setNote('')
-    try {
-      if ((await shareDropped(year, data)) === 'saved') {
-        setNote('Picture saved to your downloads.')
-      }
-    } catch (error) {
-      setNote(shareFailure(error))
-    }
-    setSharing(false)
-  }
+  const { sharing, note, share } = useShare()
 
   return (
     <>
       {isOwner && (
-        <button type="button" className="review-share" disabled={sharing} onClick={share}>
+        <button type="button" className="review-share" disabled={sharing} onClick={() => share(() => shareDropped(year, data))}>
           <Icon name="share" size={16} />
           Share image
         </button>

@@ -13,7 +13,7 @@ import { useMemberships } from './listsData'
 import { useWatchChanges } from './logWatch'
 import { rememberOpened } from './recent'
 import { ratingThemeColour } from './topRated'
-import { shareFailure } from './shareImage'
+import { useShare } from './useShare'
 import { isOneSeason, pickOf, seasonChoices, shareOptions, shareTitles } from './shareTitle'
 import { PHONE, PANEL } from './detailsLayout'
 
@@ -366,8 +366,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const dialog = useRef(null)
   const [result, setResult] = useState({ loading: true })
   const [sheet, setSheet] = useState(null)
-  const [sharing, setSharing] = useState(false)
-  const [shareNote, setShareNote] = useState('')
+  const { sharing, note: shareNote, share } = useShare()
   // the pictures to make are ticked from a list
   const [choosing, setChoosing] = useState(false)
   // 'show' and log_ids for a show with several seasons, or 'details', log_ids and
@@ -476,21 +475,13 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
     }
   }
   // Turns the title into pictures to share: one for each pick
-  async function shareCards(picks) {
-    setSharing(true)
-    setShareNote('')
-    try {
-      if ((await shareTitles({ item, rows, isMovie }, picks)) === 'saved') {
-        setShareNote(
-          picks.length > 1
-            ? `${picks.length} pictures saved to your downloads.`
-            : 'Picture saved to your downloads.',
-        )
-      }
-    } catch (error) {
-      setShareNote(shareFailure(error))
-    }
-    setSharing(false)
+  function shareCards(picks) {
+    share(() => shareTitles({ item, rows, isMovie }, picks), {
+      saved:
+        picks.length > 1
+          ? `${picks.length} pictures saved to your downloads.`
+          : undefined,
+    })
   }
 
   const seasonWatches = isMovie ? [] : seasonChoices(rows)

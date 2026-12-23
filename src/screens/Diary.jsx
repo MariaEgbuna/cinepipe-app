@@ -13,7 +13,7 @@ import Toggle from '../Toggle'
 import { FilterButton, FilterSheet } from '../Filters'
 import { monthDump } from '../monthDump'
 import { watchDate } from '../watchDate'
-import { shareFailure } from '../shareImage'
+import { useShare } from '../useShare'
 import { shareMonth } from '../shareMonth'
 import { shareWatching } from '../shareWatching'
 import ReviewResults from '../ReviewResults'
@@ -403,23 +403,13 @@ const SHOW = [
 ]
 
 function MonthShare({ label, monthKey, type, show, dump }) {
-  const [sharing, setSharing] = useState(false)
-  const [note, setNote] = useState('')
+  const { sharing, note, share } = useShare()
 
-  async function share() {
-    setSharing(true)
-    setNote('')
-    try {
-      const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
-      const only = { first: '-first-watches', rewatch: '-rewatches' }[show] ?? ''
-      const fileName = `cinepipe-${monthKey}${kind}${only}`
-      if ((await shareMonth({ fileName, label, type, dump })) === 'saved') {
-        setNote('Picture saved to your downloads.')
-      }
-    } catch (error) {
-      setNote(shareFailure(error))
-    }
-    setSharing(false)
+  function makeMonth() {
+    const kind = type === 'all' ? '' : `-${type === 'movie' ? 'movies' : 'series'}`
+    const only = { first: '-first-watches', rewatch: '-rewatches' }[show] ?? ''
+    const fileName = `cinepipe-${monthKey}${kind}${only}`
+    return shareMonth({ fileName, label, type, dump })
   }
 
   return (
@@ -430,7 +420,7 @@ function MonthShare({ label, monthKey, type, show, dump }) {
         aria-label={`Share ${SHARE_WHAT[type]}: ${label}`}
         title={`Share ${SHARE_WHAT[type]}`}
         disabled={sharing}
-        onClick={share}
+        onClick={() => share(makeMonth)}
       >
         <Icon name="share" size={16} />
       </button>
@@ -446,21 +436,7 @@ function MonthShare({ label, monthKey, type, show, dump }) {
 // The share button for the In progress view. It makes a picture of the
 // titles on screen, each with its poster, season and how far in.
 function ProgressShare({ items, type }) {
-  const [sharing, setSharing] = useState(false)
-  const [note, setNote] = useState('')
-
-  async function share() {
-    setSharing(true)
-    setNote('')
-    try {
-      if ((await shareWatching(items, type)) === 'saved') {
-        setNote('Picture saved to your downloads.')
-      }
-    } catch (error) {
-      setNote(shareFailure(error))
-    }
-    setSharing(false)
-  }
+  const { sharing, note, share } = useShare()
 
   return (
     <>
@@ -470,7 +446,7 @@ function ProgressShare({ items, type }) {
         aria-label="Share what I am watching"
         title="Share what I am watching"
         disabled={sharing}
-        onClick={share}
+        onClick={() => share(() => shareWatching(items, type))}
       >
         <Icon name="share" size={16} />
       </button>

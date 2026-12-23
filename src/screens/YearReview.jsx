@@ -8,7 +8,7 @@ import { droppedIn } from '../dropped'
 import { formatRating } from '../format'
 import { ratingThemeColour, topRated } from '../topRated'
 import { watchDate } from '../watchDate'
-import { shareFailure } from '../shareImage'
+import { useShare } from '../useShare'
 import { rewatchParts, rewatchText, shareYear, splitPieces } from '../shareYear'
 
 const monthName = (month) =>
@@ -366,8 +366,7 @@ function CompareCard({ s, before, last }) {
 export default function YearReview({ watches, minutes, titles }) {
   const isOwner = useOwner()
   const [picked, setPicked] = useState(null)
-  const [sharing, setSharing] = useState(false)
-  const [note, setNote] = useState('')
+  const { sharing, note, setNote, share } = useShare()
   const years = [...new Set(watches.map((w) => watchDate(w).slice(0, 4)))].sort().reverse()
 
   if (years.length === 0) return <p className="note">No watches logged yet.</p>
@@ -388,19 +387,6 @@ export default function YearReview({ watches, minutes, titles }) {
     setNote('')
   }
 
-  async function share() {
-    setSharing(true)
-    setNote('')
-    try {
-      if ((await shareYear(year, s)) === 'saved') {
-        setNote('Picture saved to your downloads.')
-      }
-    } catch (error) {
-      setNote(shareFailure(error))
-    }
-    setSharing(false)
-  }
-
   return (
     <div className="year-review">
       <div className="review-top">
@@ -411,7 +397,7 @@ export default function YearReview({ watches, minutes, titles }) {
           options={years.map((y) => ({ id: y, label: y }))}
         />
         {isOwner && (
-          <button type="button" className="review-share" disabled={sharing} onClick={share}>
+          <button type="button" className="review-share" disabled={sharing} onClick={() => share(() => shareYear(year, s))}>
             <Icon name="share" size={16} />
             Share image
           </button>
