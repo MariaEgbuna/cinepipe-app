@@ -5,7 +5,7 @@ import RankedList from '../RankedList'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
 import Toggle from '../Toggle'
-import { topRated, rankings, ratedYears, inYear, ratingColour } from '../topRated'
+import { topRated, rankings, ratedYears, inYear, ratingColour, seasonRanges } from '../topRated'
 import { useShare } from '../useShare'
 import { ChoiceButton, ChoiceSheet } from '../ChoiceSheet'
 import { SHARE_ROWS, shareTop } from '../shareTop'
@@ -108,12 +108,13 @@ export default function TopRated({ watches, titles, onOpen }) {
   ].filter(Boolean)
 
   function makeRanking({ type, kind }, top) {
-    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating }) => {
+    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating, seasons }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
         poster: t?.poster_path,
         rating: formatRating(rating),
         colour: ratingColour(rating),
+        seasons: seasonRanges(seasons), // empty for a movie
       }
     })
     return shareTop({

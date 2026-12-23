@@ -70,6 +70,11 @@ export function rankings(watches, type, worst = false) {
 // "S1, S2, S3". A long list is shortened to runs: "S1-S14", "S1-S4, S6"
 export function seasonList(seasons) {
   if (seasons.length <= 5) return seasons.map((n) => `S${n}`).join(', ')
+  return seasonRanges(seasons)
+}
+
+// Seasons that follow each other are joined: "S1-S2", "S4-S8", "S1-S2, S4"
+export function seasonRanges(seasons) {
   const runs = []
   for (const n of seasons) {
     const run = runs.at(-1)

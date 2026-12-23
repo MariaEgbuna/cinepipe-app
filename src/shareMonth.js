@@ -2,9 +2,9 @@
 // posters; four or fewer get a bigger row each, with the reviews.
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
-  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
+  cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
-import { loadPoster, poster } from './shareTop'
+import { loadPoster, poster, seasonTag } from './shareTop'
 import { frame, sendSized } from './shareSizes'
 import { formatRating } from './format'
 import { ratingColour, seasonList } from './topRated'
@@ -51,25 +51,6 @@ function header(ctx, label, dump, top) {
     dump.series ? count(dump.series, 'series', 'series') : null,
   ].filter(Boolean)
   text(ctx, facts.join(' · '), WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
-}
-
-// The season numbers on a poster: dark on white, so they are hard to miss.
-// The thin dark edge keeps the label apart from a pale poster.
-function seasonTag(ctx, string, x, y, maxWidth) {
-  // smaller lettering on a narrow poster, so the numbers stay whole
-  let size = 11
-  ctx.font = `700 ${size}px ${BODY}`
-  while (size > 8 && ctx.measureText(string).width > maxWidth - 6) {
-    size -= 0.5
-    ctx.font = `700 ${size}px ${BODY}`
-  }
-  const label = fit(ctx, string, maxWidth - 6)
-  const w = ctx.measureText(label).width + 6
-  box(ctx, x, y, w, 17, '#ffffff', 4)
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)'
-  ctx.lineWidth = 1
-  ctx.stroke()
-  text(ctx, label, x + 3, y + 9, `700 ${size}px ${BODY}`, '#111111')
 }
 
 // A white circular arrow on the brand green, so a rewatch is hard to miss.
