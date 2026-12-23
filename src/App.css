@@ -388,7 +388,7 @@
   color: var(--on-text);
 }
 
-/* a native dropdown dressed as a chip: Status, Genre, Year, sorting */
+/* a native dropdown dressed as a chip: the sorting and Rewatch's choices */
 .chip-select {
   position: relative;
   display: inline-flex;
@@ -406,18 +406,6 @@
   font: inherit;
   font-size: 0.9375rem;
   cursor: pointer;
-}
-
-.chip-select.set select {
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--accent-text);
-}
-
-.chip-select > .icon {
-  position: absolute;
-  right: 12px;
-  color: var(--muted);
-  pointer-events: none;
 }
 
 .chip-select option {
@@ -1497,21 +1485,102 @@ button.cal-day {
 }
 
 .library .library-row .library-count {
-  flex: 0 0 100%;
   order: 3;
 }
 
-.filter-chips {
+/* a line break before the count */
+.library .library-row::after {
+  content: '';
+  order: 2;
+  flex: 0 0 100%;
+}
+
+.filter-bar {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   min-width: 0;
 }
 
-.filter-chips-end {
-  margin-left: auto;
+.filter-menu {
+  position: relative;
+}
+
+.filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--card);
+  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.filter-trigger.set {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+
+.filter-count {
+  min-width: 20px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 10px;
+  font-size: 0.75rem;
+  line-height: 20px;
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+
+.filter-panel .filters-clear {
+  align-self: flex-end;
+}
+
+.applied-filters {
+  display: flex;
+  flex-wrap: wrap;
+  order: 4;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.applied-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  background: var(--raised);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .chip-sort select {
@@ -4382,23 +4451,6 @@ h3,
   .diary-rail {
     display: none;
   }
-
-  .filter-chips .chip-select:not(.chip-sort) select {
-    padding-right: 32px;
-  }
-}
-
-/* Library: too narrow for the chips beside the tabs, so they get a row of
-   their own. Phones use the sheet instead. */
-@media (min-width: 761px) and (max-width: 1400px) {
-  .library .library-row .filter-chips {
-    order: 2;
-    flex: 0 0 100%;
-  }
-
-  .library .library-row .library-tools {
-    margin-left: auto;
-  }
 }
 
 /* ---- phones: the tabs move to the bottom ---- */
@@ -4754,7 +4806,9 @@ h3,
     margin-bottom: 10px;
   }
 
-  .library-row .filter-chips {
+  .library-row .filter-bar,
+  .library-row .applied-filters,
+  .library .library-row::after {
     display: none;
   }
 

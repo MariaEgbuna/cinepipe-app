@@ -5,7 +5,7 @@ import Toggle from '../Toggle'
 import Pager from '../Pager'
 import PosterGrid, { DotKey } from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
-import { FilterButton, FilterChips, FilterSheet } from '../Filters'
+import { AppliedFilters, FilterButton, FilterMenu, FilterSheet } from '../Filters'
 import Icon from '../Icon'
 import { usePages } from '../usePages'
 import {
@@ -85,7 +85,7 @@ export default function Library({ onSearch, onAdd }) {
 
   const options = filterOptions(items, isMovie)
   // the Lists tab has no filters, so these only matter for Movies and Series
-  const set = (name) => (value) => setFilters({ ...filters, [name]: value })
+  const set = (name) => (value) => setFilters((now) => ({ ...now, [name]: value }))
   // statuses show what is being watched, so visitors have no status filter
   const statusField = {
     label: 'Status',
@@ -133,7 +133,7 @@ export default function Library({ onSearch, onAdd }) {
           ]}
           segmented
         />
-        {!inLists && <FilterChips fields={fields} />}
+        {!inLists && <FilterMenu fields={fields} onClear={() => setFilters(NO_FILTERS)} />}
         {!inLists && (
           <div className="library-tools">
             <button type="button" className="icon-button" aria-label="Search" onClick={onSearch}>
@@ -165,6 +165,7 @@ export default function Library({ onSearch, onAdd }) {
             </span>
           </p>
         )}
+        {!inLists && <AppliedFilters fields={fields} />}
       </div>
 
       {choosing && (

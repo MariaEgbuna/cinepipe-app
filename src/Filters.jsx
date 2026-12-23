@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './LogSheet.css'
 import Icon from './Icon'
+import { useDismiss } from './useDismiss'
 
 // The button that opens the filters. The dot shows that something is filtered.
 export function FilterButton({ filtered, onClick, name = 'Filter and sort' }) {
@@ -69,41 +70,95 @@ export function FilterSheet({ fields, onClear, onClose, name = 'Filter and sort'
   )
 }
 
-// The dropdowns as a row of chips, for wider screens. The last field is
-// the sorting, shown on the right. A chip with a filter set is outlined.
-export function FilterChips({ fields }) {
+// For wider screens: one Filters button that opens the dropdowns, and the
+// sorting on the right. The last field is the sorting.
+export function FilterMenu({ fields, onClear }) {
   const sort = fields.at(-1)
   const filters = fields.slice(0, -1)
-  const chip = (field, icon) => (
-    <label
-      key={field.label}
-      className={[
-        'chip-select',
-        icon && 'chip-sort',
-        field.value && field !== sort && 'set',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <span className="sr-only">{field.label}</span>
-      {icon}
-      <select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
-        {field.choices.map((c) => (
-          <option key={c.id} value={c.id}>
-            {/* "Any status" reads "Status" while nothing is picked */}
-            {c.id === '' ? field.label : (c.short ?? c.label)}
-          </option>
-        ))}
-      </select>
-      {!icon && <Icon name="chevronDown" size={16} />}
-    </label>
-  )
+  const count = filters.filter((f) => f.value).length
+  const [open, setOpen] = useState(false)
+  const area = useRef(null)
+  const trigger = useRef(null)
+  useDismiss(open, area, () => setOpen(false), trigger)
+
   return (
-    <div className="filter-chips">
-      {filters.map((f) => chip(f))}
-      <span className="filter-chips-end">
-        {chip(sort, <span className="chip-icon"><Icon name="sort" size={16} /></span>)}
-      </span>
+    <div className="filter-bar">
+      <div className="filter-menu" ref={area}>
+        <button
+          ref={trigger}
+          type="button"
+          className={count > 0 ? 'filter-trigger set' : 'filter-trigger'}
+          aria-expanded={open}
+          // Back closes the panel by pressing this
+          data-back={open ? '' : undefined}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="filter" size={16} />
+          Filters
+          {count > 0 && <span className="filter-count">{count}</span>}
+        </button>
+        {open && (
+          <div className="filter-panel" role="group" aria-label="Filters">
+            {filters.map((field) => (
+              <label key={field.label} className="filter">
+                {field.label}
+                <select value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+                  {field.choices.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            {count > 0 && (
+              <button type="button" className="filters-clear" onClick={onClear}>
+                Clear all
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <label className="chip-select chip-sort">
+        <span className="sr-only">{sort.label}</span>
+        <span className="chip-icon">
+          <Icon name="sort" size={16} />
+        </span>
+        <select value={sort.value} onChange={(e) => sort.onChange(e.target.value)}>
+          {sort.choices.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.short ?? c.label}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
+  )
+}
+
+// What is filtered, each with a button to take it off
+export function AppliedFilters({ fields }) {
+  const applied = fields.slice(0, -1).filter((f) => f.value)
+  if (applied.length === 0) return null
+
+  return (
+    <ul className="applied-filters">
+      {applied.map((field) => {
+        const choice = field.choices.find((c) => String(c.id) === String(field.value))
+        const label = choice?.short ?? choice?.label ?? field.value
+        return (
+          <li key={field.label}>
+            <button
+              type="button"
+              aria-label={`Remove ${field.label} filter: ${label}`}
+              onClick={() => field.onChange('')}
+            >
+              {label}
+              <span aria-hidden="true">{'\u00d7'}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
