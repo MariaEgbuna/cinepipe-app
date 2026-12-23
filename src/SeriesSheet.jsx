@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { formatDate, formatRating } from './format'
+import { formatDate, formatRating, seasonCode } from './format'
 import {
   todayLagos,
   startSeason,
@@ -22,8 +22,6 @@ import { tmdbDetails } from './addTitle'
 import { lastChoices, remembering } from './lastChoices'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
-
-const label = (n) => `S${String(n).padStart(2, '0')}`
 
 function WatchTypes({ value, onChange }) {
   return (
@@ -218,8 +216,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     run(
       () => setProgress(current.log_id, doneNum),
       status === 'On-Hold'
-        ? `Back to watching ${label(season)}.`
-        : `${label(season)} is at ${doneNum}/${size}.`,
+        ? `Back to watching ${seasonCode(season)}.`
+        : `${seasonCode(season)} is at ${doneNum}/${size}.`,
     )
   }
 
@@ -231,7 +229,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         remembering({ device, watchType: wtype }, () =>
           startSeason(series.code, season, totalNum, wtype, device, start || null),
         ),
-        `Started ${label(season)}. Update the episodes from Home.`,
+        `Started ${seasonCode(season)}. Update the episodes from Home.`,
       )
     } else if (step === 'new') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
@@ -258,7 +256,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         remembering({ device }, () =>
           finishSeason(current.log_id, end || null, ratingNum, draft.value.trim(), device),
         ),
-        `${label(season)} finished.`,
+        `${seasonCode(season)} finished.`,
       )
     } else if (step === 'edit') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
@@ -285,7 +283,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     }
   }
 
-  const sn = season ? label(season) : ''
+  const sn = season ? seasonCode(season) : ''
   const title = {
     pick: `Log ${series.title}`,
     choose: `${sn} · ${series.title}`,
@@ -319,7 +317,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
           {Array.from({ length: series.seasons }, (_, i) => i + 1).map((n) => (
             <li key={n}>
               <button type="button" disabled={!rows} onClick={() => choose(n)}>
-                <strong>{label(n)}</strong>
+                <strong>{seasonCode(n)}</strong>
                 <span>{seasonState(latest(n))}</span>
               </button>
             </li>
@@ -475,8 +473,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
           onDelete={() => saveAndForget(() => deleteSeason(watch.log_id), 'Deleted.')}
           onCancel={() => setStep('edit')}
         >
-          {label(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy stays
-          in your recycle bin.
+          {seasonCode(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy
+          stays in your recycle bin.
         </DeleteForm>
       )}
     </Sheet>

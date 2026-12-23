@@ -1,7 +1,14 @@
 import { useOwner } from './owner'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { formatRuntime, formatDateRange, formatRating, statusLabel, statusTone } from './format'
+import {
+  formatRuntime,
+  formatDateRange,
+  formatRating,
+  statusLabel,
+  statusTone,
+  seasonCode,
+} from './format'
 import Poster from './Poster'
 import CloseButton from './CloseButton'
 import Icon from './Icon'
@@ -25,7 +32,7 @@ function watchDates({ start_date, end_date }) {
 // "S01 · 4 Dec 2025 - 1 Mar 2026 · Finished · 7.3", to tell watches apart
 function watchLabel(watch) {
   return [
-    watch.season_no !== null ? `S${String(watch.season_no).padStart(2, '0')}` : null,
+    watch.season_no !== null ? seasonCode(watch.season_no) : null,
     watchDates(watch),
     watch.watch_status === 'Ongoing' ? 'In progress' : watch.watch_status,
     watch.rating !== null ? formatRating(watch.rating) : null,

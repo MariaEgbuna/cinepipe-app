@@ -70,3 +70,18 @@ export function formatChange(value) {
   if (n < 0) return `-${text}`
   return text
 }
+
+// 2 -> "S02"
+export const seasonCode = (n) => `S${String(n).padStart(2, '0')}`
+
+// 1234 -> "1,234"
+export const formatNumber = (n, digits = 0) =>
+  n.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+// A name made safe for a file name: "Bob's Burgers" -> "bob-s-burgers"
+export const slug = (text) =>
+  String(text ?? '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')

@@ -9,7 +9,7 @@
 //  - the whole show, with several rated seasons: a bar for each season beside
 //    the poster, and the synopsis underneath
 // Nothing else from your watches goes in.
-import { formatRating, formatRuntime, statusLabel } from './format'
+import { formatRating, formatRuntime, statusLabel, slug } from './format'
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
   box, drawFooter, fit, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
@@ -554,13 +554,6 @@ async function draw({ item, rows, isMovie, pick, season, details }, shape) {
 }
 
 // ---- the pictures ----
-
-const slug = (title) =>
-  String(title ?? '')
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 
 // The watches that can have a picture of their own, season 1 first. Rows
 // arrive newest first, so the newest watch of a season leads it.

@@ -2,7 +2,7 @@ import { useOwner } from '../owner'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
-import { formatRating } from '../format'
+import { formatRating, seasonCode } from '../format'
 import { ratingThemeColour } from '../topRated'
 import Poster from '../Poster'
 import Icon from '../Icon'
@@ -12,11 +12,12 @@ import { fetchAll, fetchLibrary } from '../fetchAll'
 import Toggle from '../Toggle'
 import { FilterButton, FilterSheet } from '../Filters'
 import { monthDump } from '../monthDump'
-import { watchDate } from '../watchDate'
+import { watchDate, isoMonth, isoDay } from '../watchDate'
 import { useShare } from '../useShare'
 import { shareMonth } from '../shareMonth'
 import { shareWatching } from '../shareWatching'
 import ReviewResults from '../ReviewResults'
+import { titleMap, minutesMap } from '../lookups'
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
@@ -33,10 +34,7 @@ const monthLong = (key) =>
   toDate(`${key}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 
 // "2026-12" for today
-function thisMonth() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-}
+const thisMonth = () => isoMonth(new Date())
 
 // The sheet behind the month name: a year, then one of its months.
 // Months with nothing logged can't be picked.
@@ -253,7 +251,7 @@ function Entry({ watch, title, onOpen }) {
 
   // "S03 · 3/13 eps" while in progress, "S07 · Rewatch · Finished" after
   const facts = [
-    isSeason ? `S${String(watch.season_no).padStart(2, '0')}` : null,
+    isSeason ? seasonCode(watch.season_no) : null,
     isSeason && watch.watch_status !== 'Finished'
       ? `${watch.episodes_watched}/${watch.total_episodes ?? '?'} eps`
       : null,
@@ -311,8 +309,7 @@ function Calendar({ monthKey, days }) {
   const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   // Monday first
   const blanks = (first.getDay() + 6) % 7
-  const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const today = isoDay(new Date())
   const logged = new Set(days.map((d) => d.date))
 
   return (
@@ -545,21 +542,9 @@ export default function Diary({ active, onSearch }) {
       if (failed) {
         setError(failed.message)
       } else {
-        setTitles(
-          new Map([
-            ...movies.data.map((m) => [`movie:${m.movie_code}`, m]),
-            ...series.data.map((s) => [`series:${s.series_code}`, s]),
-          ]),
-        )
+        setTitles(titleMap(movies.data, series.data))
         setWatches(history.data)
-        setMinutes(
-          new Map(
-            (lengths.data ?? []).map((m) => [
-              `${m.media_type}-${m.log_id}`,
-              Number(m.minutes) || 0,
-            ]),
-          ),
-        )
+        setMinutes(minutesMap(lengths.data ?? []))
       }
       setLoading(false)
     }

@@ -8,6 +8,7 @@ import {
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
+import { seasonCode } from './format'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -37,7 +38,7 @@ function drawRow(ctx, item, img, y, c) {
 
   let facts = 'Movie'
   if (isSeries) {
-    const season = item.season === null ? '' : `S${String(item.season).padStart(2, '0')} · `
+    const season = item.season === null ? '' : `${seasonCode(item.season)} · `
     facts = `${season}${item.watched} of ${item.total ?? '?'} episodes`
   }
   text(ctx, facts, left, y + 42 + shift, `500 10.5px ${BODY}`, c.muted)

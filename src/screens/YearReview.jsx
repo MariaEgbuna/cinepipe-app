@@ -5,7 +5,7 @@ import Poster from '../Poster'
 import Toggle from '../Toggle'
 import DroppedCard from '../DroppedCard'
 import { droppedIn } from '../dropped'
-import { formatRating } from '../format'
+import { formatRating, formatNumber } from '../format'
 import { ratingThemeColour, topRated } from '../topRated'
 import { watchDate } from '../watchDate'
 import { useShare } from '../useShare'
@@ -92,9 +92,6 @@ function summarise(watches, minutes, titles) {
 }
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
-
-// 1,248 rather than 1248, as on All time
-const grouped = (n) => n.toLocaleString('en-GB')
 
 // movies blue, series green, in the tiles, the bars and the picture
 const TILES = ['#8ea2ff', '#2fc4c2']
@@ -210,7 +207,7 @@ function RecapCard({ year, s }) {
       <YearHead year={year} />
 
       <div>
-        <p className="recap-hours">{grouped(s.hours)}</p>
+        <p className="recap-hours">{formatNumber(s.hours)}</p>
         <p className="recap-label">hours watched</p>
       </div>
 
@@ -253,7 +250,7 @@ function PhoneCard({ year, s }) {
       <YearHead year={year} />
 
       <div className="recap-box recap-hours-box">
-        <p className="recap-hours">{grouped(s.hours)}</p>
+        <p className="recap-hours">{formatNumber(s.hours)}</p>
         <p className="recap-label">hours watched</p>
       </div>
 
@@ -350,7 +347,7 @@ function CompareCard({ s, before, last }) {
           <p key={label}>
             <span>{label}</span>
             <strong>
-              {grouped(now)}
+              {formatNumber(now)}
               <b className={tone(now - was)}>{signed(now - was)}</b>
             </strong>
           </p>

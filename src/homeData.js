@@ -1,11 +1,6 @@
 // The sums behind the Home page
 
-import { watchDate } from './watchDate'
-
-// "2026-12" for a date
-function monthKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-}
+import { watchDate, isoMonth } from './watchDate'
 
 // This month's totals. Until I finish or start something this month,
 // last month's show instead. "Started" counts movies and seasons whose
@@ -13,9 +8,9 @@ function monthKey(date) {
 export function monthSummary(watches, minutes, today = new Date()) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
   const finishedIn = (date) =>
-    finished.filter((w) => watchDate(w).startsWith(monthKey(date)))
+    finished.filter((w) => watchDate(w).startsWith(isoMonth(date)))
   const startedIn = (date) =>
-    watches.filter((w) => String(w.start_date).startsWith(monthKey(date)))
+    watches.filter((w) => String(w.start_date).startsWith(isoMonth(date)))
 
   let date = new Date(today.getFullYear(), today.getMonth(), 1)
   let title = 'This month'

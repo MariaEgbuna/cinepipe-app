@@ -17,6 +17,7 @@ import {
 import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
 import { isWatched, progressOf, progressText } from './listsData'
+import { slug } from './format'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -136,13 +137,6 @@ async function draw({ name, titles }, size, look) {
   }
   return canvases
 }
-
-const slug = (string) =>
-  string
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 
 // titles are the list's titles in order, each with title, type, watch_status and
 // poster_path. Returns 'shared', 'cancelled' or 'saved'. Throws TooLongError when

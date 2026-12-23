@@ -12,6 +12,8 @@ import Rewatch from './Rewatch'
 import YearReview from './YearReview'
 import TopRated from './TopRated'
 import { topRated } from '../topRated'
+import { formatNumber } from '../format'
+import { titleMap, minutesMap } from '../lookups'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const dayIndex = (day) => DAYS.indexOf(String(day).trim().slice(0, 3))
@@ -30,8 +32,6 @@ const FULL_DAYS = [
 const TOP_GENRES = 5
 
 const number = (t, field) => Number(t[field]) || 0
-const grouped = (n, digits = 0) =>
-  n.toLocaleString('en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
 // The hours first, then a card each for movies and series
 function Totals({ totals }) {
@@ -49,7 +49,7 @@ function Totals({ totals }) {
       <div className="card total-card">
         <p className="card-label">Total time</p>
         <p className="total-hours">
-          <strong>{grouped(Math.round(hours))}</strong> hours
+          <strong>{formatNumber(Math.round(hours))}</strong> hours
         </p>
         <div className="split-bar" role="img" aria-label="Movie hours and series hours">
           {kinds.map((k) => (
@@ -59,7 +59,7 @@ function Totals({ totals }) {
         <p className="month-kinds">
           {kinds.map((k) => (
             <span key={k.label}>
-              {k.label} {grouped(number(k.t, 'hours'), 1)}h
+              {k.label} {formatNumber(number(k.t, 'hours'), 1)}h
             </span>
           ))}
         </p>
@@ -71,14 +71,14 @@ function Totals({ totals }) {
             {label}
           </p>
           <p className="kind-count">
-            <strong>{grouped(number(t, 'unique_watch'))}</strong>{' '}
+            <strong>{formatNumber(number(t, 'unique_watch'))}</strong>{' '}
             {label === 'Movies' && number(t, 'unique_watch') === 1 ? 'movie' : label.toLowerCase()}
           </p>
           <dl>
             <dt>Watches</dt>
-            <dd>{grouped(number(t, 'total_logged'))}</dd>
+            <dd>{formatNumber(number(t, 'total_logged'))}</dd>
             <dt>Rewatches</dt>
-            <dd>{grouped(number(t, 'rewatches'))}</dd>
+            <dd>{formatNumber(number(t, 'rewatches'))}</dd>
           </dl>
         </div>
       ))}
@@ -244,12 +244,12 @@ function HoursByYear({ watches, minutes }) {
           {/* the coloured words double as the key for the bars */}
           <div className="years-summary" aria-live="polite">
             <p className="years-lead">
-              You watched <b>{grouped(parts.total)}h</b> in {chosen[0]}
+              You watched <b>{formatNumber(parts.total)}h</b> in {chosen[0]}
             </p>
             <p className="years-split">
-              <span style={{ color: 'var(--blue-text)' }}>{grouped(parts.movie)}h movies</span>
+              <span style={{ color: 'var(--blue-text)' }}>{formatNumber(parts.movie)}h movies</span>
               {' \u00b7 '}
-              <span style={{ color: 'var(--accent-text)' }}>{grouped(parts.series)}h series</span>
+              <span style={{ color: 'var(--accent-text)' }}>{formatNumber(parts.series)}h series</span>
             </p>
           </div>
           <ul className="year-bars">
@@ -348,12 +348,6 @@ function AllTime({ totals, genres, binges, watches, minutes }) {
   )
 }
 
-const titleMap = (movies, series) =>
-  new Map([
-    ...movies.map((m) => [`movie:${m.movie_code}`, m]),
-    ...series.map((s) => [`series:${s.series_code}`, s]),
-  ])
-
 export default function Stats({ active }) {
   const isOwner = useOwner()
   const [picked, setView] = useState('all')
@@ -414,9 +408,7 @@ export default function Stats({ active }) {
         genres,
         binges,
         watches,
-        minutes: new Map(
-          minutes.map((m) => [`${m.media_type}-${m.log_id}`, Number(m.minutes) || 0]),
-        ),
+        minutes: minutesMap(minutes),
       })
     }
     load()

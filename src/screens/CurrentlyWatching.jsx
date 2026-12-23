@@ -1,14 +1,13 @@
 import { useOwner } from '../owner'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import { formatDate, formatRuntime } from '../format'
+import { formatDate, formatRuntime, seasonCode } from '../format'
 import { PosterButton } from '../Poster'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
 import { holdSeason, showToast, useWatchChanges } from '../logWatch'
 
 const joined = (parts) => parts.filter(Boolean).join(' · ')
-const season = (n) => `S${String(n).padStart(2, '0')}`
 
 // "7 Dec", with the year only if it isn't this one
 function shortDate(iso) {
@@ -44,7 +43,7 @@ function Card({ item, onOpen, onMain, onMore }) {
         item.is_rewatch && 'Rewatch',
       ])
     : joined([
-        season(item.season_no),
+        seasonCode(item.season_no),
         `${done} of ${item.season_episodes ?? '?'}`,
         item.is_rewatch && 'Rewatch',
         onHold && 'On hold',
@@ -197,7 +196,7 @@ export default function CurrentlyWatching({ onOpen }) {
   async function hold(item) {
     setMore(null)
     const { error: failed } = await holdSeason(item.log_id)
-    showToast(failed ?? `${season(item.season_no)} is on hold.`)
+    showToast(failed ?? `${seasonCode(item.season_no)} is on hold.`)
   }
 
   // "2 series · 1 movie", leaving out a kind with none

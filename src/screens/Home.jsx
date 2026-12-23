@@ -11,6 +11,8 @@ import { toContinue } from '../recommend'
 import { useWatchChanges } from '../logWatch'
 import CurrentlyWatching from './CurrentlyWatching'
 import ContinueWatching from './ContinueWatching'
+import { seasonCode } from '../format'
+import { titleMap, minutesMap } from '../lookups'
 
 const plural = (n, one) => (n === 1 ? one : `${one}s`)
 
@@ -59,7 +61,7 @@ function OnThisDay({ memories, titles, onOpen }) {
       title: t?.title ?? w.code,
       poster: t?.poster_path,
       year: watchDate(w).slice(0, 4),
-      season: w.season_no !== null ? `S${String(w.season_no).padStart(2, '0')}` : null,
+      season: w.season_no !== null ? seasonCode(w.season_no) : null,
     }
   })
   const years = [...new Set(found.map((m) => m.year))]
@@ -143,13 +145,8 @@ export default function Home({ onTab }) {
       const [watches, minutes, movies, series, watching] = results.map((r) => r.data)
       setData({
         watches,
-        minutes: new Map(
-          minutes.map((m) => [`${m.media_type}-${m.log_id}`, Number(m.minutes) || 0]),
-        ),
-        titles: new Map([
-          ...movies.map((m) => [`movie:${m.movie_code}`, m]),
-          ...series.map((s) => [`series:${s.series_code}`, s]),
-        ]),
+        minutes: minutesMap(minutes),
+        titles: titleMap(movies, series),
         continuing: toContinue(
           series,
           watches,

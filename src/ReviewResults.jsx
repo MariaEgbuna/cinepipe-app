@@ -1,4 +1,4 @@
-import { formatDate, formatRating } from './format'
+import { formatDate, formatRating, seasonCode } from './format'
 import { ratingThemeColour } from './topRated'
 import { watchDate } from './watchDate'
 import { findInText } from './searchMatch'
@@ -48,7 +48,7 @@ export default function ReviewResults({ query, watches, titles, onOpen }) {
         {found.map(({ watch, range }) => {
           const name = titles.get(`${watch.media_type}:${watch.code}`)?.title ?? watch.code
           const season =
-            watch.season_no === null ? '' : ` · S${String(watch.season_no).padStart(2, '0')}`
+            watch.season_no === null ? '' : ` · ${seasonCode(watch.season_no)}`
           return (
             <li key={`${watch.media_type}-${watch.log_id}`}>
               <button
