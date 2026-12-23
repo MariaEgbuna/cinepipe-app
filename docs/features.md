@@ -18,7 +18,7 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 ## Diary
 
-Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with a centred "Now watching" heading and one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Each day is a card, and a long review is cut to two lines with **more** to read the rest. Wide screens add a calendar with a dot on each day watched, and the month's hours, counts, average rating and favourite. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. Dropped has no picture here.
+Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with a centred "Now watching" heading and one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Each day is a card, and a long review is cut to two lines with **more** to read the rest. Wide screens add a calendar with a dot on each day watched, and the month's hours, counts, average rating and favourite. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. A Post shows up to 10 posters and a Pin up to 15; past that, the last tile counts the rest. Dropped has no picture here.
 
 ![Diary](screenshots/diary.jpg)
 
@@ -65,9 +65,9 @@ Both count watches: each movie log or season log, rewatches included.
 
 The **Years** tab. A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-The share button makes a Post or Pin headed "My 2026": the favorite movie and series as big posters with their names and ratings, then hours, movies and series, and one line for rewatches, average rating and busiest month.
+The share button makes a Post or Pin headed "My 2026": the favorite movie and series as big posters with their names and ratings, then hours, movies and series, and one line for rewatches, average rating and busiest month. A Post leaves out the line that splits the busiest month.
 
-Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin.
+Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin, with no drop rate. A Post shows up to 15 posters and a Pin up to 20; past that, the last tile counts the rest.
 
 ![Year in review](screenshots/year-in-review.jpg)
 
@@ -75,7 +75,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of 10 movies or 5 series, as a Post or Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of the top 10 movies or 5 series of that list, in order, as a Post or Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.jpg)
 

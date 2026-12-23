@@ -22,12 +22,3 @@ src/
   LogSheet.css  Styles for the logging sheets
   index.css     Fonts and colours
 ```
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Starts the app for development |
-| `npm run build` | Builds the app |
-| `npm run preview` | Previews the build on this computer |
-| `npm run lint` | Checks the code |
