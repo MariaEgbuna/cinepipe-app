@@ -35,12 +35,8 @@ export function pictureColours() {
   return PALETTES[currentTheme()]
 }
 
-// signs every picture, so a repost still leads back
-export function drawHandle(ctx, y) {
-  text(ctx, '@thecineinks', WIDTH - 20, y, `600 9px ${MONO}`, pictureColours().muted, 'right')
-}
-
-// The signature: the handle alone, at the bottom right.
+// signs every picture, so a repost still leads back: the handle alone, at the
+// bottom right.
 // height is the picture's height, so it sits the same way in every size.
 export function drawFooter(ctx, height) {
   text(ctx, '@thecineinks', WIDTH - 26, height - 26, `600 9.5px ${BODY}`, pictureColours().muted, 'right')

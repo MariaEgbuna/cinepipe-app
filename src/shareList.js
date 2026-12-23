@@ -45,7 +45,7 @@ const rowsFit = (space, height) => Math.max(1, Math.floor((space + GAP) / (heigh
 
 // How many titles go on each picture: every picture is filled, and the last
 // one has what is left
-export function splitCounts(total, each) {
+function splitCounts(total, each) {
   const counts = []
   for (let left = total; left > 0; left -= each) counts.push(Math.min(each, left))
   return counts

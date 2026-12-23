@@ -6,9 +6,9 @@ export const SIZES = [
   { id: 'pin', label: 'Pin 2:3', height: 540 },
 ]
 
-// where the heading starts, where the space under the list ends, and the handle
+// where the heading starts, and where the space under the list ends
 export function frame({ height }) {
-  return { top: 32, bottom: height - 42, handle: height - 28 }
+  return { top: 32, bottom: height - 42 }
 }
 
 // one size is remembered for all the list pictures

@@ -41,7 +41,7 @@ export async function fetchLists() {
 }
 
 // The lists, and which of them hold this one title (for the title page)
-export async function fetchMemberships(type, code) {
+async function fetchMemberships(type, code) {
   if (!supabase) return { error: 'Missing Supabase settings.' }
   const [lists, held] = await Promise.all([
     supabase.from('lists').select('list_id, name, is_favorites'),

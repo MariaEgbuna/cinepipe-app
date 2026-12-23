@@ -63,7 +63,7 @@ function candidatesOf(rows, isMovie) {
 // Rows arrive newest first. The picture uses the newest rated watch, so the
 // rating and the review always belong to the same watch. Without a rating it
 // uses the newest watch that has a review, such as why you dropped something.
-export function reviewChoices(rows, isMovie) {
+function reviewChoices(rows, isMovie) {
   const candidates = candidatesOf(rows ?? [], isMovie)
   return {
     choices: candidates.filter(hasReview),
