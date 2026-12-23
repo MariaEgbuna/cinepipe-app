@@ -4,10 +4,10 @@ import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
   cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
-import { loadPoster, poster, seasonTag } from './shareTop'
+import { loadPoster, poster } from './shareTop'
 import { frame, sendSized } from './shareSizes'
 import { formatRating } from './format'
-import { ratingColour, seasonList } from './topRated'
+import { ratingColour, seasonRanges } from './topRated'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -21,6 +21,7 @@ const REVIEW_H = { post: 56, pin: 72 }
 const GAP = 7
 const ROW_GAP = 6
 const RATING_H = 17 // the rating under each poster
+const SEASONS_H = 11 // and the season numbers under that, if the month has series
 
 // the heading of the card under the wall
 const BEST = { all: 'HIGHEST RATED', movie: 'HIGHEST RATED MOVIE', series: 'HIGHEST RATED SEASON' }
@@ -81,11 +82,6 @@ function rewatchMark(ctx, x, y, r = 9) {
   ctx.fillStyle = '#ffffff'
   ctx.fill()
   ctx.restore()
-}
-
-function marks(ctx, item, x, y, w, h) {
-  if (item.rewatch) rewatchMark(ctx, x + w - 12, y + 12)
-  if (item.seasons.length) seasonTag(ctx, seasonList(item.seasons), x + 3, y + h - 20, w - 6)
 }
 
 const NAME_STEP = 17 // from one line of the title to the next
@@ -158,12 +154,12 @@ function drawBest(ctx, item, img, card, y, heading) {
 }
 
 // The poster size that fills the space best, for this many tiles
-function wallLayout(tiles, height) {
+function wallLayout(tiles, height, gap, rowGap, below) {
   let best = { width: 0 }
   for (let cols = 3; cols <= 5; cols += 1) {
     const rows = Math.ceil(tiles / cols)
-    const byWidth = (INNER - GAP * (cols - 1)) / cols
-    const byHeight = ((height - ROW_GAP * (rows - 1)) / rows - RATING_H) / 1.5
+    const byWidth = (INNER - gap * (cols - 1)) / cols
+    const byHeight = ((height - rowGap * (rows - 1)) / rows - below) / 1.5
     const width = Math.min(byWidth, byHeight)
     if (width > best.width) best = { width, cols, rows }
   }
@@ -180,27 +176,38 @@ function drawWall(ctx, dump, posters, bestPoster, type, size, space) {
   const { best } = dump
   const card = best && bestCard(ctx, best, REVIEW_H[size.id])
   const bottom = card ? space.bottom - card.height - 10 : space.bottom
-  const { width, cols, rows } = wallLayout(shown.length + (more ? 1 : 0), bottom - space.top)
+  // a little more room around the posters when seasons are listed under them
+  const series = shown.some((item) => item.seasons.length)
+  const gap = series ? GAP + 1 : GAP
+  const rowGap = series ? ROW_GAP + 2 : ROW_GAP
+  const below = series ? RATING_H + SEASONS_H : RATING_H
+  const tiles = shown.length + (more ? 1 : 0)
+  const { width, cols, rows } = wallLayout(tiles, bottom - space.top, gap, rowGap, below)
 
   const posterH = width * 1.5
-  const cellH = posterH + RATING_H
-  const left = (WIDTH - cols * width - (cols - 1) * GAP) / 2
+  const cellH = posterH + below
+  const left = (WIDTH - cols * width - (cols - 1) * gap) / 2
   // any spare height is shared above and below the wall
-  const startY = space.top + (bottom - space.top - rows * cellH - (rows - 1) * ROW_GAP) / 2
+  const startY = space.top + (bottom - space.top - rows * cellH - (rows - 1) * rowGap) / 2
   const at = (i) => [
-    left + (i % cols) * (width + GAP),
-    startY + Math.floor(i / cols) * (cellH + ROW_GAP),
+    left + (i % cols) * (width + gap),
+    startY + Math.floor(i / cols) * (cellH + rowGap),
   ]
 
   shown.forEach((item, i) => {
     const [x, y] = at(i)
     poster(ctx, posters[i], x, y, width, posterH)
-    marks(ctx, item, x, y, width, posterH)
+    if (item.rewatch) rewatchMark(ctx, x + width - 12, y + 12)
     const rated = item.rating !== null
     text(
       ctx, rated ? formatRating(item.rating) : '-', x + width / 2, y + posterH + 9,
       `600 10px ${MONO}`, rated ? ratingColour(item.rating) : c.faint, 'center',
     )
+    if (item.seasons.length) {
+      ctx.font = `600 9px ${MONO}`
+      const list = fit(ctx, seasonRanges(item.seasons), width + gap - 2)
+      text(ctx, list, x + width / 2, y + posterH + 21, `600 9px ${MONO}`, c.muted, 'center')
+    }
   })
 
   if (more) {
@@ -233,7 +240,7 @@ function drawList(ctx, dump, posters, space) {
 
     ctx.font = `16px ${TITLE_SERIF}`
     const name = wrap(ctx, item.name, width - 40, 2)
-    const kind = item.type === 'movie' ? 'Movie' : seasonList(item.seasons)
+    const kind = item.type === 'movie' ? 'Movie' : seasonRanges(item.seasons)
     const used = name.length * 17 + 16
     const review = tidy(item.review)
     const fitted = review ? fitReview(ctx, review, width, rowH - 12 - used) : null

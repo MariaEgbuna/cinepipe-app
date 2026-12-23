@@ -1,8 +1,8 @@
 // The best or worst movies or series as a picture: posters and ratings in
 // order, in two sizes. Also loads and draws posters for the other pictures.
 import {
-  BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
-  PosterError, box, drawFooter, fit, loadAssets, newCanvas, pictureColours, spacedText, text,
+  HEADING, MONO, TITLE_SERIF, WIDTH,
+  PosterError, box, drawFooter, loadAssets, newCanvas, pictureColours, spacedText, text,
 } from './shareImage'
 import { frame, sendSized } from './shareSizes'
 
@@ -71,25 +71,6 @@ export function poster(ctx, img, x, y, w, h, radius = 4) {
   } else {
     box(ctx, x, y, w, h, pictureColours().placeholder, radius)
   }
-}
-
-// The season numbers on a poster: dark on white, so they are hard to miss.
-// The thin dark edge keeps the label apart from a pale poster.
-export function seasonTag(ctx, string, x, y, maxWidth) {
-  // smaller lettering on a narrow poster, so the numbers stay whole
-  let size = 11
-  ctx.font = `700 ${size}px ${BODY}`
-  while (size > 8 && ctx.measureText(string).width > maxWidth - 6) {
-    size -= 0.5
-    ctx.font = `700 ${size}px ${BODY}`
-  }
-  const label = fit(ctx, string, maxWidth - 6)
-  const w = ctx.measureText(label).width + 6
-  box(ctx, x, y, w, 17, '#ffffff', 4)
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)'
-  ctx.lineWidth = 1
-  ctx.stroke()
-  text(ctx, label, x + 3, y + 9, `700 ${size}px ${BODY}`, '#111111')
 }
 
 // How many posters go in each row. Ten are two rows of five on a Post,
