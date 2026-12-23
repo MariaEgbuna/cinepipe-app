@@ -548,10 +548,22 @@
   }
 
   .now-card {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 93px minmax(0, 1fr);
     padding: 20px 0;
     border: 0;
     border-radius: 0;
+  }
+
+  /* the poster is as tall as the writing and buttons beside it */
+  .now-card .poster-button {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .now-card .poster {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
 }
 
