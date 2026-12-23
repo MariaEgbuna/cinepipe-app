@@ -10,6 +10,7 @@ const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 8
 const RATING_H = 18 // the rating under each poster
+const SEASONS_H = 13 // and the season numbers under that, for series
 
 // How many titles go in the picture. The worst series stop at 5.
 export function shareRows(type, worst) {
@@ -120,27 +121,34 @@ async function draw({ worst, kicker, rows }, size) {
   const listTop = top + 66 // below the headline
   const counts = rowsFor(rows.length, size)
   const across = Math.max(...counts)
+  // series get more room around their posters
+  const series = rows.some((r) => r.seasons)
+  const gap = series ? 14 : GAP
+  const rowGap = !series ? GAP : size.id === 'post' ? 28 : 18
+  const below = series ? RATING_H + SEASONS_H : RATING_H
   // the largest poster that fits both across and down
   const width = Math.min(
-    (INNER - GAP * (across - 1)) / across,
-    ((bottom - listTop - GAP * (counts.length - 1)) / counts.length - RATING_H) / 1.5,
+    (INNER - gap * (across - 1)) / across,
+    ((bottom - listTop - rowGap * (counts.length - 1)) / counts.length - below) / 1.5,
   )
   const height = width * 1.5
-  const cell = height + RATING_H
+  const cell = height + below
   // any spare height is shared above and below the posters
-  let y = listTop + (bottom - listTop - counts.length * cell - (counts.length - 1) * GAP) / 2
+  let y = listTop + (bottom - listTop - counts.length * cell - (counts.length - 1) * rowGap) / 2
 
   let i = 0
   for (const count of counts) {
-    let x = (WIDTH - count * width - (count - 1) * GAP) / 2
+    let x = (WIDTH - count * width - (count - 1) * gap) / 2
     for (let n = 0; n < count; n += 1) {
       poster(ctx, posters[i], x, y, width, height)
-      if (rows[i].seasons) seasonTag(ctx, rows[i].seasons, x + 3, y + height - 20, width - 6)
       text(ctx, rows[i].rating, x + width / 2, y + height + 11, `700 11px ${MONO}`, rows[i].colour, 'center')
-      x += width + GAP
+      if (rows[i].seasons) {
+        text(ctx, rows[i].seasons, x + width / 2, y + height + 24, `600 10px ${MONO}`, c.muted, 'center')
+      }
+      x += width + gap
       i += 1
     }
-    y += cell + GAP
+    y += cell + rowGap
   }
 
   drawFooter(ctx, size.height)
