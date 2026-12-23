@@ -11,8 +11,10 @@ const INNER = WIDTH - PAD * 2
 const GAP = 8
 const RATING_H = 18 // the rating under each poster
 
-// How many titles go in the picture
-export const SHARE_ROWS = { movie: 10, series: 5 }
+// How many titles go in the picture. The worst series stop at 5.
+export function shareRows(type, worst) {
+  return type === 'series' && worst ? 5 : 10
+}
 
 // Posters already loaded for a picture, so sharing again needs no download
 const loaded = new Map()
@@ -89,10 +91,10 @@ export function seasonTag(ctx, string, x, y, maxWidth) {
   text(ctx, label, x + 3, y + 9, `700 ${size}px ${BODY}`, '#111111')
 }
 
-// How many posters go in each row. Ten movies are two rows of five on a Post,
-// and three, four, three on a Pin; series go three to a row.
-function rowsFor(count, type, size) {
-  if (type === 'movie' && count === 10) return size.id === 'post' ? [5, 5] : [3, 4, 3]
+// How many posters go in each row. Ten are two rows of five on a Post,
+// and three, four, three on a Pin; fewer go three to a row.
+function rowsFor(count, size) {
+  if (count === 10) return size.id === 'post' ? [5, 5] : [3, 4, 3]
   const across = count === 4 ? 2 : 3
   const rows = []
   for (let left = count; left > 0; left -= across) rows.push(Math.min(across, left))
@@ -105,7 +107,7 @@ function rank(ctx, number, x, y) {
   text(ctx, String(number), x + 11, y + 11.5, `700 9px ${MONO}`, '#ffffff', 'center')
 }
 
-async function draw({ type, worst, kicker, rows }, size) {
+async function draw({ worst, kicker, rows }, size) {
   const [posters] = await Promise.all([
     Promise.all(rows.map((r) => loadPoster(r.poster))),
     // text must be measured in its own font
@@ -122,7 +124,7 @@ async function draw({ type, worst, kicker, rows }, size) {
   text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', WIDTH / 2, top + 30, `30px ${TITLE_SERIF}`, c.text, 'center')
 
   const listTop = top + 66 // below the headline
-  const counts = rowsFor(rows.length, type, size)
+  const counts = rowsFor(rows.length, size)
   const across = Math.max(...counts)
   // the largest poster that fits both across and down
   const width = Math.min(

@@ -8,7 +8,7 @@ import Toggle from '../Toggle'
 import { topRated, rankings, ratedYears, inYear, ratingColour, seasonRanges } from '../topRated'
 import { useShare } from '../useShare'
 import { ChoiceButton, ChoiceSheet } from '../ChoiceSheet'
-import { SHARE_ROWS, shareTop } from '../shareTop'
+import { shareRows, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
 const KINDS = [
@@ -108,7 +108,7 @@ export default function TopRated({ watches, titles, onOpen }) {
   ].filter(Boolean)
 
   function makeRanking({ type, kind }, top) {
-    const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating, seasons }) => {
+    const rows = top.slice(0, shareRows(type, worst)).map(({ watch, rating, seasons }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
         poster: t?.poster_path,
@@ -118,7 +118,6 @@ export default function TopRated({ watches, titles, onOpen }) {
       }
     })
     return shareTop({
-      type,
       worst,
       kicker: `${side} ${rows.length} ${kind} \u00b7 ${label(year)}`,
       rows,
@@ -175,7 +174,7 @@ export default function TopRated({ watches, titles, onOpen }) {
                   <button
                     type="button"
                     className="share-button"
-                    aria-label={`Share ${side.toLowerCase()} ${SHARE_ROWS[k.type]} ${k.kind}`}
+                    aria-label={`Share ${side.toLowerCase()} ${shareRows(k.type, worst)} ${k.kind}`}
                     disabled={sharing || top.length === 0}
                     onClick={() => share(() => makeRanking(k, top))}
                   >
