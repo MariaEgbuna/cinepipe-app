@@ -1155,13 +1155,14 @@
   display: grid;
   grid-template-columns: 60px minmax(0, 1fr);
   gap: 16px;
+  padding: 6px 8px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
   scroll-margin-top: 20px;
 }
 
 .day + .day {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 12px;
 }
 
 .day-title {
@@ -1236,7 +1237,6 @@
 
 .entry-top {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 }
@@ -1249,8 +1249,11 @@
 
 .entry-rating {
   flex-shrink: 0;
+  padding: 0 8px;
+  background: var(--raised);
+  border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 1.25rem;
+  font-size: 1rem;
 }
 
 .entry-progress {
@@ -1294,6 +1297,24 @@
   content: close-quote;
 }
 
+.entry-review.full {
+  display: block;
+}
+
+/* under the review: past the entry's padding, poster and gap */
+.review-more {
+  display: block;
+  margin: -16px 0 8px 98px;
+  padding: 2px 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* the calendar and month totals on the right */
 .calendar .card-label,
 .rail-totals .card-label {
@@ -1331,25 +1352,37 @@ button.cal-day {
   cursor: pointer;
 }
 
-/* a day with a watch is underlined, not filled */
+/* a day with a watch gets a dot under its number */
 .cal-day.logged {
-  border-radius: 0;
-  box-shadow: inset 0 -2px 0 var(--blue);
+  position: relative;
   color: var(--text);
+}
+
+.cal-day.logged::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  background: var(--blue);
+  border-radius: 50%;
+}
+
+.cal-day.today::after {
+  background: var(--on-accent);
 }
 
 .cal-day.today {
   background: var(--accent);
   border-radius: 999px;
-  box-shadow: none;
   color: var(--on-accent);
 }
 
-/* the calendar and the totals sit on the page, with a line between */
+/* the calendar and the totals each get a card, like the days */
 .diary-rail .card {
-  padding: 0;
-  background: none;
-  border-radius: 0;
+  padding: 16px;
+  background: var(--card);
+  border-radius: var(--radius-panel);
 }
 
 .diary-rail .card-label {
@@ -1357,9 +1390,51 @@ button.cal-day {
   letter-spacing: 0;
 }
 
-.diary-rail .rail-totals {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+.rail-hours {
+  margin: 0;
+  color: var(--accent-text);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.rail-kinds {
+  margin: 4px 0 14px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.rail-best-label {
+  margin: 16px 0 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.rail-best {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-best-name,
+.rail-best-facts {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.rail-best-facts {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
 }
 
 .rail-totals dl {
@@ -4739,10 +4814,15 @@ h3,
 
   .day {
     display: block;
+    padding: 12px 12px 2px;
   }
 
   .day + .day {
-    margin-top: 24px;
+    margin-top: 12px;
+  }
+
+  .review-more {
+    margin: -8px 0 10px 72px;
   }
 
   .day-title {

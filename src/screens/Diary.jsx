@@ -2,7 +2,7 @@ import { useOwner } from '../owner'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
-import { formatRating, seasonCode } from '../format'
+import { formatNumber, formatRating, seasonCode } from '../format'
 import { ratingThemeColour } from '../topRated'
 import Poster from '../Poster'
 import Icon from '../Icon'
@@ -258,6 +258,20 @@ function Entry({ watch, title, onOpen }) {
     ongoing ? null : status,
   ].filter(Boolean)
 
+  // "more" only shows when the two lines cut the review off
+  const review = useRef(null)
+  const [cut, setCut] = useState(false)
+  const [full, setFull] = useState(false)
+
+  useEffect(() => {
+    const text = review.current
+    if (!text || full) return
+    // also runs when a hidden tab is shown and the text gets its size
+    const observer = new ResizeObserver(() => setCut(text.scrollHeight > text.clientHeight + 1))
+    observer.observe(text)
+    return () => observer.disconnect()
+  }, [full, watch.review])
+
   return (
     <li>
       <button type="button" className="entry" aria-haspopup="dialog" onClick={onOpen}>
@@ -294,9 +308,23 @@ function Entry({ watch, title, onOpen }) {
               <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
             </span>
           )}
-          {watch.review && <span className="entry-review">{watch.review}</span>}
+          {watch.review && (
+            <span ref={review} className={full ? 'entry-review full' : 'entry-review'}>
+              {watch.review}
+            </span>
+          )}
         </span>
       </button>
+      {watch.review && (cut || full) && (
+        <button
+          type="button"
+          className="review-more"
+          aria-expanded={full}
+          onClick={() => setFull(!full)}
+        >
+          {full ? 'less' : 'more'}
+        </button>
+      )}
     </li>
   )
 }
@@ -358,10 +386,25 @@ function Calendar({ monthKey, days }) {
 }
 
 // type is the Movies / Series filter, named in the label so the
-// numbers say what they count
-function MonthTotals({ watches, single, type, watching }) {
-  const finished = watches.filter((w) => w.watch_status === 'Finished').length
+// numbers say what they count. watches are newest first.
+function MonthTotals({ watches, single, type, watching, minutes, titles, onOpen }) {
+  const finished = watches.filter((w) => w.watch_status === 'Finished')
   const rewatches = watches.filter((w) => w.is_rewatch).length
+  const hours = Math.round(
+    finished.reduce((sum, w) => sum + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0), 0) / 60,
+  )
+  const movies = finished.filter((w) => w.media_type === 'movie').length
+  const seasons = finished.length - movies
+  const rated = watches.filter((w) => w.rating !== null)
+  const average = rated.reduce((sum, w) => sum + Number(w.rating), 0) / rated.length
+  // the highest rating, and the newer watch when two are level
+  const best = rated.reduce(
+    (top, w) => (top && Number(top.rating) >= Number(w.rating) ? top : w),
+    null,
+  )
+  const bestTitle = best && titles.get(`${best.media_type}:${best.code}`)
+  const bestName = bestTitle?.title ?? best?.code
+
   return (
     <div className="card rail-totals">
       <p className="card-label">
@@ -370,16 +413,51 @@ function MonthTotals({ watches, single, type, watching }) {
           <span className="card-label-soft">{type === 'movie' ? 'movies' : 'series'}</span>
         )}
       </p>
+      {!watching && (
+        <>
+          <p className="rail-hours">{formatNumber(hours)}h</p>
+          <p className="rail-kinds">
+            {movies} {movies === 1 ? 'movie' : 'movies'} · {seasons}{' '}
+            {seasons === 1 ? 'season' : 'seasons'}
+          </p>
+        </>
+      )}
       <dl>
         {!watching && (
           <>
             <dt>Finished</dt>
-            <dd>{finished}</dd>
+            <dd>{finished.length}</dd>
           </>
         )}
         <dt>Rewatches</dt>
         <dd>{rewatches}</dd>
+        {!watching && rated.length > 0 && (
+          <>
+            <dt>Average rating</dt>
+            <dd>{average.toFixed(1)}</dd>
+          </>
+        )}
       </dl>
+      {!watching && best && (
+        <>
+          <p className="rail-best-label">Favourite</p>
+          <button
+            type="button"
+            className="rail-best"
+            aria-haspopup="dialog"
+            onClick={() => onOpen(best)}
+          >
+            <Poster path={bestTitle?.poster_path} title={bestName} />
+            <span>
+              <span className="rail-best-name">{bestName}</span>
+              <span className="rail-best-facts">
+                {best.season_no !== null && `${seasonCode(best.season_no)} · `}
+                {formatRating(best.rating)}
+              </span>
+            </span>
+          </button>
+        </>
+      )}
     </div>
   )
 }
@@ -532,7 +610,7 @@ export default function Diary({ active, onSearch }) {
         fetchAll('watch_history'),
         fetchLibrary('library_movies', 'movie_code, title, poster_path, seen_before_logging'),
         fetchLibrary('library_series', 'series_code, title, poster_path'),
-        // only the share picture needs these, so the Diary opens without them
+        // for the hours and the share picture; the Diary still opens without them
         fetchAll('watch_minutes'),
       ])
       const failed = history.error || movies.error || series.error
@@ -705,6 +783,9 @@ export default function Diary({ active, onSearch }) {
               single={single}
               type={type}
               watching={watching}
+              minutes={minutes}
+              titles={titles}
+              onOpen={(w) => setOpen({ type: w.media_type, code: w.code })}
             />
           </aside>
         </div>
