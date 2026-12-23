@@ -341,12 +341,12 @@ function AllTime({ totals, genres, binges, watches, minutes }) {
   return (
     <div className="stats-grid">
       <Totals totals={totals} />
+      <Screens watches={watches} />
+      <WatchTypes watches={watches} />
       <Genres genres={genres} />
       <Binges binges={binges} />
       <HoursByYear watches={watches} minutes={minutes} />
       <RatingSpread watches={watches} />
-      <Screens watches={watches} />
-      <WatchTypes watches={watches} />
     </div>
   )
 }

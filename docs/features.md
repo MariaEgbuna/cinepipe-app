@@ -50,7 +50,12 @@ Four tabs: **All time**, **Years**, **Rankings** and **Rewatch**.
 
 ### All time
 
-Total hours, top genres, binge habits, hours by year and rating spread.
+Total hours, screens, how I watch series, top genres, binge habits, hours by year and rating spread.
+
+- **Screens:** a pie of watches on the phone, laptop or both, for Movies or Series.
+- **How you watch series:** the share of each watch type (binge, casual, daily, batch, live, background), most used first.
+
+Both count watches: each movie log or season log, rewatches included.
 
 ![All time](screenshots/all-time.jpg)
 
