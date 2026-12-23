@@ -5107,7 +5107,7 @@ h3,
 
 .list-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -5117,9 +5117,9 @@ h3,
 .list-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   width: 100%;
-  padding: 14px;
+  padding: 0;
+  overflow: hidden;
   background: var(--card);
   color: inherit;
   border: 1px solid var(--line);
@@ -5132,19 +5132,44 @@ h3,
   border-color: var(--border-strong);
 }
 
-/* up to four posters, overlapping like a fan */
-.list-fan {
-  display: flex;
-  min-height: 96px;
-  margin-bottom: 6px;
+/* the first five posters, edge to edge across the top of the card */
+.list-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
 }
 
-.list-fan-poster {
+.list-strip .poster {
+  border-radius: 0;
+}
+
+.list-strip-blank {
+  aspect-ratio: 2 / 3;
+  background: var(--raised);
+}
+
+/* the name on the left, the count on the right */
+.list-card-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.list-card-line .list-card-name {
+  min-width: 0;
+}
+
+/* a long name is cut short, so the count always shows */
+.list-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-card-line .list-card-sub {
   flex: none;
-  width: 64px;
-  margin-right: -18px;
-  border-radius: var(--radius-control);
-  box-shadow: 0 0 0 2px var(--card);
 }
 
 .list-card-name,

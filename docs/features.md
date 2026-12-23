@@ -34,7 +34,7 @@ The share button on a title makes a picture as a Post or Pin. The details have t
 
 ![Lists](screenshots/lists-tab.jpg)
 
-A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel"). Each list shows how many of its titles are watched, like "12 of 30 watched". A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
+A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel"). Each card shows the first five posters, the list's name and how many of its titles are watched, like "12 of 30". Inside a list this reads "12 of 30 watched", with a progress bar. A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
 
 A list opens as rows, one title each, in the order I chose: poster, title, year, and its status. The pencil turns on Edit (it becomes a **Done** button with a check) and arranging: drag a row by its handle, or use the up and down arrows. **Add** opens a search box over the Library. On a wide screen a list reads like a double page, like Rankings: the left column down, then the right, twenty to a page. Edit mode goes back to one column so dragging stays simple, and a title opens as a pop-up so the list does not shift. Removing and arranging only happen in Edit mode, so scrolling never moves a row by accident.
 

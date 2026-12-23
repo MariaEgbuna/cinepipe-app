@@ -134,19 +134,27 @@ function Overview({ data, lookup, onOpen }) {
           return (
             <li key={l.list_id}>
               <button type="button" className="list-card" onClick={() => onOpen(l.list_id)}>
-                <span className="list-fan" aria-hidden="true">
-                  {titles.slice(0, 4).map((t) => (
-                    <span key={titleKey(t.type, t.code)} className="list-fan-poster">
-                      <Poster path={t.poster_path} title={t.title} />
-                    </span>
-                  ))}
+                {/* always five places, so every card is the same height */}
+                <span className="list-strip" aria-hidden="true">
+                  {Array.from({ length: 5 }, (_, i) => {
+                    const t = titles[i]
+                    return t ? (
+                      <Poster key={titleKey(t.type, t.code)} path={t.poster_path} title={t.title} />
+                    ) : (
+                      <span key={i} className="list-strip-blank" />
+                    )
+                  })}
                 </span>
-                <span className="list-card-name">
-                  {l.is_favorites && <Icon name="heart" size={16} />}
-                  {l.name}
+                <span className="list-card-line">
+                  <span className="list-card-name">
+                    {l.is_favorites && <Icon name="heart" size={16} />}
+                    <span className="list-card-title">{l.name}</span>
+                  </span>
+                  <span className="list-card-sub">
+                    {progress.total ? `${progress.done} of ${progress.total}` : 'Empty'}
+                    {progress.total > 0 && <span className="sr-only"> watched</span>}
+                  </span>
                 </span>
-                <span className="list-card-sub">{progressText(progress)}</span>
-                <ProgressBar {...progress} />
               </button>
             </li>
           )
