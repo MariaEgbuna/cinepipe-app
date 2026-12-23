@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
+import { Screens, WatchTypes } from '../WatchHabits'
 import TitleDetails from '../TitleDetails'
 import { fetchAll, fetchLibrary } from '../fetchAll'
 import Icon from '../Icon'
@@ -344,6 +345,8 @@ function AllTime({ totals, genres, binges, watches, minutes }) {
       <Binges binges={binges} />
       <HoursByYear watches={watches} minutes={minutes} />
       <RatingSpread watches={watches} />
+      <Screens watches={watches} />
+      <WatchTypes watches={watches} />
     </div>
   )
 }

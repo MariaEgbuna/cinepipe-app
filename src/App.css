@@ -2724,6 +2724,11 @@ h3,
   grid-column: span 5;
 }
 
+.screens-card,
+.types-card {
+  grid-column: span 6;
+}
+
 .stats-grid {
   gap: 32px 48px;
 }
@@ -2741,7 +2746,9 @@ h3,
 .stats-grid > .genres-card,
 .stats-grid > .binge-card,
 .stats-grid > .years-card,
-.stats-grid > .spread-card {
+.stats-grid > .spread-card,
+.stats-grid > .screens-card,
+.stats-grid > .types-card {
   padding-top: 40px;
 }
 
@@ -2753,7 +2760,9 @@ h3,
 .genres-card .card-label,
 .binge-card .card-label,
 .years-card .card-label,
-.spread-card .card-label {
+.spread-card .card-label,
+.screens-card .card-label,
+.types-card .card-label {
   color: var(--text);
   font-family: var(--font-heading);
   font-size: 1.125rem;
@@ -2965,6 +2974,96 @@ h3,
 
 .more-link:hover {
   color: var(--text);
+}
+
+/* screens: a pie of the devices with its key */
+.screens-card .toggle {
+  gap: 6px;
+  align-self: flex-start;
+}
+
+.screens-card .toggle-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  background: var(--raised);
+}
+
+.screens-card .toggle-btn.active {
+  background: var(--accent);
+}
+
+.screens-chart {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.screens-pie {
+  flex: none;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+}
+
+.screens-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screens-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.screens-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* watch types: a column for each, the most used in green */
+.types-chart {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 190px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.types-chart li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.types-column {
+  width: 100%;
+  min-height: 4px;
+  max-height: calc(100% - 44px);
+  background: var(--raised);
+  border-radius: 4px;
+}
+
+.types-chart .top .types-column {
+  background: var(--accent);
+}
+
+.types-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /* binge habits: a column for each day, the busiest in green */
@@ -4821,7 +4920,9 @@ h3,
   .stats-grid > .genres-card,
   .stats-grid > .binge-card,
   .stats-grid > .years-card,
-  .stats-grid > .spread-card {
+  .stats-grid > .spread-card,
+  .stats-grid > .screens-card,
+  .stats-grid > .types-card {
     padding-top: 0;
   }
 
@@ -4836,6 +4937,15 @@ h3,
 
   .total-card .split-bar {
     margin-top: 18px;
+  }
+
+  /* six names have to fit across a phone */
+  .types-chart {
+    gap: 4px;
+  }
+
+  .types-name {
+    font-size: 0.625rem;
   }
 
   .stats .toggle {
