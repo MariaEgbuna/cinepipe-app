@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { formatDate } from './format'
 import { parseRating } from './logWatch'
 import './LogSheet.css'
 
@@ -181,6 +182,74 @@ export function DeleteForm({ children, busy, onDelete, onCancel }) {
     <>
       <p className="log-note">{children}</p>
       <Actions label="Delete" danger busy={busy} onConfirm={onDelete} onCancel={onCancel} />
+    </>
+  )
+}
+
+// The first choice for a new log: start watching, or add a finished watch.
+// note is the line about rewatches, or null.
+export function LogChoices({ note, startHint, finishedHint, onStart, onFinished }) {
+  return (
+    <>
+      {note && <p className="log-note">{note}</p>}
+      <div className="log-choices">
+        <button type="button" onClick={onStart}>
+          <strong>Start watching</strong>
+          <span>{startHint}</span>
+        </button>
+        <button type="button" onClick={onFinished}>
+          <strong>Already watched</strong>
+          <span>{finishedHint}</span>
+        </button>
+      </div>
+    </>
+  )
+}
+
+// The form for starting, finishing or editing a watch. fields comes from
+// useWatchFields. startedOn is set when the start date is already saved and
+// only shown. children go between the dates and the rating. Give onDelete only
+// when editing.
+export function WatchForm({
+  fields,
+  startedOn,
+  hasEnd,
+  endLabel,
+  canRate,
+  draft,
+  rows,
+  dropped,
+  saveLabel,
+  busy,
+  onSave,
+  onCancel,
+  onDelete,
+  children,
+}) {
+  const { today, start, setStart, end, setEnd, rating, setRating, device, setDevice } = fields
+  return (
+    <>
+      <div className="log-dates">
+        {startedOn !== undefined ? (
+          <div className="log-field">
+            <span>Started</span>
+            <p>{formatDate(startedOn)}</p>
+          </div>
+        ) : (
+          <DateField label="Started" value={start} max={today} onChange={setStart} />
+        )}
+        {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
+      </div>
+      {children}
+      {canRate && <Rating text={rating} onText={setRating} />}
+      <Review key={draft.key} draft={draft} rows={rows} dropped={dropped} />
+      <Devices value={device} onChange={setDevice} />
+      <Actions label={saveLabel} busy={busy} onConfirm={onSave} onCancel={onCancel} />
+      {onDelete && (
+        <button type="button" className="log-delete" onClick={onDelete}>
+          Delete this watch
+        </button>
+      )}
     </>
   )
 }

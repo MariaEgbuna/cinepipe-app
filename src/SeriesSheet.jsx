@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { formatDate, formatRating, seasonCode } from './format'
 import {
-  todayLagos,
   startSeason,
   addSeason,
   setProgress,
@@ -11,15 +10,15 @@ import {
   dropSeason,
   editSeason,
   deleteSeason,
-  day,
   parseRating,
   parseCount,
 } from './logWatch'
-import { Actions, DateField, DeleteForm, Devices, DropForm, Rating, Review, Sheet } from './LogParts'
+import { Actions, DeleteForm, DropForm, LogChoices, Sheet, WatchForm } from './LogParts'
 import { useSheet } from './useSheet'
 import { useDraft } from './useDraft'
 import { tmdbDetails } from './addTitle'
 import { lastChoices, remembering } from './lastChoices'
+import { useWatchFields } from './useWatchFields'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
 
@@ -80,8 +79,9 @@ function seasonState(row) {
 // season in progress.
 export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const { dialog, close, busy, error, setError, run } = useSheet()
-  const today = todayLagos()
   const editing = kind === 'edit'
+  const fields = useWatchFields(watch, editing)
+  const { today, start, end, setEnd, rating, setRating, device, setDevice } = fields
   const [step, setStep] = useState(kind)
   const [rows, setRows] = useState(null)
   const [current, setCurrent] = useState(editing ? null : watch)
@@ -95,13 +95,6 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
   const [wtype, setWtype] = useState(
     () => (editing && watch.watch_type) || lastChoices().watchType,
   )
-  const [device, setDevice] = useState(() => watch?.device || lastChoices().device)
-  const [start, setStart] = useState(editing ? day(watch.start_date) : today)
-  const [end, setEnd] = useState(editing ? day(watch.end_date) : today)
-  const [rating, setRating] = useState(
-    editing && watch.rating !== null ? Number(watch.rating).toFixed(1) : '',
-  )
-
   // The picker needs to know how each season stands
   useEffect(() => {
     if (kind !== 'pick') return
@@ -326,24 +319,17 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       )}
 
       {step === 'choose' && (
-        <>
-          {seenBefore && (
-            <p className="log-note">
-              You have watched this season before, so it is marked as a rewatch
-              automatically.
-            </p>
-          )}
-          <div className="log-choices">
-            <button type="button" onClick={() => setStep('start')}>
-              <strong>Start watching</strong>
-              <span>Starts today unless you change the date. Update the episodes as you go.</span>
-            </button>
-            <button type="button" onClick={() => setStep('new')}>
-              <strong>Already watched</strong>
-              <span>Add a finished season with a rating and review.</span>
-            </button>
-          </div>
-        </>
+        <LogChoices
+          note={
+            seenBefore
+              ? 'You have watched this season before, so it is marked as a rewatch automatically.'
+              : null
+          }
+          startHint="Starts today unless you change the date. Update the episodes as you go."
+          finishedHint="Add a finished season with a rating and review."
+          onStart={() => setStep('start')}
+          onFinished={() => setStep('new')}
+        />
       )}
 
       {step === 'progress' && current && (
@@ -397,56 +383,39 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       )}
 
       {(step === 'start' || step === 'new' || step === 'finish' || step === 'edit') && (
-        <>
-          <div className="log-dates">
-            {step === 'finish' ? (
-              <div className="log-field">
-                <span>Started</span>
-                <p>{formatDate(current.start_date)}</p>
-              </div>
-            ) : (
-              <DateField label="Started" value={start} max={today} onChange={setStart} />
-            )}
-            {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
-          </div>
-
+        <WatchForm
+          fields={fields}
+          startedOn={step === 'finish' ? current.start_date : undefined}
+          hasEnd={hasEnd}
+          endLabel={endLabel}
+          canRate={canRate}
+          draft={draft}
+          rows={2}
+          dropped={status === 'Dropped'}
+          saveLabel={step === 'start' ? 'Start' : 'Save'}
+          busy={busy}
+          onSave={save}
+          onCancel={close}
+          onDelete={editing ? () => setStep('delete') : undefined}
+        >
           {showTypes && (
-            <div className="log-dates log-gap">
-              {editing && status !== 'Finished' && (
-                <Count label="Episodes watched" value={done} onChange={setDone} />
-              )}
-              <Count
-                label="Episodes in the season"
-                value={total}
-                onChange={setTotal}
-                hint="8"
-              />
-            </div>
+            <>
+              <div className="log-dates log-gap">
+                {editing && status !== 'Finished' && (
+                  <Count label="Episodes watched" value={done} onChange={setDone} />
+                )}
+                <Count
+                  label="Episodes in the season"
+                  value={total}
+                  onChange={setTotal}
+                  hint="8"
+                />
+              </div>
+              {fromTmdb && <p className="log-source">From TMDB. Change it if it&rsquo;s wrong.</p>}
+              <WatchTypes value={wtype} onChange={setWtype} />
+            </>
           )}
-          {showTypes && fromTmdb && (
-            <p className="log-source">From TMDB. Change it if it&rsquo;s wrong.</p>
-          )}
-          {showTypes && <WatchTypes value={wtype} onChange={setWtype} />}
-          {canRate && <Rating text={rating} onText={setRating} />}
-          <Review
-            key={draft.key}
-            draft={draft}
-            rows={2}
-            dropped={status === 'Dropped'}
-          />
-          <Devices value={device} onChange={setDevice} />
-          <Actions
-            label={step === 'start' ? 'Start' : 'Save'}
-            busy={busy}
-            onConfirm={save}
-            onCancel={close}
-          />
-          {editing && (
-            <button type="button" className="log-delete" onClick={() => setStep('delete')}>
-              Delete this watch
-            </button>
-          )}
-        </>
+        </WatchForm>
       )}
 
       {step === 'drop' && current && (
