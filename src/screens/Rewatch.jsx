@@ -6,6 +6,7 @@ import { ratingThemeColour } from '../topRated'
 import { PosterButton } from '../Poster'
 import Pager from '../Pager'
 import { usePages } from '../usePages'
+import { ChoiceButton, ChoiceSheet } from '../ChoiceSheet'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
 import {
@@ -187,58 +188,30 @@ export default function Rewatch() {
         {/* phones: the totals in one line */}
         {!loading && !error && <Showing items={items} />}
         <div className="library-tools">
-          <button
-            type="button"
-            className="rw-choice"
-            aria-label={`Filters, showing ${choiceLabel}`}
-            aria-expanded={choosing}
+          <ChoiceButton
+            showing={choiceLabel}
+            open={choosing}
             onClick={() => setChoosing(!choosing)}
           >
-            {choiceLabel} {'\u25BE'}
-          </button>
+            {choiceLabel}
+          </ChoiceButton>
         </div>
       </div>
 
       {choosing && (
-        <>
-          <div className="rw-shade" data-back onClick={() => setChoosing(false)} />
-          <div
-            className="rw-sheet"
-            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
-          >
-            <p className="sheet-label">Show</p>
-            <div className="rw-filters" role="group" aria-label="What to show">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={filter === f.id ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={filter === f.id}
-                  onClick={() => setFilter(f.id)}
-                >
-                  {f.label} <span className="rw-count">{counts[f.id]}</span>
-                </button>
-              ))}
-            </div>
-            <p className="sheet-label">Sort by</p>
-            <div className="rw-filters" role="group" aria-label="Sort by">
-              {SORTS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={sort === s.id ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={sort === s.id}
-                  onClick={() => setSort(s.id)}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
-              Done
-            </button>
-          </div>
-        </>
+        <ChoiceSheet
+          groups={[
+            {
+              label: 'Show',
+              name: 'What to show',
+              value: filter,
+              onChange: setFilter,
+              options: FILTERS.map((f) => ({ id: f.id, label: f.label, count: counts[f.id] })),
+            },
+            { label: 'Sort by', name: 'Sort by', value: sort, onChange: setSort, options: SORTS },
+          ]}
+          onClose={() => setChoosing(false)}
+        />
       )}
 
       {detail && (

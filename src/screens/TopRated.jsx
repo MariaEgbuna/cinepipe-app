@@ -7,6 +7,7 @@ import { usePages } from '../usePages'
 import Toggle from '../Toggle'
 import { topRated, rankings, ratedYears, inYear, ratingColour } from '../topRated'
 import { useShare } from '../useShare'
+import { ChoiceButton, ChoiceSheet } from '../ChoiceSheet'
 import { SHARE_ROWS, shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
@@ -75,6 +76,37 @@ export default function TopRated({ watches, titles, onOpen }) {
   const choices = ['', ...ratedYears(watches)]
   const label = (y) => y || 'All time'
 
+  // what the card of choices offers. Visitors have no rewatches to include.
+  const groups = [
+    {
+      label: 'Show',
+      name: 'Best or worst',
+      value: worst,
+      onChange: setWorst,
+      options: [
+        { id: false, label: 'Best' },
+        { id: true, label: 'Worst' },
+      ],
+    },
+    {
+      label: 'Year',
+      name: 'Which year',
+      value: year,
+      onChange: setYear,
+      options: choices.map((y) => ({ id: y, label: label(y) })),
+    },
+    isOwner && {
+      label: 'Rewatches',
+      name: 'Rewatches',
+      value: rewatches,
+      onChange: setRewatches,
+      options: [
+        { id: false, label: 'Hidden' },
+        { id: true, label: 'Included' },
+      ],
+    },
+  ].filter(Boolean)
+
   function makeRanking({ type, kind }, top) {
     const rows = top.slice(0, SHARE_ROWS[type]).map(({ watch, rating }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
@@ -102,77 +134,19 @@ export default function TopRated({ watches, titles, onOpen }) {
           options={KINDS.map((k) => ({ id: k.type, label: k.label }))}
         />
         <div className="top-actions">
-          <button
-            type="button"
-            className="rw-choice"
-            aria-label={`Filters, showing ${worst ? 'worst' : 'best'}, ${label(year)}`}
-            aria-expanded={choosing}
+          <ChoiceButton
+            showing={`${worst ? 'worst' : 'best'}, ${label(year)}`}
+            open={choosing}
             onClick={() => setChoosing(!choosing)}
           >
             {worst ? 'Worst \u00B7 ' : ''}
-            {label(year)} {'\u25BE'}
-          </button>
+            {label(year)}
+          </ChoiceButton>
         </div>
       </div>
 
       {choosing && (
-        <>
-          <div className="rw-shade" data-back onClick={() => setChoosing(false)} />
-          <div
-            className="rw-sheet"
-            onKeyDown={(e) => e.key === 'Escape' && setChoosing(false)}
-          >
-            <p className="sheet-label">Show</p>
-            <div className="rw-filters" role="group" aria-label="Best or worst">
-              {[false, true].map((on) => (
-                <button
-                  key={String(on)}
-                  type="button"
-                  className={worst === on ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={worst === on}
-                  onClick={() => setWorst(on)}
-                >
-                  {on ? 'Worst' : 'Best'}
-                </button>
-              ))}
-            </div>
-            <p className="sheet-label">Year</p>
-            <div className="rw-filters" role="group" aria-label="Which year">
-              {choices.map((y) => (
-                <button
-                  key={y}
-                  type="button"
-                  className={year === y ? 'rw-pill active' : 'rw-pill'}
-                  aria-pressed={year === y}
-                  onClick={() => setYear(y)}
-                >
-                  {label(y)}
-                </button>
-              ))}
-            </div>
-            {isOwner && (
-              <>
-                <p className="sheet-label">Rewatches</p>
-                <div className="rw-filters" role="group" aria-label="Rewatches">
-                  {[false, true].map((on) => (
-                    <button
-                      key={String(on)}
-                      type="button"
-                      className={rewatches === on ? 'rw-pill active' : 'rw-pill'}
-                      aria-pressed={rewatches === on}
-                      onClick={() => setRewatches(on)}
-                    >
-                      {on ? 'Included' : 'Hidden'}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            <button type="button" className="rw-done" onClick={() => setChoosing(false)}>
-              Done
-            </button>
-          </div>
-        </>
+        <ChoiceSheet groups={groups} onClose={() => setChoosing(false)} />
       )}
 
       {shareNote && (
