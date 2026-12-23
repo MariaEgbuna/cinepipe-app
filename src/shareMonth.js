@@ -241,12 +241,18 @@ function drawList(ctx, dump, posters, space) {
     ctx.font = `16px ${TITLE_SERIF}`
     const name = wrap(ctx, item.name, width - 40, 2)
     const kind = item.type === 'movie' ? 'Movie' : seasonRanges(item.seasons)
-    const used = name.length * 17 + 16
+    // the list is best first: the top one is labelled when there are others
+    const label = i === 0 && items.length > 1 && item.rating !== null ? 13 : 0
+    const used = label + name.length * 17 + 16
     const review = tidy(item.review)
-    const fitted = review ? fitReview(ctx, review, width, rowH - 12 - used) : null
+    const fitted = review ? fitReview(ctx, review, width, rowH - 12 - (used - label)) : null
     const height = used + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
 
     let y = middle - height / 2
+    if (label) {
+      text(ctx, 'HIGHEST RATED', textX, y + 5, `600 9px ${MONO}`, c.best)
+      y += label
+    }
     if (item.rating !== null) {
       text(ctx, formatRating(item.rating), WIDTH - PAD, y + 9, `700 14px ${MONO}`, ratingColour(item.rating), 'right')
     }
