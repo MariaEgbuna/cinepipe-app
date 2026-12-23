@@ -1,5 +1,5 @@
 // A year's drops as a picture: a wall of posters, without the notes.
-// It can show all drops, movies or series, in three sizes.
+// It can show all drops, movies or series, in two sizes.
 import {
   BODY, HEADING, TITLE_SERIF, WIDTH,
   box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,

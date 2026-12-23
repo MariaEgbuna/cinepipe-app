@@ -1,6 +1,6 @@
 // What I am watching now, as a picture: a centred heading, then one row for each,
 // with the poster on the left, and the title, season and how far in I am on the right. It has the
-// same three sizes as the other list pictures. When the rows do not fit in one
+// same two sizes as the other list pictures. When the rows do not fit in one
 // picture, they carry on in the next.
 import {
   BODY, TITLE_SERIF, WIDTH,

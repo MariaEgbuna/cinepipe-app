@@ -1,5 +1,5 @@
 // The best or worst movies or series as a picture: posters and ratings in
-// order, in three sizes. Also loads and draws posters for the other pictures.
+// order, in two sizes. Also loads and draws posters for the other pictures.
 import {
   HEADING, MONO, TITLE_SERIF, WIDTH,
   PosterError, box, drawFooter, loadAssets, newCanvas, pictureColours, spacedText, text,
@@ -71,7 +71,7 @@ export function poster(ctx, img, x, y, w, h, radius = 4) {
 }
 
 // How many posters go in each row. Ten movies are two rows of five on a Post,
-// and three, four, three on the taller sizes; series go three to a row.
+// and three, four, three on a Pin; series go three to a row.
 function rowsFor(count, type, size) {
   if (type === 'movie' && count === 10) return size.id === 'post' ? [5, 5] : [3, 4, 3]
   const across = count === 4 ? 2 : 3

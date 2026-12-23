@@ -1,4 +1,4 @@
-// One month as a picture, in three sizes. More than four titles make a wall of
+// One month as a picture, in two sizes. More than four titles make a wall of
 // posters; four or fewer get a bigger row each, with the reviews.
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
