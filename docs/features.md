@@ -6,7 +6,7 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 ## Home
 
-- **Currently watching:** update, resume or finish from each card. The ⋯ button holds hold, edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
+- **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
 - **Today's Pick:** one suggestion a day. When signed in, **Not this one** swaps it for another; skipped titles stay away until tomorrow.

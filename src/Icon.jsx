@@ -77,6 +77,10 @@ const PATHS = {
   listAdd: <path d="M4 7h11M4 12h11M4 17h6M18 14v6M15 17h6" />,
   // two arrows forward: update progress
   forward: <path d="m5 5 7 7-7 7M13 5l7 7-7 7" />,
+  // two bars: put on hold
+  pause: <path d="M9 6v12M15 6v12" />,
+  // a triangle: resume
+  play: <path d="M8 5.5 18.5 12 8 18.5z" />,
   // a circle with a line through it: drop
   ban: (
     <>

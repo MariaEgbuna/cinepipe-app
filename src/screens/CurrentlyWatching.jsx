@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatDate, formatRuntime, seasonCode } from '../format'
 import { PosterButton } from '../Poster'
+import Icon from '../Icon'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
 import { holdSeason, showToast, useWatchChanges } from '../logWatch'
@@ -30,7 +31,22 @@ function inOrder(series, movies) {
   )
 }
 
-function Card({ item, onOpen, onMain, onMore }) {
+// An icon on its own: the name is read out, and shows on hover
+function Action({ icon, label, title, className, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`now-icon ${className ?? ''}`}
+      aria-label={`${label} ${title}`}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={18} />
+    </button>
+  )
+}
+
+function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
   const isOwner = useOwner()
   const isMovie = item.type === 'movie'
   const total = Number(item.season_episodes)
@@ -69,59 +85,28 @@ function Card({ item, onOpen, onMain, onMore }) {
         )}
         {isOwner && (
           <div className="now-actions">
-            <button type="button" className="now-main" onClick={onMain}>
-              {isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
-            </button>
-            <button
-              type="button"
-              className="now-more"
-              aria-label={`More for ${item.title}`}
-              aria-haspopup="dialog"
-              onClick={onMore}
-            >
-              {'⋯'}
-            </button>
+            <Action
+              icon={isMovie ? 'check' : onHold ? 'play' : 'forward'}
+              label={isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
+              title={item.title}
+              className="now-icon-main"
+              onClick={onMain}
+            />
+            {!isMovie && !onHold && (
+              <Action icon="pause" label="Put on hold" title={item.title} onClick={onPause} />
+            )}
+            <Action icon="pencil" label="Edit" title={item.title} onClick={onEdit} />
+            <Action
+              icon="ban"
+              label="Drop"
+              title={item.title}
+              className="now-icon-drop"
+              onClick={onDrop}
+            />
           </div>
         )}
       </div>
     </li>
-  )
-}
-
-// The choices behind the three dots
-function MoreSheet({ item, onHold, onDrop, onEdit, onClose }) {
-  const dialog = useRef(null)
-
-  useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
-
-  return (
-    <dialog
-      ref={dialog}
-      className="log-sheet"
-      aria-label={item.title}
-      onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-    >
-      <div className="log-body">
-        <div className="log-grip" aria-hidden="true" />
-        <h2 className="log-title">{item.title}</h2>
-        <div className="log-links">
-          {item.type === 'series' && item.watch_status !== 'On-Hold' && (
-            <button type="button" onClick={onHold}>
-              Put on hold
-            </button>
-          )}
-          <button type="button" onClick={onEdit}>
-            Edit
-          </button>
-          <button type="button" className="log-delete" onClick={onDrop}>
-            Drop
-          </button>
-        </div>
-      </div>
-    </dialog>
   )
 }
 
@@ -130,7 +115,6 @@ export default function CurrentlyWatching({ onOpen }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [sheet, setSheet] = useState(null)
-  const [more, setMore] = useState(null)
   const [position, setPosition] = useState(1)
   const list = useRef(null)
   const changes = useWatchChanges()
@@ -182,7 +166,6 @@ export default function CurrentlyWatching({ onOpen }) {
 
   // Editing needs the saved watch, with its rating, review and the rest
   async function edit(item) {
-    setMore(null)
     const { data, error: failed } = await supabase
       .from('watch_history')
       .select('*')
@@ -194,7 +177,6 @@ export default function CurrentlyWatching({ onOpen }) {
   }
 
   async function hold(item) {
-    setMore(null)
     const { error: failed } = await holdSeason(item.log_id)
     showToast(failed ?? `${seasonCode(item.season_no)} is on hold.`)
   }
@@ -240,24 +222,14 @@ export default function CurrentlyWatching({ onOpen }) {
               onMain={() =>
                 openSheet(item, item.type === 'movie' ? 'finish' : 'progress')
               }
-              onMore={() => setMore(item)}
+              onPause={() => hold(item)}
+              onEdit={() => edit(item)}
+              onDrop={() => openSheet(item, 'drop')}
             />
           ))}
         </ul>
       )}
 
-      {more && (
-        <MoreSheet
-          item={more}
-          onHold={() => hold(more)}
-          onEdit={() => edit(more)}
-          onDrop={() => {
-            setMore(null)
-            openSheet(more, 'drop')
-          }}
-          onClose={() => setMore(null)}
-        />
-      )}
       {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}
       {sheet?.movie && <LogSheet {...sheet} onClose={() => setSheet(null)} />}
     </section>
