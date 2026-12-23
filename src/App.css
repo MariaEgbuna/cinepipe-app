@@ -1024,9 +1024,7 @@
   margin-left: auto;
 }
 
-.diary-bar .filters-icon,
-.diary-bar .review-search-open,
-.review-search .icon-button {
+.diary-bar .filters-icon {
   background: var(--raised);
 }
 
@@ -1048,8 +1046,7 @@
     border-radius: 0;
   }
 
-  .diary-bar .filters-icon,
-  .diary-bar .review-search-open {
+  .diary-bar .filters-icon {
     background: none;
   }
 
@@ -5676,77 +5673,4 @@ h3,
     align-content: start;
     min-height: calc(10 * 84px + 9 * 8px);
   }
-}
-
-/* ---- searching reviews, in the Diary ---- */
-
-.review-search {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-}
-
-.review-search .list-search {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-
-.review-results {
-  max-width: 720px;
-}
-
-.review-results ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.review-results li {
-  border-top: 1px solid var(--line);
-}
-
-.review-hit {
-  display: block;
-  width: 100%;
-  padding: 14px 0;
-  background: none;
-  border: 0;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.review-hit-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-weight: 600;
-}
-
-.review-hit-date {
-  display: block;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.review-hit-text {
-  display: block;
-  margin-top: 6px;
-  color: var(--soft);
-  overflow-wrap: anywhere;
-}
-
-.review-hit-text mark {
-  padding: 0 2px;
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 3px;
-  color: var(--text);
-}
-
-/* one cross is enough: ours closes the search */
-.review-search input::-webkit-search-cancel-button {
-  display: none;
 }

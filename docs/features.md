@@ -18,8 +18,6 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 Watches by day, with ratings and reviews. Pick a month, filter by All, Movies or Series, and choose what to show: Everything, In progress, Finished, First watches, Rewatches or Dropped. In progress lists everything I am part way through, from any month, with its season and how many episodes I have watched. The month picker and calendar do not apply to it, so the top shows an "In progress" title instead, with a share button that makes a picture with a centred "Now watching" heading and one row for each: the poster on the left, and the title, season, episodes watched and a progress bar on the right (Post or Pin, following the Movies / Series choice, with more pictures if the rows do not fit). A season on hold is not included. Wide screens add a calendar and the month's totals. The share button beside the month turns it into a picture of what is selected, as a Post or Pin. Dropped has no picture here.
 
-The magnifying glass beside the filter searches reviews and drop notes across every month, newest first, from the second letter, ignoring capitals, accents and punctuation. Each result shows the words highlighted, and opens the title. Only I see it, when signed in.
-
 ![Diary](screenshots/diary.jpg)
 
 ## Library
