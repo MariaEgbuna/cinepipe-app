@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { formatDate } from './format'
 import { parseRating } from './logWatch'
 import './LogSheet.css'
@@ -130,14 +130,56 @@ export function Actions({ label, danger = false, busy, onConfirm, onCancel }) {
   )
 }
 
-// The review box. On a dropped watch it asks for a note instead.
+// same width as the phone layout in the stylesheet
+const phone = window.matchMedia('(max-width: 760px)')
+function watchPhone(onChange) {
+  phone.addEventListener('change', onChange)
+  return () => phone.removeEventListener('change', onChange)
+}
+
+// The review box. On a phone, tapping it opens a full screen to write in.
+// On a dropped watch it asks for a note instead.
 // draft comes from useDraft. Give this key={draft.key}, so each form checks
 // for itself whether it opened with a draft.
 export function Review({ draft, rows, dropped = false }) {
   const [restored] = useState(draft.stored)
   const id = useId()
+  const isPhone = useSyncExternalStore(watchPhone, () => phone.matches)
+  const writer = useRef(null)
+  const area = useRef(null)
+  const [writing, setWriting] = useState(false)
+  const name = dropped ? 'Note' : 'Review'
+  const hint = dropped ? 'Why did you stop?' : 'What did you think?'
+
+  // opened and focused inside the tap, or the keyboard does not come up
+  function openWriter() {
+    writer.current.showModal()
+    const box = area.current
+    box.focus()
+    box.setSelectionRange(box.value.length, box.value.length)
+    setWriting(true)
+  }
+
+  // keep the writing screen above the keyboard
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!writing || !view) return
+    const screen = writer.current
+    function fit() {
+      screen.style.height = `${view.height}px`
+      screen.style.top = `${view.offsetTop}px`
+    }
+    fit()
+    view.addEventListener('resize', fit)
+    view.addEventListener('scroll', fit)
+    return () => {
+      view.removeEventListener('resize', fit)
+      view.removeEventListener('scroll', fit)
+    }
+  }, [writing])
+
   return (
-    <div className="log-block">
+    <div className="log-block log-review">
       <div className="log-label-row">
         <label className="log-label" htmlFor={id}>
           {dropped ? 'Note (optional)' : 'Review (optional)'}
@@ -154,10 +196,38 @@ export function Review({ draft, rows, dropped = false }) {
       <textarea
         id={id}
         rows={rows}
-        placeholder={dropped ? 'Why did you stop?' : 'What did you think?'}
+        placeholder={hint}
         value={draft.value}
+        readOnly={isPhone}
+        onClick={isPhone ? openWriter : undefined}
+        onKeyDown={isPhone ? (e) => e.key === 'Enter' && (e.preventDefault(), openWriter()) : undefined}
         onChange={(e) => draft.change(e.target.value)}
       />
+      {/* a dialog, so Back closes it (see backClosesPopups.js) */}
+      <dialog
+        ref={writer}
+        className="log-writer"
+        aria-label={name}
+        // the sheet around it must not think it was closed too
+        onClose={(e) => {
+          e.stopPropagation()
+          setWriting(false)
+        }}
+      >
+        <div className="log-writer-head">
+          <strong>{name}</strong>
+          <button type="button" onClick={() => writer.current.close()}>
+            Done
+          </button>
+        </div>
+        <textarea
+          ref={area}
+          aria-label={name}
+          placeholder={hint}
+          value={draft.value}
+          onChange={(e) => draft.change(e.target.value)}
+        />
+      </dialog>
     </div>
   )
 }
@@ -229,21 +299,26 @@ export function WatchForm({
   const { today, start, setStart, end, setEnd, rating, setRating, device, setDevice } = fields
   return (
     <>
-      <div className="log-dates">
-        {startedOn !== undefined ? (
-          <div className="log-field">
-            <span>Started</span>
-            <p>{formatDate(startedOn)}</p>
+      {/* one column on a phone; on a wide screen the review sits to the right */}
+      <div className="log-form">
+        <div className="log-form-top">
+          <div className="log-dates">
+            {startedOn !== undefined ? (
+              <div className="log-field">
+                <span>Started</span>
+                <p>{formatDate(startedOn)}</p>
+              </div>
+            ) : (
+              <DateField label="Started" value={start} max={today} onChange={setStart} />
+            )}
+            {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
           </div>
-        ) : (
-          <DateField label="Started" value={start} max={today} onChange={setStart} />
-        )}
-        {hasEnd && <DateField label={endLabel} value={end} max={today} onChange={setEnd} />}
+          {children}
+          {canRate && <Rating text={rating} onText={setRating} />}
+        </div>
+        <Review key={draft.key} draft={draft} rows={rows} dropped={dropped} />
+        <Devices value={device} onChange={setDevice} />
       </div>
-      {children}
-      {canRate && <Rating text={rating} onText={setRating} />}
-      <Review key={draft.key} draft={draft} rows={rows} dropped={dropped} />
-      <Devices value={device} onChange={setDevice} />
       <Actions label={saveLabel} busy={busy} onConfirm={onSave} onCancel={onCancel} />
       {onDelete && (
         <button type="button" className="log-delete" onClick={onDelete}>
