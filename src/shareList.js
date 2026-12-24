@@ -24,8 +24,8 @@ const INNER = WIDTH - PAD * 2
 const GAP = 6
 const MAX_PICTURES = 20 // what one Instagram post can hold
 
-// Posters across a picture
-const ACROSS = 5
+// Posters across a picture: fewer on a Post, so each is bigger
+const ACROSS = { post: 4, pin: 5 }
 
 // How far the heading reaches below the top, with and without "9 of 20 watched".
 // Every picture has the same heading, so every picture holds the same number.
@@ -54,12 +54,12 @@ function splitCounts(total, each) {
 
 // A title with no poster gets its name on the plain card
 function nameCard(ctx, title, x, y, w, h, colour) {
-  ctx.font = `600 8px ${BODY}`
-  const lines = wrap(ctx, title, w - 10, 6)
-  const step = 10
+  ctx.font = `600 10px ${BODY}`
+  const lines = wrap(ctx, title, w - 10, 5)
+  const step = 12
   let line = y + h / 2 - ((lines.length - 1) * step) / 2
   for (const words of lines) {
-    text(ctx, words, x + w / 2, line, `600 8px ${BODY}`, colour, 'center')
+    text(ctx, words, x + w / 2, line, `600 10px ${BODY}`, colour, 'center')
     line += step
   }
 }
@@ -80,14 +80,14 @@ function drawHeading(ctx, { name, progress, showProgress }, top) {
   const c = pictureColours()
   drawName(ctx, name, top + 15)
   if (showProgress) {
-    text(ctx, progressText(progress), WIDTH / 2, top + 41, `600 11px ${BODY}`, c.best, 'center')
+    text(ctx, progressText(progress), WIDTH / 2, top + 41, `600 12px ${BODY}`, c.best, 'center')
   }
 }
 
 async function draw({ name, titles }, size, look) {
   const progress = progressOf(titles)
   const showProgress = look === 'watched'
-  const across = ACROSS
+  const across = ACROSS[size.id]
   const width = (INNER - GAP * (across - 1)) / across
   const height = width * 1.5
   const { top, bottom } = frame(size)
@@ -129,7 +129,7 @@ async function draw({ name, titles }, size, look) {
 
     // which picture of the set this is, level with the signature
     if (counts.length > 1) {
-      text(ctx, `${index + 1} / ${counts.length}`, PAD, size.height - 26, `500 9px ${BODY}`, c.faint)
+      text(ctx, `${index + 1} / ${counts.length}`, PAD, size.height - 26, `500 10px ${BODY}`, c.faint)
     }
     drawFooter(ctx, size.height)
     canvases.push(canvas)

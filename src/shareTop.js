@@ -69,7 +69,7 @@ export function poster(ctx, img, x, y, w, h, radius = 4) {
 }
 
 // How many posters go in each row
-const ROWS = {
+export const ROWS = {
   1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2],
   6: [3, 3], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3], 10: [3, 4, 3],
 }

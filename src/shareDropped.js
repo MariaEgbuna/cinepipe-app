@@ -1,5 +1,6 @@
 // A year's drops as a picture: a wall of posters, without the notes.
-// It can show all drops, movies or series, in two sizes.
+// It can show all drops, movies or series, in two sizes. A Post shows them all,
+// across as many pictures as it takes.
 import {
   BODY, HEADING, TITLE_SERIF, WIDTH,
   box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
@@ -11,8 +12,10 @@ const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 7
 
-// the most tiles in each size, the last one "+N more" if needed
-const MAX = { post: 15, pin: 20 }
+// A Post carries on to more pictures, this many to each
+const PER_POST = 12
+// the most tiles on a Pin, the last one "+N more" if needed
+const PIN_MAX = 20
 
 // word goes in the heading: "15 movies dropped"
 const KINDS = [
@@ -22,9 +25,9 @@ const KINDS = [
 ]
 
 // The poster size that fills the space best, for this many tiles
-function layOut(tiles, space) {
+function layOut(tiles, space, most = 5) {
   let best = { width: 0 }
-  for (let cols = Math.min(2, tiles); cols <= 5; cols += 1) {
+  for (let cols = Math.min(2, tiles); cols <= most; cols += 1) {
     const rows = Math.ceil(tiles / cols)
     const width = Math.min(
       (INNER - GAP * (cols - 1)) / cols,
@@ -52,61 +55,87 @@ function headline(year, dropped, kind) {
 }
 
 // where a series was stopped, "S1 · 3/12", in a label on its poster
-function stoppedAt(ctx, item, x, y, w) {
+function stoppedAt(ctx, item, x, y, w, big) {
   if (item.type !== 'series') return
-  const font = `600 8px ${BODY}`
+  const font = `600 ${big ? 10.5 : 8}px ${BODY}`
+  const height = big ? 17 : 13
   ctx.font = font
   const label = fit(ctx, `S${item.season} · ${item.watched}/${item.total ?? '?'}`, w - 8)
   const width = ctx.measureText(label).width + 8
-  box(ctx, x + 3, y - 16, width, 13, 'rgba(0,0,0,0.72)', 3)
-  text(ctx, label, x + 7, y - 9, font, '#f4f4f5')
+  box(ctx, x + 3, y - height - 3, width, height, 'rgba(0,0,0,0.72)', 3)
+  text(ctx, label, x + 7, y - 3 - height / 2, font, '#f4f4f5')
 }
 
-async function draw(year, items, kind, size) {
-  const dropped = kind.id === 'all' ? items : items.filter((item) => item.type === kind.id)
-  const max = MAX[size.id]
-  const shown = dropped.length > max ? dropped.slice(0, max - 1) : dropped
-  const more = dropped.length - shown.length
-
-  const [posters] = await Promise.all([
-    Promise.all(shown.map((item) => loadPoster(item.poster))),
-    // text must be measured in its own font
-    loadAssets(),
-  ])
-  const c = pictureColours()
-  const { canvas, ctx } = newCanvas(size.height)
-
-  const { top, bottom: bodyBottom } = frame(size)
-  const bodyTop = top + 60 // below the heading
-
-  text(ctx, "Couldn't finish", WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
-  text(ctx, headline(year, dropped, kind), WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
-
-  const { width, cols, rows } = layOut(shown.length + (more ? 1 : 0), bodyBottom - bodyTop)
+// The size and places of one picture's tiles. every picture of a set has
+// posters of one size, and one or two are not blown up.
+function places(tiles, many, size, top, bottom) {
+  const post = size.id === 'post'
+  const space = bottom - top
+  const fitted = layOut(many ? PER_POST : Math.max(3, tiles), space, post ? 4 : 5)
+  const { width } = fitted
+  const cols = Math.min(fitted.cols, tiles)
   const height = width * 1.5
+  const rows = Math.ceil(tiles / cols)
   const left = (WIDTH - cols * width - (cols - 1) * GAP) / 2
   // any spare height is shared above and below the wall
-  const startY = bodyTop + (bodyBottom - bodyTop - rows * height - (rows - 1) * GAP) / 2
+  const startY = top + (space - rows * height - (rows - 1) * GAP) / 2
   const at = (i) => [
     left + (i % cols) * (width + GAP),
     startY + Math.floor(i / cols) * (height + GAP),
   ]
+  return { width, height, at }
+}
 
-  shown.forEach((item, i) => {
-    const [x, y] = at(i)
-    poster(ctx, posters[i], x, y, width, height)
-    stoppedAt(ctx, item, x, y + height, width)
-  })
-
-  if (more) {
-    const [x, y] = at(shown.length)
-    cardBox(ctx, x, y, width, height)
-    text(ctx, `+${more}`, x + width / 2, y + height / 2 - 8, `700 15px ${HEADING}`, c.muted, 'center')
-    text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
+async function draw(year, items, kind, size) {
+  const dropped = kind.id === 'all' ? items : items.filter((item) => item.type === kind.id)
+  const post = size.id === 'post'
+  const pages = []
+  let more = 0
+  if (post) {
+    for (let i = 0; i < dropped.length; i += PER_POST) pages.push(dropped.slice(i, i + PER_POST))
+  } else {
+    pages.push(dropped.length > PIN_MAX ? dropped.slice(0, PIN_MAX - 1) : dropped)
+    more = dropped.length - pages[0].length
   }
 
-  drawFooter(ctx, size.height)
-  return canvas
+  // text must be measured in its own font
+  await loadAssets()
+  const c = pictureColours()
+  const { top, bottom: bodyBottom } = frame(size)
+  const bodyTop = top + (post ? 56 : 60) // below the heading
+
+  const canvases = []
+  for (const [page, shown] of pages.entries()) {
+    const posters = await Promise.all(shown.map((item) => loadPoster(item.poster)))
+    const { canvas, ctx } = newCanvas(size.height)
+
+    text(ctx, "Couldn't finish", WIDTH / 2, top + (post ? 12 : 15), `26px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, headline(year, dropped, kind), WIDTH / 2, top + (post ? 37 : 41), `500 ${post ? 12.5 : 11}px ${BODY}`, c.muted, 'center')
+
+    const tiles = shown.length + (more ? 1 : 0)
+    const { width, height, at } = places(tiles, pages.length > 1, size, bodyTop, bodyBottom)
+
+    shown.forEach((item, i) => {
+      const [x, y] = at(i)
+      poster(ctx, posters[i], x, y, width, height)
+      stoppedAt(ctx, item, x, y + height, width, post)
+    })
+
+    if (more) {
+      const [x, y] = at(shown.length)
+      cardBox(ctx, x, y, width, height)
+      text(ctx, `+${more}`, x + width / 2, y + height / 2 - 8, `700 15px ${HEADING}`, c.muted, 'center')
+      text(ctx, 'more', x + width / 2, y + height / 2 + 9, `11px ${BODY}`, c.muted, 'center')
+    }
+
+    // which picture of the set this is, level with the signature
+    if (pages.length > 1) {
+      text(ctx, `${page + 1} / ${pages.length}`, PAD, size.height - 26, `500 10px ${BODY}`, c.faint)
+    }
+    drawFooter(ctx, size.height)
+    canvases.push(canvas)
+  }
+  return canvases.length === 1 ? canvases[0] : canvases
 }
 
 // Returns 'shared', 'cancelled' or 'saved'

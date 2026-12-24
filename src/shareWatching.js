@@ -12,19 +12,22 @@ import { seasonCode } from './format'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
-const ROW = 72
 const GAP = 8
-const POSTER_H = ROW - 12
-const POSTER_W = POSTER_H / 1.5
-// where the writing starts, from the left edge of the row
-const TEXT_X = 6 + POSTER_W + 12
+// a Post has taller rows and bigger writing
+const LOOK = {
+  post: { row: 84, head: 56, title: 17, facts: 12.5, percent: 11.5, titleY: 23, factsY: 45, barY: 62, barH: 6 },
+  pin: { row: 72, head: 60, title: 15, facts: 10.5, percent: 10, titleY: 24, factsY: 42, barY: 52, barH: 5 },
+}
 
 // One row. y is its top edge.
-function drawRow(ctx, item, img, y, c) {
-  cardBox(ctx, PAD, y, INNER, ROW, 8)
-  poster(ctx, img, PAD + 6, y + 6, POSTER_W, POSTER_H)
+function drawRow(ctx, item, img, y, c, look) {
+  const posterH = look.row - 12
+  const posterW = posterH / 1.5
+  cardBox(ctx, PAD, y, INNER, look.row, 8)
+  poster(ctx, img, PAD + 6, y + 6, posterW, posterH)
 
-  const left = PAD + TEXT_X
+  // where the writing starts
+  const left = PAD + 6 + posterW + 12
   const right = PAD + INNER - 12
   const isSeries = item.type === 'series'
   const total = Number(item.total)
@@ -32,23 +35,23 @@ function drawRow(ctx, item, img, y, c) {
   // a movie has no bar, so its writing sits lower to stay centred
   const shift = hasBar ? 0 : 6
 
-  const titleFont = `15px ${TITLE_SERIF}`
+  const titleFont = `${look.title}px ${TITLE_SERIF}`
   ctx.font = titleFont
-  text(ctx, fit(ctx, item.name, right - left), left, y + 24 + shift, titleFont, c.text)
+  text(ctx, fit(ctx, item.name, right - left), left, y + look.titleY + shift, titleFont, c.text)
 
   let facts = 'Movie'
   if (isSeries) {
     const season = item.season === null ? '' : `${seasonCode(item.season)} · `
     facts = `${season}${item.watched} of ${item.total ?? '?'} episodes`
   }
-  text(ctx, facts, left, y + 42 + shift, `500 10.5px ${BODY}`, c.muted)
+  text(ctx, facts, left, y + look.factsY + shift, `500 ${look.facts}px ${BODY}`, c.muted)
 
   if (hasBar) {
     const done = Math.min(1, item.watched / total)
-    const barWidth = right - left - 36
-    box(ctx, left, y + 52, barWidth, 5, c.track, 3)
-    if (done > 0) box(ctx, left, y + 52, Math.max(5, barWidth * done), 5, c.series, 3)
-    text(ctx, `${Math.round(done * 100)}%`, right, y + 54.5, `600 10px ${BODY}`, c.muted, 'right')
+    const barWidth = right - left - 40
+    box(ctx, left, y + look.barY, barWidth, look.barH, c.track, 3)
+    if (done > 0) box(ctx, left, y + look.barY, Math.max(5, barWidth * done), look.barH, c.series, 3)
+    text(ctx, `${Math.round(done * 100)}%`, right, y + look.barY + look.barH / 2, `600 ${look.percent}px ${BODY}`, c.muted, 'right')
   }
 }
 
@@ -60,8 +63,10 @@ async function draw(items, type, size) {
   ])
   const c = pictureColours()
   const { top, bottom } = frame(size)
-  const bodyTop = top + 60 // below the heading
-  const perPicture = Math.max(1, Math.floor((bottom - bodyTop + GAP) / (ROW + GAP)))
+  const post = size.id === 'post'
+  const look = LOOK[size.id]
+  const bodyTop = top + look.head // below the heading
+  const perPicture = Math.max(1, Math.floor((bottom - bodyTop + GAP) / (look.row + GAP)))
 
   const what = { movie: 'movies ', series: 'series ' }[type] ?? ''
   const pictures = []
@@ -69,11 +74,11 @@ async function draw(items, type, size) {
     const { canvas, ctx } = newCanvas(size.height)
 
     // every picture has the same heading
-    text(ctx, 'Now watching', WIDTH / 2, top + 15, `26px ${TITLE_SERIF}`, c.text, 'center')
-    text(ctx, `${items.length} ${what}in progress`, WIDTH / 2, top + 41, `500 11px ${BODY}`, c.muted, 'center')
+    text(ctx, 'Now watching', WIDTH / 2, top + (post ? 12 : 15), `26px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, `${items.length} ${what}in progress`, WIDTH / 2, top + (post ? 37 : 41), `500 ${post ? 12.5 : 11}px ${BODY}`, c.muted, 'center')
 
     items.slice(first, first + perPicture).forEach((item, i) => {
-      drawRow(ctx, item, posters[first + i], bodyTop + i * (ROW + GAP), c)
+      drawRow(ctx, item, posters[first + i], bodyTop + i * (look.row + GAP), c, look)
     })
 
     drawFooter(ctx, size.height)
