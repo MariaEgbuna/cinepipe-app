@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { goalProgress } from './goal'
+import { goalProgress, goalStage } from './goal'
+import { shareGoal } from './shareGoal'
+import { shareFailure } from './shareImage'
 import { todayLagos } from './logWatch'
 import GoalSheet from './GoalSheet'
 import Icon from './Icon'
@@ -59,6 +61,8 @@ export default function GoalCard({ watches }) {
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(0)
+  const [sharing, setSharing] = useState(false)
+  const [message, setMessage] = useState('')
 
   useEffect(() => {
     const bump = () => setSaved((n) => n + 1)
@@ -94,6 +98,28 @@ export default function GoalCard({ watches }) {
     movies.total + seasons.total,
   )
 
+  const today = todayLagos()
+  const month = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(today),
+  )
+  // in January, last year's result can still be shared
+  const last =
+    !loading && today.slice(5, 7) === '01' && year > 2027
+      ? goalProgress(watches, goals, `${year - 1}-12-31`)
+      : null
+
+  async function share(picture) {
+    setSharing(true)
+    setMessage('')
+    try {
+      const result = await shareGoal(picture)
+      if (result === 'saved') setMessage('Picture saved to your downloads.')
+    } catch (failure) {
+      setMessage(shareFailure(failure))
+    }
+    setSharing(false)
+  }
+
   return (
     <section className={loading ? 'goal goal-loading' : 'goal'} aria-busy={loading}>
       <div className="goal-head">
@@ -105,6 +131,15 @@ export default function GoalCard({ watches }) {
           onClick={() => setEditing(true)}
         >
           <Icon name="pencil" size={18} />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Share goal"
+          disabled={sharing}
+          onClick={() => share({ ...progress, month, stage: goalStage(progress, today) })}
+        >
+          <Icon name="share" size={18} />
         </button>
         <span className="goal-pill">
           {started ? `${overall}% complete` : 'Starts 1 Jan \u00b7 0%'}
@@ -118,6 +153,21 @@ export default function GoalCard({ watches }) {
         <p className="goal-rewatches">
           Rewatches this year: {plural(movies.rewatches, 'movie')} {'·'}{' '}
           {plural(seasons.rewatches, 'season')}
+        </p>
+      )}
+      {last && (
+        <button
+          type="button"
+          className="head-link"
+          disabled={sharing}
+          onClick={() => share({ ...last, stage: 'wrap' })}
+        >
+          Share your {last.year} wrap-up
+        </button>
+      )}
+      {message && (
+        <p className="note" role="status">
+          {message}
         </p>
       )}
       {editing && <GoalSheet progress={progress} onClose={() => setEditing(false)} />}
