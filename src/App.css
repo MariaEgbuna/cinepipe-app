@@ -505,52 +505,98 @@
   margin-top: 32px;
 }
 
-/* the yearly goal, outlined at the top of Home */
-.goal {
-  padding: 14px 16px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-panel);
-}
-
+/* the yearly goal at the top of Home: a heading, then a card for each */
 .goal-head {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-bottom: 12px;
 }
 
 .goal-head h2 {
-  margin: 0 auto 0 0;
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
-.goal-bars {
+.goal-head .icon-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+}
+
+.goal-head .goal-pill {
+  margin-left: auto;
+}
+
+.goal-pill {
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.goal-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 32px;
-  margin-top: 10px;
+  gap: 16px;
 }
 
 @media (max-width: 760px) {
-  .goal-bars {
+  .goal-cards {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.goal-line {
+.goal-card {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.goal-top {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
-  margin: 0 0 8px;
 }
 
-.goal-status {
+.goal-top h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.goal-count {
+  margin: 8px 0;
   color: var(--muted);
-  font-size: 0.875rem;
 }
 
-.goal-status.behind {
+.goal-count strong {
+  margin-right: 4px;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.goal-foot {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.goal-foot .behind {
   color: var(--red-text);
 }
 
@@ -564,7 +610,7 @@
 .goal-bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-text);
   border-radius: 4px;
 }
 

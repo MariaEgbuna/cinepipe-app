@@ -7,18 +7,27 @@ import Icon from './Icon'
 
 const plural = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`
 
-function Bar({ label, kind, part, started, passed }) {
+const percent = (count, total) => Math.min(100, Math.floor((count / total) * 100))
+
+// One goal in its own card: the count, a bar, and how it is going
+function Goal({ label, kind, icon, part, started, passed }) {
   const status =
     part.count >= part.total ? 'Done' : part.behind > 0 ? `${part.behind} behind` : 'On track'
+  // the month's share of the target, with ~ when it does not divide evenly
+  const monthly = `${part.total % 12 ? '~' : ''}${Math.round(part.total / 12)}`
   return (
-    <div className={`goal-${kind}`}>
-      <p className="goal-line">
-        <span>
-          {label} <strong>{part.count}</strong> of {part.total}
+    <div className={`goal-card goal-${kind}`}>
+      <div className="goal-top">
+        <h3>
+          <Icon name={icon} size={18} />
+          {label}
+        </h3>
+        <span className="goal-pill">
+          Goal: {part.total} ({monthly}/mo)
         </span>
-        {started && (
-          <span className={part.behind > 0 ? 'goal-status behind' : 'goal-status'}>{status}</span>
-        )}
+      </div>
+      <p className="goal-count">
+        <strong>{part.count}</strong> / {part.total}
       </p>
       <div
         className="goal-bar"
@@ -32,6 +41,14 @@ function Bar({ label, kind, part, started, passed }) {
         {/* where an even pace would be today */}
         {started && <i style={{ left: `${passed * 100}%` }} aria-hidden="true" />}
       </div>
+      <p className="goal-foot">
+        {percent(part.count, part.total)}% {'·'}{' '}
+        {started ? (
+          <span className={part.behind > 0 ? 'behind' : undefined}>{status}</span>
+        ) : (
+          'Starts 1 January'
+        )}
+      </p>
     </div>
   )
 }
@@ -67,12 +84,16 @@ export default function GoalCard({ watches }) {
   const progress = goals && goalProgress(watches, goals, todayLagos())
   if (!progress) return null
   const { year, started, passed, movies, seasons } = progress
+  // both goals together; going past one does not make up for the other
+  const overall = percent(
+    Math.min(movies.count, movies.total) + Math.min(seasons.count, seasons.total),
+    movies.total + seasons.total,
+  )
 
   return (
     <section className="goal">
       <div className="goal-head">
         <h2>{year} goal</h2>
-        {!started && <span className="goal-status">Starts 1 January</span>}
         <button
           type="button"
           className="icon-button"
@@ -81,10 +102,13 @@ export default function GoalCard({ watches }) {
         >
           <Icon name="pencil" size={18} />
         </button>
+        <span className="goal-pill">
+          {started ? `${overall}% complete` : 'Starts 1 Jan \u00b7 0%'}
+        </span>
       </div>
-      <div className="goal-bars">
-        <Bar label="Movies" kind="movies" part={movies} started={started} passed={passed} />
-        <Bar label="Seasons" kind="seasons" part={seasons} started={started} passed={passed} />
+      <div className="goal-cards">
+        <Goal label="Movies" kind="movies" icon="film" part={movies} started={started} passed={passed} />
+        <Goal label="Seasons" kind="seasons" icon="tv" part={seasons} started={started} passed={passed} />
       </div>
       {started && (
         <p className="goal-rewatches">

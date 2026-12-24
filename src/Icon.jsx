@@ -53,6 +53,10 @@ const PATHS = {
   ),
   chevronLeft: <path d="m15 5-7 7 7 7" />,
   chevronRight: <path d="m9 5 7 7-7 7" />,
+  // a strip of film: the movies goal
+  film: <path d="M5 4h14v16H5zM8.5 4v16M15.5 4v16M5 9h3.5M5 15h3.5M15.5 9H19M15.5 15H19M8.5 12h7" />,
+  // a television: the seasons goal
+  tv: <path d="M4 8h16v12H4zM8 3.5 12 8l4-4.5" />,
   pencil: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   chevronUp: <path d="m6 15 6-6 6 6" />,
