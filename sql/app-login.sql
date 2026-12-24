@@ -120,7 +120,7 @@ BEGIN
               'edit_series_season', 'delete_series_season',
               'add_title', 'refresh_title', 'remove_title',
               'create_list', 'rename_list', 'delete_list', 'add_to_list', 'remove_from_list',
-              'move_in_list', 'recent_daily_picks'
+              'move_in_list', 'recent_daily_picks', 'set_goal'
           )
     LOOP
         EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f);

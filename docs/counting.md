@@ -6,6 +6,11 @@
 - Month totals show last month's until I finish or start something this month. "Started" goes by start date.
 - On this day shows up to three movies or seasons finished on today's date in earlier years.
 
+## Yearly goal
+- Counts movies and seasons finished in the year (by finish date, Lagos time) that are not rewatches. Seasons watched before logging count as rewatches, so they do not move the bar.
+- "On track" compares the count with an even pace through the year. Otherwise it says how many behind.
+- The targets start at 120 movies and 75 seasons. A new year keeps the last targets until they are changed.
+
 ## Today's Pick
 - Comes from movies marked Pending and series marked Not Started.
 - Favours genres with at least 3 ratings, averaging no lower than my usual. It draws from about the best 20 movies and 10 series, or from everything if none match.

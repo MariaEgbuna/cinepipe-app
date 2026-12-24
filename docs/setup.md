@@ -18,6 +18,7 @@ Then run these files from this repo in the Supabase SQL Editor, in this order:
 5. `sql/app-lists.sql`: my lists (Favorites and ones I make) and the functions that change them
 6. `sql/app-login.sql`: only my login can read the views or change things. Visitors get the `guest_` views alone.
 7. `sql/app-guest.sql`: the views visitors use (title details and ratings only)
+8. `sql/app-goals.sql`: the targets for the yearly goal on Home
 
 In the Supabase API settings, add `app` to the exposed schemas. Do **not** add `app_private`.
 
@@ -35,7 +36,7 @@ ON CONFLICT (only_one) DO UPDATE SET user_id = EXCLUDED.user_id;
 
 It should report 1 row. 0 rows means the email didn't match.
 
-4. Run `sql/check-access.sql`. The first result should show `anon_can_read` true on the three `guest_` views only, `has_owner_check` true on the rest, and `anon_can_change` false. The second should return no rows. The third should show 27 functions, each runnable when signed in, not runnable by `anon`, with an owner check on all but `recent_daily_picks`. The fourth should list 4 triggers. If something is off, secure it before going online.
+4. Run `sql/check-access.sql`. The first result should show `anon_can_read` true on the three `guest_` views only, `has_owner_check` true on the rest, and `anon_can_change` false. The second should return no rows. The third should show 28 functions, each runnable when signed in, not runnable by `anon`, with an owner check on all but `recent_daily_picks`. The fourth should list 4 triggers. If something is off, secure it before going online.
 
 > **Re-run `app-login.sql`** every time I add or change a view or function in `app`. Then run the checks again. The files are safe to run again.
 

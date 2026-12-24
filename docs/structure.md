@@ -10,6 +10,7 @@ sql/
   app-daily-pick.sql  Stores Today's Pick
   app-skip-pick.sql   Titles skipped today
   app-lists.sql     My lists and the functions that change them
+  app-goals.sql     The targets for the yearly goal
   app-login.sql     Owner-only access
   app-guest.sql     What visitors see
   check-access.sql  Read-only checks

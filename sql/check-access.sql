@@ -37,8 +37,9 @@ WHERE n.nspname IN ('public', 'registry', 'watchlogs', 'archive')
   AND has_table_privilege(r.role_name, c.oid, 'SELECT, INSERT, UPDATE, DELETE')
 ORDER BY 1, 2, 3;
 
--- 3. The functions. Twenty-seven rows once app-logging.sql, app-library.sql,
---    app-daily-pick.sql, app-skip-pick.sql and app-lists.sql have been run. Expect anon_can_run false
+-- 3. The functions. Twenty-eight rows once app-logging.sql, app-library.sql,
+--    app-daily-pick.sql, app-skip-pick.sql, app-lists.sql and app-goals.sql
+--    have been run. Expect anon_can_run false
 --    and signed_in_can_run true on every row, and has_owner_check true except
 --    on recent_daily_picks, which only reads.
 SELECT

@@ -4,6 +4,7 @@ import Poster from '../Poster'
 import Icon from '../Icon'
 import TitleDetails from '../TitleDetails'
 import DailyPick from '../DailyPick'
+import GoalCard from '../GoalCard'
 import { fetchAll, fetchLibrary } from '../fetchAll'
 import { monthSummary, onThisDay } from '../homeData'
 import { watchDate } from '../watchDate'
@@ -115,7 +116,7 @@ function OnThisDay({ memories, titles, onOpen }) {
   )
 }
 
-// What's in progress, how the month is going, today's pick, shows to pick
+// The year's goal, what's in progress, how the month is going, today's pick, shows to pick
 // up again, and anything finished on this date in earlier years
 export default function Home({ onTab }) {
   const [data, setData] = useState(null)
@@ -166,6 +167,7 @@ export default function Home({ onTab }) {
   return (
     <section className="home">
       <h1 className="sr-only">Home</h1>
+      {data && <GoalCard watches={data.watches} />}
       <CurrentlyWatching onOpen={setOpen} />
 
       {error && (

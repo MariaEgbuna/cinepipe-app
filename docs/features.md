@@ -8,6 +8,7 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 ## Home
 
+- **Yearly goal:** an outlined strip at the top with a bar for movies and one for seasons, a mark showing where an even pace would be, and how many rewatches I have done. The pencil changes the two targets. Before 2027 it reads "Starts 1 January".
 - **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
