@@ -40,6 +40,7 @@ const SIDE = {
 const SIDE_W = WIDTH - 48 // the synopsis, across the whole picture
 const SIDE_GAP = 14 // between the poster and its column
 const MIN_BAR = 30
+const SUBLINE_STEP = 13
 const MAX_SIDE_BAR = 78
 
 // the small writing, a size up on a Post
@@ -348,16 +349,31 @@ function drawBars(ctx, c, x0, y, width, maxBar, seasons, label) {
   })
 }
 
+// The line above a show's title, in as many lines as the column needs, split
+// between its facts so none runs off the picture
+function sublineRows(ctx, subline, width, small) {
+  ctx.font = `600 ${small.label}px ${HEADING}`
+  const wide = (string) => ctx.measureText(string).width + 1.8 * (string.length - 1)
+  const rows = []
+  for (const fact of subline.toUpperCase().split('  \u2022  ')) {
+    const joined = rows.length ? `${rows.at(-1)}  \u2022  ${fact}` : fact
+    if (rows.length && wide(joined) <= width) rows[rows.length - 1] = joined
+    else rows.push(fact)
+  }
+  return rows
+}
+
 // What goes in the column beside the poster, and how tall it needs to be
 function columnPlan(ctx, spec, width, small) {
   const heading = titleLines(ctx, spec.title, width, [26, 24, 22, 20, 18], 3)
   const lineH = Math.round(heading.size * 1.1)
   const genres = pillsThatFit(ctx, spec.genres ?? [], small.pill, width)
+  const subline = sublineRows(ctx, spec.subline, width, small)
   // the line above the title, the title, the genres, then the bars (a label,
   // the ratings above the bars, and the season numbers below them)
   const fixed =
-    19 + heading.lines.length * lineH + 10 + (genres.length ? small.pill.h + 14 : 0) + 16 + 12 + 12
-  return { heading, lineH, genres, fixed, need: fixed + MIN_BAR }
+    19 + (subline.length - 1) * SUBLINE_STEP + heading.lines.length * lineH + 10 + (genres.length ? small.pill.h + 14 : 0) + 16 + 12 + 12
+  return { subline, heading, lineH, genres, fixed, need: fixed + MIN_BAR }
 }
 
 // A show with bars: the poster on the left, its title, genres and bars on the
@@ -392,8 +408,10 @@ function composeSide(ctx, c, spec, img, look, height) {
   // the poster sits on the left edge of the text, not centred
   drawPoster(ctx, c, img, 24 + posterW / 2, top, posterH)
   let y = top
-  spacedText(ctx, spec.subline.toUpperCase(), columnX, y + 6, `600 ${small.label}px ${HEADING}`, c.muted, 1.8, 'left')
-  y += 19
+  col.subline.forEach((row, i) =>
+    spacedText(ctx, row, columnX, y + 6 + i * SUBLINE_STEP, `600 ${small.label}px ${HEADING}`, c.muted, 1.8, 'left'),
+  )
+  y += 19 + (col.subline.length - 1) * SUBLINE_STEP
   col.heading.lines.forEach((line, i) =>
     text(ctx, line, columnX, y + col.lineH * (i + 0.5), `400 ${col.heading.size}px ${TITLE_SERIF}`, c.text),
   )
