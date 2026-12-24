@@ -4,7 +4,7 @@ import {
   HEADING, MONO, TITLE_SERIF, WIDTH,
   PosterError, box, drawFooter, loadAssets, newCanvas, pictureColours, spacedText, text,
 } from './shareImage'
-import { TALL_SIZES, frame, sendSized } from './shareSizes'
+import { frame, sendSized } from './shareSizes'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -135,7 +135,6 @@ async function draw({ worst, kicker, rows }, size) {
 // fileName has no ending. Returns 'shared', 'cancelled' or 'saved'
 export async function shareTop({ fileName, ...list }) {
   return sendSized({
-    sizes: TALL_SIZES,
     draw: (size) => draw(list, size),
     name: () => fileName,
   })

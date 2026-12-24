@@ -4,7 +4,7 @@ export const WIDTH = 360
 const SCALE = 3
 
 // Pictures are 360 wide and drawn at 3x, so 1080 across. The tallest is 540,
-// which makes 1080 x 1620: a Pin (2:3). A Post (4:5) is 450, or 1080 x 1350.
+// which makes 1080 x 1620: a Pin (2:3). A Post (3:4) is 480, or 1080 x 1440.
 
 export const HEADING = "'Plus Jakarta Sans', system-ui, sans-serif"
 export const BODY = "'Inter', system-ui, sans-serif"
@@ -39,7 +39,7 @@ export function pictureColours() {
 // bottom right.
 // height is the picture's height, so it sits the same way in every size.
 export function drawFooter(ctx, height) {
-  text(ctx, '@thecineinks', WIDTH - 26, height - 26, `600 9.5px ${BODY}`, pictureColours().muted, 'right')
+  text(ctx, '@thecineinks', WIDTH - 26, height - 26, `600 ${height === 480 ? 11 : 9.5}px ${BODY}`, pictureColours().muted, 'right')
 }
 
 // Small capitals with wide spacing, centred on x (or starting at x when align is 'left'). A canvas has no spacing of

@@ -1,4 +1,4 @@
-// One title as a picture to post, in two shapes: a Post (4:5) and a Pin (2:3).
+// One title as a picture to post, in two shapes: a Post (3:4) and a Pin (2:3).
 // The poster is on the left, with the title, facts and genres beside it, and
 // the synopsis or a review across the bottom.
 //  - the details: the synopsis, with no rating and no date
