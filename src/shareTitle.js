@@ -24,24 +24,29 @@ const POSTER_SHAPE = 2 / 3
 const POSTER_RADIUS = 8
 
 // The poster width beside the facts in each shape, the smallest it may shrink to for a
-// long review, and the biggest size of the text underneath
+// long review, the biggest size of the text underneath, how small that may go
+// before the poster shrinks, and at the very smallest
 const BESIDE = {
-  post: { poster: 140, least: 112, body: 11 },
-  pin: { poster: 168, least: 136, body: 13 },
+  post: { poster: 150, least: 120, body: 13, comfortable: 11, smallest: 8.5 },
+  pin: { poster: 168, least: 136, body: 13, comfortable: 9, smallest: 7.5 },
 }
 
 // A show with bars puts its poster on the left and the title, genres and bars
 // beside it, so the whole synopsis can run underneath
 const SIDE = {
-  post: { posterMax: 200, comfy: 176, least: 150, body: 10.5 },
-  pin: { posterMax: 216, comfy: 192, least: 160, body: 11.5 },
+  post: { posterMax: 210, comfy: 180, least: 150, body: 13, comfortable: 11, smallest: 8.5 },
+  pin: { posterMax: 216, comfy: 192, least: 160, body: 11.5, comfortable: 9, smallest: 8 },
 }
 const SIDE_W = WIDTH - 48 // the synopsis, across the whole picture
 const SIDE_GAP = 14 // between the poster and its column
 const MIN_BAR = 30
 const MAX_SIDE_BAR = 78
 
-const SIDE_PILL = { font: `500 8.5px ${BODY}`, h: 19, padX: 7, gap: 4 }
+// the small writing, a size up on a Post
+const SMALL = {
+  post: { pill: { font: `500 10px ${BODY}`, h: 21, padX: 7, gap: 4 }, label: 10, fact: 11.5, factStep: 16 },
+  pin: { pill: { font: `500 8.5px ${BODY}`, h: 19, padX: 7, gap: 4 }, label: 8.5, fact: 10, factStep: 14 },
+}
 
 // ---- what is shown ----
 
@@ -236,12 +241,12 @@ function planBody(ctx, string, room, look, width) {
     return { lines, size, step, h, posterH: Math.min(look.posterMax, room - h) }
   }
 
-  // the type goes down to 9 before the poster goes under comfy, and to 8 only
+  // the type stays comfortable while the poster shrinks, and only goes smaller
   // after the poster is at its least
   for (const [smallest, least] of [
-    [9, look.comfy],
-    [9, look.least],
-    [8, look.least],
+    [look.comfortable, look.comfy],
+    [look.comfortable, look.least],
+    [look.smallest, look.least],
   ]) {
     for (let size = look.body; size >= smallest; size -= 0.5) {
       const plan = tryAt(string, size)
@@ -253,10 +258,10 @@ function planBody(ctx, string, room, look, width) {
   const sentences = string.split(/(?<=[.!?])\s+/)
   while (sentences.length > 1) {
     sentences.pop()
-    const plan = tryAt(sentences.join(' '), 8)
+    const plan = tryAt(sentences.join(' '), look.smallest)
     if (plan.posterH >= look.least) return plan
   }
-  const plan = tryAt(string, 8)
+  const plan = tryAt(string, look.smallest)
   const max = Math.max(1, Math.floor((room - look.least) / plan.step))
   const lines = wrap(ctx, string, width, max)
   return { ...plan, lines, h: lines.length * plan.step, posterH: look.least }
@@ -311,7 +316,7 @@ function drawPills(ctx, c, labels, y, style, { fill, colour, left }) {
 
 // A bar for each rated season, in the column beside the poster. The bars are
 // as tall as the column leaves room for. y is the top of the whole block.
-function drawBars(ctx, c, x0, y, width, maxBar, seasons) {
+function drawBars(ctx, c, x0, y, width, maxBar, seasons, label) {
   const count = seasons.length
   const many = count > 10
   const best = Math.max(...seasons.map(([, r]) => r))
@@ -320,7 +325,7 @@ function drawBars(ctx, c, x0, y, width, maxBar, seasons) {
   const barW = Math.min(44, (width - space * (count - 1)) / count)
   const base = y + 16 + 12 + maxBar
 
-  spacedText(ctx, 'MY RATING', x0, y + 5, `700 8.5px ${HEADING}`, c.muted, 1.8, 'left')
+  spacedText(ctx, 'MY RATING', x0, y + 5, `700 ${label}px ${HEADING}`, c.muted, 1.8, 'left')
   seasons.forEach(([season, rating], i) => {
     const x = x0 + i * (barW + space)
     const height = Math.max(2, (rating / 10) * maxBar)
@@ -344,14 +349,14 @@ function drawBars(ctx, c, x0, y, width, maxBar, seasons) {
 }
 
 // What goes in the column beside the poster, and how tall it needs to be
-function columnPlan(ctx, spec, width) {
+function columnPlan(ctx, spec, width, small) {
   const heading = titleLines(ctx, spec.title, width, [26, 24, 22, 20, 18], 3)
   const lineH = Math.round(heading.size * 1.1)
-  const genres = pillsThatFit(ctx, spec.genres ?? [], SIDE_PILL, width)
+  const genres = pillsThatFit(ctx, spec.genres ?? [], small.pill, width)
   // the line above the title, the title, the genres, then the bars (a label,
   // the ratings above the bars, and the season numbers below them)
   const fixed =
-    19 + heading.lines.length * lineH + 10 + (genres.length ? SIDE_PILL.h + 14 : 0) + 16 + 12 + 12
+    19 + heading.lines.length * lineH + 10 + (genres.length ? small.pill.h + 14 : 0) + 16 + 12 + 12
   return { heading, lineH, genres, fixed, need: fixed + MIN_BAR }
 }
 
@@ -360,9 +365,10 @@ function columnPlan(ctx, spec, width) {
 // synopsis lets it be.
 function composeSide(ctx, c, spec, img, look, height) {
   const side = SIDE[look]
+  const small = SMALL[look]
   // the narrowest the column can be, to be sure its writing fits
   const narrow = WIDTH - 48 - side.posterMax * POSTER_SHAPE - SIDE_GAP
-  const roughly = columnPlan(ctx, spec, narrow)
+  const roughly = columnPlan(ctx, spec, narrow, small)
   const sized = {
     ...side,
     posterMax: Math.max(side.posterMax, roughly.need),
@@ -377,7 +383,7 @@ function composeSide(ctx, c, spec, img, look, height) {
   const posterW = posterH * POSTER_SHAPE
   const columnX = 24 + posterW + SIDE_GAP
   const columnW = WIDTH - 24 - columnX
-  const col = columnPlan(ctx, spec, columnW)
+  const col = columnPlan(ctx, spec, columnW, small)
   const maxBar = Math.min(MAX_SIDE_BAR, Math.max(MIN_BAR, posterH - col.fixed))
 
   const used = posterH + gap + labelH + body.h
@@ -386,22 +392,22 @@ function composeSide(ctx, c, spec, img, look, height) {
   // the poster sits on the left edge of the text, not centred
   drawPoster(ctx, c, img, 24 + posterW / 2, top, posterH)
   let y = top
-  spacedText(ctx, spec.subline.toUpperCase(), columnX, y + 6, `600 8.5px ${HEADING}`, c.muted, 1.8, 'left')
+  spacedText(ctx, spec.subline.toUpperCase(), columnX, y + 6, `600 ${small.label}px ${HEADING}`, c.muted, 1.8, 'left')
   y += 19
   col.heading.lines.forEach((line, i) =>
     text(ctx, line, columnX, y + col.lineH * (i + 0.5), `400 ${col.heading.size}px ${TITLE_SERIF}`, c.text),
   )
   y += col.heading.lines.length * col.lineH + 10
   if (col.genres.length) {
-    drawPills(ctx, c, col.genres, y, SIDE_PILL, { colour: c.text, left: columnX })
+    drawPills(ctx, c, col.genres, y, small.pill, { colour: c.text, left: columnX })
   }
   // the bars end level with the bottom of the poster
   const barsTop = top + posterH - (16 + 12 + maxBar + 12)
-  drawBars(ctx, c, columnX, barsTop, columnW, maxBar, spec.bars)
+  drawBars(ctx, c, columnX, barsTop, columnW, maxBar, spec.bars, small.label)
 
   if (spec.bodyLabel) {
     const labelY = top + posterH + gap + 6
-    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, labelY, `700 8.5px ${HEADING}`, spec.labelColour, 1.8, 'left')
+    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, labelY, `700 ${small.label}px ${HEADING}`, spec.labelColour, 1.8, 'left')
   }
   const textTop = top + posterH + gap + labelH
   body.lines.forEach((line, i) =>
@@ -411,10 +417,10 @@ function composeSide(ctx, c, spec, img, look, height) {
 
 // The column beside a movie's poster: the title, facts and genres from the top,
 // and the rating and date at the bottom
-function besideColumn(ctx, spec, width) {
+function besideColumn(ctx, spec, width, small) {
   const heading = titleLines(ctx, spec.title, width, [22, 20, 18, 16], 3)
   const lineH = Math.round(heading.size * 1.15)
-  ctx.font = `500 10px ${BODY}`
+  ctx.font = `500 ${small.fact}px ${BODY}`
   const facts = spec.meta.flatMap((line) => {
     if (!Array.isArray(line)) return wrap(ctx, line, width, 2)
     // on one line if it fits, otherwise a line for each count
@@ -426,7 +432,7 @@ function besideColumn(ctx, spec, width) {
   const rows = []
   let left = spec.genres
   while (left.length && rows.length < 2) {
-    const shown = pillsThatFit(ctx, left, SIDE_PILL, width)
+    const shown = pillsThatFit(ctx, left, small.pill, width)
     if (!shown.length) break
     rows.push(shown)
     left = left.slice(shown.length)
@@ -435,8 +441,8 @@ function besideColumn(ctx, spec, width) {
   const foot = (spec.rating !== null || spec.status ? 28 : 0) + (spec.date ? 14 : 0)
   const h =
     (spec.above ? 18 : 0) +
-    heading.lines.length * lineH + 8 + facts.length * 14 +
-    (rows.length ? 6 + rows.length * (SIDE_PILL.h + 4) : 0) +
+    heading.lines.length * lineH + 8 + facts.length * small.factStep +
+    (rows.length ? 6 + rows.length * (small.pill.h + 4) : 0) +
     (foot ? foot + 8 : 0)
   return { heading, lineH, facts, rows, foot, h }
 }
@@ -446,13 +452,14 @@ function besideColumn(ctx, spec, width) {
 // poster, and only an extremely long one is cut short.
 function composeBeside(ctx, c, spec, img, look, height) {
   const beside = BESIDE[look]
+  const small = SMALL[look]
   const textWidth = WIDTH - 48
   const gap = 20
   const labelH = spec.bodyLabel ? 18 : 0
 
   const headAt = (posterW) => {
     const x = 24 + posterW + SIDE_GAP
-    const column = besideColumn(ctx, spec, WIDTH - 24 - x)
+    const column = besideColumn(ctx, spec, WIDTH - 24 - x, small)
     const posterH = posterW / POSTER_SHAPE
     return { posterW, posterH, x, column, h: Math.max(posterH, column.h) }
   }
@@ -467,9 +474,9 @@ function composeBeside(ctx, c, spec, img, look, height) {
   let head
   let body
   for (const [posterW, smallest] of [
-    [beside.poster, 9],
-    [beside.least, 9],
-    [beside.least, 7.5],
+    [beside.poster, beside.comfortable],
+    [beside.least, beside.comfortable],
+    [beside.least, beside.smallest],
   ]) {
     head = headAt(posterW)
     for (let size = beside.body; size >= smallest; size -= 0.5) {
@@ -477,6 +484,20 @@ function composeBeside(ctx, c, spec, img, look, height) {
       if (body.fits) break
     }
     if (body.fits) break
+  }
+  if (!body.fits) {
+    // whole sentences go first, so it still ends on a full stop
+    const sentences = spec.body.split(/(?<=[.!?])\s+/)
+    ctx.font = `${body.size}px ${BODY}`
+    while (sentences.length > 1) {
+      sentences.pop()
+      const lines = wrap(ctx, sentences.join(' '), textWidth, Infinity)
+      if (lines.length * body.step <= body.room) {
+        body.lines = lines
+        body.fits = true
+        break
+      }
+    }
   }
   if (!body.fits) {
     const max = Math.max(1, Math.floor(body.room / body.step))
@@ -491,7 +512,7 @@ function composeBeside(ctx, c, spec, img, look, height) {
 
   let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)
   if (spec.above) {
-    spacedText(ctx, spec.above.toUpperCase(), x, y + 6, `700 8.5px ${HEADING}`, c.best, 1.8, 'left')
+    spacedText(ctx, spec.above.toUpperCase(), x, y + 6, `700 ${small.label}px ${HEADING}`, c.best, 1.8, 'left')
     y += 18
   }
   column.heading.lines.forEach((line) => {
@@ -500,13 +521,13 @@ function composeBeside(ctx, c, spec, img, look, height) {
   })
   y += 8
   column.facts.forEach((line) => {
-    text(ctx, line, x, y + 7, `500 10px ${BODY}`, c.muted)
-    y += 14
+    text(ctx, line, x, y + 7, `500 ${small.fact}px ${BODY}`, c.muted)
+    y += small.factStep
   })
   y += 6
   column.rows.forEach((labels) => {
-    drawPills(ctx, c, labels, y, SIDE_PILL, { colour: c.text, left: x })
-    y += SIDE_PILL.h + 4
+    drawPills(ctx, c, labels, y, small.pill, { colour: c.text, left: x })
+    y += small.pill.h + 4
   })
 
   // the rating and date end level with the bottom of the poster
@@ -516,17 +537,17 @@ function composeBeside(ctx, c, spec, img, look, height) {
     const rating = formatRating(spec.rating)
     text(ctx, rating, x, y + 13, font, ratingColour(spec.rating))
     ctx.font = font
-    text(ctx, '/ 10', x + ctx.measureText(rating).width + 6, y + 16, `500 10px ${BODY}`, c.muted)
+    text(ctx, '/ 10', x + ctx.measureText(rating).width + 6, y + 16, `500 ${small.fact}px ${BODY}`, c.muted)
     y += 28
   } else if (spec.status) {
     text(ctx, spec.status, x, y + 14, `700 16px ${HEADING}`, spec.statusColour)
     y += 28
   }
-  if (spec.date) text(ctx, spec.date, x, y + 7, `500 10px ${BODY}`, c.muted)
+  if (spec.date) text(ctx, spec.date, x, y + 7, `500 ${small.fact}px ${BODY}`, c.muted)
 
   y = top + head.h + gap
   if (spec.bodyLabel) {
-    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, y + 6, `700 8.5px ${HEADING}`, spec.labelColour, 1.8, 'left')
+    spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, y + 6, `700 ${small.label}px ${HEADING}`, spec.labelColour, 1.8, 'left')
     y += labelH
   }
   body.lines.forEach((line, i) =>
