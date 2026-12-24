@@ -1,10 +1,10 @@
 // The best or worst movies or series as a picture: posters and ratings in
-// order, in two sizes. Also loads and draws posters for the other pictures.
+// order, as a 3:4 Post or a Pin. Also loads and draws posters for the other pictures.
 import {
   HEADING, MONO, TITLE_SERIF, WIDTH,
   PosterError, box, drawFooter, loadAssets, newCanvas, pictureColours, spacedText, text,
 } from './shareImage'
-import { frame, sendSized } from './shareSizes'
+import { TALL_SIZES, frame, sendSized } from './shareSizes'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -68,15 +68,10 @@ export function poster(ctx, img, x, y, w, h, radius = 4) {
   }
 }
 
-// How many posters go in each row. Ten on a Post are two rows of five; every
-// other count, and every Pin, follows the table.
+// How many posters go in each row
 const ROWS = {
   1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2],
   6: [3, 3], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3], 10: [3, 4, 3],
-}
-
-function rowsFor(count, size) {
-  return count === 10 && size.id === 'post' ? [5, 5] : ROWS[count]
 }
 
 async function draw({ worst, kicker, rows }, size) {
@@ -89,20 +84,25 @@ async function draw({ worst, kicker, rows }, size) {
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(size.height)
-  const { top, bottom } = frame(size)
+  // the Post sits closer to its edges and packs its lines, for bigger posters
+  const post = size.id === 'post'
+  const { top, bottom } = post ? { top: 18, bottom: size.height - 36 } : frame(size)
 
   // what the list is, small and spaced, over the headline, both centred
   spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 9.5px ${HEADING}`, worst ? c.worst : c.best, 2.2)
   text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', WIDTH / 2, top + 30, `30px ${TITLE_SERIF}`, c.text, 'center')
 
-  const listTop = top + 66 // below the headline
-  const counts = rowsFor(rows.length, size)
-  const across = Math.max(...counts)
+  const listTop = top + (post ? 52 : 66) // below the headline
+  const counts = ROWS[rows.length]
+  // one or two posters are sized as if in a row of three, not blown up
+  const across = rows.length < 3 ? 3 : Math.max(...counts)
   // series get more room around their posters
   const series = rows.some((r) => r.seasons)
   const gap = series ? 14 : GAP
-  const rowGap = !series ? GAP : size.id === 'post' ? 28 : 18
-  const below = series ? RATING_H + SEASONS_H : RATING_H
+  const rowGap = post || !series ? GAP : 18
+  const ratingH = post ? 13 : RATING_H
+  const seasonsH = post ? 11 : SEASONS_H
+  const below = series ? ratingH + seasonsH : ratingH
   // the largest poster that fits both across and down
   const width = Math.min(
     (INNER - gap * (across - 1)) / across,
@@ -118,9 +118,9 @@ async function draw({ worst, kicker, rows }, size) {
     let x = (WIDTH - count * width - (count - 1) * gap) / 2
     for (let n = 0; n < count; n += 1) {
       poster(ctx, posters[i], x, y, width, height)
-      text(ctx, rows[i].rating, x + width / 2, y + height + 11, `700 11px ${MONO}`, rows[i].colour, 'center')
+      text(ctx, rows[i].rating, x + width / 2, y + height + (post ? 8 : 11), `700 11px ${MONO}`, rows[i].colour, 'center')
       if (rows[i].seasons) {
-        text(ctx, rows[i].seasons, x + width / 2, y + height + 24, `600 10px ${MONO}`, c.muted, 'center')
+        text(ctx, rows[i].seasons, x + width / 2, y + height + (post ? 19 : 24), `600 10px ${MONO}`, c.muted, 'center')
       }
       x += width + gap
       i += 1
@@ -135,6 +135,7 @@ async function draw({ worst, kicker, rows }, size) {
 // fileName has no ending. Returns 'shared', 'cancelled' or 'saved'
 export async function shareTop({ fileName, ...list }) {
   return sendSized({
+    sizes: TALL_SIZES,
     draw: (size) => draw(list, size),
     name: () => fileName,
   })
