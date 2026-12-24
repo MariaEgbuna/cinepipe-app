@@ -14,6 +14,13 @@ const CARD_GAP = 12
 const GOLD = { dark: '#e8c46a', light: '#8a6400' }
 const TITLES = { kickoff: 'Press Play', progress: 'Intermission', wrap: 'That\u2019s a Wrap' }
 
+// The small line over the title
+function kickerFor(stage, { year, month, both }) {
+  if (stage === 'kickoff') return `Couch Goals '${String(year).slice(2)}`
+  if (stage === 'progress') return `Still on the couch \u00b7 ${month}`
+  return both ? 'Certified couch potato' : 'Life got in the way'
+}
+
 // the same drawings as the icons on the goal cards, on a 24 by 24 grid
 const ICONS = {
   movies: 'M5 4h14v16H5zM8.5 4v16M15.5 4v16M5 9h3.5M5 15h3.5M15.5 9H19M15.5 15H19M8.5 12h7',
@@ -148,8 +155,7 @@ async function draw({ year, stage, month, movies, seasons }, size) {
   const both = met[0] && met[1]
   const gold = GOLD[currentTheme()]
 
-  const when = stage === 'progress' ? ` \u00b7 ${month}` : ''
-  const kicker = both ? 'Goal completed' : `My ${year} goal${when}`
+  const kicker = kickerFor(stage, { year, month, both })
   spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 9.5px ${HEADING}`, both ? gold : c.best, 2.2)
   text(ctx, TITLES[stage], WIDTH / 2, top + 32, `32px ${TITLE_SERIF}`, c.text, 'center')
 
