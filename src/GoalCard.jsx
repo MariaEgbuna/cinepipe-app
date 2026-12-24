@@ -55,6 +55,9 @@ function Goal({ label, kind, icon, part, started, passed }) {
   )
 }
 
+// Each year can have its own name; one without reads like "2028 Goal"
+const HEADINGS = { 2027: "Couch Goals '27" }
+
 // The yearly goal at the top of Home
 export default function GoalCard({ watches }) {
   const [goals, setGoals] = useState(null)
@@ -123,7 +126,7 @@ export default function GoalCard({ watches }) {
   return (
     <section className={loading ? 'goal goal-loading' : 'goal'} aria-busy={loading}>
       <div className="goal-head">
-        <h2>{year} goal</h2>
+        <h2>{HEADINGS[year] ?? `${year} Goal`}</h2>
         <button
           type="button"
           className="icon-button"
