@@ -167,7 +167,8 @@ export default function Home({ onTab }) {
   return (
     <section className="home">
       <h1 className="sr-only">Home</h1>
-      {data && <GoalCard watches={data.watches} />}
+      {/* there from the start, so nothing below it moves when it fills in */}
+      {supabase && !error && <GoalCard watches={data?.watches} />}
       <CurrentlyWatching onOpen={setOpen} />
 
       {error && (

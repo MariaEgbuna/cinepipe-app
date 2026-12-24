@@ -530,6 +530,11 @@
   margin-left: auto;
 }
 
+/* still loading: everything keeps its size, only the boxes and headings show */
+.goal-loading :is(.icon-button, .goal-pill, .goal-count, .goal-foot, .goal-rewatches) {
+  visibility: hidden;
+}
+
 .goal-pill {
   padding: 4px 11px;
   border: 1px solid var(--line);

@@ -81,7 +81,11 @@ export default function GoalCard({ watches }) {
   }, [saved])
 
   if (error) return <p className="note note-error">Could not load your goal: {error}</p>
-  const progress = goals && goalProgress(watches, goals, todayLagos())
+  // Until both have arrived, the same layout holds its space with the numbers hidden
+  const loading = !goals || !watches
+  const progress = loading
+    ? goalProgress([], [{ goal_year: 0, movies: 1, seasons: 1 }], todayLagos())
+    : goalProgress(watches, goals, todayLagos())
   if (!progress) return null
   const { year, started, passed, movies, seasons } = progress
   // both goals together; going past one does not make up for the other
@@ -91,7 +95,7 @@ export default function GoalCard({ watches }) {
   )
 
   return (
-    <section className="goal">
+    <section className={loading ? 'goal goal-loading' : 'goal'} aria-busy={loading}>
       <div className="goal-head">
         <h2>{year} goal</h2>
         <button
