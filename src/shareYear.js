@@ -13,8 +13,8 @@ import { ratingColour } from './topRated'
 
 // poster width, and the space between the parts, in each size
 const LOOK = {
-  post: { posterW: 130, gap: 14 },
-  pin: { posterW: 144, gap: 30 },
+  post: { posterW: 144, gap: 14, caption: 74, label: 10, name: 12.5, rating: 15, small: 11.5 },
+  pin: { posterW: 144, gap: 30, caption: 68, label: 8.5, name: 11, rating: 13, small: 10 },
 }
 const BETWEEN = 14 // between the two posters
 const FOOT = 40 // room kept for the signature
@@ -63,8 +63,8 @@ export function splitPieces({ movies, seasons, series }) {
 
 // A title's name in at most two lines. It gets smaller first, and only a very
 // long one ends in "...".
-function nameLines(ctx, name, width) {
-  for (let size = 11; ; size -= 0.5) {
+function nameLines(ctx, name, width, largest) {
+  for (let size = largest; ; size -= 0.5) {
     ctx.font = `${size}px ${TITLE_SERIF}`
     if (size <= 9 || wrap(ctx, name, width, Infinity).length <= 2) {
       return { size, lines: wrap(ctx, name, width, 2) }
@@ -86,10 +86,11 @@ async function draw(year, s, size) {
   const { canvas, ctx } = newCanvas(size.height)
   const c = pictureColours()
   const middle = WIDTH / 2
-  const { posterW, gap } = LOOK[size.id]
+  const look = LOOK[size.id]
+  const { posterW, gap } = look
   const posterH = posterW * 1.5
   // under each poster: its label, the name and the rating
-  const captionH = 68
+  const captionH = look.caption
   const favsH = s.favourites.length ? posterH + captionH + gap : 0
 
   // everything sits in the middle of the space above the signature
@@ -114,14 +115,14 @@ async function draw(year, s, size) {
         ctx.stroke()
       }
       let line = y + posterH + 14
-      spacedText(ctx, `FAVORITE ${favourite.type.toUpperCase()}`, centre, line, `700 8.5px ${HEADING}`, c.best, 1.5)
-      const name = nameLines(ctx, favourite.name, posterW + 8)
+      spacedText(ctx, `FAVORITE ${favourite.type.toUpperCase()}`, centre, line, `700 ${look.label}px ${HEADING}`, c.best, 1.5)
+      const name = nameLines(ctx, favourite.name, posterW + 8, look.name)
       line += 17
       for (const part of name.lines) {
         text(ctx, part, centre, line, `${name.size}px ${TITLE_SERIF}`, c.text, 'center')
-        line += 13
+        line += look.name + 2
       }
-      text(ctx, favourite.rating, centre, line + 4, `600 13px ${MONO}`, ratingColour(Number(favourite.rating)), 'center')
+      text(ctx, favourite.rating, centre, line + 4, `600 ${look.rating}px ${MONO}`, ratingColour(Number(favourite.rating)), 'center')
     })
     y += favsH
   }
@@ -134,7 +135,7 @@ async function draw(year, s, size) {
   ].forEach(([n, label], i) => {
     const x = middle + (i - 1) * 104
     text(ctx, n, x, y + 14, `500 26px ${MONO}`, c.text, 'center')
-    text(ctx, label, x, y + 36, `600 10px ${BODY}`, c.muted, 'center')
+    text(ctx, label, x, y + 36, `600 ${look.small}px ${BODY}`, c.muted, 'center')
   })
   y += COUNTS_H + gap
 
@@ -147,8 +148,8 @@ async function draw(year, s, size) {
   ]
     .filter(Boolean)
     .join('  ·  ')
-  ctx.font = `10px ${BODY}`
-  text(ctx, fit(ctx, line, WIDTH - 32), middle, y + 7, `10px ${BODY}`, c.muted, 'center')
+  ctx.font = `${look.small}px ${BODY}`
+  text(ctx, fit(ctx, line, WIDTH - 32), middle, y + 7, `${look.small}px ${BODY}`, c.muted, 'center')
 
   drawFooter(ctx, size.height)
   return canvas
