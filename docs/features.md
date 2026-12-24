@@ -76,7 +76,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of the top 10 movies or 5 series of that list, in order, as a Post or Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of the top 10 of that list, or under Worst up to 10 rated 5.6 or lower, in order, as a Post or Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.jpg)
 

@@ -53,18 +53,15 @@ export function topRated(watches, type, worst = false, count = 10) {
 }
 
 const GOOD = 7 // the best list stops here
-const POOR = 5 // the bottom list holds everything under this
-const MIN_BOTTOM = 10 // and is filled up to this many from the next worst
+const POOR = 5.6 // the bottom list holds this and everything under it
 
 // The lists on the Rankings page. Best: everything rated 7.0 or higher.
-// Worst: everything under 5.0, but no fewer than the worst 10. Neither holds
-// a title from the other. The rating compared is the one shown.
+// Worst: everything rated 5.6 or lower, however few. The rating compared is
+// the one shown. The bottom picture takes the first 10 of the worst list.
 export function rankings(watches, type, worst = false) {
-  const all = topRated(watches, type, worst, Infinity)
-  if (!worst) return all.filter((t) => t.rating >= GOOD)
-  const rest = all.filter((t) => t.rating < GOOD)
-  const poor = rest.filter((t) => t.rating < POOR).length
-  return rest.slice(0, Math.max(MIN_BOTTOM, poor))
+  return topRated(watches, type, worst, Infinity).filter((t) =>
+    worst ? t.rating <= POOR : t.rating >= GOOD,
+  )
 }
 
 // "S1, S2, S3". A long list is shortened to runs: "S1-S14", "S1-S4, S6"

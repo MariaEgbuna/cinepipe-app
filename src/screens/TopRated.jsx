@@ -8,7 +8,7 @@ import Toggle from '../Toggle'
 import { topRated, rankings, ratedYears, inYear, ratingColour, seasonRanges } from '../topRated'
 import { useShare } from '../useShare'
 import { ChoiceButton, ChoiceSheet } from '../ChoiceSheet'
-import { shareRows, shareTop } from '../shareTop'
+import { shareTop } from '../shareTop'
 import { formatRating } from '../format'
 
 const KINDS = [
@@ -107,8 +107,8 @@ export default function TopRated({ watches, titles, onOpen }) {
     },
   ].filter(Boolean)
 
-  function makeRanking({ type, kind }, top) {
-    const rows = top.slice(0, shareRows(type, worst)).map(({ watch, rating, seasons }) => {
+  function makeRanking({ kind }, top) {
+    const rows = top.map(({ watch, rating, seasons }) => {
       const t = titles.get(`${watch.media_type}:${watch.code}`)
       return {
         poster: t?.poster_path,
@@ -157,8 +157,10 @@ export default function TopRated({ watches, titles, onOpen }) {
 
       <div className="rank-columns">
         {KINDS.map((k) => {
-          const top = topRated(inPicked, k.type, worst) // for the picture
           const ranked = rankings(inPicked, k.type, worst)
+          // for the picture: the top 10, or the worst 10 of the bottom list
+          const top = worst ? ranked.slice(0, 10) : topRated(inPicked, k.type)
+          const unrated = topRated(inPicked, k.type).length === 0
           return (
             <section
               key={k.type}
@@ -174,7 +176,7 @@ export default function TopRated({ watches, titles, onOpen }) {
                   <button
                     type="button"
                     className="share-button"
-                    aria-label={`Share ${side.toLowerCase()} ${shareRows(k.type, worst)} ${k.kind}`}
+                    aria-label={`Share ${side.toLowerCase()} ${top.length} ${k.kind}`}
                     disabled={sharing || top.length === 0}
                     onClick={() => share(() => makeRanking(k, top))}
                   >
@@ -184,10 +186,10 @@ export default function TopRated({ watches, titles, onOpen }) {
               </div>
               {ranked.length === 0 ? (
                 <p className="note">
-                  {top.length === 0
+                  {unrated
                     ? 'Nothing rated yet.'
                     : worst
-                      ? 'Nothing rated under 7.0.'
+                      ? 'Nothing rated 5.6 or lower.'
                       : 'Nothing rated 7.0 or higher yet.'}
                 </p>
               ) : (

@@ -12,11 +12,6 @@ const GAP = 8
 const RATING_H = 18 // the rating under each poster
 const SEASONS_H = 13 // and the season numbers under that, for series
 
-// How many titles go in the picture. The worst series stop at 5.
-export function shareRows(type, worst) {
-  return type === 'series' && worst ? 5 : 10
-}
-
 // Posters already loaded for a picture, so sharing again needs no download
 const loaded = new Map()
 const POSTER_WAIT = 8000 // how long one try may take
@@ -73,14 +68,15 @@ export function poster(ctx, img, x, y, w, h, radius = 4) {
   }
 }
 
-// How many posters go in each row. Ten are two rows of five on a Post,
-// and three, four, three on a Pin; fewer go three to a row.
+// How many posters go in each row. Ten on a Post are two rows of five; every
+// other count, and every Pin, follows the table.
+const ROWS = {
+  1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2],
+  6: [3, 3], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3], 10: [3, 4, 3],
+}
+
 function rowsFor(count, size) {
-  if (count === 10) return size.id === 'post' ? [5, 5] : [3, 4, 3]
-  const across = count === 4 ? 2 : 3
-  const rows = []
-  for (let left = count; left > 0; left -= across) rows.push(Math.min(across, left))
-  return rows
+  return count === 10 && size.id === 'post' ? [5, 5] : ROWS[count]
 }
 
 async function draw({ worst, kicker, rows }, size) {
