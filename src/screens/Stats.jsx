@@ -480,7 +480,7 @@ export default function Stats({ active }) {
             view={view}
             onChange={setView}
             options={[
-              { id: 'stats', label: 'Stats' },
+              { id: 'stats', label: 'Overview' },
               { id: 'top', label: 'Rankings' },
               { id: 'rewatch', label: 'Rewatch' },
             ]}
