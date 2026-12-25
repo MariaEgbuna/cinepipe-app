@@ -350,7 +350,8 @@ function drawBars(ctx, c, x0, y, width, maxBar, seasons, label) {
 }
 
 // The line above a show's title, in as many lines as the column needs, split
-// between its facts so none runs off the picture
+// between its facts so none runs off the picture. A fact too wide on its own,
+// such as a long country name, is split between its words.
 function sublineRows(ctx, subline, width, small) {
   ctx.font = `600 ${small.label}px ${HEADING}`
   const wide = (string) => ctx.measureText(string).width + 1.8 * (string.length - 1)
@@ -358,7 +359,17 @@ function sublineRows(ctx, subline, width, small) {
   for (const fact of subline.toUpperCase().split('  \u2022  ')) {
     const joined = rows.length ? `${rows.at(-1)}  \u2022  ${fact}` : fact
     if (rows.length && wide(joined) <= width) rows[rows.length - 1] = joined
-    else rows.push(fact)
+    else if (wide(fact) <= width) rows.push(fact)
+    else {
+      let row = ''
+      for (const word of fact.split(' ')) {
+        if (row && wide(`${row} ${word}`) > width) {
+          rows.push(row)
+          row = word
+        } else row = row ? `${row} ${word}` : word
+      }
+      rows.push(row)
+    }
   }
   return rows
 }
