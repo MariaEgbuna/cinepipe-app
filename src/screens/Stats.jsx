@@ -211,7 +211,7 @@ function Binges({ binges }) {
               >
                 <span
                   className="binge-column"
-                  style={{ height: `${(Number(d.binge_count) / most) * 100}%` }}
+                  style={{ height: `calc((100% - 32px) * ${Number(d.binge_count) / most})` }}
                 />
                 {d.day_short[0]}
               </button>

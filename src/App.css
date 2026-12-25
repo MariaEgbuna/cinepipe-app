@@ -3332,7 +3332,6 @@ h3,
 .types-column {
   width: 100%;
   min-height: 4px;
-  max-height: calc(100% - 44px);
   background: var(--raised);
   border-radius: 4px;
 }
@@ -3384,7 +3383,6 @@ h3,
 .binge-column {
   width: 100%;
   min-height: 4px;
-  max-height: calc(100% - 28px);
   background: var(--raised);
   border-radius: 4px;
 }

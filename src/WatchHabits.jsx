@@ -132,7 +132,7 @@ export function WatchTypes({ watches }) {
                 <span className="types-percent">{t.percent}%</span>
                 <span
                   className="types-column"
-                  style={{ height: `${(t.percent / list[0].percent) * 100}%` }}
+                  style={{ height: `calc((100% - 48px) * ${t.percent / list[0].percent})` }}
                 />
                 <span className="types-name">{t.id}</span>
               </li>
