@@ -102,7 +102,7 @@ function note(stage, part) {
   return `${Math.floor((part.count / part.total) * 100)}% there`
 }
 
-function goalCard(ctx, y, height, { stage, kind, part, colour, gold, post }) {
+function goalCard(ctx, y, height, { stage, kind, part, colour, gold }) {
   const c = pictureColours()
   const middle = WIDTH / 2
   glowCard(ctx, y, height, colour, gold ?? colour)
@@ -124,7 +124,7 @@ function goalCard(ctx, y, height, { stage, kind, part, colour, gold, post }) {
   text(ctx, small, left + bigWidth, at + 34, smallFont, c.muted)
   at += 62
 
-  spacedText(ctx, kind.toUpperCase(), middle, at, `700 ${post ? 13.5 : 12}px ${BODY}`, c.text, 1.5)
+  spacedText(ctx, kind.toUpperCase(), middle, at, `700 13.5px ${BODY}`, c.text, 1.5)
   at += 16
   if (!kickoff) {
     const barX = PAD + 20
@@ -134,7 +134,7 @@ function goalCard(ctx, y, height, { stage, kind, part, colour, gold, post }) {
     if (done > 0) box(ctx, barX, at, Math.max(6, barW * done), 6, colour, 3)
     at += 17
   }
-  text(ctx, note(stage, part), middle, at + 3, `${post ? 12.5 : 10.5}px ${BODY}`, c.muted, 'center')
+  text(ctx, note(stage, part), middle, at + 3, `12.5px ${BODY}`, c.muted, 'center')
 }
 
 async function draw({ year, stage, month, movies, seasons }, size) {
@@ -157,17 +157,18 @@ async function draw({ year, stage, month, movies, seasons }, size) {
   const gold = GOLD[currentTheme()]
 
   const kicker = kickerFor(stage, { year, month, both })
-  spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 ${post ? 11 : 9.5}px ${HEADING}`, both ? gold : c.best, 2.2)
-  text(ctx, TITLES[stage], WIDTH / 2, top + 32, `32px ${TITLE_SERIF}`, c.text, 'center')
+  spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 ${post ? 11 : 12.5}px ${HEADING}`, both ? gold : c.best, 2.2)
+  text(ctx, TITLES[stage], WIDTH / 2, top + (post ? 32 : 38), `${post ? 32 : 40}px ${TITLE_SERIF}`, c.text, 'center')
 
-  const spaceTop = top + 66
+  const spaceTop = top + (post ? 66 : 80)
   const spaceBottom = bottom - 24 // the line about first watches goes under the cards
-  const height = Math.min(post ? 150 : 158, (spaceBottom - spaceTop - CARD_GAP) / 2)
+  const height = Math.min(post ? 150 : 180, (spaceBottom - spaceTop - CARD_GAP) / 2)
   const y = spaceTop + (spaceBottom - spaceTop - height * 2 - CARD_GAP) / 2
 
   if (both) {
+    const down = post ? 0 : 30 // the top stars follow the heading down
     for (const [x, at, r] of [[35, 67, 6], [326, 26, 8], [330, 87, 3], [20, 108, 3], [339, y + 190, 3], [17, y + 162, 4]]) {
-      sparkle(ctx, x, at, r, gold)
+      sparkle(ctx, x, at < y ? at + down : at, r, gold)
     }
   }
 
@@ -179,13 +180,12 @@ async function draw({ year, stage, month, movies, seasons }, size) {
     goalCard(ctx, y + i * (height + CARD_GAP), height, {
       ...one,
       stage,
-      post,
       // only when one was reached: with both, the whole picture celebrates
       gold: met[i] && !both ? gold : null,
     })
   })
 
-  text(ctx, 'First watches only.', WIDTH / 2, bottom - 8, `${post ? 12 : 10.5}px ${BODY}`, c.muted, 'center')
+  text(ctx, 'First watches only.', WIDTH / 2, bottom - 8, `12px ${BODY}`, c.muted, 'center')
   drawFooter(ctx, size.height)
   return canvas
 }

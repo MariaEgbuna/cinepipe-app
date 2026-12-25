@@ -11,11 +11,12 @@ import {
   loadAssets,
   newCanvas,
   pictureColours,
+  signatureY,
   text,
   wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { frame, sendSized } from './shareSizes'
+import { HEADS, frame, sendSized } from './shareSizes'
 import { isWatched, progressOf, progressText } from './listsData'
 import { slug } from './format'
 
@@ -24,11 +25,13 @@ const INNER = WIDTH - PAD * 2
 const GAP = 6
 const MAX_PICTURES = 20 // what one Instagram post can hold
 
-// Posters across a picture: fewer on a Post, so each is bigger
-const ACROSS = { post: 4, pin: 5 }
+// Posters across a picture, in both sizes
+const ACROSS = 4
+const PIN_ROWS = 4 // a Pin holds this many rows, with posters as big as that allows
 
 // How far the heading reaches below the top, with and without "9 of 20 watched".
 // Every picture has the same heading, so every picture holds the same number.
+// A Post's numbers; a Pin's heading is bigger (see HEADS)
 const HEAD_PROGRESS = 60
 const HEAD_PLAIN = 44
 
@@ -65,9 +68,9 @@ function nameCard(ctx, title, x, y, w, h, colour) {
 }
 
 // The list name, centred, in the largest serif size that fits one line
-function drawName(ctx, name, y) {
+function drawName(ctx, name, y, largest) {
   const c = pictureColours()
-  let size = 26
+  let size = largest
   ctx.font = `${size}px ${TITLE_SERIF}`
   while (size > 16 && ctx.measureText(name).width > INNER) {
     size -= 2
@@ -76,24 +79,31 @@ function drawName(ctx, name, y) {
   text(ctx, fit(ctx, name, INNER), WIDTH / 2, y, `${size}px ${TITLE_SERIF}`, c.text, 'center')
 }
 
-function drawHeading(ctx, { name, progress, showProgress }, top) {
+function drawHeading(ctx, { name, progress, showProgress }, top, size) {
   const c = pictureColours()
-  drawName(ctx, name, top + 15)
+  const post = size.id === 'post'
+  const head = HEADS[size.id]
+  drawName(ctx, name, top + (post ? 15 : head.titleY), head.title)
   if (showProgress) {
-    text(ctx, progressText(progress), WIDTH / 2, top + 41, `600 12px ${BODY}`, c.best, 'center')
+    text(ctx, progressText(progress), WIDTH / 2, top + (post ? 41 : head.subY), `600 ${post ? 12 : head.sub}px ${BODY}`, c.best, 'center')
   }
 }
 
 async function draw({ name, titles }, size, look) {
   const progress = progressOf(titles)
   const showProgress = look === 'watched'
-  const across = ACROSS[size.id]
-  const width = (INNER - GAP * (across - 1)) / across
-  const height = width * 1.5
   const { top, bottom } = frame(size)
+  const post = size.id === 'post'
+  const full = post ? HEAD_PROGRESS : HEADS.pin.height
+  const listTop = top + (showProgress ? full : full - (HEAD_PROGRESS - HEAD_PLAIN))
 
-  const listTop = top + (showProgress ? HEAD_PROGRESS : HEAD_PLAIN)
-  const counts = splitCounts(titles.length, rowsFit(bottom - listTop, height) * across)
+  let width = (INNER - GAP * (ACROSS - 1)) / ACROSS
+  // sized with the taller heading, so both looks put the same number on each
+  if (!post) width = Math.min(width, ((bottom - top - full - GAP * (PIN_ROWS - 1)) / PIN_ROWS) / 1.5)
+  const height = width * 1.5
+  const left = (WIDTH - ACROSS * width - GAP * (ACROSS - 1)) / 2
+  const rows = post ? rowsFit(bottom - listTop, height) : PIN_ROWS
+  const counts = splitCounts(titles.length, rows * ACROSS)
   if (counts.length > MAX_PICTURES) throw new TooLongError()
 
   await loadAssets().catch(() => {})
@@ -106,11 +116,11 @@ async function draw({ name, titles }, size, look) {
     const posters = await Promise.all(slice.map((t) => loadPoster(t.poster_path)))
     const { canvas, ctx } = newCanvas(size.height)
 
-    drawHeading(ctx, { name, progress, showProgress }, top)
+    drawHeading(ctx, { name, progress, showProgress }, top, size)
 
     slice.forEach((title, i) => {
-      const x = PAD + (i % across) * (width + GAP)
-      const y = listTop + Math.floor(i / across) * (height + GAP)
+      const x = left + (i % ACROSS) * (width + GAP)
+      const y = listTop + Math.floor(i / ACROSS) * (height + GAP)
       const dim = look === 'watched' && !isWatched(title)
       ctx.globalAlpha = dim ? DIM : 1
       poster(ctx, posters[i], x, y, width, height)
@@ -129,7 +139,7 @@ async function draw({ name, titles }, size, look) {
 
     // which picture of the set this is, level with the signature
     if (counts.length > 1) {
-      text(ctx, `${index + 1} / ${counts.length}`, PAD, size.height - 26, `500 10px ${BODY}`, c.faint)
+      text(ctx, `${index + 1} / ${counts.length}`, PAD, signatureY(size.height), `500 10px ${BODY}`, c.faint)
     }
     drawFooter(ctx, size.height)
     canvases.push(canvas)

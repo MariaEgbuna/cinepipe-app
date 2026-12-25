@@ -9,8 +9,6 @@ import { frame, sendSized } from './shareSizes'
 const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 8
-const RATING_H = 18 // the rating under each poster
-const SEASONS_H = 13 // and the season numbers under that, for series
 
 // Posters already loaded for a picture, so sharing again needs no download
 const loaded = new Map()
@@ -84,24 +82,25 @@ async function draw({ worst, kicker, rows }, size) {
   ])
   const c = pictureColours()
   const { canvas, ctx } = newCanvas(size.height)
-  // the Post sits closer to its edges and packs its lines, for bigger posters
+  // the Post sits closer to its edges and packs its lines, for bigger posters.
+  // A Pin has height to spare, so its heading and lines are bigger.
   const post = size.id === 'post'
   const { top, bottom } = post ? { top: 18, bottom: size.height - 36 } : frame(size)
 
   // what the list is, small and spaced, over the headline, both centred
-  spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 9.5px ${HEADING}`, worst ? c.worst : c.best, 2.2)
-  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', WIDTH / 2, top + 30, `30px ${TITLE_SERIF}`, c.text, 'center')
+  spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 ${post ? 9.5 : 11.5}px ${HEADING}`, worst ? c.worst : c.best, 2.2)
+  text(ctx, worst ? 'Hall of Shame' : 'Hall of Fame', WIDTH / 2, top + (post ? 30 : 36), `${post ? 30 : 38}px ${TITLE_SERIF}`, c.text, 'center')
 
-  const listTop = top + (post ? 52 : 66) // below the headline
+  const listTop = top + (post ? 52 : 72) // below the headline
   const counts = ROWS[rows.length]
   // one or two posters are sized as if in a row of three, not blown up
   const across = rows.length < 3 ? 3 : Math.max(...counts)
   // series get more room around their posters
   const series = rows.some((r) => r.seasons)
   const gap = series ? 14 : GAP
-  const rowGap = post || !series ? GAP : 18
-  const ratingH = post ? 13 : RATING_H
-  const seasonsH = post ? 11 : SEASONS_H
+  const rowGap = post ? GAP : 16
+  const ratingH = post ? 13 : 20
+  const seasonsH = post ? 11 : 13
   const below = series ? ratingH + seasonsH : ratingH
   // the largest poster that fits both across and down
   const width = Math.min(
@@ -118,9 +117,9 @@ async function draw({ worst, kicker, rows }, size) {
     let x = (WIDTH - count * width - (count - 1) * gap) / 2
     for (let n = 0; n < count; n += 1) {
       poster(ctx, posters[i], x, y, width, height)
-      text(ctx, rows[i].rating, x + width / 2, y + height + (post ? 8 : 11), `700 11px ${MONO}`, rows[i].colour, 'center')
+      text(ctx, rows[i].rating, x + width / 2, y + height + (post ? 8 : 11), `700 ${post ? 11 : 13}px ${MONO}`, rows[i].colour, 'center')
       if (rows[i].seasons) {
-        text(ctx, rows[i].seasons, x + width / 2, y + height + (post ? 19 : 24), `600 10px ${MONO}`, c.muted, 'center')
+        text(ctx, rows[i].seasons, x + width / 2, y + height + (post ? 19 : 26), `600 10px ${MONO}`, c.muted, 'center')
       }
       x += width + gap
       i += 1

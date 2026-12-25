@@ -1,4 +1,4 @@
-// One title as a picture to post, in two shapes: a Post (3:4) and a Pin (2:3).
+// One title as a picture to post, in two shapes: a Post (3:4) and a Pin (9:16).
 // The poster is on the left, with the title, facts and genres beside it, and
 // the synopsis or a review across the bottom.
 //  - the details: the synopsis, with no rating and no date
@@ -14,12 +14,16 @@ import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
   box, drawFooter, fit, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
 } from './shareImage'
-import { SIZES } from './shareSizes'
+import { SIZES, frame } from './shareSizes'
 import { loadPoster, poster } from './shareTop'
 import { ratingColour } from './topRated'
 
-const TOP = 26
-const FOOT = 46 // room kept under everything for the signature
+// where everything starts, and the room kept under it for the signature
+function edges(look, height) {
+  if (look === 'post') return { top: 26, foot: 46 }
+  const { top, bottom } = frame({ id: look, height })
+  return { top, foot: height - bottom }
+}
 const POSTER_SHAPE = 2 / 3
 const POSTER_RADIUS = 8
 
@@ -28,14 +32,14 @@ const POSTER_RADIUS = 8
 // before the poster shrinks, and at the very smallest
 const BESIDE = {
   post: { poster: 150, least: 120, body: 13, comfortable: 11, smallest: 8.5 },
-  pin: { poster: 168, least: 136, body: 13, comfortable: 9, smallest: 7.5 },
+  pin: { poster: 168, least: 136, body: 14.5, comfortable: 12, smallest: 9 },
 }
 
 // A show with bars puts its poster on the left and the title, genres and bars
 // beside it, so the whole synopsis can run underneath
 const SIDE = {
   post: { posterMax: 210, comfy: 180, least: 150, body: 13, comfortable: 11, smallest: 8.5 },
-  pin: { posterMax: 216, comfy: 192, least: 160, body: 11.5, comfortable: 9, smallest: 8 },
+  pin: { posterMax: 222, comfy: 200, least: 160, body: 14, comfortable: 11.5, smallest: 9 },
 }
 const SIDE_W = WIDTH - 48 // the synopsis, across the whole picture
 const SIDE_GAP = 14 // between the poster and its column
@@ -43,11 +47,8 @@ const MIN_BAR = 30
 const SUBLINE_STEP = 13
 const MAX_SIDE_BAR = 78
 
-// the small writing, a size up on a Post
-const SMALL = {
-  post: { pill: { font: `500 10px ${BODY}`, h: 21, padX: 7, gap: 4 }, label: 10, fact: 11.5, factStep: 16 },
-  pin: { pill: { font: `500 8.5px ${BODY}`, h: 19, padX: 7, gap: 4 }, label: 8.5, fact: 10, factStep: 14 },
-}
+// the small writing, the same in both shapes
+const SMALL = { pill: { font: `500 10px ${BODY}`, h: 21, padX: 7, gap: 4 }, label: 10, fact: 11.5, factStep: 16 }
 
 // ---- what is shown ----
 
@@ -392,7 +393,7 @@ function columnPlan(ctx, spec, width, small) {
 // synopsis lets it be.
 function composeSide(ctx, c, spec, img, look, height) {
   const side = SIDE[look]
-  const small = SMALL[look]
+  const small = SMALL
   // the narrowest the column can be, to be sure its writing fits
   const narrow = WIDTH - 48 - side.posterMax * POSTER_SHAPE - SIDE_GAP
   const roughly = columnPlan(ctx, spec, narrow, small)
@@ -404,8 +405,9 @@ function composeSide(ctx, c, spec, img, look, height) {
   }
 
   const gap = 18
+  const edge = edges(look, height)
   const labelH = spec.bodyLabel ? 18 : 0
-  const body = planBody(ctx, spec.body, height - TOP - FOOT - gap - labelH, sized, SIDE_W)
+  const body = planBody(ctx, spec.body, height - edge.top - edge.foot - gap - labelH, sized, SIDE_W)
   const posterH = body.posterH
   const posterW = posterH * POSTER_SHAPE
   const columnX = 24 + posterW + SIDE_GAP
@@ -414,7 +416,7 @@ function composeSide(ctx, c, spec, img, look, height) {
   const maxBar = Math.min(MAX_SIDE_BAR, Math.max(MIN_BAR, posterH - col.fixed))
 
   const used = posterH + gap + labelH + body.h
-  const top = TOP + Math.max(0, (height - TOP - FOOT - used) / 2)
+  const top = edge.top + Math.max(0, (height - edge.top - edge.foot - used) / 2)
 
   // the poster sits on the left edge of the text, not centred
   drawPoster(ctx, c, img, 24 + posterW / 2, top, posterH)
@@ -481,9 +483,10 @@ function besideColumn(ctx, spec, width, small) {
 // poster, and only an extremely long one is cut short.
 function composeBeside(ctx, c, spec, img, look, height) {
   const beside = BESIDE[look]
-  const small = SMALL[look]
+  const small = SMALL
   const textWidth = WIDTH - 48
   const gap = 20
+  const edge = edges(look, height)
   const labelH = spec.bodyLabel ? 18 : 0
 
   const headAt = (posterW) => {
@@ -496,7 +499,7 @@ function composeBeside(ctx, c, spec, img, look, height) {
     ctx.font = `${size}px ${BODY}`
     const lines = spec.body ? wrap(ctx, spec.body, textWidth, Infinity) : []
     const step = size * 1.45
-    const room = height - TOP - FOOT - head.h - gap - labelH
+    const room = height - edge.top - edge.foot - head.h - gap - labelH
     return { lines, size, step, room, fits: lines.length * step <= room }
   }
 
@@ -536,7 +539,10 @@ function composeBeside(ctx, c, spec, img, look, height) {
 
   const { column, x } = head
   // with no text underneath, the poster and facts sit in the middle
-  const top = spec.body ? TOP : TOP + Math.max(0, (height - TOP - FOOT - head.h) / 2)
+  // a Pin is tall, so a short text sits in the middle of it too
+  const textH = spec.body ? gap + labelH + body.lines.length * body.step : 0
+  const spare = Math.max(0, (height - edge.top - edge.foot - head.h - textH) / 2)
+  const top = edge.top + (spec.body && look === 'post' ? 0 : spare)
   drawPoster(ctx, c, img, 24 + head.posterW / 2, top, head.posterH)
 
   let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)

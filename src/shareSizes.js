@@ -3,13 +3,22 @@ import { sendPictures } from './shareImage'
 
 export const SIZES = [
   { id: 'post', label: 'Post 3:4', height: 480 },
-  { id: 'pin', label: 'Pin 2:3', height: 540 },
+  { id: 'pin', label: 'Pin 9:16', height: 640 },
 ]
 
 // where the heading starts, and where the space under the list ends
 // A Post sits a little closer to its edges, to leave more for what it shows.
+// A Pin is very tall, and Pinterest may trim its top and bottom in the feed, so
+// everything stays inside the middle of it.
 export function frame({ id, height }) {
-  return id === 'post' ? { top: 22, bottom: height - 38 } : { top: 32, bottom: height - 42 }
+  return id === 'post' ? { top: 22, bottom: height - 38 } : { top: 52, bottom: height - 68 }
+}
+
+// The heading over a list: the sizes of the title and the line under it, where
+// their middles sit below the top, and where the list can start
+export const HEADS = {
+  post: { title: 26, titleY: 12, sub: 12.5, subY: 36, height: 52 },
+  pin: { title: 32, titleY: 16, sub: 14, subY: 48, height: 72 },
 }
 
 // one size is remembered for all the list pictures

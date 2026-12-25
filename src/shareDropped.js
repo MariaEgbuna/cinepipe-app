@@ -3,10 +3,10 @@
 // across as many pictures as it takes.
 import {
   BODY, HEADING, TITLE_SERIF, WIDTH,
-  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
+  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, signatureY, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { frame, sendSized } from './shareSizes'
+import { HEADS, frame, sendSized } from './shareSizes'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -102,15 +102,16 @@ async function draw(year, items, kind, size) {
   await loadAssets()
   const c = pictureColours()
   const { top, bottom: bodyBottom } = frame(size)
-  const bodyTop = top + (post ? 56 : 60) // below the heading
+  const head = HEADS[size.id]
+  const bodyTop = top + head.height + (post ? 4 : 0) // below the heading
 
   const canvases = []
   for (const [page, shown] of pages.entries()) {
     const posters = await Promise.all(shown.map((item) => loadPoster(item.poster)))
     const { canvas, ctx } = newCanvas(size.height)
 
-    text(ctx, "Couldn't finish", WIDTH / 2, top + (post ? 12 : 15), `26px ${TITLE_SERIF}`, c.text, 'center')
-    text(ctx, headline(year, dropped, kind), WIDTH / 2, top + (post ? 37 : 41), `500 ${post ? 12.5 : 11}px ${BODY}`, c.muted, 'center')
+    text(ctx, "Couldn't finish", WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, headline(year, dropped, kind), WIDTH / 2, top + head.subY + (post ? 1 : 0), `500 ${head.sub}px ${BODY}`, c.muted, 'center')
 
     const tiles = shown.length + (more ? 1 : 0)
     const { width, height, at } = places(tiles, pages.length > 1, size, bodyTop, bodyBottom)
@@ -118,7 +119,8 @@ async function draw(year, items, kind, size) {
     shown.forEach((item, i) => {
       const [x, y] = at(i)
       poster(ctx, posters[i], x, y, width, height)
-      stoppedAt(ctx, item, x, y + height, width, post)
+      // the bigger label, where the poster is wide enough for it
+      stoppedAt(ctx, item, x, y + height, width, width >= 70)
     })
 
     if (more) {
@@ -130,7 +132,7 @@ async function draw(year, items, kind, size) {
 
     // which picture of the set this is, level with the signature
     if (pages.length > 1) {
-      text(ctx, `${page + 1} / ${pages.length}`, PAD, size.height - 26, `500 10px ${BODY}`, c.faint)
+      text(ctx, `${page + 1} / ${pages.length}`, PAD, signatureY(size.height), `500 10px ${BODY}`, c.faint)
     }
     drawFooter(ctx, size.height)
     canvases.push(canvas)

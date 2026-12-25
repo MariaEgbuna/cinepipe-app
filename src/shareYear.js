@@ -8,17 +8,16 @@ import {
   drawFooter, fit, loadAssets, newCanvas, pictureColours, spacedText, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { sendSized } from './shareSizes'
+import { frame, sendSized } from './shareSizes'
 import { ratingColour } from './topRated'
 
-// poster width, and the space between the parts, in each size
+// poster width, the space between the parts, and the writing, in each size
 const LOOK = {
-  post: { posterW: 144, gap: 14, caption: 74, label: 10, name: 12.5, rating: 15, small: 11.5 },
-  pin: { posterW: 144, gap: 30, caption: 68, label: 8.5, name: 11, rating: 13, small: 10 },
+  post: { title: 32, titleH: 40, posterW: 144, gap: 14, caption: 74, label: 10, name: 12.5, rating: 15, count: 26, small: 11.5 },
+  pin: { title: 42, titleH: 50, posterW: 152, gap: 24, caption: 80, label: 11, name: 14, rating: 17, count: 30, small: 12.5 },
 }
 const BETWEEN = 14 // between the two posters
 const FOOT = 40 // room kept for the signature
-const TITLE_H = 40
 const COUNTS_H = 44
 
 // The rewatch line on the page, in parts, leaving out a part that is 0.
@@ -94,11 +93,14 @@ async function draw(year, s, size) {
   const favsH = s.favourites.length ? posterH + captionH + gap : 0
 
   // everything sits in the middle of the space above the signature
-  const used = TITLE_H + gap + favsH + COUNTS_H + gap + 14
-  let y = Math.max(16, (size.height - FOOT - used) / 2)
+  const used = look.titleH + gap + favsH + COUNTS_H + gap + 14
+  const { top, bottom } = frame(size)
+  let y = size.id === 'post'
+    ? Math.max(16, (size.height - FOOT - used) / 2)
+    : top + Math.max(0, (bottom - top - used) / 2)
 
-  text(ctx, `My ${year}`, middle, y + TITLE_H / 2, `32px ${TITLE_SERIF}`, c.text, 'center')
-  y += TITLE_H + gap
+  text(ctx, `My ${year}`, middle, y + look.titleH / 2, `${look.title}px ${TITLE_SERIF}`, c.text, 'center')
+  y += look.titleH + gap
 
   if (s.favourites.length) {
     // one favorite alone is centred
@@ -134,7 +136,7 @@ async function draw(year, s, size) {
     [String(s.series), 'series'],
   ].forEach(([n, label], i) => {
     const x = middle + (i - 1) * 104
-    text(ctx, n, x, y + 14, `500 26px ${MONO}`, c.text, 'center')
+    text(ctx, n, x, y + 14, `500 ${look.count}px ${MONO}`, c.text, 'center')
     text(ctx, label, x, y + 36, `600 ${look.small}px ${BODY}`, c.muted, 'center')
   })
   y += COUNTS_H + gap

@@ -43,7 +43,7 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
 
-The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order, with no numbers on them. Every picture has the same centred heading: the list name in a serif and "34 of 50 watched" in teal under it. A list with more than one picture shows "2 / 4" at the bottom left. Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves "34 of 50 watched" out. Each picture is filled before the next one starts: 12 posters on a Post and 20 on a Pin, and only the last picture has empty space (50 titles make 5 Post pictures and 3 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
+The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order, with no numbers on them. Every picture has the same centred heading: the list name in a serif and "34 of 50 watched" in teal under it. A list with more than one picture shows "2 / 4" at the bottom left. Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves "34 of 50 watched" out. Each picture is filled before the next one starts: 12 posters on a Post and 16 on a Pin, and only the last picture has empty space (50 titles make 5 Post pictures and 4 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
 
 Lists are private: only my login can read or change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 
@@ -76,7 +76,7 @@ Below that, "Didn't make the cut" lists what was dropped that year, how far I go
 
 ### Rankings
 
-Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of the top 10 of that list, or under Worst up to 10 rated 5.6 or lower, in order, as a 3:4 Post or a Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
+Movies and series ranked best or worst, for all time or one year. Page 1 is the top 10; later pages hold as many as fill the same height, 10 on a phone. The share pictures show the posters and ratings of the top 10 of that list, or under Worst up to 10 rated 5.6 or lower, in order, as a 3:4 Post or a tall 9:16 Pin, with a small teal (or red) line over a big serif "Hall of Fame" or "Hall of Shame". Wide screens show both side by side.
 
 ![Rankings](screenshots/rankings.jpg)
 

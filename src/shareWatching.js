@@ -7,16 +7,16 @@ import {
   box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { frame, sendSized } from './shareSizes'
+import { HEADS, frame, sendSized } from './shareSizes'
 import { seasonCode } from './format'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 8
-// a Post has taller rows and bigger writing
+// a Pin has the taller rows and bigger writing
 const LOOK = {
   post: { row: 84, head: 56, title: 17, facts: 12.5, percent: 11.5, titleY: 23, factsY: 45, barY: 62, barH: 6 },
-  pin: { row: 72, head: 60, title: 15, facts: 10.5, percent: 10, titleY: 24, factsY: 42, barY: 52, barH: 5 },
+  pin: { row: 104, head: 72, title: 19, facts: 13.5, percent: 12.5, titleY: 30, factsY: 56, barY: 76, barH: 7 },
 }
 
 // One row. y is its top edge.
@@ -64,6 +64,7 @@ async function draw(items, type, size) {
   const c = pictureColours()
   const { top, bottom } = frame(size)
   const post = size.id === 'post'
+  const head = HEADS[size.id]
   const look = LOOK[size.id]
   const bodyTop = top + look.head // below the heading
   const perPicture = Math.max(1, Math.floor((bottom - bodyTop + GAP) / (look.row + GAP)))
@@ -74,8 +75,8 @@ async function draw(items, type, size) {
     const { canvas, ctx } = newCanvas(size.height)
 
     // every picture has the same heading
-    text(ctx, 'Now watching', WIDTH / 2, top + (post ? 12 : 15), `26px ${TITLE_SERIF}`, c.text, 'center')
-    text(ctx, `${items.length} ${what}in progress`, WIDTH / 2, top + (post ? 37 : 41), `500 ${post ? 12.5 : 11}px ${BODY}`, c.muted, 'center')
+    text(ctx, 'Now watching', WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, `${items.length} ${what}in progress`, WIDTH / 2, top + head.subY + (post ? 1 : 0), `500 ${head.sub}px ${BODY}`, c.muted, 'center')
 
     items.slice(first, first + perPicture).forEach((item, i) => {
       drawRow(ctx, item, posters[first + i], bodyTop + i * (look.row + GAP), c, look)

@@ -5,7 +5,7 @@ import {
   cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
 import { ROWS, loadPoster, poster } from './shareTop'
-import { frame, sendSized } from './shareSizes'
+import { HEADS, frame, sendSized } from './shareSizes'
 import { formatRating } from './format'
 import { ratingColour, seasonRanges } from './topRated'
 
@@ -17,9 +17,8 @@ const LIST_MAX = 4 // this many titles or fewer are listed with reviews
 const WALL_MAX = { post: 10, pin: 15 }
 const GAP = 7
 const ROW_GAP = 6
-const RATING_H = 17 // the rating under each poster
+const RATING_H = 15 // the rating under each poster
 const SEASONS_H = 11 // and the season numbers under that, if the month has series
-
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
@@ -38,15 +37,15 @@ function fitReview(ctx, review, width, height, largest, smallest, gap = 3) {
   }
 }
 
-function header(ctx, label, dump, top, post) {
+function header(ctx, label, dump, top, head) {
   const c = pictureColours()
-  text(ctx, label, WIDTH / 2, top + (post ? 12 : 15), `26px ${TITLE_SERIF}`, c.text, 'center')
+  text(ctx, label, WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
   const facts = [
     dump.hours ? `${dump.hours}h` : null,
     dump.movies ? count(dump.movies, 'movie', 'movies') : null,
     dump.series ? count(dump.series, 'series', 'series') : null,
   ].filter(Boolean)
-  text(ctx, facts.join(' · '), WIDTH / 2, top + (post ? 36 : 41), `500 ${post ? 12.5 : 11}px ${BODY}`, c.muted, 'center')
+  text(ctx, facts.join(' · '), WIDTH / 2, top + head.subY, `500 ${head.sub}px ${BODY}`, c.muted, 'center')
 }
 
 // A white circular arrow on the brand green, so a rewatch is hard to miss.
@@ -117,13 +116,11 @@ function drawWall(ctx, dump, posters, size, space) {
   const more = items.length - shown.length
 
   const post = size.id === 'post'
-  const ratingH = post ? 15 : RATING_H
-  const seasonsH = post ? 11 : SEASONS_H
   // a little more room around the posters when seasons are listed under them
   const series = shown.some((item) => item.seasons.length)
   const gap = series ? GAP + 1 : GAP
   const rowGap = series && !post ? ROW_GAP + 2 : ROW_GAP
-  const below = series ? ratingH + seasonsH : ratingH
+  const below = series ? RATING_H + SEASONS_H : RATING_H
   const tiles = shown.length + (more ? 1 : 0)
   const height = space.bottom - space.top
   const { width, counts } = wallRows(tiles, height, size, gap, rowGap, below)
@@ -146,13 +143,13 @@ function drawWall(ctx, dump, posters, size, space) {
     const rated = item.rating !== null
     text(
       ctx, rated ? formatRating(item.rating) : '-', x + width / 2, y + posterH + 9,
-      `600 ${post ? 12 : 10}px ${MONO}`, rated ? ratingColour(item.rating) : c.faint, 'center',
+      `600 12px ${MONO}`, rated ? ratingColour(item.rating) : c.faint, 'center',
     )
     if (item.seasons.length) {
-      const font = `600 ${post ? 10 : 9}px ${MONO}`
+      const font = `600 10px ${MONO}`
       ctx.font = font
       const list = fit(ctx, seasonRanges(item.seasons), width + gap - 2)
-      text(ctx, list, x + width / 2, y + posterH + (post ? 20 : 21), font, c.muted, 'center')
+      text(ctx, list, x + width / 2, y + posterH + 20, font, c.muted, 'center')
     }
   })
 
@@ -169,7 +166,8 @@ function drawList(ctx, dump, posters, size, space) {
   const c = pictureColours()
   const { items } = dump
   const height = space.bottom - space.top
-  const largest = items.length <= 2 ? 100 : 76
+  // a Pin has the height for bigger posters
+  const largest = (items.length <= 2 ? 100 : 76) + (post ? 0 : 10)
   const rowH = Math.min(height / items.length, largest * 1.5 + 60)
   // four titles on a short picture need smaller posters
   const posterW = Math.min(largest, (rowH - 10) / 1.5)
@@ -183,12 +181,12 @@ function drawList(ctx, dump, posters, size, space) {
     poster(ctx, posters[i], PAD, middle - posterH / 2, posterW, posterH)
     if (item.rewatch) rewatchMark(ctx, PAD + posterW - 12, middle - posterH / 2 + 12)
 
-    ctx.font = `${post ? 17 : 16}px ${TITLE_SERIF}`
+    ctx.font = `17px ${TITLE_SERIF}`
     const name = wrap(ctx, item.name, width - 40, 2)
     const kind = item.type === 'movie' ? 'Movie' : seasonRanges(item.seasons)
     const used = name.length * 17 + 16
     const review = tidy(item.review)
-    const fitted = review ? fitReview(ctx, review, width, rowH - 12 - used, post ? 12.5 : 10, post ? 9 : 7) : null
+    const fitted = review ? fitReview(ctx, review, width, rowH - 12 - used, 12.5, 9) : null
     const height = used + (fitted ? fitted.lines.length * (fitted.size + 3) + 3 : 0)
 
     let y = middle - height / 2
@@ -196,10 +194,10 @@ function drawList(ctx, dump, posters, size, space) {
       text(ctx, formatRating(item.rating), WIDTH - PAD, y + 9, `700 14px ${MONO}`, ratingColour(item.rating), 'right')
     }
     name.forEach((line) => {
-      text(ctx, line, textX, y + 8.5, `${post ? 17 : 16}px ${TITLE_SERIF}`, c.text)
+      text(ctx, line, textX, y + 8.5, `17px ${TITLE_SERIF}`, c.text)
       y += 17
     })
-    text(ctx, kind, textX, y + 7, `${post ? 11 : 10}px ${BODY}`, c.faint)
+    text(ctx, kind, textX, y + 7, `11px ${BODY}`, c.faint)
     y += 19
     fitted?.lines.forEach((line) => {
       const step = fitted.size + 3
@@ -219,9 +217,9 @@ async function draw(label, dump, type, size) {
   ])
   const { canvas, ctx } = newCanvas(size.height)
   const { top, bottom } = frame(size)
-  const post = size.id === 'post'
-  const space = { top: top + (post ? 52 : 60), bottom } // below the month
-  header(ctx, label, dump, top, post)
+  const head = HEADS[size.id]
+  const space = { top: top + head.height, bottom } // below the month
+  header(ctx, label, dump, top, head)
   if (dump.items.length > LIST_MAX) {
     drawWall(ctx, dump, posters, size, space)
   } else {
