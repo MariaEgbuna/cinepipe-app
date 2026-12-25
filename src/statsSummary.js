@@ -132,6 +132,8 @@ export function summariseAll(totals, watches, titles) {
     average: averageOf(watches.filter((w) => w.rating !== null)),
     movie: kindOf(watches, finished, 'movie'),
     show: kindOf(watches, finished, 'series'),
+    // the year of the first watch, for the picture's title
+    since: watches.map((w) => watchDate(w).slice(0, 4)).filter((y) => /^\d{4}$/.test(y)).sort()[0],
     // there is no busiest month across all the years
     busiest: [],
     favourites: favourites(watches, titles),
