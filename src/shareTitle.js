@@ -4,15 +4,16 @@
 //  - the details: the synopsis, with no rating and no date
 //  - a review of a movie, or of a show with one season: the rating and the
 //    review, with no date
-//  - a season of a longer show: "Season 6 of 8" above the title, the rating,
-//    the date watched and the review. No synopsis.
+//  - a season of a longer show: "Season 6" under the title, the country and
+//    that season's episode count, the rating, the date watched and the
+//    review. No year, no show totals and no synopsis.
 //  - the whole show, with several rated seasons: a bar for each season beside
 //    the poster, and the synopsis underneath
 // Nothing else from your watches goes in.
 import { formatRating, formatRuntime, statusLabel, slug } from './format'
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
-  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
+  box, drawFooter, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
 } from './shareImage'
 import { SIZES, frame } from './shareSizes'
 import { loadPoster, poster } from './shareTop'
@@ -46,6 +47,7 @@ const SIDE_GAP = 14 // between the poster and its column
 const MIN_BAR = 30
 const SUBLINE_STEP = 13
 const MAX_SIDE_BAR = 78
+const SEASON_H = 19 // "Season 3" under a season's title
 
 // the small writing, the same in both shapes
 const SMALL = { pill: { font: `500 10px ${BODY}`, h: 21, padX: 7, gap: 4 }, label: 10, fact: 11.5, factStep: 16 }
@@ -130,6 +132,16 @@ function showFacts(item) {
   ].filter((line) => line.length)
 }
 
+// A season's facts: the country and how many episodes that season has. The
+// year and the show's totals are left to the details picture, since the year
+// is when the show began, not this season.
+function seasonFacts(item, watch) {
+  const episodes = Number(watch.total_episodes)
+  const count = episodes > 0 ? `${episodes} ${episodes === 1 ? 'Ep' : 'Eps'}` : null
+  // a list, so a long country name sends the count to its own line
+  return [[item.country, count].filter(Boolean)].filter((line) => line.length)
+}
+
 // Everything the picture says, before it is laid out
 function specOf({ item, rows, isMovie, pick, season, details }) {
   const c = pictureColours()
@@ -171,16 +183,15 @@ function besideSpec({ item, isMovie, ratings, title, synopsis, aSeason }) {
   const body = review || (aSeason ? '' : synopsis)
   const number = aSeason ? watch.season_no : null
   const isSeason = number !== null && number !== undefined
-  const of = item.total_seasons ? ` of ${item.total_seasons}` : ''
   const month = isSeason ? monthOf(watch) : null
 
   return {
     beside: true,
     // with no rating or date, the facts sit level with the middle of the poster
     centred: !watch,
-    above: isSeason ? `Season ${number}${of}` : null,
     title,
-    meta: isMovie ? movieFacts(item) : showFacts(item),
+    seasonLine: isSeason ? `Season ${number}` : null,
+    meta: isMovie ? movieFacts(item) : isSeason ? seasonFacts(item, watch) : showFacts(item),
     genres: (item.genres ?? []).slice(0, 3),
     rating,
     // without a rating, a review says what happened instead
@@ -454,9 +465,9 @@ function besideColumn(ctx, spec, width, small) {
   ctx.font = `500 ${small.fact}px ${BODY}`
   const facts = spec.meta.flatMap((line) => {
     if (!Array.isArray(line)) return wrap(ctx, line, width, 2)
-    // on one line if it fits, otherwise a line for each count
+    // on one line if it fits, otherwise a line for each part
     const joined = dot(line)
-    return ctx.measureText(joined).width <= width ? [joined] : line.map((part) => fit(ctx, part, width))
+    return ctx.measureText(joined).width <= width ? [joined] : line.flatMap((part) => wrap(ctx, part, width, 2))
   })
 
   // genres carry on to a second row when one is not enough
@@ -471,8 +482,7 @@ function besideColumn(ctx, spec, width, small) {
 
   const foot = (spec.rating !== null || spec.status ? 28 : 0) + (spec.date ? 14 : 0)
   const h =
-    (spec.above ? 18 : 0) +
-    heading.lines.length * lineH + 8 + facts.length * small.factStep +
+    heading.lines.length * lineH + (spec.seasonLine ? SEASON_H : 0) + 8 + facts.length * small.factStep +
     (rows.length ? 6 + rows.length * (small.pill.h + 4) : 0) +
     (foot ? foot + 8 : 0)
   return { heading, lineH, facts, rows, foot, h }
@@ -546,14 +556,14 @@ function composeBeside(ctx, c, spec, img, look, height) {
   drawPoster(ctx, c, img, 24 + head.posterW / 2, top, head.posterH)
 
   let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)
-  if (spec.above) {
-    spacedText(ctx, spec.above.toUpperCase(), x, y + 6, `700 ${small.label}px ${HEADING}`, c.best, 1.8, 'left')
-    y += 18
-  }
   column.heading.lines.forEach((line) => {
     text(ctx, line, x, y + column.lineH / 2, `400 ${column.heading.size}px ${TITLE_SERIF}`, c.text)
     y += column.lineH
   })
+  if (spec.seasonLine) {
+    text(ctx, spec.seasonLine, x, y + SEASON_H / 2 - 1, `400 16px ${TITLE_SERIF}`, c.best)
+    y += SEASON_H
+  }
   y += 8
   column.facts.forEach((line) => {
     text(ctx, line, x, y + 7, `500 ${small.fact}px ${BODY}`, c.muted)

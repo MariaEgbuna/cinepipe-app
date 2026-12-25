@@ -29,7 +29,7 @@ A poster grid with a status dot on each poster. Filter by status, genre, country
 
 ![Library](screenshots/library.jpg)
 
-The share button on a title makes a picture as a Post or Pin. The details have the synopsis, with no rating and no date. A movie or a one-season show also has one picture for each review, with that watch's rating and no date. A season of a longer show has its season number above the title, the rating, the date watched and no synopsis. A show with several rated seasons can also be shared as a whole, with a bar for each season. The poster sits on the left with the facts beside it, and the synopsis or review runs underneath, always on one picture. The season and episode counts share a line if they fit, and otherwise take a line each.
+The share button on a title makes a picture as a Post or Pin. The details have the synopsis, with no rating and no date. A movie or a one-season show also has one picture for each review, with that watch's rating and no date. A season of a longer show has "Season 3" under the title, the country and that season's episode count (no year and no totals for the whole show), the rating, the date watched and no synopsis. A show with several rated seasons can also be shared as a whole, with a bar for each season. The poster sits on the left with the facts beside it, and the synopsis or review runs underneath, always on one picture. The season and episode counts share a line if they fit, and otherwise take a line each.
 
 ### Lists
 
