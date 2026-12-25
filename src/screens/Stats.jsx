@@ -4,15 +4,23 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
+import DroppedCard from '../DroppedCard'
+import Poster from '../Poster'
+import { ChoiceSheet } from '../ChoiceSheet'
+import { FilterButton } from '../Filters'
+import { CompareCard, MonthsCard } from '../YearCards'
 import { Screens, WatchTypes } from '../WatchHabits'
 import TitleDetails from '../TitleDetails'
 import { fetchAll, fetchLibrary } from '../fetchAll'
 import Icon from '../Icon'
 import { watchDate } from '../watchDate'
 import Rewatch from './Rewatch'
-import YearReview from './YearReview'
 import TopRated from './TopRated'
-import { topRated } from '../topRated'
+import { inYear, ratingThemeColour, topRated } from '../topRated'
+import { droppedIn } from '../dropped'
+import { useShare } from '../useShare'
+import { shareYear } from '../shareYear'
+import { bingePatterns, genreRatings, summarise, summariseAll } from '../statsSummary'
 import { formatNumber } from '../format'
 import { titleMap, minutesMap } from '../lookups'
 
@@ -32,55 +40,69 @@ const FULL_DAYS = [
 ]
 const TOP_GENRES = 5
 
-const number = (t, field) => Number(t[field]) || 0
-
 // The hours first, then a card each for movies and series
-function Totals({ totals }) {
-  // the database says "Movies" and "Series"
-  const find = (kind) =>
-    totals.find((t) => String(t.media_type).toLowerCase().startsWith(kind)) ?? {}
+function Totals({ s, year }) {
   const kinds = [
-    { label: 'Movies', colour: 'var(--blue)', t: find('movie') },
-    { label: 'Series', colour: 'var(--series)', t: find('series') },
+    {
+      label: 'Movies', colour: 'var(--blue)', hours: s.movieHours, many: s.movies,
+      watches: s.movieWatches ?? s.movies, rewatches: s.movieRewatches,
+      average: s.movie.average, favourite: s.favourites.find((f) => f.type === 'movie'),
+    },
+    {
+      label: 'Series', colour: 'var(--series)', hours: s.seriesHours, many: s.series,
+      watches: s.seasons, rewatches: s.seriesRewatched,
+      average: s.show.average, favourite: s.favourites.find((f) => f.type === 'series'),
+    },
   ]
-  const hours = kinds.reduce((sum, k) => sum + number(k.t, 'hours'), 0)
 
   return (
     <>
       <div className="card total-card">
-        <p className="card-label">Total time</p>
+        <p className="card-label">{year ? `Total time \u00b7 ${year}` : 'Total time'}</p>
         <p className="total-hours">
-          <strong>{formatNumber(Math.round(hours))}</strong> hours
+          <strong>{formatNumber(s.hours)}</strong> {s.hours === 1 ? 'hour' : 'hours'}
         </p>
         <div className="split-bar" role="img" aria-label="Movie hours and series hours">
           {kinds.map((k) => (
-            <span key={k.label} style={{ flex: number(k.t, 'hours') }} />
+            <span key={k.label} style={{ flex: k.hours }} />
           ))}
         </div>
         <p className="month-kinds">
           {kinds.map((k) => (
             <span key={k.label}>
-              {k.label} {formatNumber(number(k.t, 'hours'), 1)}h
+              {k.label} {formatNumber(k.hours, year ? 0 : 1)}h
             </span>
           ))}
         </p>
       </div>
-      {kinds.map(({ label, colour, t }) => (
-        <div key={label} className="card kind-card">
+      {kinds.map((k) => (
+        <div key={k.label} className="card kind-card">
           <p className="card-label kind-name">
-            <i style={{ background: colour }} />
-            {label}
+            <i style={{ background: k.colour }} />
+            {k.label}
           </p>
           <p className="kind-count">
-            <strong>{formatNumber(number(t, 'unique_watch'))}</strong>{' '}
-            {label === 'Movies' && number(t, 'unique_watch') === 1 ? 'movie' : label.toLowerCase()}
+            <strong>{formatNumber(k.many)}</strong>{' '}
+            {k.label === 'Movies' && k.many === 1 ? 'movie' : k.label.toLowerCase()}
           </p>
           <dl>
             <dt>Watches</dt>
-            <dd>{formatNumber(number(t, 'total_logged'))}</dd>
+            <dd>{formatNumber(k.watches)}</dd>
             <dt>Rewatches</dt>
-            <dd>{formatNumber(number(t, 'rewatches'))}</dd>
+            <dd>{formatNumber(k.rewatches)}</dd>
+            <dt>Avg rating</dt>
+            <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
           </dl>
+          {k.favourite && (
+            <div className="kind-favourite">
+              <Poster path={k.favourite.poster} title={k.favourite.name} />
+              <p>
+                <span>Favorite</span>
+                <strong>{k.favourite.name}</strong>
+                <b style={{ color: ratingThemeColour(k.favourite.rating) }}>{k.favourite.rating}</b>
+              </p>
+            </div>
+          )}
         </div>
       ))}
     </>
@@ -337,23 +359,35 @@ function RatingSpread({ watches }) {
   )
 }
 
-function AllTime({ totals, genres, binges, watches, minutes }) {
+// The same cards for all time and for one year. All time ends with the hours
+// by year; a year has its months, the year before and what was dropped.
+function Cards({ data, titles, year }) {
+  const { watches, minutes } = data
+  const mine = inYear(watches, year)
+  const summary = (y) => summarise(inYear(watches, y), minutes, titles)
+  const s = year ? summary(year) : summariseAll(data.totals, watches, titles)
+  const last = year && String(Number(year) - 1)
+  const before = year && inYear(watches, last).length > 0 ? summary(last) : null
+
   return (
     <div className="stats-grid">
-      <Totals totals={totals} />
-      <Screens watches={watches} />
-      <WatchTypes watches={watches} />
-      <Genres genres={genres} />
-      <Binges binges={binges} />
-      <HoursByYear watches={watches} minutes={minutes} />
-      <RatingSpread watches={watches} />
+      <Totals s={s} year={year} />
+      <Screens watches={mine} />
+      <WatchTypes watches={mine} />
+      <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
+      <Binges binges={year ? bingePatterns(mine) : data.binges} />
+      {!year && <HoursByYear watches={watches} minutes={minutes} />}
+      <RatingSpread watches={mine} />
+      {year && <MonthsCard s={s} />}
+      {before && <CompareCard s={s} before={before} last={last} />}
+      {year && <DroppedCard year={year} data={droppedIn(watches, year, titles)} />}
     </div>
   )
 }
 
 export default function Stats({ active }) {
   const isOwner = useOwner()
-  const [picked, setView] = useState('all')
+  const [picked, setView] = useState('stats')
   // visitors only get the Rankings
   const view = isOwner ? picked : 'top'
   const [data, setData] = useState(null)
@@ -361,6 +395,10 @@ export default function Stats({ active }) {
   const [error, setError] = useState(null)
   const [open, setOpen] = useState(null)
   const [visited, setVisited] = useState(active)
+  // '' is all time
+  const [year, setYear] = useState('')
+  const [choosing, setChoosing] = useState(false)
+  const { sharing, note, setNote, share } = useShare()
   const changes = useWatchChanges()
 
   if (active && !visited) setVisited(true)
@@ -394,8 +432,8 @@ export default function Stats({ active }) {
         supabase.from('binge_patterns').select('*'),
         fetchAll('watch_history'),
         fetchAll('watch_minutes'),
-        fetchLibrary('library_movies', 'movie_code, title, poster_path, year_released, country, runtime_mins, seen_before_logging'),
-        fetchLibrary('library_series', 'series_code, title, poster_path, year_released, country, total_seasons'),
+        fetchLibrary('library_movies', 'movie_code, title, poster_path, year_released, country, runtime_mins, genres, seen_before_logging'),
+        fetchLibrary('library_series', 'series_code, title, poster_path, year_released, country, genres, total_seasons'),
       ])
       const failed = results.find((r) => r.error)
       if (failed) {
@@ -417,6 +455,22 @@ export default function Stats({ active }) {
     load()
   }, [visited, changes, isOwner])
 
+  const years = [...new Set((data?.watches ?? []).map((w) => watchDate(w).slice(0, 4)))]
+    .sort()
+    .reverse()
+
+  function sharePicture() {
+    const s = year
+      ? summarise(inYear(data.watches, year), data.minutes, titles)
+      : summariseAll(data.totals, data.watches, titles)
+    share(() => shareYear(year, s))
+  }
+
+  function pickYear(next) {
+    setYear(next)
+    setNote('')
+  }
+
   return (
     <section className="stats">
       <div className="screen-head">
@@ -426,24 +480,54 @@ export default function Stats({ active }) {
             view={view}
             onChange={setView}
             options={[
-              { id: 'all', label: 'All time' },
-              { id: 'year', label: 'Years' },
+              { id: 'stats', label: 'Stats' },
               { id: 'top', label: 'Rankings' },
               { id: 'rewatch', label: 'Rewatch' },
             ]}
           />
         )}
+        {view === 'stats' && data && (
+          <div className="stats-actions">
+            <FilterButton name="Year" filtered={year !== ''} onClick={() => setChoosing(true)} />
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Share image"
+              disabled={sharing}
+              onClick={sharePicture}
+            >
+              <Icon name="share" size={18} />
+            </button>
+          </div>
+        )}
       </div>
+
+      {view === 'stats' && note && (
+        <p className="note" role="status">
+          {note}
+        </p>
+      )}
+      {view === 'stats' && choosing && (
+        <ChoiceSheet
+          groups={[
+            {
+              label: 'Year',
+              name: 'Year',
+              value: year,
+              onChange: pickYear,
+              options: [{ id: '', label: 'All time' }, ...years.map((y) => ({ id: y, label: y }))],
+            },
+          ]}
+          onClose={() => setChoosing(false)}
+        />
+      )}
 
       {open && <TitleDetails key={open.code} {...open} onClose={() => setOpen(null)} />}
 
       {view !== 'rewatch' && error && <p className="note note-error">{error}</p>}
       {view !== 'rewatch' && !error && !data && <p className="note">Loading...</p>}
 
-      {data && view === 'all' && <AllTime {...data} />}
-      {data && view === 'year' && (
-        <YearReview watches={data.watches} minutes={data.minutes} titles={titles} />
-      )}
+      {data && view === 'stats' && <Cards data={data} titles={titles} year={year} />}
       {data && view === 'top' && (
         <TopRated watches={data.watches} titles={titles} onOpen={setOpen} />
       )}

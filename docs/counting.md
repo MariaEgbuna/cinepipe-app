@@ -22,10 +22,11 @@
 ## Stats
 - A watch is dated by its finish date, or its start date if it has none. The Diary does the same.
 - Hours count finished watches only. Series hours are episodes times average episode length.
-- A drop on Year in review is something never got through. The drop rate is how much of what I tried for the first time that year (finished or dropped) I dropped. Stopping a rewatch is listed separately and counted in neither.
+- A drop on a year's Stats is something never got through. The drop rate is how much of what I tried for the first time that year (finished or dropped) I dropped. Stopping a rewatch is listed separately and counted in neither.
 - The monthly picture, shared from the Diary, covers what was finished in that month, narrowed to movies, series, first watches or rewatches when those are selected. Each series shows once, with the average of its season ratings. Highest rated is one movie or a single season.
 - Rankings lists, 10 on page 1 and on later pages as many as fill the same height, everything rated 7.0 or higher, or under Worst everything rated 5.6 or lower, however few. It uses each movie or season's latest rating; a series gets the average of its seasons. Picking a year looks only at that year's watches. Rewatches are left out unless I include them.
-- Year in review has a tab for each year. Favorites of the year are the best movie and best series by the Rankings rules for that year (rewatches left out, a tie going to the most recent watch). Compared with last year shows when the year before has watches.
+- Favorites are the best movie and best series by the Rankings rules, for the year picked or all time (rewatches left out, a tie going to the most recent watch). Compared with the year before shows when that year has watches.
+- All time takes its counts and hours from the lifetime totals in the database. A year counts finished watches: movies is every finished movie watch, series is different shows, series watches is finished seasons and series rewatches is different shows rewatched.
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
 - Hours by year shows the last six years, counting finished watches only.

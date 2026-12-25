@@ -1,7 +1,7 @@
-// Draws a year in review as a picture to post, in two sizes: the hours at the
-// top, then a part for movies and one for series, each with its favorite of the
-// year, how many were watched, the average rating and the screens used. The
-// month chart stays on the Years page.
+// Draws a year, or all time, as a picture to post, in two sizes: the hours at
+// the top, then a part for movies and one for series, each with its favorite,
+// how many were watched, the average rating and the screens used. The month
+// chart stays on the Stats page.
 
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
@@ -28,29 +28,6 @@ const LOOK = {
 }
 const SIDE = 32 // the margin at each side
 const BETWEEN = 16 // between a poster and the writing beside it
-
-// The rewatch line on the page, in parts, leaving out a part that is 0.
-// Movie rewatches count watches and series count shows, like the tiles.
-export function rewatchParts(s) {
-  return [
-    { n: s.movieRewatches, words: s.movieRewatches === 1 ? 'movie rewatch' : 'movie rewatches' },
-    { n: s.seriesRewatched, words: 'series rewatched' },
-  ].filter((part) => part.n > 0)
-}
-
-// The rewatch box on phones: the total, then what it is made of, e.g.
-// 50 and "(30 movies, 20 series)". With only one kind there is nothing to
-// split, so the detail is just its name.
-export function rewatchText(s) {
-  const movies = s.movieRewatches
-  const series = s.seriesRewatched
-  const movieWord = movies === 1 ? 'movie' : 'movies'
-  let detail = ''
-  if (movies > 0 && series > 0) detail = `(${movies} ${movieWord}, ${series} series)`
-  else if (movies > 0) detail = movieWord
-  else if (series > 0) detail = 'series'
-  return { total: movies + series, detail }
-}
 
 // The busiest month's split as pieces of text, e.g.
 // "20 movies · 25 seasons (12 series)". A piece with a tone is a number,
@@ -151,7 +128,7 @@ function column(ctx, part, width, look) {
   return { lines, height: lines.reduce((sum, line) => sum + line.height, 0) }
 }
 
-// s is the summary from YearReview
+// s is from statsSummary. year is '' for all time, which has no heading.
 async function draw(year, s, size) {
   const parts = partsOf(s)
   const [posters] = await Promise.all([
@@ -174,14 +151,17 @@ async function draw(year, s, size) {
   const columns = parts.map((part) => column(ctx, part, WIDTH - SIDE - textX(part), look))
   const rowH = columns.map((col, i) => Math.max(col.height, parts[i].favourite ? posterH : 0))
 
-  const top = look.titleH + look.hoursH + look.subH
+  const titleH = year ? look.titleH : 0
+  const top = titleH + look.hoursH + look.subH
   const used = top + rowH.reduce((sum, h) => sum + look.ruleTop + look.ruleGap + look.head + h, 0)
   // everything sits in the middle of the space above the signature
   const space = size.id === 'post' ? { top: 14, bottom: size.height - 38 } : frame(size)
   let y = space.top + Math.max(0, (space.bottom - space.top - used) / 2)
 
-  text(ctx, `My ${year}`, middle, y + look.titleH / 2, `${look.title}px ${TITLE_SERIF}`, c.text, 'center')
-  y += look.titleH
+  if (year) {
+    text(ctx, `My ${year}`, middle, y + titleH / 2, `${look.title}px ${TITLE_SERIF}`, c.text, 'center')
+    y += titleH
+  }
 
   // the hours large, with two small words beside them
   const hours = formatNumber(s.hours)
@@ -240,6 +220,6 @@ async function draw(year, s, size) {
 export async function shareYear(year, summary) {
   return sendSized({
     draw: (size) => draw(year, summary, size),
-    name: () => `cinepipe-${year}`,
+    name: () => `cinepipe-${year || 'all-time'}`,
   })
 }
