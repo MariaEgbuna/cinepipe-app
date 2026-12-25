@@ -7,6 +7,8 @@ import Icon from '../Icon'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
 import { holdSeason, showToast, useWatchChanges } from '../logWatch'
+import { shareWatching } from '../shareWatching'
+import { useShare } from '../useShare'
 
 const joined = (parts) => parts.filter(Boolean).join(' · ')
 
@@ -118,6 +120,8 @@ export default function CurrentlyWatching({ onOpen }) {
   const [position, setPosition] = useState(1)
   const list = useRef(null)
   const changes = useWatchChanges()
+  const isOwner = useOwner()
+  const { sharing, note, share } = useShare()
 
   // Runs when the app opens, and again after a watch is logged
   useEffect(() => {
@@ -189,10 +193,36 @@ export default function CurrentlyWatching({ onOpen }) {
     movieCount && `${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`,
   ])
 
+  // the picture says "Now watching", so seasons on hold stay out of it
+  const forPicture = items
+    .filter((i) => i.watch_status !== 'On-Hold')
+    .map((i) => ({
+      name: i.title,
+      type: i.type,
+      poster: i.poster_path,
+      season: i.season_no,
+      watched: Number(i.episodes_watched) || 0,
+      total: i.season_episodes,
+    }))
+
   return (
     <section className="home-section">
       <div className="section-head">
-        <h2>Currently watching</h2>
+        <div className="now-head">
+          <h2>Currently watching</h2>
+          {isOwner && forPicture.length > 0 && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Share what I am watching"
+              title="Share what I am watching"
+              disabled={sharing}
+              onClick={() => share(() => shareWatching(forPicture))}
+            >
+              <Icon name="share" size={18} />
+            </button>
+          )}
+        </div>
         {items.length > 0 && (
           <p className="head-count">
             {/* phones show the card you're on, wider screens what's in progress */}
@@ -206,6 +236,11 @@ export default function CurrentlyWatching({ onOpen }) {
         )}
       </div>
 
+      {note && (
+        <p className="note" role="status">
+          {note}
+        </p>
+      )}
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
       {!loading && !error && items.length === 0 && (

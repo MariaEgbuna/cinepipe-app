@@ -15,7 +15,6 @@ import { monthDump } from '../monthDump'
 import { watchDate, isoMonth, isoDay } from '../watchDate'
 import { useShare } from '../useShare'
 import { shareMonth } from '../shareMonth'
-import { shareWatching } from '../shareWatching'
 import { titleMap, minutesMap } from '../lookups'
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
@@ -507,32 +506,6 @@ function MonthShare({ label, monthKey, type, show, dump }) {
   )
 }
 
-// The share button for the In progress view. It makes a picture of the
-// titles on screen, each with its poster, season and how far in.
-function ProgressShare({ items, type }) {
-  const { sharing, note, share } = useShare()
-
-  return (
-    <>
-      <button
-        type="button"
-        className="share-button month-share"
-        aria-label="Share what I am watching"
-        title="Share what I am watching"
-        disabled={sharing}
-        onClick={() => share(() => shareWatching(items, type))}
-      >
-        <Icon name="share" size={16} />
-      </button>
-      {note && (
-        <p className="month-share-note" role="status">
-          {note}
-        </p>
-      )}
-    </>
-  )
-}
-
 // active is true while the Diary tab is showing
 export default function Diary({ active, onSearch }) {
   const isOwner = useOwner()
@@ -585,18 +558,6 @@ export default function Diary({ active, onSearch }) {
   // The rail describes the entries on screen, so the calendar and the totals
   // both follow the two filters too
   const shownWatches = shown.flatMap((m) => m.watches)
-  // what the In progress picture needs from each of them
-  const inProgress = watching
-    ? shownWatches.map((w) => ({
-        name: titles.get(`${w.media_type}:${w.code}`)?.title ?? w.code,
-        type: w.media_type,
-        poster: titles.get(`${w.media_type}:${w.code}`)?.poster_path,
-        season: w.season_no,
-        watched: Number(w.episodes_watched) || 0,
-        total: w.total_episodes,
-      }))
-    : []
-
   // Runs the first time you open the Diary
   useEffect(() => {
     if (!visited) return
@@ -638,7 +599,6 @@ export default function Diary({ active, onSearch }) {
       ? monthDump(forPicture, `${year}-${month}`, minutes, titles)
       : null
   const canShare = isOwner && dump !== null && dump.items.length > 0
-  const canShareProgress = isOwner && inProgress.length > 0
 
   return (
     <section className="diary">
@@ -662,13 +622,10 @@ export default function Diary({ active, onSearch }) {
         )}
         {ready && watching && (
           // no months here, so the picker becomes a title
-          <div className={canShareProgress ? 'month-head has-share' : 'month-head'}>
+          <div className="month-head">
             <div className="switcher">
               <span className="switcher-label switcher-title">In progress</span>
             </div>
-            {canShareProgress && (
-              <ProgressShare key={type} items={inProgress} type={type} />
-            )}
           </div>
         )}
         {ready && (

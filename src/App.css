@@ -638,6 +638,19 @@
   font-size: 0.875rem;
 }
 
+/* the Currently Watching heading, with its share button beside it */
+.now-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.now-head .icon-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+}
+
 /* Currently Watching: three across, or cards you swipe through on phones */
 .now-position {
   display: none;
