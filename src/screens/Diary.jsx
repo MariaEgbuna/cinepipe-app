@@ -461,8 +461,8 @@ const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "t
 const SHOW = [
   { id: 'all', label: 'Everything', matches: () => true },
   { id: 'finished', label: 'Finished', matches: (w) => w.watch_status === 'Finished' },
-  { id: 'first', label: 'First watches', matches: (w) => !w.is_rewatch },
-  { id: 'rewatch', label: 'Rewatches', matches: (w) => w.is_rewatch },
+  { id: 'first', label: 'First watch', matches: (w) => !w.is_rewatch },
+  { id: 'rewatch', label: 'Rewatch', matches: (w) => w.is_rewatch },
   { id: 'dropped', label: 'Dropped', matches: (w) => w.watch_status === 'Dropped' },
 ]
 
