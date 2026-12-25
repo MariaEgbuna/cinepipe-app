@@ -386,7 +386,7 @@ function Calendar({ monthKey, days }) {
 
 // type is the Movies / Series filter, named in the label so the
 // numbers say what they count. watches are newest first.
-function MonthTotals({ watches, single, type, watching, minutes, titles, onOpen }) {
+function MonthTotals({ watches, single, type, minutes, titles, onOpen }) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
   const rewatches = watches.filter((w) => w.is_rewatch).length
   const hours = Math.round(
@@ -407,37 +407,29 @@ function MonthTotals({ watches, single, type, watching, minutes, titles, onOpen 
   return (
     <div className="card rail-totals">
       <p className="card-label">
-        {watching ? 'In progress' : single ? 'This month' : 'This period'}
+        {single ? 'This month' : 'This period'}
         {type !== 'all' && (
           <span className="card-label-soft">{type === 'movie' ? 'movies' : 'series'}</span>
         )}
       </p>
-      {!watching && (
-        <>
-          <p className="rail-hours">{formatNumber(hours)}h</p>
-          <p className="rail-kinds">
-            {movies} {movies === 1 ? 'movie' : 'movies'} · {seasons}{' '}
-            {seasons === 1 ? 'season' : 'seasons'}
-          </p>
-        </>
-      )}
+      <p className="rail-hours">{formatNumber(hours)}h</p>
+      <p className="rail-kinds">
+        {movies} {movies === 1 ? 'movie' : 'movies'} · {seasons}{' '}
+        {seasons === 1 ? 'season' : 'seasons'}
+      </p>
       <dl>
-        {!watching && (
-          <>
-            <dt>Finished</dt>
-            <dd>{finished.length}</dd>
-          </>
-        )}
+        <dt>Finished</dt>
+        <dd>{finished.length}</dd>
         <dt>Rewatches</dt>
         <dd>{rewatches}</dd>
-        {!watching && rated.length > 0 && (
+        {rated.length > 0 && (
           <>
             <dt>Average rating</dt>
             <dd>{average.toFixed(1)}</dd>
           </>
         )}
       </dl>
-      {!watching && best && (
+      {best && (
         <>
           <p className="rail-best-label">Favourite</p>
           <button
@@ -468,7 +460,6 @@ const SHARE_WHAT = { all: 'this month', movie: "this month's movies", series: "t
 // The Show menu: how a watch ended, or whether it was a rewatch
 const SHOW = [
   { id: 'all', label: 'Everything', matches: () => true },
-  { id: 'ongoing', label: 'In progress', matches: (w) => w.watch_status === 'Ongoing' },
   { id: 'finished', label: 'Finished', matches: (w) => w.watch_status === 'Finished' },
   { id: 'first', label: 'First watches', matches: (w) => !w.is_rewatch },
   { id: 'rewatch', label: 'Rewatches', matches: (w) => w.is_rewatch },
@@ -532,18 +523,13 @@ export default function Diary({ active, onSearch }) {
     year: latest?.slice(0, 4) ?? 'all',
     month: latest?.slice(5) ?? 'all',
   }
-  // In progress looks at every month, since a show still being watched has no
-  // end date and would otherwise only appear in the month it was started
-  const watching = show === 'ongoing'
-  const single = !watching && year !== 'all' && month !== 'all'
+  const single = year !== 'all' && month !== 'all'
   const matchesShow = SHOW.find((s) => s.id === show).matches
-  const inPeriod = watching
-    ? months
-    : months.filter(
-        (m) =>
-          (year === 'all' || m.key.startsWith(`${year}-`)) &&
-          (month === 'all' || m.key.endsWith(`-${month}`)),
-      )
+  const inPeriod = months.filter(
+    (m) =>
+      (year === 'all' || m.key.startsWith(`${year}-`)) &&
+      (month === 'all' || m.key.endsWith(`-${month}`)),
+  )
   // Show and Movies / Series narrow the entries. The counts follow Show.
   const periodWatches = inPeriod.flatMap((m) => m.watches).filter(matchesShow)
   const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
@@ -604,7 +590,7 @@ export default function Diary({ active, onSearch }) {
     <section className="diary">
       <h1 className="sr-only">Diary</h1>
       <div className="diary-bar">
-        {ready && !watching && (
+        {ready && (
           <div className={canShare ? 'month-head has-share' : 'month-head'}>
             <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
             {canShare && (
@@ -618,14 +604,6 @@ export default function Diary({ active, onSearch }) {
                 dump={dump}
               />
             )}
-          </div>
-        )}
-        {ready && watching && (
-          // no months here, so the picker becomes a title
-          <div className="month-head">
-            <div className="switcher">
-              <span className="switcher-label switcher-title">In progress</span>
-            </div>
           </div>
         )}
         {ready && (
@@ -681,9 +659,7 @@ export default function Diary({ active, onSearch }) {
           <div className="diary-list">
             {shown.length === 0 && (
               <p className="note">
-                {watching
-                  ? 'Nothing is in progress right now.'
-                  : 'Nothing matches these filters in this period.'}
+                Nothing matches these filters in this period.
               </p>
             )}
             {shown.map((m) => (
@@ -739,7 +715,6 @@ export default function Diary({ active, onSearch }) {
               watches={shownWatches}
               single={single}
               type={type}
-              watching={watching}
               minutes={minutes}
               titles={titles}
               onOpen={(w) => setOpen({ type: w.media_type, code: w.code })}
