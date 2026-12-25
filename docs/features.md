@@ -66,7 +66,7 @@ Both count watches: each movie log or season log, rewatches included.
 
 The **Years** tab. A tab for each year: hours, movies, series, rewatches, average rating, favorites of the year, the months and a comparison with the year before.
 
-The share button makes a Post or Pin headed "My 2026": the favorite movie and series as big posters with their names and ratings, then hours, movies and series, and one line for rewatches, average rating and busiest month. A Post leaves out the line that splits the busiest month.
+The share button makes a Post or Pin headed "My 2026": the hours watched, the busiest month and overall average rating, then a part for movies and one for series. Each part has the favorite of the year with its poster and rating, how many were watched and rewatched, the average rating, and how many finished watches were on phone, laptop or both (movies count watches, series count seasons).
 
 Below that, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin, with no drop rate. A Post shows every drop, 12 to a picture across as many pictures as it takes. A Pin shows up to 20 posters on one; past that, the last tile counts the rest.
 

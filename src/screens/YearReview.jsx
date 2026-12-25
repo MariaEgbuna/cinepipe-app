@@ -45,6 +45,24 @@ function favourites(watches, titles) {
   })
 }
 
+// The screens a picture names, in the order it names them
+const DEVICES = ['Phone', 'Laptop', 'Both']
+
+const averageOf = (rated) =>
+  rated.length ? rated.reduce((sum, w) => sum + Number(w.rating), 0) / rated.length : null
+
+// What the picture says about movies or series on their own: the average of
+// their ratings, and how many finished watches (movies, or seasons) were on
+// each screen
+function kindOf(watches, finished, type) {
+  const mine = finished.filter((w) => w.media_type === type)
+  return {
+    average: averageOf(watches.filter((w) => w.media_type === type && w.rating !== null)),
+    screens: DEVICES.map((device) => ({ device, n: mine.filter((w) => w.device === device).length }))
+      .filter((screen) => screen.n > 0),
+  }
+}
+
 function summarise(watches, minutes, titles) {
   const finished = watches.filter((w) => w.watch_status === 'Finished')
   const rated = watches.filter((w) => w.rating !== null)
@@ -79,9 +97,9 @@ function summarise(watches, minutes, titles) {
       finished.filter((w) => w.media_type === 'series' && w.is_rewatch).map((w) => w.code),
     ).size,
     hours: Math.round(mins / 60),
-    average: rated.length
-      ? rated.reduce((sum, w) => sum + Number(w.rating), 0) / rated.length
-      : null,
+    average: averageOf(rated),
+    movie: kindOf(watches, finished, 'movie'),
+    show: kindOf(watches, finished, 'series'),
     busiest: busiestMonths.map(monthName),
     busiestCount: most,
     // the movie and season split, only when one month is the busiest
