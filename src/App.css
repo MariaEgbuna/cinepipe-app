@@ -1042,10 +1042,27 @@
 /* Today's Pick */
 .daily-pick {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 16px;
   padding: 18px 20px;
+}
+
+.daily-pick > .poster {
+  align-self: start;
+}
+
+/* the words at the top, the buttons at the foot of the poster */
+.daily-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.daily-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 .daily-pick .poster-fallback {
@@ -1067,22 +1084,15 @@
   overflow-wrap: anywhere;
 }
 
-.daily-info .detail {
+.daily-side .detail {
   margin-top: 2px;
 }
 
-/* a line of its own under the pick */
-.daily-skip,
-.daily-error {
-  grid-column: 1 / -1;
-}
-
 .daily-skip {
-  margin: -6px 0 -8px;
-  padding: 10px 0 2px;
+  min-height: 36px;
+  padding: 0;
   background: none;
   border: 0;
-  border-top: 1px solid var(--line);
   color: var(--blue-text);
   font: inherit;
   font-size: 0.875rem;
@@ -1095,8 +1105,20 @@
 }
 
 .daily-error {
-  margin: 0;
-  text-align: center;
+  margin: 6px 0 0;
+}
+
+/* on wider screens the two buttons sit side by side, at their own width */
+@media (min-width: 761px) {
+  .daily-pick {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .daily-actions {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
 }
 
 /* ---- dropdowns in the filter sheet ---- */

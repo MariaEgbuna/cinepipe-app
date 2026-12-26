@@ -129,22 +129,24 @@ export default function DailyPick({ onOpen }) {
   return (
     <div className="card daily-pick">
       <Poster path={pick.poster_path} title={pick.title} />
-      <div className="daily-info">
+      <div className="daily-side">
         <p className="daily-label">
           Today’s Pick · {pick.type === 'series' ? 'Series' : 'Movie'}
         </p>
         <h2 className="daily-title">{pick.title}</h2>
         <p className="detail">{pick.year_released}</p>
+        <div className="daily-actions">
+          <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
+            View
+          </button>
+          {canSkip && (
+            <button type="button" className="daily-skip" onClick={skip} disabled={skipping}>
+              Not this one
+            </button>
+          )}
+        </div>
+        {error && <p className="note note-error daily-error">{error}</p>}
       </div>
-      <button type="button" className="now-main" aria-haspopup="dialog" onClick={open}>
-        View
-      </button>
-      {canSkip && (
-        <button type="button" className="daily-skip" onClick={skip} disabled={skipping}>
-          Not this one
-        </button>
-      )}
-      {error && <p className="note note-error daily-error">{error}</p>}
     </div>
   )
 }
