@@ -175,30 +175,22 @@ function Binges({ binges }) {
   const [picked, setPicked] = useState(null)
   const days = [...binges].sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
   const most = Math.max(0, ...days.map((d) => Number(d.binge_count)))
-  const busiest = days
-    .filter((d) => most > 0 && Number(d.binge_count) === most)
-    .map((d) => FULL_DAYS[dayIndex(d.day_short)])
   const chosen = days.find((d) => d.day_short === picked)
-
-  let line = (
-    <>
-      You start most binges on <b>{busiest.join(' and ')}</b>
-    </>
-  )
-  if (chosen) {
-    line = `${FULL_DAYS[dayIndex(chosen.day_short)]}: ${chosen.binge_count} (${Math.round(chosen.share_pct)}%)`
-  }
 
   return (
     <div className="card binge-card">
-      <h2 className="card-label">Binge habits</h2>
+      <h2 className="card-label" aria-live="polite">
+        Binge days
+        {chosen && (
+          <span className="card-label-soft">
+            {FULL_DAYS[dayIndex(chosen.day_short)]}: {chosen.binge_count} ({Math.round(chosen.share_pct)}%)
+          </span>
+        )}
+      </h2>
       {most === 0 ? (
         <p className="note">No binges logged yet.</p>
       ) : (
         <>
-          <p className="stats-line" aria-live="polite">
-            {line}
-          </p>
           <div className="binge-chart">
             {days.map((d) => (
               <button
@@ -257,7 +249,7 @@ function HoursByYear({ watches, minutes }) {
     <div className="card years-card">
       {/* older years are left out, so say so; hidden until then */}
       <h2 className="card-label">
-        Hours by year
+        Year by year
         {capped && <span className="card-label-soft">last 6 years</span>}
       </h2>
       {shown.length === 0 ? (
@@ -266,9 +258,6 @@ function HoursByYear({ watches, minutes }) {
         <>
           {/* the coloured words double as the key for the bars */}
           <div className="years-summary" aria-live="polite">
-            <p className="years-lead">
-              You watched <b>{formatNumber(parts.total)}h</b> in {chosen[0]}
-            </p>
             <p className="years-split">
               <span style={{ color: 'var(--blue-text)' }}>{formatNumber(parts.movie)}h movies</span>
               {' \u00b7 '}
@@ -325,11 +314,10 @@ function RatingSpread({ watches }) {
     counts[at - 1] += 1
   }
   const most = Math.max(...counts)
-  const usual = counts.indexOf(most) + 1
 
   return (
     <div className="card spread-card">
-      <h2 className="card-label">Rating spread</h2>
+      <h2 className="card-label">Rating habits</h2>
       {most === 0 ? (
         <p className="note">No ratings yet.</p>
       ) : (
@@ -349,9 +337,6 @@ function RatingSpread({ watches }) {
             <span>1</span>
             <span>5</span>
             <span>10</span>
-          </p>
-          <p className="spread-line">
-            Most of your ratings are around <b>{usual}</b>
           </p>
         </>
       )}

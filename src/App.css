@@ -3409,16 +3409,6 @@ h3,
 }
 
 /* binge habits: a column for each day, the busiest in green */
-.stats-line {
-  margin: 8px 0 16px;
-  font-size: 1.125rem;
-}
-
-.stats-line b {
-  color: var(--accent-text);
-  font-weight: 500;
-}
-
 .binge-chart {
   display: grid;
   flex: 1;
@@ -3528,17 +3518,6 @@ h3,
   margin: 6px 0 4px;
 }
 
-.years-lead {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.years-lead b {
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-weight: 500;
-}
-
 .years-split {
   margin: 4px 0 0;
   font-family: var(--font-mono);
@@ -3582,18 +3561,6 @@ h3,
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.875rem;
-}
-
-.spread-line {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-}
-
-.spread-line b {
-  color: var(--accent-text);
-  font-weight: 500;
 }
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
 
@@ -5799,4 +5766,9 @@ h3,
     align-content: start;
     min-height: calc(10 * 84px + 9 * 8px);
   }
+}
+
+/* the gap the sentence under each heading used to give */
+.stats-grid .card > .card-label {
+  margin-bottom: 16px;
 }
