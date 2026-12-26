@@ -33,16 +33,23 @@ export function glowColour(img) {
   return { hue: Math.round(hue * 60), saturation: Math.round(Math.min(1, saturation * 2.2) * 100) }
 }
 
+// colours already worked out, so a title opened again has its glow at once
+const known = new Map()
+
 // The colour of a poster on the page, or null until it is known. With no
 // picture, or one that will not load, it stays null.
 export function usePosterColour(path) {
-  const [found, setFound] = useState(null)
+  // only here to draw again once a new colour is ready
+  const [, setLoaded] = useState(null)
 
   useEffect(() => {
-    if (!path) return
+    if (!path || known.has(path)) return
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    img.onload = () => setFound({ path, ...glowColour(img) })
+    img.onload = () => {
+      known.set(path, glowColour(img))
+      setLoaded(path)
+    }
     // its own address, so a copy saved without permission to read it is not reused
     img.src = `${TMDB_SMALL}${path}?glow`
     return () => {
@@ -50,6 +57,5 @@ export function usePosterColour(path) {
     }
   }, [path])
 
-  // never the last title's colour while the next one loads
-  return found && found.path === path ? found : null
+  return known.get(path) ?? null
 }

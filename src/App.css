@@ -2097,15 +2097,29 @@ body:has(.details[open]:modal) {
   padding: 20px;
 }
 
+/* how far the glow has faded in, from 0 to 1 */
+@property --glow-fade {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes glow-in {
+  from {
+    --glow-fade: 0;
+  }
+}
+
 /* a soft oval of the poster's colour behind the top, scrolling with the page */
 .details-body.glow {
   --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
   background-image: radial-gradient(
     ellipse 230px 190px at 25% var(--glow-y, 90px),
-    hsla(var(--glow), var(--glow-near, 0.28)),
-    hsla(var(--glow), var(--glow-far, 0.11)) 50%,
+    hsla(var(--glow), calc(var(--glow-near, 0.28) * var(--glow-fade))),
+    hsla(var(--glow), calc(var(--glow-far, 0.11) * var(--glow-fade))) 50%,
     transparent
   );
+  animation: glow-in 0.6s ease-out;
 }
 
 /* fainter in light mode, so the text stays easy to read */
