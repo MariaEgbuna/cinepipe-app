@@ -20,8 +20,9 @@ export function FilterButton({ filtered, onClick, name = 'Filter and sort' }) {
 }
 
 // The panel of dropdowns that slides up from the bottom. Changes apply
-// straight away. Each field is { label, value, onChange, choices }.
-export function FilterSheet({ fields, onClear, onClose, name = 'Filter and sort' }) {
+// straight away. Each field is { label, value, onChange, choices }. children,
+// if given, sits above the dropdowns.
+export function FilterSheet({ fields, onClear, onClose, name = 'Filter and sort', children }) {
   const dialog = useRef(null)
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export function FilterSheet({ fields, onClear, onClose, name = 'Filter and sort'
             Clear
           </button>
         </div>
+        {children}
         <div className="filter-grid">
           {fields.map((field) => (
             <label key={field.label} className="filter">

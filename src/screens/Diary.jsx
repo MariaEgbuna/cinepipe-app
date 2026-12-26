@@ -533,6 +533,12 @@ export default function Diary({ active, onSearch }) {
   // Show and Movies / Series narrow the entries. The counts follow Show.
   const periodWatches = inPeriod.flatMap((m) => m.watches).filter(matchesShow)
   const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
+  // All / Movies / Series: tabs on wide screens, inside the filter on phones
+  const types = [
+    { id: 'all', label: 'All', count: periodWatches.length },
+    { id: 'movie', label: 'Movies', count: count('movie') },
+    { id: 'series', label: 'Series', count: count('series') },
+  ]
   const shown = inPeriod
     .map((m) => ({
       ...m,
@@ -591,7 +597,7 @@ export default function Diary({ active, onSearch }) {
       <h1 className="sr-only">Diary</h1>
       <div className="diary-bar">
         {ready && (
-          <div className={canShare ? 'month-head has-share' : 'month-head'}>
+          <div className="month-head">
             <MonthSwitcher months={months} year={year} month={month} onPick={setPicked} />
             {canShare && (
               <MonthShare
@@ -604,19 +610,18 @@ export default function Diary({ active, onSearch }) {
                 dump={dump}
               />
             )}
+            <span className="diary-phone-filter">
+              <FilterButton
+                name="Filter"
+                filtered={show !== 'all' || type !== 'all'}
+                onClick={() => setChoosing(true)}
+              />
+            </span>
           </div>
         )}
         {ready && (
           <div className="diary-filters">
-            <Toggle
-              view={type}
-              onChange={setType}
-              options={[
-                { id: 'all', label: 'All', count: periodWatches.length },
-                { id: 'movie', label: 'Movies', count: count('movie') },
-                { id: 'series', label: 'Series', count: count('series') },
-              ]}
-            />
+            <Toggle view={type} onChange={setType} options={types} />
             <FilterButton
               name="Filter"
               filtered={show !== 'all'}
@@ -638,9 +643,18 @@ export default function Diary({ active, onSearch }) {
               choices: SHOW,
             },
           ]}
-          onClear={() => setShow('all')}
+          onClear={() => {
+            setShow('all')
+            // on wide screens the type is a tab on the page, so it stays
+            if (window.matchMedia('(max-width: 760px)').matches) setType('all')
+          }}
           onClose={() => setChoosing(false)}
-        />
+        >
+          <div className="diary-type" role="group" aria-label="Type">
+            <span>Type</span>
+            <Toggle view={type} onChange={setType} options={types} />
+          </div>
+        </FilterSheet>
       )}
 
       {open && (

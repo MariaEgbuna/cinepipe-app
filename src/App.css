@@ -1140,6 +1140,12 @@
   font-size: 0.8125rem;
 }
 
+/* phones only: the filter beside the month, with the type inside it */
+.diary-phone-filter,
+.diary-type {
+  display: none;
+}
+
 .diary-bar {
   display: flex;
   align-items: center;
@@ -4687,41 +4693,60 @@ h3,
     display: none;
   }
 
+  /* one row: the month, then share and filter */
   .month-head {
-    justify-content: center;
+    gap: 6px;
     width: 100%;
   }
 
   .switcher {
     justify-content: space-between;
     flex: 1;
-  }
-
-  /* a space as wide as the share button, so the month stays in the middle */
-  .month-head.has-share {
-    gap: 0;
-  }
-
-  .month-head.has-share::before {
-    content: '';
-    width: 32px;
-  }
-
-  /* tighter, so the longest month still fits on one line */
-  .month-head.has-share .switcher {
     min-width: 0;
     gap: 0;
   }
 
-  .month-head.has-share .switcher-arrow {
+  /* tighter, so the longest month still fits on one line */
+  .switcher-arrow {
     width: 28px;
   }
 
-  .month-head.has-share .switcher-label {
+  .switcher-label {
     gap: 4px;
     padding: 0;
-    font-size: 1.125rem;
     white-space: nowrap;
+  }
+
+  .diary-phone-filter {
+    display: flex;
+  }
+
+  /* share and filter are the same size and look */
+  .month-head .month-share,
+  .diary-phone-filter .filters-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+  }
+
+  .diary-type {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .diary-type .toggle-btn {
+    flex: 1;
   }
 
   .month-share-note {
@@ -4731,31 +4756,11 @@ h3,
   }
 
   .switcher-label {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .diary-filters {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .diary-bar .toggle {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .diary-bar .filters-icon {
-    background: var(--card);
-  }
-
-  /* the three filters share the width, so the row sits evenly */
-  .diary-bar .toggle-btn {
-    flex: 1;
-    background: var(--card);
-  }
-
-  .diary-bar .toggle-btn.active {
-    background: var(--accent);
+    display: none;
   }
 
   .month-title {
