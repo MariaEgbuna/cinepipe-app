@@ -4465,6 +4465,19 @@ h3,
   }
 }
 
+/* ---- the empty places on the Library's short last page ---- */
+
+.grid .blank {
+  visibility: hidden;
+}
+
+/* on phones they would only be a long blank scroll */
+@media (max-width: 760px) {
+  .grid .blank {
+    display: none;
+  }
+}
+
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {

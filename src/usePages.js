@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const PAGE_SIZE = 24
+export const PAGE_SIZE = 24
 
 // later is how many go on each page after the first, if that differs
 export function usePages(items, resetKey, size = PAGE_SIZE, later = size) {

@@ -5,7 +5,9 @@ import { opensAsDialog } from './detailsLayout'
 // title. tone, if given, puts a status dot in the corner (see statusTone).
 // selected outlines the title whose details are open beside the grid.
 // panel says the details can open beside the grid (the Library).
-export default function PosterGrid({ items, codeKey, sub, tone, selected, onSelect, panel = false }) {
+// blanks is how many empty places to add, so a short last page stays as tall as
+// a full one and the page numbers do not move up.
+export default function PosterGrid({ items, codeKey, sub, tone, selected, onSelect, panel = false, blanks = 0 }) {
   // Only a pop-up window is announced as one. A phone page or the side
   // panel is not a pop-up, so screen readers should not call it that.
   const dialog = opensAsDialog(panel)
@@ -27,6 +29,17 @@ export default function PosterGrid({ items, codeKey, sub, tone, selected, onSele
             <span className="tile-title">{item.title}</span>
             <span className="tile-sub">{sub(item)}</span>
           </button>
+        </li>
+      ))}
+      {Array.from({ length: blanks }, (_, i) => (
+        <li key={`blank-${i}`} className="blank" aria-hidden="true">
+          <span className="tile">
+            <span className="tile-cover">
+              <span className="poster" />
+            </span>
+            <span className="tile-title">&nbsp;</span>
+            <span className="tile-sub">&nbsp;</span>
+          </span>
         </li>
       ))}
     </ul>

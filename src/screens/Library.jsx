@@ -7,7 +7,7 @@ import PosterGrid, { DotKey } from '../PosterGrid'
 import TitleDetails from '../TitleDetails'
 import { AppliedFilters, FilterButton, FilterMenu, FilterSheet } from '../Filters'
 import Icon from '../Icon'
-import { usePages } from '../usePages'
+import { usePages, PAGE_SIZE } from '../usePages'
 import {
   NO_FILTERS,
   SORTS,
@@ -208,6 +208,7 @@ export default function Library({ onSearch, onAdd }) {
               selected={selectedCode}
               onSelect={setSelectedCode}
               panel
+              blanks={pages.total > 1 ? PAGE_SIZE - pages.pageItems.length : 0}
             />
             <div className="grid-foot">
               {isOwner && <DotKey />}
