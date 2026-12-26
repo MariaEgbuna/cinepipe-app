@@ -104,4 +104,4 @@ How my ratings changed, on a short 0 to 10 line for each title. One button opens
 
 The account menu has a **System**, **Light** and **Dark** switch. CinePipe starts dark, and **System** follows the phone or computer.
 
-Wide screens have the menu down the left, with my name and total hours at the bottom, and **Sign out** in the menu that opens from it. Phones have four tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).
+Wide screens have the menu down the left, with my name and total hours at the bottom, and **Sign out** in the menu that opens from it. The arrow above **About & credits** closes the menu to a strip of icons (hover one to see its name) and opens it again. The device remembers which you chose, and the page keeps its width, centred. Phones have four tabs along the bottom, with **Sign out** and **About & credits** under my photo on Home (my initial if there is no photo).

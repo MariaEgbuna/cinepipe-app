@@ -4391,6 +4391,80 @@ h3,
   }
 }
 
+/* ---- the menu closed to a strip of icons ---- */
+
+/* the arrow is only as wide as its icon needs */
+.side-foot .side-toggle {
+  width: 44px;
+}
+
+@media (min-width: 761px) {
+  .app:has(> .sidebar.closed) {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  /* the page keeps the width it had beside the open menu, and sits centred.
+     292px is that menu, the gap and the space on the right */
+  .app:has(> .sidebar.closed) .page {
+    justify-self: center;
+    max-width: min(1480px, 100vw - 292px);
+  }
+
+  /* visible, so the account menu can open out past the strip */
+  .sidebar.closed {
+    align-items: center;
+    padding-right: 8px;
+    padding-left: max(8px, env(safe-area-inset-left));
+    overflow: visible;
+    z-index: 20;
+  }
+
+  .sidebar.closed .side-brand {
+    padding: 0 0 16px;
+  }
+
+  .sidebar.closed .side-tab {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .sidebar.closed .side-foot {
+    align-items: center;
+  }
+
+  /* the words are hidden from view, but screen readers still read them */
+  .sidebar.closed .side-label,
+  .sidebar.closed .account-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sidebar.closed .account-wide .account-button {
+    width: auto;
+    padding: 4px;
+  }
+
+  .sidebar.closed .account-wide .account-menu {
+    width: 230px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1280px) {
+  /* 250px is the narrower menu, its gap and the space on the right */
+  .app:has(> .sidebar.closed) {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .app:has(> .sidebar.closed) .page {
+    max-width: calc(100vw - 250px);
+  }
+}
+
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {

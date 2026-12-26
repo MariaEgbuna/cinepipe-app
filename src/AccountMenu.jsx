@@ -40,6 +40,7 @@ export default function AccountMenu({
         className="account-button"
         aria-label={wide ? undefined : 'Account menu'}
         aria-expanded={open}
+        title={wide ? (onSignIn ? 'Guest' : 'Maria') : undefined}
         data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
