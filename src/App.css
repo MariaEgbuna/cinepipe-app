@@ -2097,6 +2097,23 @@ body:has(.details[open]:modal) {
   padding: 20px;
 }
 
+/* a soft oval of the poster's colour behind the top, scrolling with the page */
+.details-body.glow {
+  --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
+  background-image: radial-gradient(
+    ellipse 230px 190px at 25% var(--glow-y, 90px),
+    hsla(var(--glow), var(--glow-near, 0.28)),
+    hsla(var(--glow), var(--glow-far, 0.11)) 50%,
+    transparent
+  );
+}
+
+/* fainter in light mode, so the text stays easy to read */
+:root[data-theme='light'] .details-body.glow {
+  --glow-near: 0.2;
+  --glow-far: 0.08;
+}
+
 /* sits in the top corner without taking up a row of its own */
 .details-body > .close {
   position: sticky;
@@ -5066,6 +5083,7 @@ h3,
 
   /* room at the bottom so the last card is not hidden behind the tabs */
   .title-page .details-body {
+    --glow-y: 140px; /* the poster sits below the back button */
     padding: 0 16px calc(94px + max(8px, env(safe-area-inset-bottom)));
   }
 

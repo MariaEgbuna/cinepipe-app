@@ -12,6 +12,7 @@ import { sendSized } from './shareSizes'
 import { ratingColour } from './topRated'
 import { formatNumber } from './format'
 import { currentTheme } from './theme'
+import { glowColour } from './posterColour'
 
 // sizes and heights in each shape
 const LOOK = {
@@ -92,36 +93,6 @@ function partsOf(s) {
   ]
     .map((part) => ({ ...part, favourite: s.favourites.find((f) => f.type === part.type) }))
     .filter((part) => part.watched > 0 || part.favourite)
-}
-
-// The colour of a poster, made a little richer. Pixels with more colour count
-// for more, so a mostly black or grey poster still gives its own tint.
-function glowColour(img) {
-  const small = document.createElement('canvas')
-  small.width = small.height = 16
-  const sctx = small.getContext('2d')
-  sctx.drawImage(img, 0, 0, 16, 16)
-  const { data } = sctx.getImageData(0, 0, 16, 16)
-  const sum = [0, 0, 0]
-  let total = 0
-  for (let i = 0; i < data.length; i += 4) {
-    const rgb = [data[i], data[i + 1], data[i + 2]]
-    const weight = Math.max(...rgb) - Math.min(...rgb) + 8
-    rgb.forEach((v, k) => (sum[k] += v * weight))
-    total += weight
-  }
-  const [r, g, b] = sum.map((v) => v / total / 255)
-  const max = Math.max(r, g, b)
-  const spread = max - Math.min(r, g, b)
-  let hue = 0
-  if (spread) {
-    if (max === r) hue = ((g - b) / spread + 6) % 6
-    else if (max === g) hue = (b - r) / spread + 2
-    else hue = (r - g) / spread + 4
-  }
-  const light = (max * 2 - spread) / 2
-  const saturation = spread ? spread / (1 - Math.abs(2 * light - 1)) : 0
-  return { hue: Math.round(hue * 60), saturation: Math.round(Math.min(1, saturation * 2.2) * 100) }
 }
 
 // A soft oval of the poster's colour that fades out. It is a gradient, not a

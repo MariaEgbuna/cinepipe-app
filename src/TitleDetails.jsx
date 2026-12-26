@@ -10,6 +10,7 @@ import {
   seasonCode,
 } from './format'
 import Poster from './Poster'
+import { usePosterColour } from './posterColour'
 import CloseButton from './CloseButton'
 import Icon from './Icon'
 import ListButtons from './ListButtons'
@@ -444,6 +445,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   }, [type, code, isMovie, isOwner, changes])
 
   const { loading, item, rows, error, historyError } = result
+  // the soft glow behind the top takes its colour from the poster
+  const colour = usePosterColour(item?.poster_path)
   // Refresh and Remove, behind the "..." in the top corner
   const manage = useTitleManage({
     type,
@@ -727,7 +730,10 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       // a click on the dimmed area outside the window closes it
       onClick={(e) => !isPanel && e.target === e.currentTarget && e.currentTarget.close()}
     >
-      <div className="details-body">
+      <div
+        className={colour ? 'details-body glow' : 'details-body'}
+        style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
+      >
         {manage.menu}
         {isPage ? (
           <button type="button" className="title-back" aria-label="Back" onClick={back}>
