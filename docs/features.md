@@ -8,7 +8,6 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 ## Home
 
-- **Yearly goal:** a card for movies and one for seasons at the top, each with its count, monthly share and a bar, a mark showing where an even pace would be, and how many rewatches I have done. The pencil changes the two targets. Before 2027 it reads "Starts 1 January". The share button makes a picture of it in two sizes, which changes through the year: a kickoff, progress, then a wrap-up. In January the last year's wrap-up can still be shared.
 - **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing. The share button beside the heading (mine only) makes a "Now watching" picture, as a Post or Pin, of everything not on hold: the poster, title, season, episodes watched and a progress bar. One show gets a large poster in the middle, two or three get tall rows that fill the picture, and more get small rows across as many pictures as they need.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
@@ -29,13 +28,11 @@ A poster grid with a status dot on each poster. Filter by status, genre, country
 
 ![Library](screenshots/library.jpg)
 
-The share button on a title makes a picture as a Post or Pin. The details have the synopsis, with no rating and no date. A movie or a one-season show also has one picture for each review, with that watch's rating and no date. A season of a longer show has "Season 3" under the title, the country and that season's episode count (no year and no totals for the whole show), the rating, the date watched and no synopsis. A show with several rated seasons can also be shared as a whole, with a bar for each season. The poster sits on the left with the facts beside it, and the synopsis or review runs underneath, always on one picture. The season and episode counts share a line if they fit, and otherwise take a line each.
-
 ### Lists
 
 ![Lists](screenshots/lists-tab.jpg)
 
-A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel"). Each card shows the first five posters, the list's name and how many of its titles are watched, like "12 of 30". Inside a list this reads "12 of 30 watched", with a progress bar. A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
+A third tab beside Movies and Series. Favorites is always there, and I can make others (like "Marvel Movies"). Each card shows the first five posters, the list's name and how many of its titles are watched, like "12 of 30". Inside a list this reads "12 of 30 watched", with a progress bar. A movie counts once it is finished. A series counts only when every season that is out is finished, so a new season makes it unwatched again. Dropped titles do not count. A series is added as a whole.
 
 A list opens as rows, one title each, in the order I chose: poster, title, year, and its status. The pencil turns on Edit (it becomes a **Done** button with a check) and arranging: drag a row by its handle, or use the up and down arrows. **Add** opens a search box over the Library. On a wide screen a list reads like a double page, like Rankings: the left column down, then the right, twenty to a page. Edit mode goes back to one column so dragging stays simple, and a title opens as a pop-up so the list does not shift. Removing and arranging only happen in Edit mode, so scrolling never moves a row by accident.
 
@@ -43,15 +40,13 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
 
-The share button on the **Lists** back row (mine only) turns a list into pictures: Post or Pin, like the other share pictures. The posters go in the saved order, with no numbers on them. Every picture has the same centred heading: the list name in a serif and "34 of 50 watched" in teal under it. A list with more than one picture shows "2 / 4" at the bottom left. Watched titles are in colour and the rest are dimmed, or **All in colour** shows everything in colour and leaves "34 of 50 watched" out. Each picture is filled before the next one starts: 12 posters on a Post and 16 on a Pin, and only the last picture has empty space (50 titles make 5 Post pictures and 4 Pin), up to 20 pictures. A title with no poster gets its name on a plain card. Nothing loads until I tap the button.
-
 Lists are private: only my login can read or change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 
 ## Stats
 
-Three tabs: **Stats**, **Rankings** and **Rewatch**.
+Three tabs: **Overview**, **Rankings** and **Rewatch**.
 
-### Stats
+### Overview
 
 One page for all time or a single year. It opens on **All time**; the filter button beside the tabs picks a year, with a teal dot while one is picked.
 
@@ -63,14 +58,6 @@ It has total hours (movies and series), a card each for movies and series (how m
 Both count watches: each movie log or season log, rewatches included.
 
 ![All time](screenshots/all-time.jpg)
-
-The share button beside the filter makes a Post or Pin of what is showing: the hours watched and the overall average rating, then a part for movies and one for series. Each part has the favorite with its poster and rating, how many were watched and rewatched, the average rating, and how many finished watches were on phone, laptop or both (movies count watches, series count seasons). A year is headed "My 2026" and names its busiest month; All time has no heading.
-
-On a year, "Didn't make the cut" lists what was dropped that year, how far I got and my note, with stopped rewatches listed apart. It shows the latest 8 drops, with a button for the rest. It can be shared as a picture of all drops, movies or series, as a Post or Pin, with no drop rate. A Post shows every drop, 12 to a picture across as many pictures as it takes. A Pin shows up to 20 posters on one; past that, the last tile counts the rest.
-
-![Year in review](screenshots/year-in-review.jpg)
-
-![Didn't make the cut](screenshots/dropped.jpg)
 
 ### Rankings
 
