@@ -123,7 +123,6 @@
   border-radius: var(--radius-control);
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  color-scheme: dark;
 }
 
 .log-block {

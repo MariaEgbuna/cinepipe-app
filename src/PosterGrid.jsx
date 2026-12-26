@@ -57,6 +57,12 @@ export function DotKey() {
         <i className="status-dot tone-watching" /> Watching
       </span>
       <span>
+        <i className="status-dot tone-hold" /> On hold
+      </span>
+      <span>
+        <i className="status-dot tone-dropped" /> Dropped
+      </span>
+      <span>
         <i className="status-dot tone-unseen" /> Not seen
       </span>
     </p>
