@@ -128,13 +128,24 @@ export function arrangeTitles(titles, kind, sort) {
 export const isWatched = (title) =>
   statusTone(title.watch_status, title.type === 'movie') === 'done'
 
-// The first title in the list's own order still to be watched. Dropped ones
-// are passed over until nothing else is left.
+// How far along a title is: 0 being watched, 1 part way, 2 on hold, 3 not started
+function startRank(t) {
+  if (['Watching', 'Ongoing', 'Rewatching'].includes(t.watch_status)) return 0
+  if (t.watch_status === 'On-Hold') return 2
+  return t.type === 'series' && parseInt(t.progress, 10) > 0 ? 1 : 3
+}
+
+// What to watch next: something already started comes before something new,
+// and ties keep the list's own order. Dropped ones are passed over until
+// nothing else is left.
 export function upNext(titles) {
   const left = titles.filter((t) => !isWatched(t))
-  const title = left.find((t) => t.watch_status !== 'Dropped')
-  if (title) return { title, dropped: false }
-  return left.length ? { title: left[0], dropped: true } : null
+  const open = left.filter((t) => t.watch_status !== 'Dropped')
+  if (open.length) {
+    const title = open.sort((a, b) => startRank(a) - startRank(b))[0]
+    return { title, dropped: false, going: startRank(title) < 3 }
+  }
+  return left.length ? { title: left[0], dropped: true, going: false } : null
 }
 
 export function progressOf(titles) {
