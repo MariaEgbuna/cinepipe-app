@@ -5512,7 +5512,7 @@ h3,
   padding: 0 12px;
 }
 
-/* the sort button, in the list header or in the Favorites row */
+/* the menu button of an open list */
 .list-sort {
   position: relative;
 }
@@ -5532,10 +5532,6 @@ h3,
   border-radius: var(--radius-control);
   font-size: 0.9375rem;
   cursor: pointer;
-}
-
-.list-sort-btn.has-label {
-  padding: 0 12px;
 }
 
 .list-sort-menu {
@@ -5825,4 +5821,166 @@ h3,
 /* the gap the sentence under each heading used to give */
 .stats-grid .card > .card-label {
   margin-bottom: 16px;
+}
+
+/* an open list: its first posters, faded, behind the heading */
+.list-head {
+  position: relative;
+  isolation: isolate;
+}
+
+.list-banner {
+  position: absolute;
+  inset: -8px 0 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: hidden;
+  filter: blur(18px);
+  opacity: 0.28;
+  pointer-events: none;
+  mask-image: linear-gradient(black 35%, transparent);
+}
+
+.list-banner > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-menu-label {
+  margin: 6px 0 0;
+  padding: 8px 12px 2px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.list-sort-menu button:disabled {
+  opacity: 0.5;
+}
+
+/* inside a list, a phone needs no Movies, Series and Lists tabs: Back does it */
+@media (max-width: 760px) {
+  .library:has(.list-page) .library-row {
+    display: none;
+  }
+}
+
+.up-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  padding: 10px 12px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-panel);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.up-next.is-dropped {
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+.up-next-poster {
+  flex: none;
+  width: 44px;
+}
+
+.up-next-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.up-next-text em {
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.up-next.is-dropped em {
+  color: var(--muted);
+}
+
+.up-next-text span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .list-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.list-grid li {
+  min-width: 0;
+}
+
+.list-grid button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-grid-poster {
+  position: relative;
+  display: block;
+}
+
+.list-grid-poster > :first-child {
+  display: block;
+  width: 100%;
+}
+
+.list-grid-poster b {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 6px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+
+.list-grid-poster .status-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+}
+
+.list-grid-title {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

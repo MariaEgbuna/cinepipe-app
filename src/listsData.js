@@ -128,6 +128,15 @@ export function arrangeTitles(titles, kind, sort) {
 export const isWatched = (title) =>
   statusTone(title.watch_status, title.type === 'movie') === 'done'
 
+// The first title in the list's own order still to be watched. Dropped ones
+// are passed over until nothing else is left.
+export function upNext(titles) {
+  const left = titles.filter((t) => !isWatched(t))
+  const title = left.find((t) => t.watch_status !== 'Dropped')
+  if (title) return { title, dropped: false }
+  return left.length ? { title: left[0], dropped: true } : null
+}
+
 export function progressOf(titles) {
   return { done: titles.filter(isWatched).length, total: titles.length }
 }

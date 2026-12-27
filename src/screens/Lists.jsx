@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOwner } from '../owner'
 import Icon from '../Icon'
-import ListSort from '../ListSort'
+import ListGrid from '../ListGrid'
+import ListMenu from '../ListMenu'
 import Pager from '../Pager'
 import Poster from '../Poster'
 import TitleDetails from '../TitleDetails'
 import Toggle from '../Toggle'
+import UpNext from '../UpNext'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import { shareFailure } from '../shareImage'
@@ -17,6 +19,8 @@ import {
   createList,
   deleteList,
   fetchLists,
+  isWatched,
+  upNext,
   libraryLookup,
   moveInList,
   progressOf,
@@ -187,6 +191,17 @@ function useWide() {
   return wide
 }
 
+// Grid or rows, remembered on this device
+const VIEW_KEY = 'cinepipe-list-view'
+
+function savedGrid() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'grid'
+  } catch {
+    return false
+  }
+}
+
 function ListPage({ list, titles, lookup, onBack }) {
   const isOwner = useOwner()
   const [selected, setSelected] = useState(null) // 'type:code'
@@ -200,6 +215,8 @@ function ListPage({ list, titles, lookup, onBack }) {
   // How the list is shown. The type filter is for Favorites only.
   const [kind, setKind] = useState('all') // 'all', 'movie' or 'series'
   const [sort, setSort] = useState('default')
+  const [grid, setGrid] = useState(savedGrid)
+  const [hideWatched, setHideWatched] = useState(false)
   const progress = progressOf(titles)
   const open = selected ? lookup.get(selected) : null
 
@@ -213,13 +230,58 @@ function ListPage({ list, titles, lookup, onBack }) {
   const twoUp = useWide() && !editingNow
   // The filter and sort change what is shown, not the saved order
   const kindNow = list.is_favorites ? kind : 'all'
-  const arranged = arrangeTitles(shown, kindNow, sort)
+  // editing shows every title, so moving one always makes sense
+  const hiding = hideWatched && !editingNow
+  const sorted = arrangeTitles(shown, kindNow, sort)
+  const arranged = hiding ? sorted.filter((t) => !isWatched(t)) : sorted
   const isDefault = kindNow === 'all' && sort === 'default'
+  const gridNow = grid && !editingNow
+  const next = isOwner && !editingNow ? upNext(shown) : null
   const pages = usePages(
     arranged,
-    `${list.list_id}|${twoUp}|${kindNow}|${sort}`,
+    `${list.list_id}|${twoUp}|${kindNow}|${sort}|${hiding}`,
     twoUp ? PER_PAGE : Math.max(arranged.length, 1),
   )
+
+  // with watched titles hidden, the rest keep their place numbers in the list
+  const numberOf = (t, i) =>
+    hiding && isDefault ? shown.indexOf(t) + 1 : (gridNow ? 0 : pages.start) + i + 1
+
+  function toggleGrid() {
+    setGrid(!grid)
+    try {
+      localStorage.setItem(VIEW_KEY, grid ? 'rows' : 'grid')
+    } catch {
+      // storage can be blocked
+    }
+  }
+
+  const actions = [
+    { label: grid ? 'Row view' : 'Grid view', icon: grid ? 'sort' : 'grid', onClick: toggleGrid },
+    {
+      label: hideWatched ? 'Show watched' : 'Hide watched',
+      icon: 'check',
+      onClick: () => setHideWatched(!hideWatched),
+    },
+    ...(isOwner
+      ? [
+          {
+            label: 'Edit list',
+            icon: 'pencil',
+            onClick: () => {
+              setEditing(true)
+              setOrder(null)
+            },
+          },
+          {
+            label: 'Share as pictures',
+            icon: 'share',
+            disabled: sharing || shown.length === 0,
+            onClick: shareAsPictures,
+          },
+        ]
+      : []),
+  ]
 
   async function remove(t) {
     setError(null)
@@ -260,21 +322,29 @@ function ListPage({ list, titles, lookup, onBack }) {
   return (
     <div className="list-page">
       <div className="list-head">
+        <div className="list-banner" aria-hidden="true">
+          {shown.slice(0, 5).map((t) => (
+            <Poster key={titleKey(t.type, t.code)} path={t.poster_path} title="" />
+          ))}
+        </div>
         <div className="list-toprow">
           <button type="button" className="list-back" data-back onClick={onBack}>
             <Icon name="chevronLeft" size={16} /> Lists
           </button>
-          {isOwner && shown.length > 0 && (
+          {editingNow ? (
             <button
               type="button"
-              className="list-share"
-              aria-label={`Share ${list.name} as pictures`}
-              title="Share as pictures"
-              disabled={sharing}
-              onClick={shareAsPictures}
+              className="list-edit is-on"
+              onClick={() => {
+                setEditing(false)
+                setOrder(null)
+              }}
             >
-              <Icon name="share" size={18} />
+              <Icon name="check" size={18} />
+              <span>Done</span>
             </button>
+          ) : (
+            <ListMenu actions={actions} sort={sort} onSort={setSort} />
           )}
         </div>
         <div className="list-headrow">
@@ -285,32 +355,14 @@ function ListPage({ list, titles, lookup, onBack }) {
             </h2>
             <p className="list-progress">{progressText(progress)}</p>
           </div>
-          <div className="list-tools">
-            {/* Favorites has its sort button in the row below */}
-            {!list.is_favorites && <ListSort sort={sort} onChange={setSort} />}
-            {isOwner && (
-              <>
-                <button
-                  type="button"
-                  className={editing ? 'list-edit is-on' : 'list-edit'}
-                  aria-label={editing ? 'Done editing' : `Edit ${list.name}`}
-                  title={editing ? 'Done editing' : 'Edit list'}
-                  aria-pressed={editing}
-                  onClick={() => {
-                    setEditing(!editing)
-                    setOrder(null)
-                  }}
-                >
-                  <Icon name={editing ? 'check' : 'pencil'} size={18} />
-                  {editing && <span>Done</span>}
-                </button>
-                <button type="button" className="list-add" onClick={() => setAdding(true)}>
-                  <Icon name="plus" size={18} />
-                  Add
-                </button>
-              </>
-            )}
-          </div>
+          {isOwner && (
+            <div className="list-tools">
+              <button type="button" className="list-add" onClick={() => setAdding(true)}>
+                <Icon name="plus" size={18} />
+                Add
+              </button>
+            </div>
+          )}
         </div>
         <ProgressBar {...progress} />
         {list.is_favorites && (
@@ -325,22 +377,31 @@ function ListPage({ list, titles, lookup, onBack }) {
                 { id: 'series', label: 'Series' },
               ]}
             />
-            <ListSort sort={sort} onChange={setSort} showLabel />
           </div>
         )}
       </div>
       {(error || shareError) && <p className="note note-error">{error || shareError}</p>}
       {shown.length === 0 && <p className="note">Nothing here yet.</p>}
+      {next && (
+        <UpNext {...next} onOpen={() => setSelected(titleKey(next.title.type, next.title.code))} />
+      )}
       {shown.length > 0 && arranged.length === 0 && (
-        <p className="note">No {kindNow} titles in this list.</p>
+        <p className="note">
+          {hiding && sorted.length > 0
+            ? 'Everything here is watched.'
+            : `No ${kindNow} titles in this list.`}
+        </p>
       )}
       {isOwner && editing && isDefault && shown.length > 1 && (
         <p className="note list-hint">Drag a row by its handle, or use the arrows.</p>
       )}
 
+      {gridNow ? (
+        <ListGrid titles={arranged} numberOf={numberOf} onSelect={setSelected} />
+      ) : (
       <Rows
+        numberOf={numberOf}
         titles={pages.pageItems}
-        start={pages.start}
         twoUp={twoUp}
         fill={pages.total > 1}
         editing={editingNow}
@@ -351,7 +412,8 @@ function ListPage({ list, titles, lookup, onBack }) {
         onRemove={remove}
         listName={list.name}
       />
-      {twoUp && <Pager {...pages} stay />}
+      )}
+      {twoUp && !gridNow && <Pager {...pages} stay />}
       {open && (
         <TitleDetails
           key={selected}
@@ -380,7 +442,7 @@ function ListPage({ list, titles, lookup, onBack }) {
 // arrows (canMove).
 function Rows({
   titles,
-  start: first,
+  numberOf,
   twoUp,
   fill,
   editing,
@@ -498,7 +560,7 @@ function Rows({
                 <Icon name="grip" size={20} />
               </button>
             )}
-            <span className="list-pos">{first + i + 1}</span>
+            <span className="list-pos">{numberOf(t, i)}</span>
             <button
               type="button"
               className={key === selected ? 'list-row-main selected' : 'list-row-main'}
