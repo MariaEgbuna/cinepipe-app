@@ -127,9 +127,6 @@ function Totals({ s, year, months }) {
             <dt>Avg rating</dt>
             <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
           </dl>
-          {k.label === 'Movies' && !year && (
-            <p className="kind-note">Rewatches include films seen before logging</p>
-          )}
           {k.favourite && (
             <div className="kind-favourite">
               <Poster path={k.favourite.poster} title={k.favourite.name} />
@@ -176,14 +173,13 @@ function Genres({ genres }) {
       <ul className="genre-list">
         {shown.map((g) => (
           <li key={g.genre}>
-            <span>{g.genre}</span>
+            <span>
+              {g.genre} <span className="genre-count">({g.total_rated})</span>
+            </span>
             <span className="genre-line" aria-hidden="true">
               <span style={{ width: `${Math.min(100, g.avg_rating * 10)}%` }} />
             </span>
-            <span className="genre-value">
-              {Number(g.avg_rating).toFixed(1)}
-              {` \u00b7 ${g.total_rated} ${Number(g.total_rated) === 1 ? 'title' : 'titles'}`}
-            </span>
+            <span className="genre-value">{Number(g.avg_rating).toFixed(1)}</span>
           </li>
         ))}
       </ul>
