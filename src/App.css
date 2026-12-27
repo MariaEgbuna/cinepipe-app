@@ -3422,7 +3422,7 @@ h3,
   border-radius: 2px;
 }
 
-/* watch types: a column for each, the most used in green */
+/* watch types */
 .types-chart {
   display: grid;
   flex: 1;
@@ -5983,4 +5983,117 @@ h3,
   font-size: 0.8125rem;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* Stats: a plain line that says what a chart shows */
+.stats-grid .takeaway {
+  margin: 0 0 12px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.share-bars,
+.year-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-bars li,
+.year-row {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.share-bars li > :last-child,
+.year-row > :last-child {
+  text-align: right;
+}
+
+.share-track,
+.year-track {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  background: var(--raised);
+  border-radius: 4px;
+}
+
+.year-row {
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.year-row[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.year-fill {
+  display: flex;
+}
+
+.total-months {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.total-months ul {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.total-months li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.total-months li span {
+  min-height: 2px;
+  margin-bottom: 4px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.kind-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* phones: Movies and Series side by side, the rest one under another */
+@media (max-width: 760px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-grid > .card,
+  .stats-grid > .total-card {
+    grid-column: 1 / -1;
+  }
+
+  .stats-grid > .kind-card {
+    grid-column: span 1;
+  }
 }

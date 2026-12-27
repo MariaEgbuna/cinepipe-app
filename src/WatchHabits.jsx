@@ -38,7 +38,7 @@ function shares(watches, field, options) {
   return counted.map((o, i) => ({ ...o, percent: percents[i] }))
 }
 
-// A pie of the devices, for movie watches or series seasons
+// A bar for each device, for movie watches or series seasons
 export function Screens({ watches }) {
   const [type, setType] = useState('movie')
   const list = shares(
@@ -47,11 +47,7 @@ export function Screens({ watches }) {
     DEVICES,
   )
 
-  // each slice starts where the ones before it end
-  const slices = list.map((d, i) => {
-    const start = list.slice(0, i).reduce((sum, o) => sum + o.percent, 0)
-    return `${d.colour} ${start}% ${start + d.percent}%`
-  })
+  const top = [...list].sort((a, b) => b.count - a.count)[0]
 
   return (
     <div className="card screens-card">
@@ -65,35 +61,47 @@ export function Screens({ watches }) {
           { id: 'series', label: 'Series' },
         ]}
       />
-      {list.length > 0 && (
-        <div className="screens-chart">
-          <span
-            className="screens-pie"
-            style={{ background: `conic-gradient(${slices.join(', ')})` }}
-            aria-hidden="true"
-          />
-          <ul className="screens-key">
-            {list.map((d) => (
-              <li key={d.id}>
-                <i style={{ background: d.colour }} />
-                {d.id} {d.percent}%
-              </li>
-            ))}
-          </ul>
-        </div>
+      {top && (
+        <>
+          <p className="takeaway">
+            Mostly on {top.id === 'Both' ? 'both' : `your ${top.id.toLowerCase()}`}
+          </p>
+          <Bars list={list} top={top.id} />
+        </>
       )}
     </div>
   )
 }
 
-// A column for each watch type, the most used first
+// A sideways bar for each share, easy to compare and to read on a phone
+function Bars({ list, top }) {
+  return (
+    <ul className="share-bars">
+      {list.map((o) => (
+        <li key={o.id}>
+          <span>{o.id}</span>
+          <span className="share-track" aria-hidden="true">
+            <span
+              style={{
+                width: `${o.percent}%`,
+                background: o.colour ?? (o.id === top ? 'var(--accent)' : 'var(--muted)'),
+              }}
+            />
+          </span>
+          <span>{o.percent}%</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// A bar for each watch type, the most used first
 export function WatchTypes({ watches }) {
   const list = shares(
     watches.filter((w) => w.media_type === 'series'),
     'watch_type',
     WATCH_TYPES,
   ).sort((a, b) => b.count - a.count)
-  const most = list[0]?.count
 
   return (
     <div className="card types-card">
@@ -102,18 +110,8 @@ export function WatchTypes({ watches }) {
         <p className="note">No series logged yet.</p>
       ) : (
         <>
-          <ul className="types-chart">
-            {list.map((t) => (
-              <li key={t.id} className={t.count === most ? 'top' : undefined}>
-                <span className="types-percent">{t.percent}%</span>
-                <span
-                  className="types-column"
-                  style={{ height: `calc((100% - 48px) * ${t.percent / list[0].percent})` }}
-                />
-                <span className="types-name">{t.id}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="takeaway">Your usual style is {list[0].id}</p>
+          <Bars list={list} top={list[0].id} />
         </>
       )}
     </div>

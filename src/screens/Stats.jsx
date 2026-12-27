@@ -20,7 +20,7 @@ import { inYear, ratingThemeColour, topRated } from '../topRated'
 import { droppedIn } from '../dropped'
 import { useShare } from '../useShare'
 import { shareYear } from '../shareYear'
-import { bingePatterns, genreRatings, summarise, summariseAll } from '../statsSummary'
+import { bingePatterns, genreRatings, summarise, summariseAll, monthName } from '../statsSummary'
 import { formatNumber } from '../format'
 import { titleMap, minutesMap } from '../lookups'
 
@@ -40,8 +40,40 @@ const FULL_DAYS = [
 ]
 const TOP_GENRES = 5
 
+// Hours finished in each month of the latest year, under the all-time total
+function monthlyHours(watches, minutes) {
+  const done = watches.filter((w) => w.watch_status === 'Finished')
+  if (done.length === 0) return null
+  const year = done.map((w) => watchDate(w).slice(0, 4)).sort().at(-1)
+  const hours = Array(12).fill(0)
+  for (const w of done) {
+    const date = watchDate(w)
+    if (date.startsWith(year)) {
+      hours[Number(date.slice(5, 7)) - 1] += (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0) / 60
+    }
+  }
+  return { year, hours }
+}
+
+function MonthBars({ months }) {
+  const most = Math.max(1, ...months.hours)
+  return (
+    <div className="total-months">
+      <p>Hours by month {'\u00b7'} {months.year}</p>
+      <ul>
+        {months.hours.map((h, i) => (
+          <li key={i} aria-label={`${monthName(i + 1)}: ${Math.round(h)} hours`}>
+            <span style={{ height: `${(h / most) * 48}px` }} />
+            {monthName(i + 1)[0]}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 // The hours first, then a card each for movies and series
-function Totals({ s, year }) {
+function Totals({ s, year, months }) {
   const kinds = [
     {
       label: 'Movies', colour: 'var(--blue)', hours: s.movieHours, many: s.movies,
@@ -62,6 +94,7 @@ function Totals({ s, year }) {
         <p className="total-hours">
           <strong>{formatNumber(s.hours)}</strong> {s.hours === 1 ? 'hour' : 'hours'}
         </p>
+        {months && <MonthBars months={months} />}
         <div className="split-bar" role="img" aria-label="Movie hours and series hours">
           {kinds.map((k) => (
             <span key={k.label} style={{ flex: k.hours }} />
@@ -88,11 +121,15 @@ function Totals({ s, year }) {
           <dl>
             <dt>Watches</dt>
             <dd>{formatNumber(k.watches)}</dd>
-            <dt>Rewatches</dt>
+            {/* all time counts each season, a year counts each series */}
+            <dt>{k.label === 'Series' && !year ? 'Seasons rewatched' : 'Rewatches'}</dt>
             <dd>{formatNumber(k.rewatches)}</dd>
             <dt>Avg rating</dt>
             <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
           </dl>
+          {k.label === 'Movies' && !year && (
+            <p className="kind-note">Rewatches include films seen before logging</p>
+          )}
           {k.favourite && (
             <div className="kind-favourite">
               <Poster path={k.favourite.poster} title={k.favourite.name} />
@@ -145,7 +182,7 @@ function Genres({ genres }) {
             </span>
             <span className="genre-value">
               {Number(g.avg_rating).toFixed(1)}
-              {all && ` (${g.total_rated})`}
+              {` \u00b7 ${g.total_rated} ${Number(g.total_rated) === 1 ? 'title' : 'titles'}`}
             </span>
           </li>
         ))}
@@ -191,6 +228,10 @@ function Binges({ binges }) {
         <p className="note">No binges logged yet.</p>
       ) : (
         <>
+          <p className="takeaway">
+            You start most binges on{' '}
+            {FULL_DAYS[dayIndex(days.find((d) => Number(d.binge_count) === most).day_short)]}
+          </p>
           <div className="binge-chart">
             {days.map((d) => (
               <button
@@ -264,29 +305,29 @@ function HoursByYear({ watches, minutes }) {
               <span style={{ color: 'var(--accent-text)' }}>{formatNumber(parts.series)}h series</span>
             </p>
           </div>
-          <ul className="year-bars">
+          <ul className="year-rows">
             {shown.map(([year, y]) => {
               const { total, movie, series } = split(y)
               return (
                 <li key={year}>
                   <button
                     type="button"
-                    className="year-bar"
+                    className="year-row"
                     aria-label={`${year}: ${total} hours, ${movie} movie hours, ${series} series hours`}
                     aria-pressed={chosen[0] === year}
                     onClick={() => setPicked(year)}
                   >
-                    {/* scaled inside the room left by the year label */}
-                    <span
-                      className="year-stack"
-                      style={{ height: `calc((100% - 28px) * ${(y.movie + y.series) / most})` }}
-                    >
-                      <span style={{ flex: y.series, background: 'var(--series)' }} />
-                      <span style={{ flex: y.movie, background: 'var(--blue)' }} />
+                    <span>{year}</span>
+                    <span className="year-track">
+                      <span
+                        className="year-fill"
+                        style={{ width: `${((y.movie + y.series) / most) * 100}%` }}
+                      >
+                        <span style={{ flex: y.movie, background: 'var(--blue)' }} />
+                        <span style={{ flex: y.series, background: 'var(--series)' }} />
+                      </span>
                     </span>
-                    <span className="year-name-label" aria-hidden="true">
-                      {year}
-                    </span>
+                    <span>{formatNumber(total)}h</span>
                   </button>
                 </li>
               )
@@ -322,6 +363,7 @@ function RatingSpread({ watches }) {
         <p className="note">No ratings yet.</p>
       ) : (
         <>
+          <p className="takeaway">You rate {counts.indexOf(most) + 1} most often</p>
           <ul className="spread-bars">
             {counts.map((n, i) => (
               <li
@@ -356,7 +398,7 @@ function Cards({ data, titles, year }) {
 
   return (
     <div className="stats-grid">
-      <Totals s={s} year={year} />
+      <Totals s={s} year={year} months={year ? null : monthlyHours(watches, minutes)} />
       <Screens watches={mine} />
       <WatchTypes watches={mine} />
       <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
