@@ -1,5 +1,5 @@
 import { useOwner } from '../owner'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import { formatNumber, formatRating, seasonCode } from '../format'
@@ -379,13 +379,21 @@ function MonthTotals({ watches, single, type, minutes, titles, onOpen }) {
   const seasons = finished.length - movies
   const rated = watches.filter((w) => w.rating !== null)
   const average = rated.reduce((sum, w) => sum + Number(w.rating), 0) / rated.length
-  // the highest rating, and the newer watch when two are level
+  // the highest and lowest ratings, and the newer watch when two are level
   const best = rated.reduce(
     (top, w) => (top && Number(top.rating) >= Number(w.rating) ? top : w),
     null,
   )
-  const bestTitle = best && titles.get(`${best.media_type}:${best.code}`)
-  const bestName = bestTitle?.title ?? best?.code
+  const worst = rated.reduce(
+    (low, w) => (low && Number(low.rating) <= Number(w.rating) ? low : w),
+    null,
+  )
+  const picks = []
+  if (best) picks.push([single ? "Month's best" : 'Best', best])
+  // with one rating, or all the same, there is no worst to name
+  if (best && Number(worst.rating) < Number(best.rating)) {
+    picks.push([single ? "Month's worst" : 'Worst', worst])
+  }
 
   return (
     <div className="card rail-totals">
@@ -412,26 +420,30 @@ function MonthTotals({ watches, single, type, minutes, titles, onOpen }) {
           </>
         )}
       </dl>
-      {best && (
-        <>
-          <p className="rail-best-label">Favourite</p>
-          <button
-            type="button"
-            className="rail-best"
-            aria-haspopup="dialog"
-            onClick={() => onOpen(best)}
-          >
-            <Poster path={bestTitle?.poster_path} title={bestName} />
-            <span>
-              <span className="rail-best-name">{bestName}</span>
-              <span className="rail-best-facts">
-                {best.season_no !== null && `${seasonCode(best.season_no)} · `}
-                {formatRating(best.rating)}
+      {picks.map(([label, w]) => {
+        const title = titles.get(`${w.media_type}:${w.code}`)
+        const name = title?.title ?? w.code
+        return (
+          <Fragment key={label}>
+            <p className="rail-best-label">{label}</p>
+            <button
+              type="button"
+              className="rail-best"
+              aria-haspopup="dialog"
+              onClick={() => onOpen(w)}
+            >
+              <Poster path={title?.poster_path} title={name} />
+              <span>
+                <span className="rail-best-name">{name}</span>
+                <span className="rail-best-facts">
+                  {w.season_no !== null && `${seasonCode(w.season_no)} · `}
+                  {formatRating(w.rating)}
+                </span>
               </span>
-            </span>
-          </button>
-        </>
-      )}
+            </button>
+          </Fragment>
+        )
+      })}
     </div>
   )
 }
