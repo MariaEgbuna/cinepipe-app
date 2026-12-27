@@ -5767,7 +5767,8 @@ h3,
 /* an open list: its first posters, faded, behind the heading */
 .list-head {
   position: relative;
-  isolation: isolate;
+  /* above the posters below, so the menu opens over them */
+  z-index: 2;
 }
 
 .list-banner {
