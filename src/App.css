@@ -1351,7 +1351,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 12px 76px;
+  margin: 0 0 12px;
   font-size: 1.25rem;
   font-weight: 500;
 }
@@ -1362,93 +1362,74 @@
   font-weight: 400;
 }
 
-/* the date sits beside each day's entries */
+/* a journal: a big date and a thin line, then what was written */
 .day {
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
-  gap: 16px;
-  padding: 6px 8px;
-  background: var(--card);
-  border-radius: var(--radius-panel);
   scroll-margin-top: 20px;
 }
 
 .day + .day {
-  margin-top: 12px;
+  margin-top: 36px;
 }
 
 .day-title {
-  margin: 0;
-  padding-top: 18px;
+  margin: 0 0 8px;
   font-weight: 400;
-  text-align: center;
 }
 
 .day-title time {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.day-title time::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  background: var(--line);
 }
 
 .day-title b {
-  font-family: var(--font-heading);
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1.15;
+  font-family: var(--font-journal);
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .day-weekday {
   color: var(--muted);
   font-size: 0.875rem;
-  text-transform: uppercase;
-}
-
-/* "Thu 10 Dec" is the phone heading */
-.day-short {
-  display: none;
 }
 
 .entries {
   display: flex;
   flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* entries sit on the page with a line between them, and only tint
-   when the mouse is over one */
+/* the side line says movie or series */
 .entry {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
+  display: block;
   width: 100%;
-  padding: 22px 14px;
+  padding: 8px 12px 8px 14px;
   background: none;
   color: inherit;
   border: 0;
-  border-radius: var(--radius-control);
+  border-left: 3px solid var(--series);
   text-align: left;
   cursor: pointer;
 }
 
-/* a very soft wash of the poster's colour behind each entry */
-.entry {
-  --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
-  background-image: radial-gradient(
-    ellipse 50% 90% at 8% 50%,
-    hsla(var(--glow), 0.16),
-    transparent 75%
-  );
+.entry-movie {
+  border-left-color: var(--blue);
 }
 
 .entry:hover {
   background: var(--hover);
-}
-
-.entry .poster-fallback {
-  visibility: hidden;
 }
 
 .entry-text {
@@ -1465,31 +1446,29 @@
 }
 
 .entry-title {
-  font-size: 1.1875rem;
-  font-weight: 500;
+  font-size: 1.125rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .entry-rating {
   flex-shrink: 0;
-  padding: 0 8px;
-  background: var(--raised);
-  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 1rem;
+  font-weight: 600;
 }
 
 .entry-progress {
   flex-shrink: 0;
   color: var(--blue-text);
-  font-size: 1rem;
+  font-size: 0.875rem;
 }
 
 .entry-facts {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
 }
 
 .entry-facts .icon {
@@ -1497,20 +1476,23 @@
 }
 
 .entry-bar {
-  width: min(100%, 540px);
-  margin-top: 14px;
+  width: min(100%, 320px);
+  margin-top: 10px;
 }
 
+/* up to three lines, then it trails off */
 .entry-review {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
   max-width: 62ch;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--soft);
-  font-size: 1rem;
+  font-family: var(--font-journal);
+  font-size: 1.0625rem;
   font-style: italic;
+  line-height: 1.55;
 }
 
 .entry-review::before {
@@ -4848,59 +4830,16 @@ h3,
     display: none;
   }
 
-  .month-title {
-    margin-left: 0;
-  }
-
-  .day {
-    display: block;
-    padding: 12px 12px 2px;
-  }
-
   .day + .day {
-    margin-top: 12px;
+    margin-top: 28px;
   }
 
-  .day-title {
-    margin-bottom: 10px;
-    padding: 0;
-    text-align: left;
-  }
-
-  .day-title b,
-  .day-weekday {
-    display: none;
-  }
-
-  .day-title time {
-    align-items: flex-start;
-  }
-
-  .day-short {
-    display: inline;
-    color: var(--muted);
-    font-size: 0.9375rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .entry {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 14px;
-    padding: 14px 0;
-    border-radius: 0;
+  .day-title b {
+    font-size: 2.25rem;
   }
 
   .entry-title {
     font-size: 1.0625rem;
-  }
-
-  .entry-progress {
-    font-size: 0.9375rem;
-  }
-
-  .entry-facts {
-    font-size: 0.875rem;
   }
 
   .entry-review {

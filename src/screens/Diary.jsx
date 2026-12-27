@@ -16,7 +16,6 @@ import { watchDate, isoMonth, isoDay } from '../watchDate'
 import { useShare } from '../useShare'
 import { shareMonth } from '../shareMonth'
 import { titleMap, minutesMap } from '../lookups'
-import { usePosterColour } from '../posterColour'
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
@@ -247,7 +246,6 @@ function Entry({ watch, title, onOpen }) {
   const total = Number(watch.total_episodes)
   const done = Number(watch.episodes_watched) || 0
   const status = STATUS_WORDS[watch.watch_status] ?? watch.watch_status
-  const colour = usePosterColour(title?.poster_path)
 
   // "S03 · 3/13 eps" while in progress, "S07 · Rewatch · Finished" after
   const facts = [
@@ -264,12 +262,12 @@ function Entry({ watch, title, onOpen }) {
     <li>
       <button
         type="button"
-        className="entry"
-        style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
+        className={`entry entry-${watch.media_type}`}
         aria-haspopup="dialog"
         onClick={onOpen}
       >
-        <Poster path={title?.poster_path} title={name} />
+        {/* the side line's colour says this to the eye */}
+        <span className="sr-only">{watch.media_type === 'movie' ? 'Movie' : 'Series'}</span>
         <span className="entry-text">
           <span className="entry-top">
             <span className="entry-title">{name}</span>
@@ -679,10 +677,9 @@ export default function Diary({ active, onSearch }) {
                           <span className="sr-only">{parts.full}</span>
                           <b aria-hidden="true">{parts.number}</b>
                           <span className="day-weekday" aria-hidden="true">
-                            {parts.weekday}
-                          </span>
-                          <span className="day-short" aria-hidden="true">
-                            {parts.short}
+                            {new Date(`${day.date}T12:00`).toLocaleDateString('en-GB', {
+                              weekday: 'long',
+                            })}
                           </span>
                         </time>
                       </h3>
