@@ -260,20 +260,6 @@ function Entry({ watch, title, onOpen }) {
     ongoing || watch.watch_status === 'Finished' ? null : status,
   ].filter(Boolean)
 
-  // "more" only shows when the two lines cut the review off
-  const review = useRef(null)
-  const [cut, setCut] = useState(false)
-  const [full, setFull] = useState(false)
-
-  useEffect(() => {
-    const text = review.current
-    if (!text || full) return
-    // also runs when a hidden tab is shown and the text gets its size
-    const observer = new ResizeObserver(() => setCut(text.scrollHeight > text.clientHeight + 1))
-    observer.observe(text)
-    return () => observer.disconnect()
-  }, [full, watch.review])
-
   return (
     <li>
       <button
@@ -317,22 +303,12 @@ function Entry({ watch, title, onOpen }) {
             </span>
           )}
           {watch.review && (
-            <span ref={review} className={full ? 'entry-review full' : 'entry-review'}>
+            <span className="entry-review">
               {watch.review}
             </span>
           )}
         </span>
       </button>
-      {watch.review && (cut || full) && (
-        <button
-          type="button"
-          className="review-more"
-          aria-expanded={full}
-          onClick={() => setFull(!full)}
-        >
-          {full ? 'less' : 'more'}
-        </button>
-      )}
     </li>
   )
 }

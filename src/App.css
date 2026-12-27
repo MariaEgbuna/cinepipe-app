@@ -1521,24 +1521,6 @@
   content: close-quote;
 }
 
-.entry-review.full {
-  display: block;
-}
-
-/* under the review: past the entry's padding, poster and gap */
-.review-more {
-  display: block;
-  margin: -16px 0 8px 118px;
-  padding: 2px 0;
-  background: none;
-  color: var(--muted);
-  border: 0;
-  font: inherit;
-  font-size: 0.875rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* the calendar and month totals on the right */
 .calendar .card-label,
 .rail-totals .card-label {
@@ -4877,10 +4859,6 @@ h3,
 
   .day + .day {
     margin-top: 12px;
-  }
-
-  .review-more {
-    margin: -8px 0 10px 82px;
   }
 
   .day-title {
