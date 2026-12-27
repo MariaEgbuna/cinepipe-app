@@ -11,7 +11,7 @@ const plural = (n, one) => `${n} ${n === 1 ? one : `${one}s`}`
 
 const percent = (count, total) => Math.min(100, Math.floor((count / total) * 100))
 
-// One goal in its own card: the count, a bar, and how it is going
+// One goal: its count and monthly share, a bar, and once started how it is going
 function Goal({ label, kind, icon, part, started, passed }) {
   const status =
     part.count >= part.total ? 'Done' : part.behind > 0 ? `${part.behind} behind` : 'On track'
@@ -24,13 +24,10 @@ function Goal({ label, kind, icon, part, started, passed }) {
           <Icon name={icon} size={18} />
           {label}
         </h3>
-        <span className="goal-pill">
-          Goal: {part.total} ({monthly}/mo)
-        </span>
+        <p className="goal-count">
+          <strong>{part.count}</strong> / {part.total} {'\u00b7'} {monthly}/mo
+        </p>
       </div>
-      <p className="goal-count">
-        <strong>{part.count}</strong> / {part.total}
-      </p>
       <div
         className="goal-bar"
         role="progressbar"
@@ -43,14 +40,12 @@ function Goal({ label, kind, icon, part, started, passed }) {
         {/* where an even pace would be today */}
         {started && <i style={{ left: `${passed * 100}%` }} aria-hidden="true" />}
       </div>
-      <p className="goal-foot">
-        {percent(part.count, part.total)}% {'·'}{' '}
-        {started ? (
+      {started && (
+        <p className="goal-foot">
+          {percent(part.count, part.total)}% {'·'}{' '}
           <span className={part.behind > 0 ? 'behind' : undefined}>{status}</span>
-        ) : (
-          'Starts 1 January'
-        )}
-      </p>
+        </p>
+      )}
     </div>
   )
 }
@@ -58,7 +53,7 @@ function Goal({ label, kind, icon, part, started, passed }) {
 // Each year can have its own name; one without reads like "2028 Goal"
 const HEADINGS = { 2027: "Couch Goals '27" }
 
-// The yearly goal at the top of Home
+// The yearly goal at the top of Home, both kinds in one card
 export default function GoalCard({ watches }) {
   const [goals, setGoals] = useState(null)
   const [error, setError] = useState(null)

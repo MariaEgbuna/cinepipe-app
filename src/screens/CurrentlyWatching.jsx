@@ -8,6 +8,7 @@ import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
 import { holdSeason, showToast, useWatchChanges } from '../logWatch'
 import { shareWatching } from '../shareWatching'
+import { usePosterColour } from '../posterColour'
 import { useShare } from '../useShare'
 
 const joined = (parts) => parts.filter(Boolean).join(' · ')
@@ -54,6 +55,8 @@ function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
   const total = Number(item.season_episodes)
   const done = Number(item.episodes_watched) || 0
   const onHold = item.watch_status === 'On-Hold'
+  const colour = usePosterColour(item.poster_path)
+  const left = !isMovie && total > done ? total - done : 0
   const facts = isMovie
     ? joined([
         formatRuntime(item.runtime_mins),
@@ -64,18 +67,26 @@ function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
         seasonCode(item.season_no),
         `${done} of ${item.season_episodes ?? '?'}`,
         item.is_rewatch && 'Rewatch',
-        onHold && 'On hold',
       ])
 
   return (
-    <li className="now-card">
+    <li
+      className={onHold ? 'now-card now-held' : 'now-card'}
+      style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
+    >
       <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
       <div className="now-info">
-        <span className={`type-label type-${item.type}`}>
-          {isMovie ? 'Movie' : 'Series'}
-        </span>
+        <div className="now-top">
+          <span className={`type-label type-${item.type}`}>
+            {isMovie ? 'Movie' : 'Series'}
+          </span>
+          {onHold && <span className="now-hold">On hold</span>}
+        </div>
         <h3 className="now-title">{item.title}</h3>
-        <p className="now-facts">{facts}</p>
+        <p className="now-facts">
+          <span>{facts}</span>
+          {left > 0 && <strong>{left} left</strong>}
+        </p>
         {!isMovie && total > 0 && (
           <div
             className="now-bar"

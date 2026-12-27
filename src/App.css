@@ -505,7 +505,7 @@
   margin-top: 32px;
 }
 
-/* the yearly goal at the top of Home: a heading, then a card for each */
+/* the yearly goal at the top of Home: a heading, then one card for both */
 .goal-head {
   display: flex;
   align-items: center;
@@ -547,7 +547,11 @@
 .goal-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 16px 32px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
 }
 
 @media (max-width: 760px) {
@@ -556,15 +560,9 @@
   }
 }
 
-.goal-card {
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-}
-
 .goal-top {
   display: flex;
+  margin-bottom: 8px;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
@@ -583,7 +581,8 @@
 }
 
 .goal-count {
-  margin: 8px 0;
+  margin: 0;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -591,12 +590,12 @@
   margin-right: 4px;
   color: var(--text);
   font-family: var(--font-heading);
-  font-size: 1.75rem;
+  font-size: 1.25rem;
   font-weight: 800;
 }
 
 .goal-foot {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 0.8125rem;
 }
@@ -738,6 +737,55 @@
   margin: 6px 0 0;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+/* a faint wash of the poster's colour behind each card */
+.now-card {
+  --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
+  background: radial-gradient(
+    ellipse 70% 100% at 15% 50%,
+    hsla(var(--glow), 0.24),
+    transparent 75%
+  );
+}
+
+.now-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.now-hold {
+  padding: 1px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+
+/* on hold: the picture and bar fade, the writing stays clear */
+.now-held .poster {
+  filter: saturate(0.35) brightness(0.7);
+}
+
+.now-held .now-bar span {
+  background: var(--muted);
+}
+
+.now-facts {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 8px;
+}
+
+.now-facts strong {
+  flex-shrink: 0;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .now-bar {
