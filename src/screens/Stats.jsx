@@ -40,7 +40,8 @@ const FULL_DAYS = [
 ]
 const TOP_GENRES = 5
 
-// Hours finished in each month of the latest year, under the all-time total
+// Hours finished in each month of the latest year in these watches, under the total.
+// For all time that is this year so far; for a picked year it is that year.
 function monthlyHours(watches, minutes) {
   const done = watches.filter((w) => w.watch_status === 'Finished')
   if (done.length === 0) return null
@@ -55,11 +56,12 @@ function monthlyHours(watches, minutes) {
   return { year, hours }
 }
 
-function MonthBars({ months }) {
+// The year is named for all time; a picked year is already in the card's title
+function MonthBars({ months, named }) {
   const most = Math.max(1, ...months.hours)
   return (
     <div className="total-months">
-      <p>Hours by month {'\u00b7'} {months.year}</p>
+      <p>Hours by month{named && ` \u00b7 ${months.year}`}</p>
       <ul>
         {months.hours.map((h, i) => (
           <li key={i} aria-label={`${monthName(i + 1)}: ${Math.round(h)} hours`}>
@@ -94,7 +96,7 @@ function Totals({ s, year, months }) {
         <p className="total-hours">
           <strong>{formatNumber(s.hours)}</strong> {s.hours === 1 ? 'hour' : 'hours'}
         </p>
-        {months && <MonthBars months={months} />}
+        {months && <MonthBars months={months} named={!year} />}
         <div className="split-bar" role="img" aria-label="Movie hours and series hours">
           {kinds.map((k) => (
             <span key={k.label} style={{ flex: k.hours }} />
@@ -395,7 +397,7 @@ function Cards({ data, titles, year }) {
 
   return (
     <div className="stats-grid">
-      <Totals s={s} year={year} months={year ? null : monthlyHours(watches, minutes)} />
+      <Totals s={s} year={year} months={monthlyHours(mine, minutes)} />
       <Screens watches={mine} />
       <WatchTypes watches={mine} />
       <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
