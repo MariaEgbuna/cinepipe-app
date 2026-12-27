@@ -2585,16 +2585,20 @@ body:has(.details[open]:modal) {
 .history {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* written like the diary: a side line for movie or series, no box */
 .history li {
-  padding: 14px 16px;
-  background: var(--raised);
-  border-radius: var(--radius-control);
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--series);
+}
+
+.history li.watch-movie {
+  border-left-color: var(--blue);
 }
 
 .watch-top {
@@ -2659,9 +2663,10 @@ body:has(.details[open]:modal) {
 
 .review {
   margin: 8px 0 0;
-  font-size: 0.9375rem;
+  font-family: var(--font-journal);
+  font-size: 1.0625rem;
   font-style: italic;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--soft);
   white-space: pre-line;
   overflow-wrap: anywhere;

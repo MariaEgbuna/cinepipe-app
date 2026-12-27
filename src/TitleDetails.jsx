@@ -58,7 +58,7 @@ function Watch({ watch, onEdit }) {
   const tone = watch.watch_status === 'Dropped' ? 'dropped' : 'watching'
 
   return (
-    <li>
+    <li className={isSeason ? 'watch-series' : 'watch-movie'}>
       <div className="watch-top">
         <div>
           {isSeason ? (
