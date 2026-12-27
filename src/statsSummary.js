@@ -109,8 +109,8 @@ export function summarise(watches, minutes, titles) {
 
 const number = (t, field) => Number(t[field]) || 0
 
-// The same shape as summarise, for All time. The counts and hours come from
-// the lifetime totals, so they match the cards on the screen.
+// The same shape as summarise, for All time. Counts are of finished watches,
+// each movie or series once; hours come from the lifetime totals.
 export function summariseAll(totals, watches, titles) {
   // the database says "Movies" and "Series"
   const find = (kind) =>
@@ -118,14 +118,17 @@ export function summariseAll(totals, watches, titles) {
   const movie = find('movie')
   const series = find('series')
   const finished = watches.filter((w) => w.watch_status === 'Finished')
+  const movies = finished.filter((w) => w.media_type === 'movie')
+  const seasons = finished.filter((w) => w.media_type === 'series')
+  const different = (list) => new Set(list.map((w) => w.code)).size
 
   return {
-    movies: number(movie, 'unique_watch'),
-    series: number(series, 'unique_watch'),
-    movieWatches: number(movie, 'total_logged'),
-    seasons: number(series, 'total_logged'),
-    movieRewatches: number(movie, 'rewatches'),
-    seriesRewatched: number(series, 'rewatches'),
+    movies: different(movies),
+    series: different(seasons),
+    movieWatches: movies.length,
+    seasons: seasons.length,
+    movieRewatches: movies.filter((w) => w.is_rewatch).length,
+    seriesRewatched: different(seasons.filter((w) => w.is_rewatch)),
     movieHours: number(movie, 'hours'),
     seriesHours: number(series, 'hours'),
     hours: Math.round(number(movie, 'hours') + number(series, 'hours')),
