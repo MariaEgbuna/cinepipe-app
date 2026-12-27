@@ -367,15 +367,16 @@ function RatingSpread({ watches }) {
                 className={n === most ? 'top' : undefined}
                 aria-label={`Rated ${i + 1}: ${n}`}
               >
-                <span style={{ height: `${Math.max(4, (n / most) * 100)}%` }} />
+                <span className="spread-count" aria-hidden="true">
+                  {n > 0 && n}
+                </span>
+                <span className="spread-bar" style={{ '--share': n / most }} />
+                <span className="spread-rating" aria-hidden="true">
+                  {i + 1}
+                </span>
               </li>
             ))}
           </ul>
-          <p className="spread-axis" aria-hidden="true">
-            <span>1</span>
-            <span>5</span>
-            <span>10</span>
-          </p>
         </>
       )}
     </div>

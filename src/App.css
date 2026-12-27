@@ -3394,6 +3394,11 @@ h3,
   background: var(--accent);
 }
 
+/* room between the buttons and the sentence they change */
+.stats-grid .screens-card .takeaway {
+  margin: 20px 0 14px;
+}
+
 .screens-chart {
   display: flex;
   align-items: center;
@@ -3599,28 +3604,35 @@ h3,
 .spread-bars li {
   display: flex;
   flex: 1;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
   height: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
 }
 
-.spread-bars span {
-  width: 100%;
-  background: var(--raised);
+/* the bar leaves room for the count above it and the rating below */
+.spread-bar {
+  height: max(3px, calc((100% - 44px) * var(--share)));
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
   border-radius: 3px 3px 0 0;
 }
 
-.spread-bars .top span {
+.spread-bars .top .spread-bar {
   background: var(--accent);
 }
 
-.spread-axis {
-  display: flex;
-  justify-content: space-between;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+@media (max-width: 760px) {
+  .spread-bars {
+    height: 120px;
+    gap: 4px;
+  }
 }
+
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
 
 .review-share {
