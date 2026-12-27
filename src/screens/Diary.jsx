@@ -16,6 +16,7 @@ import { watchDate, isoMonth, isoDay } from '../watchDate'
 import { useShare } from '../useShare'
 import { shareMonth } from '../shareMonth'
 import { titleMap, minutesMap } from '../lookups'
+import { usePosterColour } from '../posterColour'
 
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']
 
@@ -246,6 +247,7 @@ function Entry({ watch, title, onOpen }) {
   const total = Number(watch.total_episodes)
   const done = Number(watch.episodes_watched) || 0
   const status = STATUS_WORDS[watch.watch_status] ?? watch.watch_status
+  const colour = usePosterColour(title?.poster_path)
 
   // "S03 · 3/13 eps" while in progress, "S07 · Rewatch · Finished" after
   const facts = [
@@ -254,7 +256,8 @@ function Entry({ watch, title, onOpen }) {
       ? `${watch.episodes_watched}/${watch.total_episodes ?? '?'} eps`
       : null,
     watch.is_rewatch ? 'rewatch' : null,
-    ongoing ? null : status,
+    // most entries are finished, so only the others say how they stand
+    ongoing || watch.watch_status === 'Finished' ? null : status,
   ].filter(Boolean)
 
   // "more" only shows when the two lines cut the review off
@@ -273,7 +276,13 @@ function Entry({ watch, title, onOpen }) {
 
   return (
     <li>
-      <button type="button" className="entry" aria-haspopup="dialog" onClick={onOpen}>
+      <button
+        type="button"
+        className="entry"
+        style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
+        aria-haspopup="dialog"
+        onClick={onOpen}
+      >
         <Poster path={title?.poster_path} title={name} />
         <span className="entry-text">
           <span className="entry-top">
@@ -284,7 +293,7 @@ function Entry({ watch, title, onOpen }) {
               ongoing && <span className="entry-progress">{status}</span>
             )}
           </span>
-          <span className="entry-facts">
+          {facts.length > 0 && <span className="entry-facts">
             {facts.map((fact, i) => (
               <span key={fact}>
                 {i > 0 && ' · '}
@@ -297,7 +306,7 @@ function Entry({ watch, title, onOpen }) {
                 )}
               </span>
             ))}
-          </span>
+          </span>}
           {ongoing && isSeason && total > 0 && (
             <span
               className="now-bar entry-bar"
