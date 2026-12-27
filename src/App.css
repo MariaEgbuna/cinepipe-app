@@ -2132,13 +2132,13 @@ body:has(.details[open]:modal) {
   }
 }
 
-/* a soft oval of the poster's colour behind the top, scrolling with the page */
+/* the poster's colour behind the top, fading out around the synopsis */
 .details-body.glow {
   --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
   background-image: radial-gradient(
-    ellipse 230px 190px at 25% var(--glow-y, 90px),
-    hsla(var(--glow), calc(var(--glow-near, 0.28) * var(--glow-fade))),
-    hsla(var(--glow), calc(var(--glow-far, 0.11) * var(--glow-fade))) 50%,
+    ellipse 460px 400px at 30% var(--glow-y, 90px),
+    hsla(var(--glow), calc(var(--glow-near, 0.5) * var(--glow-fade))),
+    hsla(var(--glow), calc(var(--glow-far, 0.24) * var(--glow-fade))) 50%,
     transparent
   );
   animation: glow-in 0.6s ease-out;
@@ -2146,8 +2146,8 @@ body:has(.details[open]:modal) {
 
 /* fainter in light mode, so the text stays easy to read */
 :root[data-theme='light'] .details-body.glow {
-  --glow-near: 0.2;
-  --glow-far: 0.08;
+  --glow-near: 0.3;
+  --glow-far: 0.13;
 }
 
 /* sits in the top corner without taking up a row of its own */
@@ -2519,6 +2519,12 @@ body:has(.details[open]:modal) {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+}
+
+/* teal here, so it is not mistaken for the blue status colour */
+.details .read-more {
+  color: var(--accent-text);
 }
 
 .synopsis {

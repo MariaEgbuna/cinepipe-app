@@ -562,6 +562,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               onClick={() => openSheet(isMovie ? 'finish' : 'progress', ongoingWatch)}
             >
               <Icon name={isMovie ? 'check' : 'forward'} size={22} />
+              {isMovie ? 'Finish' : 'Update'}
             </button>
             <button
               type="button"
@@ -582,6 +583,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
             <Icon name={seen ? 'redo' : 'pencil'} size={22} />
+            {seen ? 'Rewatch' : 'Log'}
           </button>
         )}
         <button
