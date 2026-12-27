@@ -120,15 +120,14 @@ function Totals({ s, year, months }) {
             <strong>{formatNumber(k.many)}</strong>{' '}
             {k.label === 'Movies' && k.many === 1 ? 'movie' : k.label.toLowerCase()}
           </p>
-          <dl>
-            <dt>Watches</dt>
-            <dd>{formatNumber(k.watches)}</dd>
-            {/* all time counts each season, a year counts each series */}
-            <dt>{k.label === 'Series' && !year ? 'Seasons rewatched' : 'Rewatches'}</dt>
-            <dd>{formatNumber(k.rewatches)}</dd>
-            <dt>Avg rating</dt>
-            <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
-          </dl>
+        <dl>
+          <dt>{k.label === 'Series' ? 'Seasons' : 'Viewings'}</dt>
+          <dd>{formatNumber(k.watches)}</dd>
+          <dt>Rewatched</dt>
+          <dd>{formatNumber(k.rewatches)}</dd>
+          <dt>Avg rating</dt>
+          <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
+        </dl>
           {k.favourite && (
             <div className="kind-favourite">
               <Poster path={k.favourite.poster} title={k.favourite.name} />
