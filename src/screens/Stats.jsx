@@ -21,7 +21,7 @@ import { droppedIn } from '../dropped'
 import { useShare } from '../useShare'
 import { shareYear } from '../shareYear'
 import { bingePatterns, genreRatings, summarise, summariseAll, monthName } from '../statsSummary'
-import { formatNumber } from '../format'
+import { formatAverage, formatNumber } from '../format'
 import { titleMap, minutesMap } from '../lookups'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -134,7 +134,7 @@ function Totals({ s, year, months, before, last }) {
           <dt>Rewatched</dt>
           <dd>{formatNumber(k.rewatches)}</dd>
           <dt>Avg rating</dt>
-          <dd>{k.average === null ? '-' : k.average.toFixed(1)}</dd>
+          <dd>{k.average === null ? '-' : formatAverage(k.average)}</dd>
         </dl>
           {k.favourite && (
             <div className="kind-favourite">
@@ -185,7 +185,7 @@ function Genres({ genres }) {
             <span>
               {g.genre} <span className="genre-count">({g.total_rated})</span>
             </span>
-            <span className="genre-value">{Number(g.avg_rating).toFixed(1)}</span>
+            <span className="genre-value">{formatAverage(g.avg_rating)}</span>
           </li>
         ))}
       </ul>

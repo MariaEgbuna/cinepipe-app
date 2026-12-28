@@ -2,7 +2,7 @@ import { useOwner } from '../owner'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
-import { formatNumber, formatRating, seasonCode } from '../format'
+import { formatAverage, formatNumber, formatRating, seasonCode } from '../format'
 import { ratingThemeColour } from '../topRated'
 import Poster from '../Poster'
 import Icon from '../Icon'
@@ -416,7 +416,7 @@ function MonthTotals({ watches, single, type, minutes, titles, onOpen }) {
         {rated.length > 0 && (
           <>
             <dt>Average rating</dt>
-            <dd>{average.toFixed(1)}</dd>
+            <dd>{formatAverage(average)}</dd>
           </>
         )}
       </dl>

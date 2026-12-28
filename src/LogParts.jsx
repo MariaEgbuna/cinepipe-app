@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import { formatDate } from './format'
+import { formatDate, formatRating } from './format'
 import { parseRating } from './logWatch'
 import './LogSheet.css'
 
@@ -26,7 +26,7 @@ export function Rating({ text, onText }) {
   // steps of 0.1, so 6.8 is never off by a rounding error
   function step(by) {
     const next = Math.round(((n ?? 7) + by) * 10) / 10
-    onText(Math.min(10, Math.max(1, next)).toFixed(1))
+    onText(formatRating(Math.min(10, Math.max(1, next))))
   }
   return (
     <div className="log-block">

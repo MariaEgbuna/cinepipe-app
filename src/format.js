@@ -54,12 +54,17 @@ export function statusTone(status, isMovie) {
   return 'unseen'
 }
 
-// 9.5 -> "9.5", 9 -> "9.0", 9.25 -> "9.25", null -> "-"
+// 9.5 -> "9.5", 9 -> "9.0", 9.25 -> "9.25", 10 -> "10", null -> "-"
 export function formatRating(value) {
   if (value === null || value === undefined) return '-'
   const n = Number(value)
-  return Number.isInteger(n * 10) ? n.toFixed(1) : n.toFixed(2)
+  const text = Number.isInteger(n * 10) ? n.toFixed(1) : n.toFixed(2)
+  // a full 10 has nothing to add after the point
+  return Number(text) === 10 ? '10' : text
 }
+
+// An average, always to one decimal first: 7.86 -> "7.9", 9.96 -> "10"
+export const formatAverage = (value) => formatRating(Number(value).toFixed(1))
 
 // 1 -> "+1.0", -0.5 -> "-0.5", 0 -> "0.0", null -> null
 export function formatChange(value) {

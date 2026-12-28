@@ -10,7 +10,7 @@ import {
 import { loadPoster, poster } from './shareTop'
 import { sendSized } from './shareSizes'
 import { ratingColour } from './topRated'
-import { formatNumber } from './format'
+import { formatAverage, formatNumber } from './format'
 import { currentTheme } from './theme'
 import { glowColour } from './posterColour'
 
@@ -172,7 +172,7 @@ async function draw(year, s, size) {
   const busiest = s.busiest.length > 1 ? 'Busiest' : 'Busiest month'
   const summary = [
     year ? s.busiest.length && `${busiest}: ${s.busiest.join(', ')}` : s.since && 'My watch diary',
-    s.average !== null && `${s.average.toFixed(1)} average`,
+    s.average !== null && `${formatAverage(s.average)} average`,
   ]
     .filter(Boolean)
     .join('  \u00b7  ')
@@ -204,7 +204,7 @@ async function draw(year, s, size) {
     row(`${formatNumber(part.watched)} ${part.watched === 1 ? part.one : part.many}`, look.count + 5, look.count, strong, c.text)
     const small = [
       part.rewatches > 0 && `${formatNumber(part.rewatches)} ${part.rewatches === 1 ? 'rewatch' : 'rewatches'}`,
-      part.average !== null && `${part.average.toFixed(1)} avg`,
+      part.average !== null && `${formatAverage(part.average)} avg`,
     ]
       .filter(Boolean)
       .join(' \u00b7 ')
