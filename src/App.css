@@ -882,11 +882,36 @@
   }
 }
 
-/* on phones the button is on the left, so the menu opens to the right */
+/* phones: a shorter card, with the button beside the writing */
 @media (max-width: 760px) {
+  .now-picture {
+    aspect-ratio: 8 / 3;
+  }
+
+  .now-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .now-actions {
+    margin-top: 0;
+  }
+
+  /* room above the row, so the ⋯ menu isn't cut off */
+  .now-list {
+    margin-top: -100px;
+    padding-top: 100px;
+    pointer-events: none;
+  }
+
+  .now-card {
+    pointer-events: auto;
+  }
+
   .now-more .list-sort-menu {
-    right: auto;
-    left: 0;
+    right: 0;
+    left: auto;
   }
 }
 
