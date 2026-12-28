@@ -248,7 +248,7 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
     .filter(Boolean)
     .join(' \u00b7 ')
   const progress = isMovie ? null : watched(item.progress)
-  const by = isMovie ? item.director : item.platform
+  const director = isMovie ? item.director : null
   // the first three genres as chips, and how many more there are
   const genreList = item.genres ?? []
   const [allGenres, setAllGenres] = useState(false)
@@ -263,9 +263,9 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
   // beside the poster, or under it when there is a wide picture
   const facts = (
     <>
-      {by && (
+      {director && (
         <p className="td-by td-credit">
-          {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
+          Directed by <strong>{director}</strong>
         </p>
       )}
       {genres.length > 0 && (
