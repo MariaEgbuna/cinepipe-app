@@ -15,7 +15,8 @@ SELECT
     runtime_mins,
     genres,
     poster_path,
-    synopsis
+    synopsis,
+    backdrop_path
 FROM registry.movie_metadata;
 
 CREATE OR REPLACE VIEW app.guest_series AS
@@ -29,7 +30,8 @@ SELECT
     total_seasons,
     status AS show_status,
     poster_path,
-    synopsis
+    synopsis,
+    backdrop_path
 FROM registry.series_metadata;
 
 -- One row per rated movie or season: the latest rating, and the year it was

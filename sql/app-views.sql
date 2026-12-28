@@ -118,7 +118,8 @@ SELECT
     sm.synopsis,
     sm.tmdb_id,
     -- added last: CREATE OR REPLACE VIEW can only add columns at the end
-    sm.total_episodes
+    sm.total_episodes,
+    sm.backdrop_path
 FROM registry.v_series_status AS ss
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = ss.series_id
 ORDER BY ss.title;
@@ -174,7 +175,8 @@ SELECT
     mm.watched_pre_log AS seen_before_logging,
     mm.poster_path,
     mm.synopsis,
-    mm.tmdb_id
+    mm.tmdb_id,
+    mm.backdrop_path
 FROM registry.movie_metadata AS mm
 LEFT JOIN newest_log AS nl ON nl.movie_id = mm.movie_id
 ORDER BY mm.title;

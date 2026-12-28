@@ -235,6 +235,8 @@ function SeasonRatings({ rows }) {
   )
 }
 
+const TMDB_WIDE = 'https://image.tmdb.org/t/p/w780'
+
 // The same layout in the side panel, the window and the phone page.
 // actions are the logging buttons; children go under the synopsis. guest
 // leaves out the status, progress and the rating beside the poster.
@@ -254,9 +256,52 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
   const moreGenres = genreList.length - GENRES_SHOWN
   // Movies show "Pre-logged" beside the status instead
   const showStatus = isMovie ? null : item.show_status
+  // with no wide picture, or one that will not load, the page stays as it was
+  const [failed, setFailed] = useState(false)
+  const wide = !!item.backdrop_path && !failed
+
+  // beside the poster, or under it when there is a wide picture
+  const facts = (
+    <>
+      {by && (
+        <p className="td-by td-credit">
+          {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
+        </p>
+      )}
+      {genres.length > 0 && (
+        <ul className="td-genres" aria-label="Genres">
+          {genres.map((genre) => (
+            <li key={genre}>{genre}</li>
+          ))}
+          {moreGenres > 0 && (
+            <li>
+              <button
+                type="button"
+                className="td-genres-more"
+                aria-expanded={allGenres}
+                onClick={() => setAllGenres(!allGenres)}
+              >
+                {allGenres ? 'Show less' : `+${moreGenres}`}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+    </>
+  )
 
   return (
     <>
+      {wide && (
+        <div className="td-backdrop">
+          <img
+            src={`${TMDB_WIDE}${item.backdrop_path}`}
+            alt=""
+            decoding="async"
+            onError={() => setFailed(true)}
+          />
+        </div>
+      )}
       <div className="td-head">
         <Poster path={item.poster_path} title={item.title} className="td-poster" />
         <div className="td-info">
@@ -278,32 +323,10 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
             </p>
           )}
           {!guest && isMovie && rows && <MovieRating rows={rows} />}
-          {by && (
-            <p className="td-by td-credit">
-              {isMovie ? 'Directed by' : 'On'} <strong>{by}</strong>
-            </p>
-          )}
-          {genres.length > 0 && (
-            <ul className="td-genres" aria-label="Genres">
-              {genres.map((genre) => (
-                <li key={genre}>{genre}</li>
-              ))}
-              {moreGenres > 0 && (
-                <li>
-                  <button
-                    type="button"
-                    className="td-genres-more"
-                    aria-expanded={allGenres}
-                    onClick={() => setAllGenres(!allGenres)}
-                  >
-                    {allGenres ? 'Show less' : `+${moreGenres}`}
-                  </button>
-                </li>
-              )}
-            </ul>
-          )}
+          {!wide && facts}
         </div>
       </div>
+      {wide && <div className="td-below">{facts}</div>}
       {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
       {showStatus && (

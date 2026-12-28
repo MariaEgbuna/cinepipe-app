@@ -2325,6 +2325,55 @@ body:has(.details[open]:modal) {
   visibility: hidden;
 }
 
+/* the wide picture runs edge to edge behind the top buttons, and fades out */
+.td-backdrop {
+  flex-shrink: 0;
+  height: 220px;
+  margin: -16px -20px 0;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+
+.td-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+/* the Refresh or Remove messages sit above it, so no pulling up then */
+.td-panels:not(:empty) ~ .td-backdrop {
+  margin-top: 12px;
+}
+
+/* the poster overlaps the picture */
+.td-backdrop + .td-head {
+  position: relative;
+  align-items: end;
+  margin-top: -76px;
+}
+
+.details .details-body .td-backdrop + .td-head .td-title {
+  padding-right: 0;
+}
+
+/* a dark circle keeps the buttons readable on any picture */
+.details .details-body:has(.td-backdrop) .close,
+.details .details-body:has(.td-backdrop) .td-menu-button,
+.details .details-body:has(.td-backdrop) .title-back {
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  border-radius: 50%;
+}
+
+/* clear of the close button, and the same size */
+.details:not(.title-page) .details-body:has(.td-backdrop) .td-menu-button {
+  right: 40px;
+  width: 40px;
+  height: 40px;
+}
+
 /* room so a long title never runs under the close button */
 .td-title {
   margin: 0;
@@ -5143,6 +5192,21 @@ h3,
   .title-page .details-body {
     --glow-y: 140px; /* the poster sits below the back button */
     padding: 0 16px calc(94px + max(8px, env(safe-area-inset-bottom)));
+  }
+
+  .title-page .td-backdrop {
+    height: 210px;
+    margin: calc(-52px - max(8px, env(safe-area-inset-top))) -16px 0;
+  }
+
+  .details.title-page .details-body:has(.td-backdrop) .title-back {
+    justify-content: center;
+    margin-left: -4px;
+    padding: 0;
+  }
+
+  .details.title-page .details-body:has(.td-backdrop) .td-menu-button {
+    right: -4px;
   }
 
   /* opened from search, the tabs are covered, so no extra room is needed */
