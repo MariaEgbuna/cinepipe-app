@@ -4,7 +4,7 @@ import Icon from './Icon'
 import { shareDropped } from './shareDropped'
 import { useShare } from './useShare'
 
-const SHOWN = 3 // the latest drops, until "Show all" is tapped
+const SHOWN = 4 // the latest drops, until "Show all" is tapped
 
 // "Series · S1, stopped at ep 4 of 12"
 function facts(item) {

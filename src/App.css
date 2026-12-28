@@ -6063,21 +6063,81 @@ h3,
 }
 
 /* Movies is the first of the two, straight after the total */
-.stats-grid .total-card + .kind-card {
+.stats-grid .total-card + .kind-card,
+.stats-grid .year-main + .kind-card {
   border-left-color: var(--blue);
 }
 
+.year-main {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* the comparison sits under the year's hours, without a heading line */
+.stats-grid .total-card .compare-card {
+  padding: 0;
+  border-top: 0;
+}
+
+.stats-grid .compare-card > .card-label {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.stats-grid > .card.habits-card {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 761px) {
+  .stats-grid > .card.genres-card,
+  .stats-grid > .card.spread-card {
+    grid-column: span 6;
+  }
+}
+
+/* wide screens: hours and months on the left, Movies over Series on the right */
 @media (min-width: 1101px) {
-  .stats-grid > .card.months-card {
-    grid-column: span 8;
+  .stats-grid > .year-main {
+    grid-column: 1 / 9;
+    grid-row: span 2;
   }
 
-  .stats-grid > .card.months-card ~ .spread-card,
-  .stats-grid > .card.habits-card,
-  .stats-grid > .card.genres-card,
-  .stats-grid > .card.spread-card,
-  .stats-grid > .card.compare-card {
-    grid-column: span 4;
+  .stats-grid > .year-main ~ .card.kind-card {
+    grid-column: 9 / -1;
+  }
+}
+
+/* phones keep the order: hours, Movies and Series, then the months */
+@media (max-width: 760px) {
+  .stats-grid > .year-main {
+    display: contents;
+  }
+
+  .stats-grid > * {
+    order: 3;
+  }
+
+  .stats-grid > .year-main ~ .kind-card,
+  .stats-grid > .kind-card {
+    order: 1;
+  }
+
+  .year-main > .total-card {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+
+  .year-main > .months-card {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+
+  .stats-grid > .total-card {
+    order: 0;
   }
 }
 
@@ -6087,21 +6147,24 @@ h3,
   font-size: 0.9375rem;
 }
 
+/* each habit big enough to be read at a glance */
 .habit-lines {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px 24px;
   margin: 0;
-  font-size: 0.9375rem;
 }
 
 .habit-lines dt {
   color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .habit-lines dd {
-  margin: 0;
-  text-align: right;
+  margin: 4px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .compare-line {

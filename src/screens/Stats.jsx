@@ -1,6 +1,6 @@
 import { fetchGuestRatings } from '../guestData'
 import { useOwner } from '../owner'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
@@ -75,7 +75,7 @@ function MonthBars({ months, named }) {
 }
 
 // The hours first, then a card each for movies and series
-function Totals({ s, year, months }) {
+function Totals({ s, year, months, before, last }) {
   const kinds = [
     {
       label: 'Movies', colour: 'var(--blue)', hours: s.movieHours, many: s.movies,
@@ -89,8 +89,7 @@ function Totals({ s, year, months }) {
     },
   ]
 
-  return (
-    <>
+  const total = (
       <div className="card total-card">
         <p className="card-label">{year ? `Total time \u00b7 ${year}` : 'Total time'}</p>
         <p className="total-hours">
@@ -104,7 +103,21 @@ function Totals({ s, year, months }) {
             </span>
           ))}
         </p>
+        {before && <CompareCard s={s} before={before} last={last} />}
       </div>
+  )
+
+  return (
+    <>
+      {/* a year puts its months under the hours, so neither sits half empty */}
+      {year ? (
+        <div className="year-main">
+          {total}
+          <MonthsCard s={s} />
+        </div>
+      ) : (
+        total
+      )}
       {kinds.map((k) => (
         <div key={k.label} className="card kind-card">
           <p className="card-label kind-name">
@@ -239,10 +252,10 @@ function Habits({ watches, binges, years }) {
       ) : (
         <dl className="habit-lines">
           {lines.map(([label, value]) => (
-            <Fragment key={label}>
+            <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>
-            </Fragment>
+            </div>
           ))}
         </dl>
       )}
@@ -310,18 +323,21 @@ function Cards({ data, titles, year }) {
 
   return (
     <div className="stats-grid">
-      <Totals s={s} year={year} months={year ? null : monthlyHours(mine, minutes)} />
-      {/* two charts at most: the year's months or nothing, and the ratings */}
-      {year && <MonthsCard s={s} />}
-      {year && <RatingSpread watches={mine} />}
+      <Totals
+        s={s}
+        year={year}
+        months={year ? null : monthlyHours(mine, minutes)}
+        before={before}
+        last={last}
+      />
       <Habits
         watches={mine}
         binges={year ? bingePatterns(mine) : data.binges}
         years={year ? [] : yearHours(watches, minutes)}
       />
+      {/* two charts at most: the year's months above, and the ratings */}
       <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
-      {!year && <RatingSpread watches={mine} />}
-      {before && <CompareCard s={s} before={before} last={last} />}
+      <RatingSpread watches={mine} />
       {year && <DroppedCard year={year} data={droppedIn(watches, year, titles)} />}
     </div>
   )
