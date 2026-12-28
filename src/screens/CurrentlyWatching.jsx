@@ -120,19 +120,17 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
   const done = Number(item.episodes_watched) || 0
   const onHold = item.watch_status === 'On-Hold'
   const next = !isMovie && total > done ? done + 1 : null
+  // a series needs only its season: the button names the episode
   const facts = isMovie
     ? joined([
         formatRuntime(item.runtime_mins),
         item.start_date && `Started ${shortDate(item.start_date)}`,
         item.is_rewatch && 'Rewatch',
       ])
-    : joined([
-        next
-          ? `Up next: ${seasonCode(item.season_no)}E${String(next).padStart(2, '0')}`
-          : seasonCode(item.season_no),
-        next && `${total - done} left`,
-        item.is_rewatch && 'Rewatch',
-      ])
+    : null
+  const season = isMovie
+    ? null
+    : joined([seasonCode(item.season_no), item.is_rewatch && 'Rewatch'])
 
   const actions = [
     !isMovie && { label: 'Update progress', icon: 'forward', onClick: onUpdate },
@@ -159,9 +157,10 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
         <div className="now-info">
           <div className="now-top">
             <h3 className="now-title">{item.title}</h3>
+            {season && <span className="now-season">{season}</span>}
             {onHold && <span className="now-hold">On hold</span>}
           </div>
-          <p className="now-facts">{facts}</p>
+          {facts && <p className="now-facts">{facts}</p>}
         </div>
         {isOwner && (
           <div className="now-actions">
