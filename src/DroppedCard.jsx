@@ -1,11 +1,10 @@
 import { useOwner } from './owner'
 import { useState } from 'react'
-import Poster from './Poster'
 import Icon from './Icon'
 import { shareDropped } from './shareDropped'
 import { useShare } from './useShare'
 
-const SHOWN = 8 // the latest drops, until "Show all" is tapped
+const SHOWN = 3 // the latest drops, until "Show all" is tapped
 
 // "Series · S1, stopped at ep 4 of 12"
 function facts(item) {
@@ -20,8 +19,7 @@ function List({ label, items, year }) {
       <h3 className="card-label">{label}</h3>
       <ul className="dropped-list">
         {items.map((item) => (
-          <li key={item.key}>
-            <Poster path={item.poster} title={item.name} />
+          <li key={item.key} className={item.type === 'movie' ? 'is-movie' : undefined}>
             <div>
               <p className="dropped-name">
                 {item.name}
@@ -95,17 +93,19 @@ export default function DroppedCard({ year, data }) {
         </dl>
       )}
       <List label="Dropped" items={all ? dropped : dropped.slice(0, SHOWN)} year={year} />
-      {dropped.length > SHOWN && (
+      {(dropped.length > SHOWN || rewatches.length > 0) && (
         <button
           type="button"
           className="dropped-more"
           aria-expanded={all}
           onClick={() => setOpenYear(all ? null : year)}
         >
-          {all ? 'Show fewer' : `Show all ${dropped.length}`}
+          {all ? 'Show fewer' : `Show all ${dropped.length + rewatches.length}`}
         </button>
       )}
-      <List label="Rewatches you stopped · not counted" items={rewatches} year={year} />
+      {all && (
+        <List label="Rewatches you stopped · not counted" items={rewatches} year={year} />
+      )}
     </div>
   )
 }

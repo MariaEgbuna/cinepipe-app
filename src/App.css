@@ -6037,3 +6037,97 @@ h3,
     grid-column: span 1;
   }
 }
+
+/* Stats without boxes: space and a thin line start each part */
+.stats-grid {
+  column-gap: 40px;
+  row-gap: 28px;
+}
+
+.stats-grid .card {
+  padding: 16px 0 0;
+  background: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.stats-grid .total-card,
+.stats-grid .kind-card {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stats-grid .kind-card {
+  padding-left: 12px;
+  border-left: 3px solid var(--series);
+}
+
+/* Movies is the first of the two, straight after the total */
+.stats-grid .total-card + .kind-card {
+  border-left-color: var(--blue);
+}
+
+@media (min-width: 1101px) {
+  .stats-grid > .card.months-card {
+    grid-column: span 8;
+  }
+
+  .stats-grid > .card.months-card ~ .spread-card,
+  .stats-grid > .card.habits-card,
+  .stats-grid > .card.genres-card,
+  .stats-grid > .card.spread-card,
+  .stats-grid > .card.compare-card {
+    grid-column: span 4;
+  }
+}
+
+.stats-grid .genre-list li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 5px 0;
+  font-size: 0.9375rem;
+}
+
+.habit-lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.habit-lines dt {
+  color: var(--muted);
+}
+
+.habit-lines dd {
+  margin: 0;
+  text-align: right;
+}
+
+.compare-line {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* what was dropped, written like the diary */
+.dropped-list li {
+  align-items: flex-start;
+  padding-left: 12px;
+  border-left: 3px solid var(--series);
+}
+
+.dropped-list li.is-movie {
+  border-left-color: var(--blue);
+}
+
+.dropped-note {
+  font-family: var(--font-journal);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.dropped-card .dropped-numbers > div {
+  background: none;
+  padding: 0;
+  text-align: left;
+}

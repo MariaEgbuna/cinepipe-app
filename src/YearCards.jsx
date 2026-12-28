@@ -90,30 +90,25 @@ export function MonthsCard({ s }) {
   )
 }
 
-const signed = (n) => (n > 0 ? `+${n}` : String(n))
-const tone = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : undefined)
+// "111 more", "75 fewer" or "the same"
+function change(now, was, word) {
+  const by = now - was
+  if (by === 0) return `the same ${word}`
+  return `${formatNumber(Math.abs(by))} ${by > 0 ? 'more' : 'fewer'} ${word}`
+}
 
-// The year against the one before it
+// The year against the one before it, in a sentence
 export function CompareCard({ s, before, last }) {
-  const rows = [
-    ['Hours', s.hours, before.hours],
-    ['Movies', s.movies, before.movies],
-    ['Series', s.series, before.series],
-  ]
   return (
     <div className="card compare-card">
       <h2 className="card-label">Compared with {last}</h2>
-      <div className="review-compare">
-        {rows.map(([label, now, was]) => (
-          <p key={label}>
-            <span>{label}</span>
-            <strong>
-              {formatNumber(now)}
-              <b className={tone(now - was)}>{signed(now - was)}</b>
-            </strong>
-          </p>
-        ))}
-      </div>
+      <p className="compare-line">
+        {[
+          change(s.hours, before.hours, 'hours'),
+          change(s.movies, before.movies, 'movies'),
+          change(s.series, before.series, 'series'),
+        ].join(', ')}
+      </p>
     </div>
   )
 }

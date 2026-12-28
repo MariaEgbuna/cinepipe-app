@@ -1,6 +1,6 @@
 import { fetchGuestRatings } from '../guestData'
 import { useOwner } from '../owner'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useWatchChanges } from '../logWatch'
 import Toggle from '../Toggle'
@@ -9,7 +9,7 @@ import Poster from '../Poster'
 import { ChoiceSheet } from '../ChoiceSheet'
 import { FilterButton } from '../Filters'
 import { CompareCard, MonthsCard } from '../YearCards'
-import { Screens, WatchTypes } from '../WatchHabits'
+import { DEVICES, WATCH_TYPES, shares } from '../WatchHabits'
 import TitleDetails from '../TitleDetails'
 import { fetchAll, fetchLibrary } from '../fetchAll'
 import Icon from '../Icon'
@@ -96,12 +96,7 @@ function Totals({ s, year, months }) {
         <p className="total-hours">
           <strong>{formatNumber(s.hours)}</strong> {s.hours === 1 ? 'hour' : 'hours'}
         </p>
-        {months && <MonthBars months={months} named={!year} />}
-        <div className="split-bar" role="img" aria-label="Movie hours and series hours">
-          {kinds.map((k) => (
-            <span key={k.label} style={{ flex: k.hours }} />
-          ))}
-        </div>
+        {months && <MonthBars months={months} named />}
         <p className="month-kinds">
           {kinds.map((k) => (
             <span key={k.label}>
@@ -177,9 +172,6 @@ function Genres({ genres }) {
             <span>
               {g.genre} <span className="genre-count">({g.total_rated})</span>
             </span>
-            <span className="genre-line" aria-hidden="true">
-              <span style={{ width: `${Math.min(100, g.avg_rating * 10)}%` }} />
-            </span>
             <span className="genre-value">{Number(g.avg_rating).toFixed(1)}</span>
           </li>
         ))}
@@ -204,133 +196,55 @@ function Genres({ genres }) {
   )
 }
 
-// A column for each day, the busiest in green. Tap one for its figures.
-function Binges({ binges }) {
-  const [picked, setPicked] = useState(null)
-  const days = [...binges].sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
-  const most = Math.max(0, ...days.map((d) => Number(d.binge_count)))
-  const chosen = days.find((d) => d.day_short === picked)
-
-  return (
-    <div className="card binge-card">
-      <h2 className="card-label" aria-live="polite">
-        Binge days
-        {chosen && (
-          <span className="card-label-soft">
-            {FULL_DAYS[dayIndex(chosen.day_short)]}: {chosen.binge_count} ({Math.round(chosen.share_pct)}%)
-          </span>
-        )}
-      </h2>
-      {most === 0 ? (
-        <p className="note">No binges logged yet.</p>
-      ) : (
-        <>
-          <p className="takeaway">
-            You start most binges on{' '}
-            {FULL_DAYS[dayIndex(days.find((d) => Number(d.binge_count) === most).day_short)]}
-          </p>
-          <div className="binge-chart">
-            {days.map((d) => (
-              <button
-                key={d.day_short}
-                type="button"
-                className={Number(d.binge_count) === most ? 'top' : undefined}
-                aria-label={`${d.day_short}: ${d.binge_count}`}
-                aria-pressed={picked === d.day_short}
-                onClick={() => setPicked(picked === d.day_short ? null : d.day_short)}
-              >
-                <span
-                  className="binge-column"
-                  style={{ height: `calc((100% - 32px) * ${Number(d.binge_count) / most})` }}
-                />
-                {d.day_short[0]}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
-// Hours of finished watches each year, movies in blue under series in green.
-// The line above describes one year; tap a column to switch to it.
-function HoursByYear({ watches, minutes }) {
-  const [picked, setPicked] = useState(null)
+// Hours of finished watches in each year, the latest six
+function yearHours(watches, minutes) {
   const years = new Map()
   for (const w of watches) {
     if (w.watch_status !== 'Finished') continue
     const year = watchDate(w).slice(0, 4)
-    if (!years.has(year)) years.set(year, { movie: 0, series: 0 })
-    years.get(year)[w.media_type] += minutes.get(`${w.media_type}-${w.log_id}`) ?? 0
+    years.set(year, (years.get(year) ?? 0) + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0))
   }
-  // the last six years with anything, oldest first
-  const all = [...years].sort(([a], [b]) => a.localeCompare(b))
-  const shown = all.slice(-6)
-  // older years are left out, so say so
-  const capped = all.length > shown.length
-  const most = Math.max(1, ...shown.map(([, y]) => y.movie + y.series))
+  return [...years].sort(([a], [b]) => b.localeCompare(a)).slice(0, 6)
+}
 
-  // Whole hours. Series hours are the total minus movie hours, so the two
-  // parts always add up to the number on the column.
-  const split = (y) => {
-    const total = Math.round((y.movie + y.series) / 60)
-    const movie = Math.round(y.movie / 60)
-    return { total, movie, series: total - movie }
+// What used to take a chart each, said in a line each
+function Habits({ watches, binges, years }) {
+  const top = (type, field, options) => {
+    const list = shares(watches.filter((w) => w.media_type === type), field, options)
+    return list.sort((a, b) => b.count - a.count)[0]
   }
+  const movie = top('movie', 'device', DEVICES)
+  const series = top('series', 'device', DEVICES)
+  const style = top('series', 'watch_type', WATCH_TYPES)
+  const most = Math.max(0, ...binges.map((d) => Number(d.binge_count)))
+  // days level at the top are all named
+  const days = [...binges]
+    .filter((d) => most > 0 && Number(d.binge_count) === most)
+    .sort((a, b) => dayIndex(a.day_short) - dayIndex(b.day_short))
+    .map((d) => FULL_DAYS[dayIndex(d.day_short)])
 
-  // the latest year is described until you tap another
-  const chosen = shown.find(([year]) => year === picked) ?? shown.at(-1)
-  const parts = chosen && split(chosen[1])
+  const lines = [
+    movie && ['Movies on', `${movie.id}, ${movie.percent}%`],
+    series && ['Series on', `${series.id}, ${series.percent}%`],
+    style && ['Style', `${style.id}, ${style.percent}%`],
+    days.length > 0 && ['Binges start', new Intl.ListFormat('en-GB').format(days)],
+    ...years.map(([year, mins]) => [year, `${formatNumber(Math.round(mins / 60))}h`]),
+  ].filter(Boolean)
 
   return (
-    <div className="card years-card">
-      {/* older years are left out, so say so; hidden until then */}
-      <h2 className="card-label">
-        Year by year
-        {capped && <span className="card-label-soft">last 6 years</span>}
-      </h2>
-      {shown.length === 0 ? (
-        <p className="note">Nothing finished yet.</p>
+    <div className="card habits-card">
+      <h2 className="card-label">Your habits</h2>
+      {lines.length === 0 ? (
+        <p className="note">Nothing logged yet.</p>
       ) : (
-        <>
-          {/* the coloured words double as the key for the bars */}
-          <div className="years-summary" aria-live="polite">
-            <p className="years-split">
-              <span style={{ color: 'var(--blue-text)' }}>{formatNumber(parts.movie)}h movies</span>
-              {' \u00b7 '}
-              <span style={{ color: 'var(--accent-text)' }}>{formatNumber(parts.series)}h series</span>
-            </p>
-          </div>
-          <ul className="year-rows">
-            {shown.map(([year, y]) => {
-              const { total, movie, series } = split(y)
-              return (
-                <li key={year}>
-                  <button
-                    type="button"
-                    className="year-row"
-                    aria-label={`${year}: ${total} hours, ${movie} movie hours, ${series} series hours`}
-                    aria-pressed={chosen[0] === year}
-                    onClick={() => setPicked(year)}
-                  >
-                    <span>{year}</span>
-                    <span className="year-track">
-                      <span
-                        className="year-fill"
-                        style={{ width: `${((y.movie + y.series) / most) * 100}%` }}
-                      >
-                        <span style={{ flex: y.movie, background: 'var(--blue)' }} />
-                        <span style={{ flex: y.series, background: 'var(--series)' }} />
-                      </span>
-                    </span>
-                    <span>{formatNumber(total)}h</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </>
+        <dl className="habit-lines">
+          {lines.map(([label, value]) => (
+            <Fragment key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
       )}
     </div>
   )
@@ -396,14 +310,17 @@ function Cards({ data, titles, year }) {
 
   return (
     <div className="stats-grid">
-      <Totals s={s} year={year} months={monthlyHours(mine, minutes)} />
-      <Screens watches={mine} />
-      <WatchTypes watches={mine} />
-      <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
-      <Binges binges={year ? bingePatterns(mine) : data.binges} />
-      {!year && <HoursByYear watches={watches} minutes={minutes} />}
-      <RatingSpread watches={mine} />
+      <Totals s={s} year={year} months={year ? null : monthlyHours(mine, minutes)} />
+      {/* two charts at most: the year's months or nothing, and the ratings */}
       {year && <MonthsCard s={s} />}
+      {year && <RatingSpread watches={mine} />}
+      <Habits
+        watches={mine}
+        binges={year ? bingePatterns(mine) : data.binges}
+        years={year ? [] : yearHours(watches, minutes)}
+      />
+      <Genres genres={year ? genreRatings(mine, watches, titles) : data.genres} />
+      {!year && <RatingSpread watches={mine} />}
       {before && <CompareCard s={s} before={before} last={last} />}
       {year && <DroppedCard year={year} data={droppedIn(watches, year, titles)} />}
     </div>
