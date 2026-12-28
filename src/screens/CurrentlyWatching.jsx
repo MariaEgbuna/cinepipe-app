@@ -132,6 +132,15 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
     ? null
     : joined([seasonCode(item.season_no), item.is_rewatch && 'Rewatch'])
 
+  // the button is an icon alone, with these words for hover and screen readers
+  const [icon, label] = isMovie
+    ? ['check', 'Finish']
+    : onHold
+      ? ['play', 'Resume']
+      : next
+        ? ['plus', `Log episode ${next}`]
+        : ['forward', 'Update progress']
+
   const actions = [
     !isMovie && { label: 'Update progress', icon: 'forward', onClick: onUpdate },
     !isMovie && !onHold && { label: 'Put on hold', icon: 'pause', onClick: onPause },
@@ -164,13 +173,15 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
         </div>
         {isOwner && (
           <div className="now-actions">
-            <button type="button" className="now-main" disabled={busy} onClick={onMain}>
-              {isMovie ? 'Finish' : onHold ? 'Resume' : next ? (
-                <>
-                  <Icon name="plus" size={16} />
-                  Ep {next}
-                </>
-              ) : 'Update'}
+            <button
+              type="button"
+              className="now-main"
+              aria-label={label}
+              title={label}
+              disabled={busy}
+              onClick={onMain}
+            >
+              <Icon name={icon} size={18} />
             </button>
             <More title={item.title} actions={actions} />
           </div>

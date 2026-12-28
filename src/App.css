@@ -835,6 +835,11 @@
   cursor: pointer;
 }
 
+.now-actions .now-main {
+  width: 36px;
+  padding: 0;
+}
+
 .now-main:disabled {
   opacity: 0.6;
 }
