@@ -2354,7 +2354,7 @@ body:has(.details[open]:modal) {
 }
 
 /* the Refresh or Remove messages sit above it, so no pulling up then */
-.td-panels:not(:empty) ~ .td-backdrop {
+.td-panels:has(.note, .td-confirm, .td-changes) ~ .td-backdrop {
   margin-top: 12px;
 }
 
