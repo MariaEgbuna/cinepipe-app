@@ -5587,7 +5587,6 @@ h3,
 .list-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   max-width: 720px;
   margin: 0;
   padding: 0;
@@ -5599,16 +5598,15 @@ h3,
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 84px; /* every row the same, so dragging can move by whole rows */
-  padding: 6px 10px 6px 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  height: 72px; /* every row the same, so dragging can move by whole rows */
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
   transition: transform 0.15s;
 }
 
 .list-row.is-dragging {
   z-index: 2;
+  background: var(--card);
   border-color: var(--blue);
   box-shadow: 0 8px 24px var(--shadow);
   transition: none;
@@ -5664,8 +5662,8 @@ h3,
 
 .list-row-poster {
   flex: none;
-  width: 48px;
-  border-radius: var(--radius-control);
+  width: 40px;
+  border-radius: 6px;
 }
 
 .list-row-text {
@@ -5696,10 +5694,11 @@ h3,
   font-style: normal;
 }
 
-.list-row-text .status-dot {
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
+.list-row-main .status-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0;
 }
 
 /* up, down and Remove, in edit mode */
@@ -5752,7 +5751,7 @@ h3,
     display: grid;
     grid-auto-flow: column;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
+    gap: 0 40px;
     max-width: none;
   }
 
@@ -5760,7 +5759,7 @@ h3,
      and the gaps between), so the page buttons stay where they are */
   .list-rows.two-up.fill {
     align-content: start;
-    min-height: calc(10 * 84px + 9 * 8px);
+    min-height: calc(10 * 72px);
   }
 }
 

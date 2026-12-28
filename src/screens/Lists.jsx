@@ -572,20 +572,30 @@ function Rows({
               <span className="list-row-text">
                 <strong>{t.title}</strong>
                 <em>
-                  <i className={`status-dot tone-${tone}`} />
                   {(editing
                     ? // a narrow phone has room for one short thing here
                       [isMovie ? t.year_released : 'Series']
                     : [
                         t.year_released,
                         isMovie ? 'Movie' : 'Series',
-                        statusLabel(t.watch_status, isMovie),
+                        // the dot is enough for finished and not started
+                        ['Finished', 'Not Started', 'Unwatched'].includes(
+                          statusLabel(t.watch_status, isMovie),
+                        )
+                          ? null
+                          : statusLabel(t.watch_status, isMovie),
                       ]
                   )
                     .filter(Boolean)
                     .join(' \u00b7 ')}
                 </em>
               </span>
+              {!editing && (
+                <>
+                  <i className={`status-dot tone-${tone}`} aria-hidden="true" />
+                  <span className="sr-only">{statusLabel(t.watch_status, isMovie)}</span>
+                </>
+              )}
             </button>
             {editing && (
               <span className="list-row-edit">
