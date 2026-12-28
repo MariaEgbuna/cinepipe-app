@@ -317,6 +317,19 @@
   cursor: pointer;
 }
 
+.toast-action {
+  float: right;
+  margin: -6px -8px -6px 12px;
+  padding: 6px 8px;
+  background: none;
+  color: var(--accent-text);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (min-width: 761px) {
   .toast {
     bottom: 24px;

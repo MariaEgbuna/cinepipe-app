@@ -32,8 +32,9 @@ export function parseCount(text, min, max) {
 export const libraryChanged = () => window.dispatchEvent(new Event(CHANGED))
 
 // A short message at the bottom of the screen, like showToast('Saved.')
-export function showToast(text) {
-  window.dispatchEvent(new CustomEvent('toast', { detail: text }))
+// action adds a button to it: { label: 'Undo', run }
+export function showToast(text, action) {
+  window.dispatchEvent(new CustomEvent('toast', { detail: { text, action } }))
 }
 
 // Counts up each time a watch is added, changed or deleted. A screen that

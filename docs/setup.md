@@ -7,7 +7,7 @@
 
 ## 1. Database
 
-First set up the database from the [CinePipe repo](https://github.com/MariaEgbuna/cinepipe) (`sql/` files 1 to 4).
+First set up the database from the [CinePipe repo](https://github.com/MariaEgbuna/cinepipe) (`sql/` files 1 to 4). A database made before the wide picture also needs `sql/add-backdrop.sql` from that repo.
 
 Then run these files from this repo in the Supabase SQL Editor, in this order:
 

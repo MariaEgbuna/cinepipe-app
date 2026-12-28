@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 
 export default function Toast() {
-  const [text, setText] = useState('')
+  const [message, setMessage] = useState(null)
 
   useEffect(() => {
     let timer
     function show(e) {
-      setText(e.detail)
+      setMessage(e.detail)
       clearTimeout(timer)
-      timer = setTimeout(() => setText(''), 4000)
+      // longer when there is something to tap
+      timer = setTimeout(() => setMessage(null), e.detail.action ? 6000 : 4000)
     }
     window.addEventListener('toast', show)
     return () => {
@@ -17,10 +18,16 @@ export default function Toast() {
     }
   }, [])
 
-  if (!text) return null
+  if (!message) return null
+  const { text, action } = message
   return (
-    <p className="toast" role="status" onClick={() => setText('')}>
+    <p className="toast" role="status" onClick={() => setMessage(null)}>
       {text}
+      {action && (
+        <button type="button" className="toast-action" onClick={action.run}>
+          {action.label}
+        </button>
+      )}
     </p>
   )
 }

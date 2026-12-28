@@ -69,6 +69,7 @@ async function details(kind: Kind, id: number) {
       genres: (d.genres ?? []).map((g: any) => g.name),
       overview: (d.overview ?? '').trim() || null,
       poster_path: d.poster_path || null,
+      backdrop_path: d.backdrop_path || null,
     }
   }
 
@@ -107,6 +108,7 @@ async function details(kind: Kind, id: number) {
     genres: (d.genres ?? []).map((g: any) => g.name),
     overview: (d.overview ?? '').trim() || null,
     poster_path: d.poster_path || null,
+    backdrop_path: d.backdrop_path || null,
     status,
     status_now: statusNow,
     completed: over ? yearOf(d.last_air_date) : null,
@@ -139,6 +141,7 @@ async function refresh(db: any, kind: Kind, id: number) {
     p_episodes: movie ? null : d.episodes,
     p_synopsis: d.overview,
     p_poster_path: d.poster_path,
+    p_backdrop_path: d.backdrop_path,
   })
   if (error) throw new Refused(error.message)
   return data
@@ -206,6 +209,7 @@ async function handle(req: Request) {
     p_watched_pre_log: movie ? body.seen : false,
     p_synopsis: d.overview,
     p_poster_path: d.poster_path,
+    p_backdrop_path: d.backdrop_path,
   })
   if (error) throw new Refused(error.message)
   return data

@@ -15,6 +15,10 @@
 
 BEGIN;
 
+-- the version without the wide picture
+DROP FUNCTION IF EXISTS app.add_title(TEXT, INTEGER, TEXT, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
+    TEXT, INTEGER, INTEGER, INTEGER, INTEGER, BOOLEAN, TEXT, TEXT);
+
 CREATE OR REPLACE FUNCTION app.add_title(
     p_type            TEXT,               -- 'Movie' or 'Series'
     p_tmdb_id         INTEGER,
@@ -31,7 +35,8 @@ CREATE OR REPLACE FUNCTION app.add_title(
     p_seasons_pre_log INTEGER DEFAULT 0,
     p_watched_pre_log BOOLEAN DEFAULT FALSE,  -- movies only
     p_synopsis        TEXT DEFAULT NULL,
-    p_poster_path     TEXT DEFAULT NULL
+    p_poster_path     TEXT DEFAULT NULL,
+    p_backdrop_path   TEXT DEFAULT NULL
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -97,6 +102,9 @@ BEGIN
         IF COALESCE(trim(p_poster_path), '') <> '' THEN
             CALL registry.set_poster(v_type, p_tmdb_id, p_poster_path);
         END IF;
+        IF COALESCE(trim(p_backdrop_path), '') <> '' THEN
+            CALL registry.set_backdrop(v_type, p_tmdb_id, p_backdrop_path);
+        END IF;
     END IF;
 
     IF v_type = 'Movie' THEN
@@ -114,16 +122,16 @@ $$;
 
 -- Nobody signed out may run it. The owner check inside does the rest
 REVOKE ALL ON FUNCTION app.add_title(TEXT, INTEGER, TEXT, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
-    TEXT, INTEGER, INTEGER, INTEGER, INTEGER, BOOLEAN, TEXT, TEXT) FROM PUBLIC, anon;
+    TEXT, INTEGER, INTEGER, INTEGER, INTEGER, BOOLEAN, TEXT, TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION app.add_title(TEXT, INTEGER, TEXT, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
-    TEXT, INTEGER, INTEGER, INTEGER, INTEGER, BOOLEAN, TEXT, TEXT) TO authenticated;
+    TEXT, INTEGER, INTEGER, INTEGER, INTEGER, BOOLEAN, TEXT, TEXT, TEXT) TO authenticated;
 
 -- ╔══════════════════════════════════════════════════════════════╗
 -- ║  app.refresh_title                                           ║
 -- ║  Updates a movie or series with what TMDB says now           ║
 -- ╠══════════════════════════════════════════════════════════════╣
 -- ║  CALLED BY     the tmdb Edge Function, as you                ║
--- ║  TAKES NEW     year, poster, synopsis, movie runtime, series ║
+-- ║  TAKES NEW     year, pictures, synopsis, movie runtime, series ║
 -- ║                episodes, show status and year completed      ║
 -- ║  ONLY IF BLANK director, platform, country, genres, series   ║
 -- ║                runtime                                       ║
@@ -134,6 +142,9 @@ GRANT EXECUTE ON FUNCTION app.add_title(TEXT, INTEGER, TEXT, INTEGER, TEXT, TEXT
 -- ║  RETURNS       the title and a list of what changed. If      ║
 -- ║                nothing changed, the row is not touched.      ║
 -- ╚══════════════════════════════════════════════════════════════╝
+
+DROP FUNCTION IF EXISTS app.refresh_title(TEXT, INTEGER, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
+    TEXT, INTEGER, INTEGER, INTEGER, TEXT, TEXT);
 
 CREATE OR REPLACE FUNCTION app.refresh_title(
     p_type        TEXT,                  -- 'Movie' or 'Series'
@@ -148,7 +159,8 @@ CREATE OR REPLACE FUNCTION app.refresh_title(
     p_seasons     INTEGER DEFAULT NULL,
     p_episodes    INTEGER DEFAULT NULL,
     p_synopsis    TEXT DEFAULT NULL,
-    p_poster_path TEXT DEFAULT NULL
+    p_poster_path TEXT DEFAULT NULL,
+    p_backdrop_path TEXT DEFAULT NULL
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -163,6 +175,7 @@ DECLARE
     v_extra    TEXT := NULLIF(trim(p_extra_info), '');
     v_synopsis TEXT := NULLIF(trim(p_synopsis), '');
     v_poster   TEXT := NULLIF(trim(p_poster_path), '');
+    v_backdrop TEXT := NULLIF(trim(p_backdrop_path), '');
     v_changes  TEXT[] := '{}';
     m          registry.movie_metadata%ROWTYPE;
     s          registry.series_metadata%ROWTYPE;
@@ -189,6 +202,7 @@ BEGIN
         n_m.runtime_mins  := COALESCE(v_runtime, m.runtime_mins);
         n_m.synopsis      := COALESCE(v_synopsis, m.synopsis);
         n_m.poster_path   := COALESCE(v_poster, m.poster_path);
+        n_m.backdrop_path := COALESCE(v_backdrop, m.backdrop_path);
         IF COALESCE(lower(trim(m.director)), '') IN ('', 'unknown') AND v_extra IS NOT NULL THEN
             n_m.director := v_extra;
             v_changes := v_changes || 'Director added'::TEXT;
@@ -213,6 +227,9 @@ BEGIN
         IF n_m.poster_path IS DISTINCT FROM m.poster_path THEN
             v_changes := v_changes || 'New poster'::TEXT;
         END IF;
+        IF n_m.backdrop_path IS DISTINCT FROM m.backdrop_path THEN
+            v_changes := v_changes || 'New wide picture'::TEXT;
+        END IF;
         IF n_m.synopsis IS DISTINCT FROM m.synopsis THEN
             v_changes := v_changes || 'New synopsis'::TEXT;
         END IF;
@@ -225,7 +242,8 @@ BEGIN
                 country       = n_m.country,
                 genres        = n_m.genres,
                 synopsis      = n_m.synopsis,
-                poster_path   = n_m.poster_path
+                poster_path   = n_m.poster_path,
+                backdrop_path = n_m.backdrop_path
             WHERE movie_id = m.movie_id;
         END IF;
 
@@ -245,6 +263,7 @@ BEGIN
     n_s.year_released  := COALESCE(v_year, s.year_released);
     n_s.synopsis       := COALESCE(v_synopsis, s.synopsis);
     n_s.poster_path    := COALESCE(v_poster, s.poster_path);
+    n_s.backdrop_path := COALESCE(v_backdrop, s.backdrop_path);
     -- A year completed only belongs to a show that is over
     IF n_s.status IN ('Ended', 'Cancelled') THEN
         n_s.year_completed := COALESCE(NULLIF(p_completed, 0), s.year_completed);
@@ -291,6 +310,9 @@ BEGIN
     IF n_s.poster_path IS DISTINCT FROM s.poster_path THEN
         v_changes := v_changes || 'New poster'::TEXT;
     END IF;
+    IF n_s.backdrop_path IS DISTINCT FROM s.backdrop_path THEN
+        v_changes := v_changes || 'New wide picture'::TEXT;
+    END IF;
     IF n_s.synopsis IS DISTINCT FROM s.synopsis THEN
         v_changes := v_changes || 'New synopsis'::TEXT;
     END IF;
@@ -307,7 +329,8 @@ BEGIN
             country        = n_s.country,
             genres         = n_s.genres,
             synopsis       = n_s.synopsis,
-            poster_path    = n_s.poster_path
+            poster_path    = n_s.poster_path,
+            backdrop_path = n_s.backdrop_path
         WHERE series_id = s.series_id;
     END IF;
 
@@ -316,9 +339,9 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION app.refresh_title(TEXT, INTEGER, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
-    TEXT, INTEGER, INTEGER, INTEGER, TEXT, TEXT) FROM PUBLIC, anon;
+    TEXT, INTEGER, INTEGER, INTEGER, TEXT, TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION app.refresh_title(TEXT, INTEGER, INTEGER, TEXT, TEXT, INTEGER, TEXT[],
-    TEXT, INTEGER, INTEGER, INTEGER, TEXT, TEXT) TO authenticated;
+    TEXT, INTEGER, INTEGER, INTEGER, TEXT, TEXT, TEXT) TO authenticated;
 
 -- ╔══════════════════════════════════════════════════════════════╗
 -- ║  app.remove_title                                            ║

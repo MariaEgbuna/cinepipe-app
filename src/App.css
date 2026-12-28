@@ -664,49 +664,6 @@
   list-style: none;
 }
 
-/* an outline on phones, where each one is a card you swipe to; a plain
-   row with a line under it on wider screens */
-.now-card {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-}
-
-@media (min-width: 761px) {
-  .now-list {
-    gap: 0 48px;
-  }
-
-  .now-card {
-    grid-template-columns: 93px minmax(0, 1fr);
-    padding: 20px 0;
-    border: 0;
-    border-radius: 0;
-  }
-
-  /* the poster is as tall as the writing and buttons beside it */
-  .now-card .poster-button {
-    position: relative;
-    align-self: stretch;
-  }
-
-  .now-card .poster {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-  }
-}
-
-.now-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
 .type-label {
   font-size: 0.875rem;
   letter-spacing: 0.04em;
@@ -721,70 +678,50 @@
   color: var(--blue-text);
 }
 
-.page .now-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin: 4px 0 0;
-  font-size: 1.1875rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.now-facts {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* a faint wash of the poster's colour behind each card */
+/* a wide picture, then the writing and buttons under it */
 .now-card {
-  --glow: var(--glow-h), min(var(--glow-s), 65%), 48%;
-  background: radial-gradient(
-    ellipse 70% 100% at 15% 50%,
-    hsla(var(--glow), 0.24),
-    transparent 75%
-  );
-}
-
-.now-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  align-self: stretch;
-  gap: 8px;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
 }
 
-.now-hold {
-  padding: 1px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--soft);
-  font-size: 0.75rem;
+.now-shot {
+  overflow: hidden;
+  border-radius: calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px) 0 0;
 }
 
-/* on hold: the picture and bar fade, the writing stays clear */
-.now-held .poster {
-  filter: saturate(0.35) brightness(0.7);
+.now-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border: 0;
+  cursor: pointer;
 }
 
-.now-held .now-bar span {
-  background: var(--muted);
+.now-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
 }
 
-.now-facts {
-  display: flex;
-  justify-content: space-between;
-  align-self: stretch;
-  gap: 8px;
+.now-picture .now-crop {
+  object-position: 50% 20%;
 }
 
-.now-facts strong {
-  flex-shrink: 0;
-  color: var(--text);
+.now-blank {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 12px;
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -804,18 +741,83 @@
   border-radius: 2px;
 }
 
+/* on the card it runs along the bottom of the picture */
+.now-shot .now-bar {
+  margin: 0;
+  border-radius: 0;
+}
+
+.now-shot .now-bar span {
+  border-radius: 0;
+}
+.now-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+
+.now-info {
+  min-width: 0;
+}
+
+.now-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page .now-title {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.now-hold {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+
+.now-facts {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* on hold: the picture and bar fade, the writing stays clear */
+.now-held .now-picture img {
+  filter: saturate(0.35) brightness(0.7);
+}
+
+.now-held .now-bar span {
+  background: var(--muted);
+}
+
 .now-actions {
   display: flex;
-  align-self: stretch;
-  gap: 6px;
   align-items: center;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 12px;
 }
 
 /* the one small green button, also on Today's Pick */
 .now-main {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 36px;
   padding: 0 16px;
   background: var(--accent);
@@ -827,35 +829,65 @@
   cursor: pointer;
 }
 
-/* the icon buttons on a Currently Watching card, in one row */
-.now-icon {
+.now-main:disabled {
+  opacity: 0.6;
+}
+
+.now-more {
+  position: relative;
+}
+
+.now-more-button {
   display: inline-flex;
-  flex: 0 1 40px;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  width: 36px;
   height: 36px;
   padding: 0;
-  background: var(--card);
+  background: none;
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   cursor: pointer;
 }
 
-.now-icon:hover {
+.now-more-button:hover {
   background: var(--raised);
 }
 
-.now-icon-main,
-.now-icon-main:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+.list-sort-menu .now-danger {
+  color: var(--error);
 }
 
-.now-icon-drop {
-  color: var(--error);
+/* it opens upwards, so the swiping row on phones does not cut it off */
+.now-more .list-sort-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* wider screens: a shorter picture, and the button beside the writing */
+@media (min-width: 761px) {
+  .now-picture {
+    aspect-ratio: 16 / 7;
+  }
+
+  .now-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .now-actions {
+    margin-top: 0;
+  }
+}
+
+/* on phones the button is on the left, so the menu opens to the right */
+@media (max-width: 760px) {
+  .now-more .list-sort-menu {
+    right: auto;
+    left: 0;
+  }
 }
 
 /* Pick up where you left off: six across, the title over the poster */
@@ -4691,8 +4723,6 @@ h3,
   }
 
   .now-card {
-    grid-template-columns: 96px minmax(0, 1fr);
-    min-width: 0;
     scroll-snap-align: start;
   }
 

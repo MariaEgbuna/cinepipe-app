@@ -1,15 +1,14 @@
 import { useOwner } from '../owner'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { formatDate, formatRuntime, seasonCode } from '../format'
-import { PosterButton } from '../Poster'
 import Icon from '../Icon'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
-import { holdSeason, showToast, useWatchChanges } from '../logWatch'
+import { holdSeason, setProgress, showToast, useWatchChanges } from '../logWatch'
 import { shareWatching } from '../shareWatching'
-import { usePosterColour } from '../posterColour'
 import { useShare } from '../useShare'
+import { useDismiss } from '../useDismiss'
 
 const joined = (parts) => parts.filter(Boolean).join(' · ')
 
@@ -34,29 +33,93 @@ function inOrder(series, movies) {
   )
 }
 
-// An icon on its own: the name is read out, and shows on hover
-function Action({ icon, label, title, className, onClick }) {
+const TMDB_WIDE = 'https://image.tmdb.org/t/p/w780'
+const TMDB_TALL = 'https://image.tmdb.org/t/p/w500'
+
+// The wide picture, or the top of the poster while there is none
+function Picture({ item, onOpen }) {
+  const [failed, setFailed] = useState([])
+  const source = [
+    item.backdrop_path && `${TMDB_WIDE}${item.backdrop_path}`,
+    item.poster_path && `${TMDB_TALL}${item.poster_path}`,
+  ].find((url) => url && !failed.includes(url))
+
   return (
     <button
       type="button"
-      className={`now-icon ${className ?? ''}`}
-      aria-label={`${label} ${title}`}
-      title={label}
-      onClick={onClick}
+      className="now-picture"
+      aria-label={`Details for ${item.title}`}
+      onClick={onOpen}
     >
-      <Icon name={icon} size={18} />
+      {source ? (
+        <img
+          className={source.startsWith(TMDB_TALL) ? 'now-crop' : undefined}
+          src={source}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed((list) => [...list, source])}
+        />
+      ) : (
+        <span className="now-blank" aria-hidden="true">{item.title}</span>
+      )}
     </button>
   )
 }
 
-function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
+// The "..." button and the choices behind it
+function More({ title, actions }) {
+  const [open, setOpen] = useState(false)
+  const area = useRef(null)
+  const trigger = useRef(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, area, close, trigger)
+
+  return (
+    <div className="now-more" ref={area}>
+      <button
+        ref={trigger}
+        type="button"
+        className="now-more-button"
+        aria-label={`More for ${title}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        data-back={open || undefined}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="more" size={20} />
+      </button>
+      {open && (
+        <div className="list-sort-menu" role="menu">
+          {actions.map((a) => (
+            <button
+              key={a.label}
+              type="button"
+              role="menuitem"
+              className={a.danger ? 'now-danger' : undefined}
+              onClick={() => {
+                close()
+                trigger.current.focus()
+                a.onClick()
+              }}
+            >
+              <span>{a.label}</span>
+              <Icon name={a.icon} size={16} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop }) {
   const isOwner = useOwner()
   const isMovie = item.type === 'movie'
   const total = Number(item.season_episodes)
   const done = Number(item.episodes_watched) || 0
   const onHold = item.watch_status === 'On-Hold'
-  const colour = usePosterColour(item.poster_path)
-  const left = !isMovie && total > done ? total - done : 0
+  const next = !isMovie && total > done ? done + 1 : null
   const facts = isMovie
     ? joined([
         formatRuntime(item.runtime_mins),
@@ -64,29 +127,24 @@ function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
         item.is_rewatch && 'Rewatch',
       ])
     : joined([
-        seasonCode(item.season_no),
-        `${done} of ${item.season_episodes ?? '?'}`,
+        next
+          ? `Up next: ${seasonCode(item.season_no)}E${String(next).padStart(2, '0')}`
+          : seasonCode(item.season_no),
+        next && `${total - done} left`,
         item.is_rewatch && 'Rewatch',
       ])
 
+  const actions = [
+    !isMovie && { label: 'Update progress', icon: 'forward', onClick: onUpdate },
+    !isMovie && !onHold && { label: 'Put on hold', icon: 'pause', onClick: onPause },
+    { label: 'Edit', icon: 'pencil', onClick: onEdit },
+    { label: 'Drop', icon: 'ban', danger: true, onClick: onDrop },
+  ].filter(Boolean)
+
   return (
-    <li
-      className={onHold ? 'now-card now-held' : 'now-card'}
-      style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
-    >
-      <PosterButton path={item.poster_path} title={item.title} onClick={onOpen} />
-      <div className="now-info">
-        <div className="now-top">
-          <span className={`type-label type-${item.type}`}>
-            {isMovie ? 'Movie' : 'Series'}
-          </span>
-          {onHold && <span className="now-hold">On hold</span>}
-        </div>
-        <h3 className="now-title">{item.title}</h3>
-        <p className="now-facts">
-          <span>{facts}</span>
-          {left > 0 && <strong>{left} left</strong>}
-        </p>
+    <li className={onHold ? 'now-card now-held' : 'now-card'}>
+      <div className="now-shot">
+        <Picture item={item} onOpen={onOpen} />
         {!isMovie && total > 0 && (
           <div
             className="now-bar"
@@ -96,26 +154,26 @@ function Card({ item, onOpen, onMain, onPause, onEdit, onDrop }) {
             <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
           </div>
         )}
+      </div>
+      <div className="now-body">
+        <div className="now-info">
+          <div className="now-top">
+            <h3 className="now-title">{item.title}</h3>
+            {onHold && <span className="now-hold">On hold</span>}
+          </div>
+          <p className="now-facts">{facts}</p>
+        </div>
         {isOwner && (
           <div className="now-actions">
-            <Action
-              icon={isMovie ? 'check' : onHold ? 'play' : 'forward'}
-              label={isMovie ? 'Finish' : onHold ? 'Resume' : 'Update'}
-              title={item.title}
-              className="now-icon-main"
-              onClick={onMain}
-            />
-            {!isMovie && !onHold && (
-              <Action icon="pause" label="Put on hold" title={item.title} onClick={onPause} />
-            )}
-            <Action icon="pencil" label="Edit" title={item.title} onClick={onEdit} />
-            <Action
-              icon="ban"
-              label="Drop"
-              title={item.title}
-              className="now-icon-drop"
-              onClick={onDrop}
-            />
+            <button type="button" className="now-main" disabled={busy} onClick={onMain}>
+              {isMovie ? 'Finish' : onHold ? 'Resume' : next ? (
+                <>
+                  <Icon name="plus" size={16} />
+                  Ep {next}
+                </>
+              ) : 'Update'}
+            </button>
+            <More title={item.title} actions={actions} />
           </div>
         )}
       </div>
@@ -128,6 +186,8 @@ export default function CurrentlyWatching({ onOpen }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [sheet, setSheet] = useState(null)
+  // the season whose next episode is being saved
+  const [saving, setSaving] = useState(null)
   const [position, setPosition] = useState(1)
   const list = useRef(null)
   const changes = useWatchChanges()
@@ -194,6 +254,37 @@ export default function CurrentlyWatching({ onOpen }) {
   async function hold(item) {
     const { error: failed } = await holdSeason(item.log_id)
     showToast(failed ?? `${seasonCode(item.season_no)} is on hold.`)
+  }
+
+  // One tap logs the next episode, with a way back. The last one of a season
+  // opens the sheet instead, to rate it.
+  async function nextEpisode(item) {
+    const done = Number(item.episodes_watched) || 0
+    if (done + 1 >= item.season_episodes) {
+      openSheet(item, 'finish')
+      return
+    }
+    setSaving(item.log_id)
+    const { error: failed } = await setProgress(item.log_id, done + 1)
+    setSaving(null)
+    if (failed) {
+      showToast(failed)
+      return
+    }
+    showToast(`${item.title}: episode ${done + 1} logged.`, {
+      label: 'Undo',
+      run: async () => {
+        const undone = await setProgress(item.log_id, done)
+        showToast(undone.error ?? `Back to ${done} of ${item.season_episodes}.`)
+      },
+    })
+  }
+
+  function main(item) {
+    if (item.type === 'movie') openSheet(item, 'finish')
+    else if (item.watch_status === 'On-Hold') openSheet(item, 'progress')
+    else if (Number(item.episodes_watched) < item.season_episodes) nextEpisode(item)
+    else openSheet(item, 'progress')
   }
 
   // "2 series · 1 movie", leaving out a kind with none
@@ -265,9 +356,9 @@ export default function CurrentlyWatching({ onOpen }) {
               key={`${item.type}-${item.log_id}`}
               item={item}
               onOpen={() => onOpen({ type: item.type, code: item.code })}
-              onMain={() =>
-                openSheet(item, item.type === 'movie' ? 'finish' : 'progress')
-              }
+              busy={saving === item.log_id}
+              onMain={() => main(item)}
+              onUpdate={() => openSheet(item, 'progress')}
               onPause={() => hold(item)}
               onEdit={() => edit(item)}
               onDrop={() => openSheet(item, 'drop')}

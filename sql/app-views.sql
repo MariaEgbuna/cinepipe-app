@@ -47,7 +47,8 @@ SELECT
     w.device,
     sm.poster_path,
     sm.synopsis,
-    sl.last_updated
+    sl.last_updated,
+    sm.backdrop_path
 FROM watchlogs.v_series_watchlist AS w
 INNER JOIN registry.series_metadata AS sm ON sm.series_id = w.series_id
 INNER JOIN watchlogs.series_log AS sl ON sl.log_id = w.log_id
@@ -80,7 +81,8 @@ SELECT
     w.device,
     mm.poster_path,
     mm.synopsis,
-    ml.last_updated
+    ml.last_updated,
+    mm.backdrop_path
 FROM watchlogs.v_movie_watchlist AS w
 INNER JOIN registry.movie_metadata AS mm ON mm.movie_id = w.movie_id
 INNER JOIN watchlogs.movie_log AS ml ON ml.log_id = w.log_id
