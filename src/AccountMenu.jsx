@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
+import { useLifetimeHours } from './useLifetimeHours'
 import ThemeSwitch from './ThemeSwitch'
 
 // My photo in a circle (public/profile.jpg), or my initial if there is no photo,
 // with the theme switch, About & credits (phones only) and Sign out
 // behind it. Visitors see G for guest, and Sign in instead.
 // wide is the sidebar version, a row with my name and the hours I have
-// watched (hours is null until it loads). Visitors see Guest.
+// watched (hours is null until it loads). Visitors see Guest. On phones the
+// button is only the photo, so my name and hours head the menu instead.
 export default function AccountMenu({
   email,
   onAbout,
@@ -31,6 +33,23 @@ export default function AccountMenu({
   }
 
   const initial = email?.[0]?.toUpperCase() ?? 'G'
+  const mine = !wide && !onSignIn
+  const myHours = useLifetimeHours(mine)
+
+  // the photo is mine, so visitors only ever see the G
+  const avatar = (
+    <span className="avatar" aria-hidden="true">
+      {!onSignIn && photoOk ? (
+        <img
+          src={`${import.meta.env.BASE_URL}profile.jpg`}
+          alt=""
+          onError={() => setPhotoOk(false)}
+        />
+      ) : (
+        initial
+      )}
+    </span>
+  )
 
   return (
     <div className={wide ? 'account account-wide' : 'account'} ref={area}>
@@ -44,18 +63,7 @@ export default function AccountMenu({
         data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
-        <span className="avatar" aria-hidden="true">
-          {/* the photo is mine, so visitors only ever see the G */}
-          {!onSignIn && photoOk ? (
-            <img
-              src={`${import.meta.env.BASE_URL}profile.jpg`}
-              alt=""
-              onError={() => setPhotoOk(false)}
-            />
-          ) : (
-            initial
-          )}
-        </span>
+        {avatar}
         {wide && (
           <span className="account-name">
             {onSignIn ? 'Guest' : 'Maria'}
@@ -67,7 +75,17 @@ export default function AccountMenu({
       </button>
       {open && (
         <div className="account-menu">
-          {email && <p className="account-email">{email}</p>}
+          {mine ? (
+            <div className="account-who">
+              {avatar}
+              <span className="account-name">
+                Maria
+                {myHours !== null && <small>{myHours.toLocaleString('en-GB')} hours watched</small>}
+              </span>
+            </div>
+          ) : (
+            email && <p className="account-email">{email}</p>
+          )}
           <ThemeSwitch />
           {/* wide screens already have this at the bottom of the sidebar */}
           {!wide && (
