@@ -143,7 +143,7 @@ async function draw(items, size) {
     const { canvas, ctx } = newCanvas(size.height)
 
     // every picture has the same heading
-    text(ctx, 'Now watching', WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
+    text(ctx, 'Currently Watching', WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
     text(ctx, `${items.length} in progress`, WIDTH / 2, top + head.subY + (post ? 1 : 0), `500 ${head.sub}px ${BODY}`, c.muted, 'center')
 
     if (items.length === 1) {
