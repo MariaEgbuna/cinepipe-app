@@ -25,6 +25,7 @@ import {
   moveInList,
   progressOf,
   progressText,
+  LIST_SORTS,
   countText,
   removeFromList,
   renameList,
@@ -214,6 +215,18 @@ function savedGrid() {
   }
 }
 
+// The sort is remembered too, for each list on its own
+const sortKey = (id) => `cinepipe-list-sort-${id}`
+
+function savedSort(id) {
+  try {
+    const saved = localStorage.getItem(sortKey(id))
+    return LIST_SORTS.some((s) => s.id === saved) ? saved : 'default'
+  } catch {
+    return 'default'
+  }
+}
+
 function ListPage({ list, titles, lookup, onBack }) {
   const isOwner = useOwner()
   const [selected, setSelected] = useState(null) // 'type:code'
@@ -226,7 +239,7 @@ function ListPage({ list, titles, lookup, onBack }) {
   const [order, setOrder] = useState(null)
   // How the list is shown. The type filter is for Favorites only.
   const [kind, setKind] = useState('all') // 'all', 'movie' or 'series'
-  const [sort, setSort] = useState('default')
+  const [sort, setSort] = useState(() => savedSort(list.list_id))
   const [grid, setGrid] = useState(savedGrid)
   const [hideWatched, setHideWatched] = useState(false)
   const progress = progressOf(titles)
@@ -258,6 +271,15 @@ function ListPage({ list, titles, lookup, onBack }) {
   // with watched titles hidden, the rest keep their place numbers in the list
   const numberOf = (t, i) =>
     hiding && isDefault ? shown.indexOf(t) + 1 : (gridNow ? 0 : pages.start) + i + 1
+
+  function changeSort(next) {
+    setSort(next)
+    try {
+      localStorage.setItem(sortKey(list.list_id), next)
+    } catch {
+      // storage can be blocked
+    }
+  }
 
   function toggleGrid() {
     setGrid(!grid)
@@ -363,7 +385,7 @@ function ListPage({ list, titles, lookup, onBack }) {
               <span>Done</span>
             </button>
           ) : (
-            <ListMenu actions={actions} sort={sort} onSort={setSort} />
+            <ListMenu actions={actions} sort={sort} onSort={changeSort} />
           )}
         </div>
         <div className="list-headrow">
