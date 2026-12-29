@@ -9,12 +9,14 @@
 //    review. No year, no show totals and no synopsis.
 //  - the whole show, with several rated seasons: a bar for each season beside
 //    the poster, and the synopsis underneath
+// Each has the title's wide image across the top, when it has one.
 // Nothing else from your watches goes in.
 import { formatRating, formatRuntime, statusLabel, slug } from './format'
 import {
   BODY, HEADING, MONO, TITLE_SERIF, WIDTH,
   box, drawFooter, loadAssets, newCanvas, pictureColours, sendPictures, spacedText, text, wrap,
 } from './shareImage'
+import { drawBackdrop, loadBackdrop } from './shareBackdrop'
 import { SIZES, frame } from './shareSizes'
 import { loadPoster, poster } from './shareTop'
 import { ratingColour } from './topRated'
@@ -153,11 +155,11 @@ function specOf({ item, rows, isMovie, pick, season, details }) {
 
   if (ratings?.kind === 'bars') {
     return {
-      subline: dot([
+      // the seasons on one line, the year and country on the next
+      subline: [
         total ? `${total} ${seasonsWord(total)}` : null,
-        item.year_released,
-        item.country,
-      ]),
+        dot([item.year_released, item.country]),
+      ].filter(Boolean),
       title,
       genres: (item.genres ?? []).slice(0, 3),
       bodyLabel: synopsis ? 'Synopsis' : null,
@@ -361,26 +363,30 @@ function drawBars(ctx, c, x0, y, width, maxBar, seasons, label) {
   })
 }
 
-// The line above a show's title, in as many lines as the column needs, split
-// between its facts so none runs off the picture. A fact too wide on its own,
-// such as a long country name, is split between its words.
-function sublineRows(ctx, subline, width, small) {
+// The lines above a show's title, split further where the column needs it so
+// none runs off the picture. A fact too wide on its own, such as a long
+// country name, is split between its words.
+function sublineRows(ctx, groups, width, small) {
   ctx.font = `600 ${small.label}px ${HEADING}`
   const wide = (string) => ctx.measureText(string).width + 1.8 * (string.length - 1)
   const rows = []
-  for (const fact of subline.toUpperCase().split('  \u2022  ')) {
-    const joined = rows.length ? `${rows.at(-1)}  \u2022  ${fact}` : fact
-    if (rows.length && wide(joined) <= width) rows[rows.length - 1] = joined
-    else if (wide(fact) <= width) rows.push(fact)
-    else {
-      let row = ''
-      for (const word of fact.split(' ')) {
-        if (row && wide(`${row} ${word}`) > width) {
-          rows.push(row)
-          row = word
-        } else row = row ? `${row} ${word}` : word
+  for (const group of groups) {
+    let joins = false // a group always starts a line of its own
+    for (const fact of group.toUpperCase().split('  \u2022  ')) {
+      const joined = joins ? `${rows.at(-1)}  \u2022  ${fact}` : fact
+      if (joins && wide(joined) <= width) rows[rows.length - 1] = joined
+      else if (wide(fact) <= width) rows.push(fact)
+      else {
+        let row = ''
+        for (const word of fact.split(' ')) {
+          if (row && wide(`${row} ${word}`) > width) {
+            rows.push(row)
+            row = word
+          } else row = row ? `${row} ${word}` : word
+        }
+        rows.push(row)
       }
-      rows.push(row)
+      joins = true
     }
   }
   return rows
@@ -402,7 +408,7 @@ function columnPlan(ctx, spec, width, small) {
 // A show with bars: the poster on the left, its title, genres and bars on the
 // right, and the whole synopsis across the bottom. The poster is as big as the
 // synopsis lets it be.
-function composeSide(ctx, c, spec, img, look, height) {
+function composeSide(ctx, c, spec, { img, backdrop }, look, height) {
   const side = SIDE[look]
   const small = SMALL
   // the narrowest the column can be, to be sure its writing fits
@@ -429,6 +435,7 @@ function composeSide(ctx, c, spec, img, look, height) {
   const used = posterH + gap + labelH + body.h
   const top = edge.top + Math.max(0, (height - edge.top - edge.foot - used) / 2)
 
+  drawBackdrop(ctx, backdrop, look, top)
   // the poster sits on the left edge of the text, not centred
   drawPoster(ctx, c, img, 24 + posterW / 2, top, posterH)
   let y = top
@@ -491,7 +498,7 @@ function besideColumn(ctx, spec, width, small) {
 // A movie: poster and column side by side, then the text across the full width.
 // It always stays on one picture. A long review makes the type smaller, then the
 // poster, and only an extremely long one is cut short.
-function composeBeside(ctx, c, spec, img, look, height) {
+function composeBeside(ctx, c, spec, { img, backdrop }, look, height) {
   const beside = BESIDE[look]
   const small = SMALL
   const textWidth = WIDTH - 48
@@ -553,9 +560,10 @@ function composeBeside(ctx, c, spec, img, look, height) {
   const textH = spec.body ? gap + labelH + body.lines.length * body.step : 0
   const spare = Math.max(0, (height - edge.top - edge.foot - head.h - textH) / 2)
   const top = edge.top + (spec.body && look === 'post' ? 0 : spare)
+  let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)
+  drawBackdrop(ctx, backdrop, look, y)
   drawPoster(ctx, c, img, 24 + head.posterW / 2, top, head.posterH)
 
-  let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)
   column.heading.lines.forEach((line) => {
     text(ctx, line, x, y + column.lineH / 2, `400 ${column.heading.size}px ${TITLE_SERIF}`, c.text)
     y += column.lineH
@@ -601,9 +609,10 @@ function composeBeside(ctx, c, spec, img, look, height) {
 }
 
 async function draw({ item, rows, isMovie, pick, season, details }, shape) {
-  const [posterImage] = await Promise.all([
+  const [posterImage, backdrop] = await Promise.all([
     // drawn up to 226px wide at 3x, so the usual 342px copy would look soft
     loadPoster(item.poster_path, 'w500'),
+    loadBackdrop(item.backdrop_path),
     // text must be measured in its own font
     // the big rating uses a weight that loadAssets does not ask for
     loadAssets()
@@ -614,7 +623,7 @@ async function draw({ item, rows, isMovie, pick, season, details }, shape) {
   const { canvas, ctx } = newCanvas(shape.height)
   const spec = specOf({ item, rows: rows ?? [], isMovie, pick, season, details })
   const compose = spec.bars ? composeSide : composeBeside
-  compose(ctx, c, spec, posterImage, shape.id, shape.height)
+  compose(ctx, c, spec, { img: posterImage, backdrop }, shape.id, shape.height)
   drawFooter(ctx, shape.height)
   return canvas
 }
