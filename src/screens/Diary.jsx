@@ -400,7 +400,7 @@ function MonthTotals({ watches, single, type, minutes, titles, onOpen }) {
       <p className="card-label">
         {single ? 'This month' : 'This period'}
         {type !== 'all' && (
-          <span className="card-label-soft">{type === 'movie' ? 'movies' : 'series'}</span>
+          <span className="card-label-soft">{type === 'movie' ? 'movies' : 'seasons'}</span>
         )}
       </p>
       <p className="rail-hours">{formatNumber(hours)}h</p>
@@ -528,11 +528,11 @@ export default function Diary({ active, onSearch }) {
   // Show and Movies / Series narrow the entries. The counts follow Show.
   const periodWatches = inPeriod.flatMap((m) => m.watches).filter(matchesShow)
   const count = (kind) => periodWatches.filter((w) => w.media_type === kind).length
-  // All / Movies / Series: tabs on wide screens, inside the filter on phones
+  // All / Movies / Seasons: tabs on wide screens, inside the filter on phones
   const types = [
     { id: 'all', label: 'All', count: periodWatches.length },
     { id: 'movie', label: 'Movies', count: count('movie') },
-    { id: 'series', label: 'Series', count: count('series') },
+    { id: 'series', label: 'Seasons', count: count('series') },
   ]
   const shown = inPeriod
     .map((m) => ({
