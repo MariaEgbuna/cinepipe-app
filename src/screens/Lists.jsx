@@ -11,6 +11,7 @@ import UpNext from '../UpNext'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import { shareFailure } from '../shareImage'
+import { showToast } from '../logWatch'
 import { useShare } from '../useShare'
 import { shareList, TooLongError } from '../shareList'
 import {
@@ -334,8 +335,22 @@ function ListPage({ list, titles, lookup, onBack }) {
     setError(null)
     setShareError('')
     setOrder(null)
+    const place = shown.indexOf(t) + 1
     const res = await removeFromList(list.list_id, t.type, t.code)
     if (res.error) setError(res.error)
+    else
+      showToast(`Removed ${t.title}.`, {
+        label: 'Undo',
+        run: () => putBack(t, place),
+      })
+  }
+
+  // Adding puts a title at the end, so it is then moved back to where it was
+  async function putBack(t, place) {
+    setOrder(null)
+    let res = await addToList(list.list_id, t.type, t.code)
+    if (!res.error) res = await moveInList(list.list_id, t.type, t.code, place)
+    if (res.error) showToast(`${t.title} was not put back. ${res.error}`)
   }
 
   // Move the title at index from to index to (both start at 0)
