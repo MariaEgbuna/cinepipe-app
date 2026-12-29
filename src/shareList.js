@@ -1,5 +1,5 @@
 // A list as pictures to share: its posters in the order given. Every picture has the
-// list's name and how much of it is watched. A long
+// list's name and how much of it is watched, except Favorites. A long
 // list goes across several pictures, as evenly as it can. Nothing here runs
 // until the share button is tapped.
 import {
@@ -150,10 +150,11 @@ async function draw({ name, titles }, size, look) {
 
 // titles are the titles to draw, in the order to draw them, each with title, type, watch_status and
 // poster_path. Returns 'shared', 'cancelled' or 'saved'. Throws TooLongError when
-// the list would need more pictures than one post can hold.
-export function shareList({ name, titles }) {
+// the list would need more pictures than one post can hold. favorites leaves out
+// the watched count and the choice of look: every poster is in colour.
+export function shareList({ name, titles, favorites }) {
   return sendSized({
-    rows: [{ options: LOOKS, value: 'watched' }],
+    rows: favorites ? [] : [{ options: LOOKS, value: 'watched' }],
     draw: (size, look) => draw({ name, titles }, size, look),
     name: () => `cinepipe-list-${slug(name) || 'list'}`,
   })

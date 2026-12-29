@@ -25,6 +25,7 @@ import {
   moveInList,
   progressOf,
   progressText,
+  countText,
   removeFromList,
   renameList,
   titleKey,
@@ -155,8 +156,19 @@ function Overview({ data, lookup, onOpen }) {
                     <span className="list-card-title">{l.name}</span>
                   </span>
                   <span className="list-card-sub">
-                    {progress.total ? `${progress.done} of ${progress.total}` : 'Empty'}
-                    {progress.total > 0 && <span className="sr-only"> watched</span>}
+                    {l.is_favorites ? (
+                      // favorites are all watched, so only how many there are
+                      progress.total ? (
+                        `${progress.total} ${progress.total === 1 ? 'title' : 'titles'}`
+                      ) : (
+                        'Empty'
+                      )
+                    ) : (
+                      <>
+                        {progress.total ? `${progress.done} of ${progress.total}` : 'Empty'}
+                        {progress.total > 0 && <span className="sr-only"> watched</span>}
+                      </>
+                    )}
                   </span>
                 </span>
               </button>
@@ -236,7 +248,7 @@ function ListPage({ list, titles, lookup, onBack }) {
   const arranged = hiding ? sorted.filter((t) => !isWatched(t)) : sorted
   const isDefault = kindNow === 'all' && sort === 'default'
   const gridNow = grid && !editingNow
-  const next = isOwner && !editingNow ? upNext(shown) : null
+  const next = isOwner && !editingNow && !list.is_favorites ? upNext(shown) : null
   const pages = usePages(
     arranged,
     `${list.list_id}|${twoUp}|${kindNow}|${sort}|${hiding}`,
@@ -258,11 +270,16 @@ function ListPage({ list, titles, lookup, onBack }) {
 
   const actions = [
     { label: grid ? 'Row view' : 'Grid view', icon: grid ? 'sort' : 'grid', onClick: toggleGrid },
-    {
-      label: hideWatched ? 'Show watched' : 'Hide watched',
-      icon: 'check',
-      onClick: () => setHideWatched(!hideWatched),
-    },
+    // nothing is left to watch in Favorites
+    ...(list.is_favorites
+      ? []
+      : [
+          {
+            label: hideWatched ? 'Show watched' : 'Hide watched',
+            icon: 'check',
+            onClick: () => setHideWatched(!hideWatched),
+          },
+        ]),
     ...(isOwner
       ? [
           {
@@ -308,11 +325,11 @@ function ListPage({ list, titles, lookup, onBack }) {
   }
 
   // The picture of the list, in the order and type on screen. Hide watched is
-  // left out on purpose, so the picture keeps its watched count. It loads when
-  // this is tapped.
+  // left out on purpose, so the picture keeps its watched count. Favorites has
+  // no count. It loads when this is tapped.
   function shareAsPictures() {
     setError(null)
-    share(() => shareList({ name: list.name, titles: sorted }), {
+    share(() => shareList({ name: list.name, titles: sorted, favorites: list.is_favorites }), {
       saved: '',
       explain: (e) =>
         e instanceof TooLongError
@@ -355,7 +372,9 @@ function ListPage({ list, titles, lookup, onBack }) {
               {list.is_favorites && <Icon name="heart" size={20} />}
               {list.name}
             </h2>
-            <p className="list-progress">{progressText(progress)}</p>
+            <p className="list-progress">
+              {list.is_favorites ? countText(titles) : progressText(progress)}
+            </p>
           </div>
           {isOwner && (
             <div className="list-tools">
@@ -366,7 +385,7 @@ function ListPage({ list, titles, lookup, onBack }) {
             </div>
           )}
         </div>
-        <ProgressBar {...progress} />
+        {!list.is_favorites && <ProgressBar {...progress} />}
         {list.is_favorites && (
           <div className="list-filter-row">
             <Toggle

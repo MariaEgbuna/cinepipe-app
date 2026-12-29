@@ -156,6 +156,18 @@ export function progressText({ done, total }) {
   return total === 0 ? 'Empty' : `${done} of ${total} watched`
 }
 
+// Favorites are already watched, so they are counted by type instead:
+// "8 movies \u00b7 4 series"
+export function countText(titles) {
+  const movies = titles.filter((t) => t.type === 'movie').length
+  const series = titles.length - movies
+  const parts = [
+    movies && `${movies} ${movies === 1 ? 'movie' : 'movies'}`,
+    series && `${series} series`,
+  ]
+  return parts.filter(Boolean).join(' \u00b7 ') || 'Empty'
+}
+
 // Calls one of the list functions in the database
 const call = (name, args) => callDatabase(name, args, CHANGED)
 
