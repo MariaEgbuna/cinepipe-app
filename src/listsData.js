@@ -153,7 +153,8 @@ export function progressOf(titles) {
 }
 
 export function progressText({ done, total }) {
-  return total === 0 ? 'Empty' : `${done} of ${total} watched`
+  if (total === 0) return 'Empty'
+  return done === total ? 'All watched' : `${done} of ${total} watched`
 }
 
 // Favorites are already watched, so they are counted by type instead:

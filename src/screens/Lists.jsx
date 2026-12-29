@@ -166,8 +166,16 @@ function Overview({ data, lookup, onOpen }) {
                       )
                     ) : (
                       <>
-                        {progress.total ? `${progress.done} of ${progress.total}` : 'Empty'}
-                        {progress.total > 0 && <span className="sr-only"> watched</span>}
+                        {progress.total === 0 ? (
+                          'Empty'
+                        ) : progress.done === progress.total ? (
+                          'All watched'
+                        ) : (
+                          <>
+                            {progress.done} of {progress.total}
+                            <span className="sr-only"> watched</span>
+                          </>
+                        )}
                       </>
                     )}
                   </span>
