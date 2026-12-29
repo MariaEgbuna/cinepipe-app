@@ -410,7 +410,7 @@ function ListPage({ list, titles, lookup, onBack }) {
         <p className="note">
           {hiding && sorted.length > 0
             ? 'Everything here is watched.'
-            : `No ${kindNow} titles in this list.`}
+            : `No ${kindNow === 'movie' ? 'movies' : 'series'} in this list.`}
         </p>
       )}
       {isOwner && editing && isDefault && shown.length > 1 && (
@@ -703,7 +703,7 @@ function ManageList({ list, onDeleted }) {
       </form>
       {confirming ? (
         <>
-          <p>Delete this list? The titles stay in your Library.</p>
+          <p>Delete this list? Everything stays in your Library.</p>
           <div className="list-form">
             <button
               type="button"
