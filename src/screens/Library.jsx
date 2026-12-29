@@ -22,11 +22,23 @@ import { useWatchChanges } from '../logWatch'
 import Lists from './Lists'
 import { fetchLibrary } from '../fetchAll'
 
+// The sort is remembered on this device
+const SORT_KEY = 'cinepipe-library-sort'
+
+function savedSort() {
+  try {
+    const saved = localStorage.getItem(SORT_KEY)
+    return SORTS.some((s) => s.id === saved) ? saved : 'title'
+  } catch {
+    return 'title'
+  }
+}
+
 export default function Library({ onSearch, onAdd }) {
   const isOwner = useOwner()
   const [view, setView] = useState('movies')
   const [filters, setFilters] = useState(NO_FILTERS)
-  const [sort, setSort] = useState('title')
+  const [sort, setSort] = useState(savedSort)
   const [choosing, setChoosing] = useState(false)
   const [selectedCode, setSelectedCode] = useState(null)
   const changes = useWatchChanges()
@@ -63,6 +75,15 @@ export default function Library({ onSearch, onAdd }) {
     }
     load()
   }, [changes, isOwner])
+
+  function changeSort(next) {
+    setSort(next)
+    try {
+      localStorage.setItem(SORT_KEY, next)
+    } catch {
+      // storage can be blocked
+    }
+  }
 
   // Movies and series have different genres and statuses,
   // so switching between them clears the filters
@@ -113,7 +134,7 @@ export default function Library({ onSearch, onAdd }) {
       onChange: set('year'),
       choices: choices('All years', options.years),
     },
-    { label: 'Sort by', value: sort, onChange: setSort, choices: SORTS },
+    { label: 'Sort by', value: sort, onChange: changeSort, choices: SORTS },
   ]
 
   const sortName = SORTS.find((s) => s.id === sort).short
@@ -173,7 +194,7 @@ export default function Library({ onSearch, onAdd }) {
           fields={fields}
           onClear={() => {
             setFilters(NO_FILTERS)
-            setSort('title')
+            changeSort('title')
           }}
           onClose={() => setChoosing(false)}
         />
