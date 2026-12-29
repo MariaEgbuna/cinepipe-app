@@ -159,7 +159,7 @@ function Overview({ data, lookup, onOpen }) {
                     {l.is_favorites ? (
                       // favorites are all watched, so only how many there are
                       progress.total ? (
-                        `${progress.total} ${progress.total === 1 ? 'title' : 'titles'}`
+                        `${progress.total} ${progress.total === 1 ? 'gem' : 'gems'}`
                       ) : (
                         'Empty'
                       )
