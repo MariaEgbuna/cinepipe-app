@@ -276,7 +276,7 @@ function ListPage({ list, titles, lookup, onBack }) {
           {
             label: 'Share as pictures',
             icon: 'share',
-            disabled: sharing || shown.length === 0,
+            disabled: sharing || sorted.length === 0,
             onClick: shareAsPictures,
           },
         ]
@@ -307,10 +307,12 @@ function ListPage({ list, titles, lookup, onBack }) {
     }
   }
 
-  // The picture of the list, in its saved order. It loads when this is tapped.
+  // The picture of the list, in the order and type on screen. Hide watched is
+  // left out on purpose, so the picture keeps its watched count. It loads when
+  // this is tapped.
   function shareAsPictures() {
     setError(null)
-    share(() => shareList({ name: list.name, titles: shown }), {
+    share(() => shareList({ name: list.name, titles: sorted }), {
       saved: '',
       explain: (e) =>
         e instanceof TooLongError

@@ -38,7 +38,7 @@ A list opens as rows, one title each, in the order I chose: poster, title, year,
 
 ![Favourites](screenshots/favourites.jpg)
 
-Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. Arranging only works on Default with All selected.
+Every list has a sort button: **Default** (the order I chose), **Newest first**, **Oldest first** and **A to Z**. Titles with no year go last, and titles from the same year go in alphabetical order. On a phone it is an icon beside the pencil and **Add**, with a dot while a sort is on. Favorites also has an **All**, **Movies** and **Series** switch, with its sort button beside it. Sorting and filtering only change what I see: the rows are numbered 1, 2, 3 down what is showing, and the saved order never changes. The share picture follows the sort and the **Movies** or **Series** switch, but still shows watched titles when they are hidden. Arranging only works on Default with All selected.
 
 Lists are private: only my login can read or change them. On a title page, the heart adds or removes it from Favorites and the list button (lines with a plus) adds it to any other list. They only load when the Lists tab or a title page opens.
 

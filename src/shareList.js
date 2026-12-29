@@ -1,4 +1,4 @@
-// A list as pictures to share: its posters in list order. Every picture has the
+// A list as pictures to share: its posters in the order given. Every picture has the
 // list's name and how much of it is watched. A long
 // list goes across several pictures, as evenly as it can. Nothing here runs
 // until the share button is tapped.
@@ -148,7 +148,7 @@ async function draw({ name, titles }, size, look) {
   return canvases
 }
 
-// titles are the list's titles in order, each with title, type, watch_status and
+// titles are the titles to draw, in the order to draw them, each with title, type, watch_status and
 // poster_path. Returns 'shared', 'cancelled' or 'saved'. Throws TooLongError when
 // the list would need more pictures than one post can hold.
 export function shareList({ name, titles }) {
