@@ -345,12 +345,17 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
 // removes it. Tapping a bottom tab sends 'close-details'.
 function usePageHistory(isPage, onClose) {
   const leaving = useRef(false)
+  // how many pop-up steps were already there when the page opened
+  const under = useRef(0)
 
   const back = useCallback(() => {
     // two quick taps must not go back two steps
     if (leaving.current) return
     leaving.current = true
-    window.history.back()
+    // something open on the page (like the list box) has its own step, so
+    // one tap goes back past that too
+    const extra = (window.history.state?.popup ?? 0) - under.current
+    window.history.go(-1 - Math.max(0, extra))
   }, [])
 
   // onClose is new on each render of the screen behind. The ref keeps the
@@ -364,10 +369,13 @@ function usePageHistory(isPage, onClose) {
   useEffect(() => {
     if (!isPage) return
     if (!window.history.state?.details) {
+      under.current = window.history.state?.popup ?? 0
       window.history.pushState({ ...window.history.state, details: true }, '')
     }
     // going back from a pop-up above the page lands on the page's own step
     const close = () => {
+      // still here after going back, so the arrow must keep working
+      leaving.current = false
       if (!window.history.state?.details) latestClose.current()
     }
     function onKeyDown(e) {
