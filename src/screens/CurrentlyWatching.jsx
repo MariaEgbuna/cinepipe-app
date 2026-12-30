@@ -36,6 +36,18 @@ function inOrder(series, movies) {
 const TMDB_WIDE = 'https://image.tmdb.org/t/p/w780'
 const TMDB_TALL = 'https://image.tmdb.org/t/p/w500'
 
+// What the share picture needs to know about one card
+const forShare = (i) => ({
+  name: i.title,
+  type: i.type,
+  poster: i.poster_path,
+  backdrop: i.backdrop_path,
+  runtime: i.runtime_mins,
+  season: i.season_no,
+  watched: Number(i.episodes_watched) || 0,
+  total: i.season_episodes,
+})
+
 // The wide picture, or the top of the poster while there is none
 function Picture({ item, onOpen }) {
   const [failed, setFailed] = useState([])
@@ -113,24 +125,25 @@ function More({ title, actions }) {
   )
 }
 
-function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop }) {
+function Card({ item, busy, sharing, onOpen, onMain, onShare, onUpdate, onPause, onEdit, onDrop }) {
   const isOwner = useOwner()
   const isMovie = item.type === 'movie'
   const total = Number(item.season_episodes)
   const done = Number(item.episodes_watched) || 0
   const onHold = item.watch_status === 'On-Hold'
   const next = !isMovie && total > done ? done + 1 : null
-  // a series needs only its season: the button names the episode
+  // under the title: how long a movie is, or the season and how far in
   const facts = isMovie
     ? joined([
         formatRuntime(item.runtime_mins),
         item.start_date && `Started ${shortDate(item.start_date)}`,
         item.is_rewatch && 'Rewatch',
       ])
-    : null
-  const season = isMovie
-    ? null
-    : joined([seasonCode(item.season_no), item.is_rewatch && 'Rewatch'])
+    : joined([
+        seasonCode(item.season_no),
+        total > 0 && `${done} of ${total}`,
+        item.is_rewatch && 'Rewatch',
+      ])
 
   // the button is an icon alone, with these words for hover and screen readers
   const [icon, label] = isMovie
@@ -142,6 +155,8 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
         : ['forward', 'Update progress']
 
   const actions = [
+    // the picture says "Currently Watching", so not for a season on hold
+    !onHold && !sharing && { label: 'Share', icon: 'share', onClick: onShare },
     !isMovie && { label: 'Update progress', icon: 'forward', onClick: onUpdate },
     !isMovie && !onHold && { label: 'Put on hold', icon: 'pause', onClick: onPause },
     { label: 'Edit', icon: 'pencil', onClick: onEdit },
@@ -164,12 +179,13 @@ function Card({ item, busy, onOpen, onMain, onUpdate, onPause, onEdit, onDrop })
       </div>
       <div className="now-body">
         <div className="now-info">
-          <div className="now-top">
-            <h3 className="now-title">{item.title}</h3>
-            {season && <span className="now-season">{season}</span>}
-            {onHold && <span className="now-hold">On hold</span>}
-          </div>
-          {facts && <p className="now-facts">{facts}</p>}
+          <h3 className="now-title">{item.title}</h3>
+          {(facts || onHold) && (
+            <p className="now-facts">
+              {facts}
+              {onHold && <span className="now-hold">On hold</span>}
+            </p>
+          )}
         </div>
         {isOwner && (
           <div className="now-actions">
@@ -305,17 +321,10 @@ export default function CurrentlyWatching({ onOpen }) {
     movieCount && `${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`,
   ])
 
-  // the picture says "Now watching", so seasons on hold stay out of it
+  // the picture says "Currently Watching", so seasons on hold stay out of it
   const forPicture = items
     .filter((i) => i.watch_status !== 'On-Hold')
-    .map((i) => ({
-      name: i.title,
-      type: i.type,
-      poster: i.poster_path,
-      season: i.season_no,
-      watched: Number(i.episodes_watched) || 0,
-      total: i.season_episodes,
-    }))
+    .map(forShare)
 
   return (
     <section className="home-section">
@@ -367,6 +376,8 @@ export default function CurrentlyWatching({ onOpen }) {
               item={item}
               onOpen={() => onOpen({ type: item.type, code: item.code })}
               busy={saving === item.log_id}
+              sharing={sharing}
+              onShare={() => share(() => shareWatching([forShare(item)]))}
               onMain={() => main(item)}
               onUpdate={() => openSheet(item, 'progress')}
               onPause={() => hold(item)}

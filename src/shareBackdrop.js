@@ -13,9 +13,9 @@ const RADIUS = 4
 
 // Never stops a picture from being made: no image, or one that will not
 // download, gives the plain background
-export async function loadBackdrop(path) {
+export async function loadBackdrop(path, size = 'w1280') {
   try {
-    return await loadPoster(path, 'w1280')
+    return await loadPoster(path, size)
   } catch {
     return null
   }

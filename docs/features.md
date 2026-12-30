@@ -8,7 +8,7 @@ Without signing in, there are two tabs: **Library** (movies and series) and **Ra
 
 ## Home
 
-- **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Wide screens show how many series and movies are in progress; phones show which card is showing. The share button beside the heading (mine only) makes a "Now watching" picture, as a Post or Pin, of everything not on hold: the poster, title, season, episodes watched and a progress bar. One show gets a large poster in the middle, two or three get tall rows that fill the picture, and more get small rows across as many pictures as they need.
+- **Currently watching:** a row of icon buttons on each card: update (>>), resume or finish, then hold (series only), edit and drop. Under each title is the season and episodes watched, or a movie's runtime and start date. Wide screens show how many series and movies are in progress; phones show which card is showing. The share button beside the heading (mine only) makes a "Currently Watching" picture, as a Post or Pin, of everything not on hold: a card for each, with its wide image, title and progress. Two or three share the height, and more carry on across as many pictures as they need. **Share** in a card's "..." menu makes a picture of just that title, with a large poster and a blurred backdrop; one title in progress looks the same.
 - **Pick up where you left off:** series with seasons left.
 - **This month:** hours, movies and seasons.
 - **Today's Pick:** one suggestion a day. When signed in, **Not this one** swaps it for another; skipped titles stay away until tomorrow.

@@ -1,31 +1,35 @@
-// What I am watching now, as a picture: a centred heading, then one row for each,
-// with the poster on the left, and the title, season and how far in I am on the right.
-// With three or fewer, the rows and posters grow to fill the picture, and one on
-// its own gets a large poster in the middle. It has the same two sizes as the other
-// list pictures. When the rows do not fit in one picture, they carry on in the next.
+// What I am watching now, as a picture: a centred heading, then a card for each,
+// made of the title's wide image with its name and how far in I am on top.
+// The cards share the height when there are few. One title on its own gets a
+// large poster in the middle, with its wide image across the top. It has the
+// same two sizes as the other list pictures. When the cards do not fit in one
+// picture, they carry on in the next.
 import {
   BODY, TITLE_SERIF, WIDTH,
-  box, cardBox, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
+  box, drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
+import { drawBackdrop, loadBackdrop } from './shareBackdrop'
 import { loadPoster, poster } from './shareTop'
 import { HEADS, frame, sendSized } from './shareSizes'
-import { seasonCode } from './format'
+import { formatRuntime, seasonCode } from './format'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
 const GAP = 8
-// a Pin has the taller rows and bigger writing
+// a Pin has the taller cards and bigger writing
 const LOOK = {
-  post: { row: 84, head: 56, title: 17, facts: 12.5, percent: 11.5, titleY: 23, factsY: 45, barY: 62, barH: 6 },
-  pin: { row: 104, head: 72, title: 19, facts: 13.5, percent: 12.5, titleY: 30, factsY: 56, barY: 76, barH: 7 },
+  post: { row: 84, head: 56, title: 18, facts: 11.5 },
+  pin: { row: 104, head: 72, title: 20, facts: 12.5 },
 }
 
-// up to this many get the big layouts
+// up to this many share the whole height between them
 const FEW = 3
 
 function factsOf(item) {
-  if (item.type !== 'series') return 'Movie'
-  const season = item.season === null ? '' : `${seasonCode(item.season)} · `
+  if (item.type !== 'series') {
+    return ['Movie', formatRuntime(item.runtime)].filter(Boolean).join(' \u00b7 ')
+  }
+  const season = item.season === null ? '' : `${seasonCode(item.season)} \u00b7 `
   return `${season}${item.watched} of ${item.total ?? '?'} episodes`
 }
 
@@ -35,96 +39,97 @@ function progressOf(item) {
   return item.type === 'series' && total > 0 ? Math.min(1, item.watched / total) : null
 }
 
-// A bar from left, with the percentage ending at right. y is the bar's top.
-function drawBar(ctx, done, left, right, y, height, size, c) {
-  const width = right - left - 40
-  box(ctx, left, y, width, height, c.track, height / 2)
-  if (done > 0) box(ctx, left, y, Math.max(height, width * done), height, c.series, height / 2)
-  text(ctx, `${Math.round(done * 100)}%`, right, y + height / 2, `600 ${size}px ${BODY}`, c.muted, 'right')
-}
-
-// One show on its own: a large poster, with the writing centred under it
+// One title on its own: a large poster, with the writing centred under it
 function drawAlone(ctx, item, img, top, bottom, c) {
   const done = progressOf(item)
-  const titleFont = `22px ${TITLE_SERIF}`
+  const titleFont = `24px ${TITLE_SERIF}`
   ctx.font = titleFont
   const title = wrap(ctx, item.name, INNER, 2)
-  const below = title.length * 27 + 24 + (done === null ? 0 : 22)
-  const posterH = Math.min(bottom - top - below - 14, INNER * 1.5)
+  const below = title.length * 29 + 24 + (done === null ? 0 : 40)
+  const posterH = Math.min(bottom - top - below - 18, INNER * 1.5)
   const posterW = posterH / 1.5
-  let y = top + (bottom - top - posterH - 14 - below) / 2
+  let y = top + (bottom - top - posterH - 18 - below) / 2
 
   poster(ctx, img, (WIDTH - posterW) / 2, y, posterW, posterH, 8)
-  y += posterH + 14
+  y += posterH + 18
   for (const line of title) {
-    text(ctx, line, WIDTH / 2, y + 13, titleFont, c.text, 'center')
-    y += 27
+    text(ctx, line, WIDTH / 2, y + 14, titleFont, c.text, 'center')
+    y += 29
   }
   text(ctx, factsOf(item), WIDTH / 2, y + 11, `500 14px ${BODY}`, c.muted, 'center')
   if (done !== null) {
-    const half = Math.max(posterW, 200) / 2
-    drawBar(ctx, done, WIDTH / 2 - half, WIDTH / 2 + half, y + 32, 7, 13, c)
+    const width = Math.max(posterW, 200)
+    const left = (WIDTH - width) / 2
+    box(ctx, left, y + 30, width, 7, c.track, 3.5)
+    if (done > 0) box(ctx, left, y + 30, Math.max(7, width * done), 7, c.series, 3.5)
+    text(ctx, `${Math.round(done * 100)}%`, WIDTH / 2, y + 50, `600 12px ${BODY}`, c.muted, 'center')
   }
 }
 
-// A tall row for two or three shows. y is its top edge.
-function drawBigRow(ctx, item, img, y, height, c) {
-  const posterH = height - 12
-  const posterW = posterH / 1.5
-  cardBox(ctx, PAD, y, INNER, height, 10)
-  poster(ctx, img, PAD + 6, y + 6, posterW, posterH, 6)
-
-  const left = PAD + 6 + posterW + 14
-  const right = PAD + INNER - 12
-  const done = progressOf(item)
-  const titleFont = `20px ${TITLE_SERIF}`
-  ctx.font = titleFont
-  const title = wrap(ctx, item.name, right - left, 2)
-
-  // beside a large poster the facts may need a second line, so nothing is cut off
-  const factsFont = `500 13.5px ${BODY}`
-  ctx.font = factsFont
-  // a break goes after the season, not in the middle of the episode count
-  const all = factsOf(item)
-  const facts = ctx.measureText(all).width <= right - left ? [all] : all.split(' · ')
-
-  // the writing sits in the middle of the row
-  const block = title.length * 25 + 24 + (facts.length - 1) * 19 + (done === null ? 0 : 24)
-  let at = y + (height - block) / 2
-  for (const line of title) {
-    text(ctx, line, left, at + 12, titleFont, c.text)
-    at += 25
-  }
-  facts.forEach((line, i) => text(ctx, line, left, at + 11 + i * 19, factsFont, c.muted))
-  at += (facts.length - 1) * 19
-  if (done !== null) drawBar(ctx, done, left, right, at + 34, 7, 12.5, c)
+// Fills the card with the image, cutting what does not fit. A poster keeps its
+// upper part, where the faces usually are.
+function cover(ctx, img, x, y, w, h) {
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const cutW = w / scale
+  const cutH = h / scale
+  const fromY = (img.naturalHeight - cutH) * (img.naturalHeight > img.naturalWidth ? 0.2 : 0.3)
+  ctx.drawImage(img, (img.naturalWidth - cutW) / 2, fromY, cutW, cutH, x, y, w, h)
 }
 
-// One row. y is its top edge.
-function drawRow(ctx, item, img, y, c, look) {
-  const posterH = look.row - 12
-  const posterW = posterH / 1.5
-  cardBox(ctx, PAD, y, INNER, look.row, 8)
-  poster(ctx, img, PAD + 6, y + 6, posterW, posterH)
+// darkens the card from one edge, so white writing reads over any image
+function shade(ctx, x, y, w, h, from, to, strength) {
+  const fade = ctx.createLinearGradient(...from, ...to)
+  fade.addColorStop(0, `rgba(0, 0, 0, ${strength})`)
+  fade.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = fade
+  ctx.fillRect(x, y, w, h)
+}
 
-  // where the writing starts
-  const left = PAD + 6 + posterW + 12
-  const right = PAD + INNER - 12
+// One card. y is its top edge. The writing is white in both looks, since it
+// sits on the darkened image.
+function drawCard(ctx, item, img, y, height, look, c) {
   const done = progressOf(item)
-  // a movie has no bar, so its writing sits lower to stay centred
-  const shift = done === null ? 6 : 0
+  // larger cards have a little larger writing
+  const grow = Math.min(1.25, Math.max(1, height / 110))
 
-  const titleFont = `${look.title}px ${TITLE_SERIF}`
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(PAD, y, INNER, height, 10)
+  ctx.clip()
+  box(ctx, PAD, y, INNER, height, '#1b1b1f', 0)
+  if (img) cover(ctx, img, PAD, y, INNER, height)
+  shade(ctx, PAD, y, INNER, height, [PAD, 0], [PAD + INNER * 0.7, 0], 0.82)
+  shade(ctx, PAD, y, INNER, height, [0, y + height], [0, y + height * 0.4], 0.7)
+
+  const left = PAD + 12
+  const right = PAD + INNER - 12
+  const factsY = y + height - 16
+  const titleFont = `${look.title * grow}px ${TITLE_SERIF}`
   ctx.font = titleFont
-  text(ctx, fit(ctx, item.name, right - left), left, y + look.titleY + shift, titleFont, c.text)
-  text(ctx, factsOf(item), left, y + look.factsY + shift, `500 ${look.facts}px ${BODY}`, c.muted)
-  if (done !== null) drawBar(ctx, done, left, right, y + look.barY, look.barH, look.percent, c)
+  text(ctx, fit(ctx, item.name, right - left), left, factsY - 18 * grow, titleFont, '#ffffff')
+  text(ctx, factsOf(item), left, factsY, `500 ${look.facts * grow}px ${BODY}`, '#e4e4e7')
+
+  // the bar runs along the bottom edge
+  if (done !== null) {
+    text(ctx, `${Math.round(done * 100)}%`, right, factsY, `600 ${look.facts * grow}px ${BODY}`, '#ffffff', 'right')
+    box(ctx, PAD, y + height - 5, INNER, 5, 'rgba(255, 255, 255, 0.28)', 0)
+    box(ctx, PAD, y + height - 5, INNER * done, 5, c.series, 0)
+  }
+  ctx.restore()
 }
 
 async function draw(items, size) {
-  const [posters] = await Promise.all([
-    // the big layouts need a sharper poster
-    Promise.all(items.map((item) => loadPoster(item.poster, items.length <= FEW ? 'w500' : 'w342'))),
+  const alone = items.length === 1
+  const [images, backdrop] = await Promise.all([
+    Promise.all(
+      items.map(async (item) => {
+        if (alone) return loadPoster(item.poster, 'w500')
+        // the wide image, or the poster when there is none
+        const wide = await loadBackdrop(item.backdrop, 'w780')
+        return wide ?? loadPoster(item.poster, 'w500')
+      }),
+    ),
+    alone ? loadBackdrop(items[0].backdrop) : null,
     // text must be measured in its own font
     loadAssets(),
   ])
@@ -141,18 +146,19 @@ async function draw(items, size) {
   const pictures = []
   for (let first = 0; first < items.length; first += perPicture) {
     const { canvas, ctx } = newCanvas(size.height)
+    // the heading sits on top of the image, so it is always the soft one here
+    drawBackdrop(ctx, backdrop, size.id, top)
 
     // every picture has the same heading
     text(ctx, 'Currently Watching', WIDTH / 2, top + head.titleY, `${head.title}px ${TITLE_SERIF}`, c.text, 'center')
-    text(ctx, `${items.length} in progress`, WIDTH / 2, top + head.subY + (post ? 1 : 0), `500 ${head.sub}px ${BODY}`, c.muted, 'center')
 
-    if (items.length === 1) {
-      drawAlone(ctx, items[0], posters[0], bodyTop, bottom, c)
+    if (alone) {
+      drawAlone(ctx, items[0], images[0], bodyTop, bottom, c)
     } else {
+      text(ctx, `${items.length} in progress`, WIDTH / 2, top + head.subY + (post ? 1 : 0), `500 ${head.sub}px ${BODY}`, c.muted, 'center')
       items.slice(first, first + perPicture).forEach((item, i) => {
-        const img = posters[first + i]
-        if (few) drawBigRow(ctx, item, img, bodyTop + i * (bigRow + GAP), bigRow, c)
-        else drawRow(ctx, item, img, bodyTop + i * (look.row + GAP), c, look)
+        const height = few ? bigRow : look.row
+        drawCard(ctx, item, images[first + i], bodyTop + i * (height + GAP), height, look, c)
       })
     }
 
@@ -162,7 +168,7 @@ async function draw(items, size) {
   return pictures.length === 1 ? pictures[0] : pictures
 }
 
-// items are { name, type, poster, season, watched, total }.
+// items are { name, type, poster, backdrop, runtime, season, watched, total }.
 // Returns 'shared', 'cancelled' or 'saved'
 export function shareWatching(items) {
   return sendSized({
