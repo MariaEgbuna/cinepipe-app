@@ -50,12 +50,7 @@ Three tabs: **Overview**, **Rankings** and **Rewatch**.
 
 One page for all time or a single year. It opens on **All time**; the filter button beside the tabs picks a year, with a teal dot while one is picked.
 
-It has total hours (movies and series), a card each for movies and series (how many, watches, rewatches, average rating and the favorite), where I watch, watching style, top genres, binge days and rating habits. All time ends with year by year. A year ends with the months, a comparison with the year before and "Didn't make the cut".
-
-- **Where you watch:** a pie of watches on the phone, laptop or both, for Movies or Series.
-- **Watching style:** the share of each watch type (binge, casual, daily, batch, live, background), most used first.
-
-Both count watches: each movie log or season log, rewatches included.
+It has total hours (movies and series) and a card each for movies and series (how many and the favorite), stacked on a phone. All time ends with hours by year. A year has its months, a comparison with the year before and "Couldn't Finish".
 
 ![All time](screenshots/all-time.jpg)
 

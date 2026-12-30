@@ -3237,20 +3237,12 @@ h3,
   grid-column: span 3;
 }
 
-.genres-card {
-  grid-column: span 6;
-}
-
 .binge-card {
   grid-column: span 6;
 }
 
 .years-card {
   grid-column: span 7;
-}
-
-.spread-card {
-  grid-column: span 5;
 }
 
 .screens-card,
@@ -3277,10 +3269,8 @@ h3,
   border-radius: var(--radius-panel);
 }
 
-.genres-card .card-label,
 .binge-card .card-label,
 .years-card .card-label,
-.spread-card .card-label,
 .screens-card .card-label,
 .types-card .card-label,
 .months-card .card-label,
@@ -3386,23 +3376,6 @@ h3,
   font-weight: 500;
 }
 
-.kind-card dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin: 14px 0 0;
-  font-size: 1rem;
-}
-
-.kind-card dt {
-  color: var(--muted);
-}
-
-.kind-card dd {
-  margin: 0;
-  font-family: var(--font-mono);
-}
-
 /* the favorite sits at the foot, so the two cards line up */
 .kind-favourite {
   display: flex;
@@ -3443,42 +3416,7 @@ h3,
 }
 
 /* top genres */
-.genre-list {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
 
-.genre-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 200px) minmax(60px, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 7px 0;
-  font-size: 1rem;
-}
-
-.genre-count {
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.genre-line,
-.genre-line span {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-}
-
-.genre-line {
-  background: var(--raised);
-}
-
-.genre-line span {
-  background: var(--blue);
-}
-
-.genre-value,
 .rank-rating,
 .rank-no {
   font-family: var(--font-mono);
@@ -3642,29 +3580,8 @@ h3,
 }
 
 /* hours by year: stacked columns */
-.year-bars,
-.spread-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  height: 180px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
 
 /* columns keep a set width, so two years don't stretch into two slabs */
-.year-bars {
-  justify-content: space-around;
-}
-
-.year-bars li {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  max-width: 88px;
-  height: 100%;
-}
 
 /* a column you can tap: its hours on top, the bar, then the year */
 .year-bar {
@@ -3721,42 +3638,8 @@ h3,
 }
 
 /* rating spread: ten thin columns, the most common in green */
-.spread-bars {
-  height: 150px;
-  gap: 8px;
-}
-
-.spread-bars li {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 4px;
-  min-width: 0;
-  height: 100%;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: center;
-}
 
 /* the bar leaves room for the count above it and the rating below */
-.spread-bar {
-  height: max(3px, calc((100% - 44px) * var(--share)));
-  background: color-mix(in srgb, var(--muted) 55%, transparent);
-  border-radius: 3px 3px 0 0;
-}
-
-.spread-bars .top .spread-bar {
-  background: var(--accent);
-}
-
-@media (max-width: 760px) {
-  .spread-bars {
-    height: 120px;
-    gap: 4px;
-  }
-}
 
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
 
@@ -4703,13 +4586,6 @@ h3,
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {
-  .year-bars {
-    height: 150px;
-  }
-
-  .year-bars li {
-    max-width: 64px;
-  }
 
   html {
     font-size: 87.5%;
@@ -5192,11 +5068,6 @@ h3,
     flex: 1;
     padding: 0 6px;
     white-space: nowrap;
-  }
-
-  .genre-list li {
-    grid-template-columns: minmax(0, 180px) minmax(60px, 1fr) auto;
-    gap: 10px;
   }
 
   /* a title's details fill the whole screen, and the bottom tabs sit in front of them */
@@ -6119,8 +5990,7 @@ h3,
   text-align: right;
 }
 
-.share-track,
-.year-track {
+.share-track {
   display: flex;
   height: 8px;
   overflow: hidden;
@@ -6147,36 +6017,6 @@ h3,
 
 .year-fill {
   display: flex;
-}
-
-.total-months {
-  margin-top: auto;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.total-months ul {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.total-months li {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: center;
-}
-
-.total-months li span {
-  min-height: 2px;
-  margin-bottom: 4px;
-  background: var(--accent);
-  border-radius: 3px;
 }
 
 /* phones: Movies and Series side by side, the rest one under another */
@@ -6245,17 +6085,6 @@ h3,
   font-size: 0.8125rem;
 }
 
-.stats-grid > .card.habits-card {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 761px) {
-  .stats-grid > .card.genres-card,
-  .stats-grid > .card.spread-card {
-    grid-column: span 6;
-  }
-}
-
 /* wide screens: hours and months on the left, Movies over Series on the right */
 @media (min-width: 1101px) {
   .stats-grid > .year-main {
@@ -6298,31 +6127,7 @@ h3,
   }
 }
 
-.stats-grid .genre-list li {
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 5px 0;
-  font-size: 0.9375rem;
-}
-
 /* each habit big enough to be read at a glance */
-.habit-lines {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 20px 24px;
-  margin: 0;
-}
-
-.habit-lines dt {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.habit-lines dd {
-  margin: 4px 0 0;
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  font-weight: 700;
-}
 
 .compare-line {
   margin: 0;
@@ -6351,5 +6156,56 @@ h3,
     background: none;
     padding: 0;
     text-align: left;
+  }
+}
+
+/* hours by year: one bar each */
+.stats-grid > .card.years-card {
+  grid-column: 1 / -1;
+}
+
+.hours-years {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hours-years li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.hours-years li > :last-child {
+  text-align: right;
+}
+
+.hours-track span {
+  display: block;
+  height: 20px;
+  background: var(--series);
+  border-radius: 4px;
+}
+
+/* phones stack movies and series: count on the left, favourite beside it */
+@media (max-width: 760px) {
+  .stats-grid > .card.kind-card {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-content: center;
+    column-gap: 12px;
+  }
+
+  .stats-grid > .kind-card .kind-favourite {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    padding: 0;
   }
 }
