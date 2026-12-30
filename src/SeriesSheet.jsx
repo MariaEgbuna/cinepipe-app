@@ -209,8 +209,8 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
     run(
       () => setProgress(current.log_id, doneNum),
       status === 'On-Hold'
-        ? `Back to watching ${seasonCode(season)}.`
-        : `${seasonCode(season)} is at ${doneNum}/${size}.`,
+        ? `Resumed ${series.title} ${seasonCode(season)}.`
+        : `${series.title} ${seasonCode(season)} is at ${doneNum}/${size}.`,
     )
   }
 
@@ -222,7 +222,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         remembering({ device, watchType: wtype }, () =>
           startSeason(series.code, season, totalNum, wtype, device, start || null),
         ),
-        `Started ${seasonCode(season)}. Update the episodes from Home.`,
+        `Started ${series.title} ${seasonCode(season)}. Update the episodes from Home.`,
       )
     } else if (step === 'new') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
@@ -241,7 +241,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             device,
           ),
         ),
-        'Saved.',
+        `${series.title} ${seasonCode(season)} saved.`,
       )
     } else if (step === 'finish') {
       if (ratingNum === undefined) return
@@ -249,7 +249,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
         remembering({ device }, () =>
           finishSeason(current.log_id, end || null, ratingNum, draft.value.trim(), device),
         ),
-        `${seasonCode(season)} finished.`,
+        `${series.title} ${seasonCode(season)} finished.`,
       )
     } else if (step === 'edit') {
       if (totalNum === undefined) return setError('Enter how many episodes this season has.')
@@ -271,7 +271,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
             draft.value.trim(),
             device,
           ),
-        'Saved.',
+        `${series.title} ${seasonCode(watch.season_no)} saved.`,
       )
     }
   }
@@ -369,7 +369,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  run(() => holdSeason(current.log_id), `${sn} is on hold.`)
+                  run(() => holdSeason(current.log_id), `${series.title} ${sn} is on hold.`)
                 }
               >
                 Put on hold
@@ -429,7 +429,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
           onDrop={() =>
             saveAndForget(
               () => dropSeason(current.log_id, end || null, draft.value.trim()),
-              'Dropped.',
+              `${series.title} ${sn} dropped.`,
             )
           }
           onCancel={close}
@@ -439,7 +439,7 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       {step === 'delete' && (
         <DeleteForm
           busy={busy}
-          onDelete={() => saveAndForget(() => deleteSeason(watch.log_id), 'Deleted.')}
+          onDelete={() => saveAndForget(() => deleteSeason(watch.log_id), `${series.title} ${seasonCode(watch.season_no)} deleted.`)}
           onCancel={() => setStep('edit')}
         >
           {seasonCode(watch.season_no)} from {formatDate(watch.start_date)} will be removed. A copy

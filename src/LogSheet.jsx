@@ -60,14 +60,14 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
         remembering({ device }, () =>
           addMovie(movie.code, start || null, end || null, value, text, device),
         ),
-        'Saved.',
+        `${movie.title} saved.`,
       )
     } else if (step === 'finish') {
       saveAndForget(
         remembering({ device }, () =>
           finishMovie(ongoing.log_id, end || null, value, text, device),
         ),
-        'Finished.',
+        `${movie.title} finished.`,
       )
     } else {
       saveAndForget(
@@ -80,7 +80,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
             text,
             device,
           ),
-        'Saved.',
+        `${movie.title} saved.`,
       )
     }
   }
@@ -132,7 +132,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
             onConfirm={() =>
               run(
                 remembering({ device }, () => startMovie(movie.code, device, start || null)),
-                'Started. Find it on Home.',
+                `Started ${movie.title}. Find it on Home.`,
               )
             }
             onCancel={close}
@@ -169,7 +169,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
           onDrop={() =>
             saveAndForget(
               () => dropMovie(ongoing.log_id, end || null, draft.value.trim()),
-              'Dropped.',
+              `${movie.title} dropped.`,
             )
           }
           onCancel={close}
@@ -179,7 +179,7 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
       {step === 'delete' && (
         <DeleteForm
           busy={busy}
-          onDelete={() => saveAndForget(() => deleteMovie(watch.log_id), 'Deleted.')}
+          onDelete={() => saveAndForget(() => deleteMovie(watch.log_id), `${movie.title} deleted.`)}
           onCancel={() => setStep('edit')}
         >
           The watch from {formatDate(watch.start_date)} will be removed. A copy stays in your
