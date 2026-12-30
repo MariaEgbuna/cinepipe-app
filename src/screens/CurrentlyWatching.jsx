@@ -180,12 +180,7 @@ function Card({ item, busy, sharing, onOpen, onMain, onShare, onUpdate, onPause,
       <div className="now-body">
         <div className="now-info">
           <h3 className="now-title">{item.title}</h3>
-          {(facts || onHold) && (
-            <p className="now-facts">
-              {facts}
-              {onHold && <span className="now-hold">On hold</span>}
-            </p>
-          )}
+          {facts && <p className="now-facts">{facts}</p>}
         </div>
         {isOwner && (
           <div className="now-actions">
@@ -313,18 +308,36 @@ export default function CurrentlyWatching({ onOpen }) {
     else openSheet(item, 'progress')
   }
 
+  // seasons on hold have a row of their own, under what I'm watching
+  const active = items.filter((i) => i.watch_status !== 'On-Hold')
+  const held = items.filter((i) => i.watch_status === 'On-Hold')
+
   // "2 series · 1 movie", leaving out a kind with none
-  const seriesCount = items.filter((i) => i.type === 'series').length
-  const movieCount = items.length - seriesCount
+  const seriesCount = active.filter((i) => i.type === 'series').length
+  const movieCount = active.length - seriesCount
   const breakdown = joined([
     seriesCount && `${seriesCount} series`,
     movieCount && `${movieCount} ${movieCount === 1 ? 'movie' : 'movies'}`,
   ])
 
   // the picture says "Currently Watching", so seasons on hold stay out of it
-  const forPicture = items
-    .filter((i) => i.watch_status !== 'On-Hold')
-    .map(forShare)
+  const forPicture = active.map(forShare)
+
+  const card = (item) => (
+    <Card
+      key={`${item.type}-${item.log_id}`}
+      item={item}
+      onOpen={() => onOpen({ type: item.type, code: item.code })}
+      busy={saving === item.log_id}
+      sharing={sharing}
+      onShare={() => share(() => shareWatching([forShare(item)]))}
+      onMain={() => main(item)}
+      onUpdate={() => openSheet(item, 'progress')}
+      onPause={() => hold(item)}
+      onEdit={() => edit(item)}
+      onDrop={() => openSheet(item, 'drop')}
+    />
+  )
 
   return (
     <section className="home-section">
@@ -344,12 +357,12 @@ export default function CurrentlyWatching({ onOpen }) {
             </button>
           )}
         </div>
-        {items.length > 0 && (
+        {active.length > 0 && (
           <p className="head-count">
             {/* phones show the card you're on, wider screens what's in progress */}
-            {items.length > 1 && (
+            {active.length > 1 && (
               <span className="now-position">
-                {Math.min(position, items.length)} of {items.length}
+                {Math.min(position, active.length)} of {active.length}
               </span>
             )}
             <span className="now-total">{breakdown}</span>
@@ -364,28 +377,21 @@ export default function CurrentlyWatching({ onOpen }) {
       )}
       {loading && <p className="note">Loading...</p>}
       {error && <p className="note note-error">{error}</p>}
-      {!loading && !error && items.length === 0 && (
+      {!loading && !error && active.length === 0 && (
         <p className="note">Nothing in progress right now.</p>
       )}
 
-      {items.length > 0 && (
+      {active.length > 0 && (
         <ul className="now-list" ref={list} onScroll={onScroll}>
-          {items.map((item) => (
-            <Card
-              key={`${item.type}-${item.log_id}`}
-              item={item}
-              onOpen={() => onOpen({ type: item.type, code: item.code })}
-              busy={saving === item.log_id}
-              sharing={sharing}
-              onShare={() => share(() => shareWatching([forShare(item)]))}
-              onMain={() => main(item)}
-              onUpdate={() => openSheet(item, 'progress')}
-              onPause={() => hold(item)}
-              onEdit={() => edit(item)}
-              onDrop={() => openSheet(item, 'drop')}
-            />
-          ))}
+          {active.map(card)}
         </ul>
+      )}
+
+      {held.length > 0 && (
+        <>
+          <h3 className="now-held-title">On hold</h3>
+          <ul className="now-held-list">{held.map(card)}</ul>
+        </>
       )}
 
       {sheet?.series && <SeriesSheet {...sheet} onClose={() => setSheet(null)} />}

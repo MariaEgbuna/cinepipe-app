@@ -1,7 +1,7 @@
 # How things are counted
 
 ## Home
-- Currently Watching shows what was updated last first, with anything on hold at the end.
+- Currently Watching shows what was updated last first, with anything on hold in a small row of its own underneath. The series and movie count beside the heading leaves those out.
 - Pick up where you left off lists series with seasons left, most recently watched first. Anything under Currently Watching is left out.
 - Month totals show last month's until I finish or start something this month. "Started" goes by start date.
 - On this day shows up to three movies or seasons finished on today's date in earlier years.
