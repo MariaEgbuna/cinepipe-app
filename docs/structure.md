@@ -2,6 +2,7 @@
 
 ```text
 docs/           These pages and the screenshots
+tests/          Checks for the counting rules (npm test)
 public/         Icons, the logo and the web app manifest
 sql/
   app-views.sql     The views the app reads
