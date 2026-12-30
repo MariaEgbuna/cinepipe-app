@@ -50,9 +50,10 @@ Three tabs: **Overview**, **Rankings** and **Rewatch**.
 
 One page for all time or a single year. It opens on **All time**; the filter button beside the tabs picks a year, with a teal dot while one is picked.
 
-It has total hours (movies and series) and a card each for movies and series (how many and the favorite), stacked on a phone. All time ends with hours by year. A year has its months, a comparison with the year before and "Couldn't Finish".
+It has total hours (movies and series) and a card each for movies and series (how many, rewatches and the favorite), stacked on a phone, then the rating spread. All time ends with hours by year. A year has its months, a comparison with the year before and "Couldn't Finish".
 
-![All time](screenshots/all-time.jpg)
+|:---:|:---:|
+| ![Stats](screenshots/stats-1.jpg) | ![More stats](screenshots/stats-2.jpg) |
 
 ### Rankings
 

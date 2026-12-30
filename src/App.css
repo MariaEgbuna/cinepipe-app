@@ -6204,8 +6204,78 @@ h3,
 
   .stats-grid > .kind-card .kind-favourite {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     margin: 0;
     padding: 0;
   }
+}
+
+/* rating spread */
+.stats-grid > .card.spread-card {
+  grid-column: 1 / -1;
+}
+
+.spread-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 180px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.spread-bars {
+  height: 150px;
+  gap: 8px;
+}
+
+.spread-bars li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.spread-bar {
+  height: max(3px, calc((100% - 44px) * var(--share)));
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  border-radius: 3px 3px 0 0;
+}
+
+.spread-bars .top .spread-bar {
+  background: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .spread-bars {
+    height: 120px;
+    gap: 4px;
+  }
+}
+
+.stats-grid .spread-bars {
+  height: 120px;
+}
+
+.kind-again {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* the year before, in its own box like a pop-up, clear of the total */
+.stats-grid .total-card .compare-card {
+  align-self: flex-start;
+  width: min(100%, 420px);
+  margin-top: 20px;
+  padding: 12px 14px;
+  background: var(--raised);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }

@@ -15,7 +15,7 @@ import Icon from '../Icon'
 import { watchDate } from '../watchDate'
 import Rewatch from './Rewatch'
 import TopRated from './TopRated'
-import { inYear, ratingThemeColour } from '../topRated'
+import { inYear, ratingThemeColour, topRated } from '../topRated'
 import { droppedIn } from '../dropped'
 import { useShare } from '../useShare'
 import { shareYear } from '../shareYear'
@@ -28,10 +28,14 @@ function Totals({ s, year, before, last }) {
   const kinds = [
     {
       label: 'Movies', colour: 'var(--blue)', hours: s.movieHours, many: s.movies,
+      // movies count every rewatch
+      again: `${formatNumber(s.movieRewatches)} ${s.movieRewatches === 1 ? 'rewatch' : 'rewatches'}`,
       favourite: s.favourites.find((f) => f.type === 'movie'),
     },
     {
       label: 'Series', colour: 'var(--series)', hours: s.seriesHours, many: s.series,
+      // series count different shows, so it is worded differently
+      again: `${formatNumber(s.seriesRewatched)} rewatched`,
       favourite: s.favourites.find((f) => f.type === 'series'),
     },
   ]
@@ -74,6 +78,7 @@ function Totals({ s, year, before, last }) {
             <strong>{formatNumber(k.many)}</strong>{' '}
             {k.label === 'Movies' && k.many === 1 ? 'movie' : k.label.toLowerCase()}
           </p>
+          <p className="kind-again">{k.again}</p>
           {k.favourite && (
             <div className="kind-favourite">
               <Poster path={k.favourite.poster} title={k.favourite.name} />
@@ -99,6 +104,54 @@ function yearHours(watches, minutes) {
     years.set(year, (years.get(year) ?? 0) + (minutes.get(`${w.media_type}-${w.log_id}`) ?? 0))
   }
   return [...years].sort(([a], [b]) => b.localeCompare(a)).slice(0, 6)
+}
+
+// Every title once, scored the same way as Rankings: the latest rating of
+// each movie or season, and a series gets the average of its seasons
+function titleRatings(watches) {
+  return ['movie', 'series'].flatMap((type) =>
+    topRated(watches, type, false, Infinity).map((t) => t.average),
+  )
+}
+
+// How many titles got each rating, rounded to a whole number from 1 to 10
+function RatingSpread({ watches }) {
+  const counts = Array(10).fill(0)
+  for (const rating of titleRatings(watches)) {
+    const at = Math.min(10, Math.max(1, Math.round(rating)))
+    counts[at - 1] += 1
+  }
+  const most = Math.max(...counts)
+
+  return (
+    <div className="card spread-card">
+      <h2 className="card-label">Rating spread</h2>
+      {most === 0 ? (
+        <p className="note">No ratings yet.</p>
+      ) : (
+        <>
+          <p className="takeaway">You rate {counts.indexOf(most) + 1} most often</p>
+          <ul className="spread-bars">
+            {counts.map((n, i) => (
+              <li
+                key={i}
+                className={n === most ? 'top' : undefined}
+                aria-label={`Rated ${i + 1}: ${n}`}
+              >
+                <span className="spread-count" aria-hidden="true">
+                  {n > 0 && n}
+                </span>
+                <span className="spread-bar" style={{ '--share': n / most }} />
+                <span className="spread-rating" aria-hidden="true">
+                  {i + 1}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
 }
 
 // One bar a year, the newest first
@@ -134,6 +187,7 @@ function Cards({ data, titles, year }) {
   return (
     <div className="stats-grid">
       <Totals s={s} year={year} before={before} last={last} />
+      <RatingSpread watches={inYear(watches, year)} />
       {!year && <HoursByYear years={yearHours(watches, minutes)} />}
       {year && <DroppedCard year={year} data={droppedIn(watches, year, titles)} />}
     </div>
