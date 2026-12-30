@@ -5,7 +5,7 @@ import Icon from './Icon'
 import TitleDetails from './TitleDetails'
 import TmdbCredit from './TmdbCredit'
 import { formatRuntime } from './format'
-import { libraryChanged, showToast, useWatchChanges } from './logWatch'
+import { libraryChanged, showError, showToast, useWatchChanges } from './logWatch'
 import { addToLibrary, loadOwned, searchTmdb, tmdbDetails } from './addTitle'
 import './AddPage.css'
 
@@ -268,7 +268,7 @@ export default function AddPage({ onClose, query: startQuery = '', type: startTy
     if (error) {
       // trying again is safe: the same title is never added twice
       if (here) setSaveError(error)
-      else showToast(`${row.title} was not saved. ${error}`)
+      else showError(`${row.title} was not saved. ${error}`)
       return
     }
     showToast(data.added ? `${data.title} is in your library.` : 'You already have this one.')

@@ -5,7 +5,7 @@ import { formatDate, formatRuntime, seasonCode } from '../format'
 import Icon from '../Icon'
 import LogSheet from '../LogSheet'
 import SeriesSheet from '../SeriesSheet'
-import { holdSeason, setProgress, showToast, useWatchChanges } from '../logWatch'
+import { holdSeason, setProgress, showError, showToast, useWatchChanges } from '../logWatch'
 import { shareWatching } from '../shareWatching'
 import { useShare } from '../useShare'
 import { useDismiss } from '../useDismiss'
@@ -268,13 +268,14 @@ export default function CurrentlyWatching({ onOpen }) {
       .eq('media_type', item.type)
       .eq('log_id', item.log_id)
       .single()
-    if (failed) showToast(failed.message)
+    if (failed) showError(failed.message)
     else openSheet(item, 'edit', data)
   }
 
   async function hold(item) {
     const { error: failed } = await holdSeason(item.log_id)
-    showToast(failed ?? `${seasonCode(item.season_no)} is on hold.`)
+    if (failed) showError(failed)
+    else showToast(`${item.title} ${seasonCode(item.season_no)} is on hold.`)
   }
 
   // One tap logs the next episode, with a way back. The last one of a season
@@ -289,14 +290,15 @@ export default function CurrentlyWatching({ onOpen }) {
     const { error: failed } = await setProgress(item.log_id, done + 1)
     setSaving(null)
     if (failed) {
-      showToast(failed)
+      showError(failed)
       return
     }
     showToast(`${item.title}: episode ${done + 1} logged.`, {
       label: 'Undo',
       run: async () => {
         const undone = await setProgress(item.log_id, done)
-        showToast(undone.error ?? `Back to ${done} of ${item.season_episodes}.`)
+        if (undone.error) showError(undone.error)
+        else showToast(`${item.title}: back to ${done} of ${item.season_episodes}.`)
       },
     })
   }

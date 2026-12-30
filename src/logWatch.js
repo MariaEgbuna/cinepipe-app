@@ -37,6 +37,11 @@ export function showToast(text, action) {
   window.dispatchEvent(new CustomEvent('toast', { detail: { text, action } }))
 }
 
+// The same, marked as something that failed
+export function showError(text) {
+  window.dispatchEvent(new CustomEvent('toast', { detail: { text, failed: true } }))
+}
+
 // Counts up each time a watch is added, changed or deleted. A screen that
 // lists the count in its load effect loads again.
 export function useWatchChanges() {

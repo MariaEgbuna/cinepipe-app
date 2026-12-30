@@ -11,7 +11,7 @@ import UpNext from '../UpNext'
 import { usePages } from '../usePages'
 import { statusLabel, statusTone } from '../format'
 import { shareFailure } from '../shareImage'
-import { showToast } from '../logWatch'
+import { showError, showToast } from '../logWatch'
 import { useShare } from '../useShare'
 import { shareList, TooLongError } from '../shareList'
 import {
@@ -350,7 +350,7 @@ function ListPage({ list, titles, lookup, onBack }) {
     setOrder(null)
     let res = await addToList(list.list_id, t.type, t.code)
     if (!res.error) res = await moveInList(list.list_id, t.type, t.code, place)
-    if (res.error) showToast(`${t.title} was not put back. ${res.error}`)
+    if (res.error) showError(`${t.title} was not put back. ${res.error}`)
   }
 
   // Move the title at index from to index to (both start at 0)
