@@ -3814,7 +3814,7 @@ h3,
 
 .dropped-numbers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   text-align: center;
@@ -6346,8 +6346,10 @@ h3,
   line-height: 1.5;
 }
 
-.dropped-card .dropped-numbers > div {
-  background: none;
-  padding: 0;
-  text-align: left;
+@media (min-width: 761px) {
+  .dropped-card .dropped-numbers > div {
+    background: none;
+    padding: 0;
+    text-align: left;
+  }
 }

@@ -35,13 +35,11 @@ export function droppedIn(watches, year, titles) {
 
   const dropped = new Map()
   const rewatches = new Map()
-  let episodes = 0
 
   for (const watch of drops) {
     const key = `${watch.media_type}:${watch.code}`
     const title = titles.get(key)
     const rewatch = isRewatch(watch, watches, title)
-    if (!rewatch) episodes += Number(watch.episodes_watched) || 0
 
     const list = rewatch ? rewatches : dropped
     if (list.has(key)) continue
@@ -68,6 +66,5 @@ export function droppedIn(watches, year, titles) {
     dropped: [...dropped.values()],
     rewatches: [...rewatches.values()],
     rate: tried.size ? Math.round((dropped.size / tried.size) * 100) : 0,
-    episodes,
   }
 }

@@ -63,11 +63,16 @@ function DroppedShare({ year, data }) {
 
 // What I gave up on in one year. Nothing shows for a year without a drop.
 export default function DroppedCard({ year, data }) {
-  const { dropped, rewatches, rate, episodes } = data
+  const { dropped, rewatches, rate } = data
   // remembered by year, so another year starts short again
   const [openYear, setOpenYear] = useState(null)
   const all = openYear === year
   if (dropped.length === 0 && rewatches.length === 0) return null
+
+  const extra = `${rewatches.length} ${rewatches.length === 1 ? 'rewatch' : 'rewatches'}`
+  // the first number matches "dropped" above, rewatches are named apart
+  let more = `Show all ${dropped.length}`
+  if (rewatches.length > 0) more = dropped.length > SHOWN ? `${more} + ${extra}` : `Show ${extra}`
 
   return (
     <div className="card dropped-card">
@@ -86,10 +91,6 @@ export default function DroppedCard({ year, data }) {
             <dt>drop rate</dt>
             <dd>{rate}%</dd>
           </div>
-          <div>
-            <dt>{episodes === 1 ? 'episode watched' : 'episodes watched'}</dt>
-            <dd>{episodes}</dd>
-          </div>
         </dl>
       )}
       <List label="Dropped" items={all ? dropped : dropped.slice(0, SHOWN)} year={year} />
@@ -100,7 +101,7 @@ export default function DroppedCard({ year, data }) {
           aria-expanded={all}
           onClick={() => setOpenYear(all ? null : year)}
         >
-          {all ? 'Show fewer' : `Show all ${dropped.length + rewatches.length}`}
+          {all ? 'Show fewer' : more}
         </button>
       )}
       {all && (
