@@ -10,12 +10,13 @@ const SHARP_ROOM = 130 // a sharp image needs this much above the writing
 const SOFT_END = 180 // where a blurred image has faded right out
 const SMALL_W = 180 // the blur is done on a small copy
 const RADIUS = 4
+const WAIT = 8000 // the picture can do without it, so one short try
 
 // Never stops a picture from being made: no image, or one that will not
 // download, gives the plain background
 export async function loadBackdrop(path, size = 'w1280') {
   try {
-    return await loadPoster(path, size)
+    return await loadPoster(path, size, { tries: 1, wait: WAIT })
   } catch {
     return null
   }

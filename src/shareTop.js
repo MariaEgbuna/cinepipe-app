@@ -15,10 +15,10 @@ const loaded = new Map()
 const POSTER_WAIT = 8000 // how long one try may take
 const POSTER_TRIES = 2 // a slow or dropped download gets one more go
 
-function tryPoster(url) {
+function tryPoster(url, wait) {
   return new Promise((resolve) => {
     const img = new Image()
-    const timer = setTimeout(() => resolve(null), POSTER_WAIT)
+    const timer = setTimeout(() => resolve(null), wait)
     img.crossOrigin = 'anonymous'
     img.onload = () => {
       clearTimeout(timer)
@@ -38,13 +38,14 @@ function tryPoster(url) {
 // which was not loaded with permission to draw it.
 // A try that times out is repeated with the same address: the browser has
 // usually finished the download by then, so the second try is quick.
-// size is TMDB's width in pixels: ask for more where a poster is drawn large
-export async function loadPoster(path, size = 'w342') {
+// size is TMDB's width in pixels: ask for more where a poster is drawn large.
+// An image the picture can do without can ask for fewer or shorter tries.
+export async function loadPoster(path, size = 'w342', { tries = POSTER_TRIES, wait = POSTER_WAIT } = {}) {
   if (!path) return null
   const url = `https://image.tmdb.org/t/p/${size}${path}?share`
   if (loaded.has(url)) return loaded.get(url)
-  for (let i = 0; i < POSTER_TRIES; i += 1) {
-    const img = await tryPoster(url)
+  for (let i = 0; i < tries; i += 1) {
+    const img = await tryPoster(url, wait)
     if (img) {
       loaded.set(url, img)
       return img
