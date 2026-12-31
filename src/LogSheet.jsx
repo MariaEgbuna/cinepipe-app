@@ -20,6 +20,7 @@ import {
   WatchForm,
 } from './LogParts'
 import { useSheet } from './useSheet'
+import LastTime from './LastTime'
 import { useDraft } from './useDraft'
 import { remembering } from './lastChoices'
 import { useWatchFields } from './useWatchFields'
@@ -143,6 +144,11 @@ export default function LogSheet({ movie, kind, watch = null, rewatch = false, o
       {(step === 'new' || step === 'finish' || step === 'edit') && (
         <WatchForm
           fields={fields}
+          lastTime={
+            (step === 'new' || step === 'finish') && (
+              <LastTime code={movie.code} rating={fields.rating} />
+            )
+          }
           startedOn={step === 'finish' ? ongoing.start_date : undefined}
           hasEnd={hasEnd}
           endLabel={endLabel}

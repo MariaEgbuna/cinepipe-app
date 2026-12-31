@@ -294,6 +294,7 @@ export function WatchForm({
   onSave,
   onCancel,
   onDelete,
+  lastTime,
   children,
 }) {
   const { today, start, setStart, end, setEnd, rating, setRating, device, setDevice } = fields
@@ -315,6 +316,7 @@ export function WatchForm({
           </div>
           {children}
           {canRate && <Rating text={rating} onText={setRating} />}
+          {lastTime}
         </div>
         <Review key={draft.key} draft={draft} rows={rows} dropped={dropped} />
         <Devices value={device} onChange={setDevice} />

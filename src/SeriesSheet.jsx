@@ -19,6 +19,7 @@ import { useDraft } from './useDraft'
 import { tmdbDetails } from './addTitle'
 import { lastChoices, remembering } from './lastChoices'
 import { useWatchFields } from './useWatchFields'
+import LastTime from './LastTime'
 
 const TYPES = ['Background', 'Binge', 'Casual', 'Batch', 'Daily', 'Live']
 
@@ -385,6 +386,11 @@ export default function SeriesSheet({ series, kind, watch = null, onClose }) {
       {(step === 'start' || step === 'new' || step === 'finish' || step === 'edit') && (
         <WatchForm
           fields={fields}
+          lastTime={
+            (step === 'new' || step === 'finish') && (
+              <LastTime code={series.code} season={season} rating={fields.rating} />
+            )
+          }
           startedOn={step === 'finish' ? current.start_date : undefined}
           hasEnd={hasEnd}
           endLabel={endLabel}
