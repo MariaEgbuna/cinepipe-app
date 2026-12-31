@@ -16,7 +16,7 @@ import {
   wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { HEADS, frame, sendSized } from './shareSizes'
+import { HEADS, fitPosters, frame, sendSized } from './shareSizes'
 import { isWatched, progressOf, progressText } from './listsData'
 import { slug } from './format'
 import { fetchAll } from './fetchAll'
@@ -105,7 +105,6 @@ async function draw({ name, titles }, size, look) {
   // sized with the taller heading, so both looks put the same number on each
   if (!post) width = Math.min(width, ((bottom - top - full - GAP * (PIN_ROWS - 1)) / PIN_ROWS) / 1.5)
   const height = width * 1.5
-  const left = (WIDTH - ACROSS * width - GAP * (ACROSS - 1)) / 2
   const rows = post ? rowsFit(bottom - listTop, height) : PIN_ROWS
   const counts = splitCounts(titles.length, rows * ACROSS)
   if (counts.length > MAX_PICTURES) throw new TooLongError()
@@ -121,14 +120,14 @@ async function draw({ name, titles }, size, look) {
     const { canvas, ctx } = newCanvas(size.height)
 
     drawHeading(ctx, { name, progress, showProgress }, top, size)
+    const { w, h, places } = fitPosters(count, { top: listTop, bottom, width: INNER, gap: GAP })
 
     slice.forEach((title, i) => {
-      const x = left + (i % ACROSS) * (width + GAP)
-      const y = listTop + Math.floor(i / ACROSS) * (height + GAP)
+      const [x, y] = places[i]
       const dim = look === 'watched' && !isWatched(title)
       ctx.globalAlpha = dim ? DIM : 1
-      poster(ctx, posters[i], x, y, width, height)
-      if (!posters[i]) nameCard(ctx, title.title ?? '', x, y, width, height, c.muted)
+      poster(ctx, posters[i], x, y, w, h)
+      if (!posters[i]) nameCard(ctx, title.title ?? '', x, y, w, h, c.muted)
       ctx.globalAlpha = 1
       // a thin edge in the light look, so a pale poster keeps its shape. It is
       // drawn at full strength, on dimmed posters too.
@@ -136,7 +135,7 @@ async function draw({ name, titles }, size, look) {
         ctx.strokeStyle = c.posterEdge
         ctx.lineWidth = 1
         ctx.beginPath()
-        ctx.roundRect(x + 0.5, y + 0.5, width - 1, height - 1, 4)
+        ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 4)
         ctx.stroke()
       }
     })

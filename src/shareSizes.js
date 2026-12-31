@@ -62,3 +62,27 @@ export async function sendSized({ draw, name, rows = [] }) {
   const all = [...rows, { options: SIZES, value: lastSize() }]
   return sendPictures(await make(all.map((row) => row.value)), { rows: all, make })
 }
+
+// Where n posters go in a space: as big as they can be, every row centred and
+// the whole block in the middle. below is room kept under each poster.
+export function fitPosters(n, { top, bottom, width = 320, gap = 8, below = 0, largest = 180 }) {
+  const height = bottom - top
+  let best = { w: 0 }
+  for (let cols = 1; cols <= Math.min(n, 6); cols += 1) {
+    const rows = Math.ceil(n / cols)
+    const byWidth = (width - gap * (cols - 1)) / cols
+    const byHeight = ((height - gap * (rows - 1)) / rows - below) / 1.5
+    const w = Math.min(byWidth, byHeight, largest)
+    if (w > best.w) best = { w, cols, rows }
+  }
+  const { w, cols, rows } = best
+  const h = w * 1.5
+  const startY = top + (height - rows * (h + below) - gap * (rows - 1)) / 2
+  const places = Array.from({ length: n }, (_, i) => {
+    const row = Math.floor(i / cols)
+    const inRow = Math.min(cols, n - row * cols)
+    const left = (360 - inRow * w - (inRow - 1) * gap) / 2
+    return [left + (i % cols) * (w + gap), startY + row * (h + below + gap)]
+  })
+  return { w, h, places }
+}

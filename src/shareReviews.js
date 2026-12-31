@@ -5,7 +5,7 @@ import {
   drawFooter, fit, loadAssets, newCanvas, pictureColours, text, wrap,
 } from './shareImage'
 import { loadPoster, poster } from './shareTop'
-import { HEADS, frame } from './shareSizes'
+import { HEADS, fitPosters, frame } from './shareSizes'
 import { fitReview } from './shareMonth'
 import { formatRating } from './format'
 import { ratingColour } from './topRated'
@@ -95,15 +95,10 @@ function reviewRows(size, titles) {
 function laterGrid(size, titles, more) {
   return (ctx, posters, top, bottom) => {
     const c = pictureColours()
-    const rows = LATER_ROWS[size.id]
-    const cellH = (bottom - top - 18) / rows
-    const h = cellH - 22
-    const w = h / 1.5
-    const gap = 14
-    const left = (WIDTH - w * 3 - gap * 2) / 2
+    const end = bottom - (more > 0 ? 20 : 0)
+    const { w, h, places } = fitPosters(titles.length, { top, bottom: end, width: INNER, gap: 12, below: 20 })
     titles.forEach((t, i) => {
-      const x = left + (i % 3) * (w + gap)
-      const y = top + Math.floor(i / 3) * cellH
+      const [x, y] = places[i]
       poster(ctx, posters[i], x, y, w, h)
       text(ctx, '??', x + w / 2, y + h + 11, `700 12px ${MONO}`, c.muted, 'center')
     })
