@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { rankings, ratingSpread, topRated } from '../src/topRated'
+import { rankings, averageRating, topRated } from '../src/topRated'
 import { season, watch } from './helpers'
 
 // the theme needs a browser, and only matters for colours
@@ -34,24 +34,14 @@ describe('rankings', () => {
   })
 })
 
-test('the spread puts each title in its half point, a series once', () => {
-  const counts = ratingSpread([
-    watch({ rating: 1 }),
-    watch({ rating: 7 }),
-    watch({ rating: 7.4 }),
-    watch({ rating: 7.5 }),
-    watch({ rating: 10 }),
-    // 7 and 8 average to 7.5
+test('the average counts each title once, a series by its seasons', () => {
+  const rows = [
+    watch({ rating: 6 }),
+    watch({ rating: 9 }),
     season('S', 1, { rating: 7 }),
     season('S', 2, { rating: 8 }),
-  ])
-  expect(counts).toHaveLength(19)
-  expect([counts[0], counts[12], counts[13], counts[18]]).toEqual([1, 2, 2, 1])
-})
-
-test('the spread can look at movies or series alone', () => {
-  const rows = [watch({ rating: 6 }), season('S', 1, { rating: 8 })]
-  expect(ratingSpread(rows, ['movie'])[10]).toBe(1)
-  expect(ratingSpread(rows, ['movie'])[14]).toBe(0)
-  expect(ratingSpread(rows, ['series'])[14]).toBe(1)
+  ]
+  expect(averageRating(rows, 'movie')).toBe(7.5)
+  expect(averageRating(rows, 'series')).toBe(7.5)
+  expect(averageRating([], 'movie')).toBeNull()
 })

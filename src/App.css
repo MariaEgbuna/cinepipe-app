@@ -5840,87 +5840,13 @@ h3,
   }
 }
 
-/* rating spread: a thin column for each half point, the two halves of a number
-   side by side over it, the most common in green */
-.stats-grid > .card.spread-card {
+/* average ratings, across the whole grid */
+.stats-grid > .card.ratings-card {
   grid-column: 1 / -1;
 }
 
-.spread-kinds {
-  margin: 10px 0 14px;
-}
-
-.stats-grid .spread-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 140px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.spread-bars li {
-  display: flex;
-  flex-basis: 0;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  height: 100%;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.spread-halves {
-  display: flex;
-  flex: 1;
-  gap: 2px;
-  min-height: 0;
-}
-
-/* a long count may spill evenly past its thin column */
-.spread-half {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-width: 0;
-}
-
-/* the bar leaves room for the count above it */
-.spread-bar {
-  align-self: stretch;
-  height: max(3px, calc((100% - 22px) * var(--share)));
-  background: color-mix(in srgb, var(--muted) 55%, transparent);
-  border-radius: 3px 3px 0 0;
-}
-
-.spread-half.top .spread-bar {
-  background: var(--accent);
-}
-
-/* kept at a line high when the number is left out, so the bars stay level */
-.spread-rating {
-  min-height: 1.3em;
-  color: var(--text);
-}
-
-@media (max-width: 760px) {
-  .stats-grid .spread-bars {
-    gap: 4px;
-  }
-
-  .spread-half {
-    font-size: 0.625rem;
-  }
-
-  .spread-halves {
-    gap: 1px;
-  }
+.ratings-card p {
+  margin: 10px 0 0;
 }
 
 .kind-again {

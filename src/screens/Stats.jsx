@@ -15,7 +15,7 @@ import Icon from '../Icon'
 import { watchDate } from '../watchDate'
 import Rewatch from './Rewatch'
 import TopRated from './TopRated'
-import { inYear, ratingSpread, ratingThemeColour } from '../topRated'
+import { averageRating, inYear, ratingThemeColour } from '../topRated'
 import { droppedIn } from '../dropped'
 import { useShare } from '../useShare'
 import { shareYear } from '../shareYear'
@@ -107,64 +107,19 @@ function yearHours(watches, minutes) {
 }
 
 // A half point as words: "7.0 to 7.4", "7.5 to 7.9", and 10 on its own
-function halfRange(i) {
-  const from = 1 + i / 2
-  return from === 10 ? '10' : `${from.toFixed(1)} to ${(from + 0.4).toFixed(1)}`
-}
-
-const SPREAD_KINDS = [
-  { id: 'both', label: 'Both' },
-  { id: 'movie', label: 'Movies' },
-  { id: 'series', label: 'Series' },
-]
-
-// How many titles fall in each half point. The two halves of a number sit
-// together over it, and only the odd numbers are written
-function RatingSpread({ watches }) {
-  const [kind, setKind] = useState('both')
-  const counts = ratingSpread(watches, kind === 'both' ? undefined : [kind])
-  const most = Math.max(...counts)
-  const pairs = Array.from({ length: 10 }, (_, n) => ({
-    number: n + 1,
-    halves: counts.slice(n * 2, n * 2 + 2).map((count, h) => ({ count, at: n * 2 + h })),
-  }))
-
+// One line each for movies and series
+function AverageRatings({ watches }) {
   return (
-    <div className="card spread-card">
-      <h2 className="card-label">Rating spread</h2>
-      <div className="card-head spread-kinds">
-        <Toggle view={kind} onChange={setKind} options={SPREAD_KINDS} />
-      </div>
-      {most === 0 ? (
-        <p className="note">No ratings yet.</p>
-      ) : (
-        <>
-          <p className="takeaway">You rate {halfRange(counts.indexOf(most))} most often</p>
-          <ul className="spread-bars">
-            {pairs.map(({ number, halves }) => (
-              <li
-                key={number}
-                style={{ flexGrow: halves.length }}
-                aria-label={halves
-                  .map(({ count, at }) => `Rated ${halfRange(at)}: ${count}`)
-                  .join(', ')}
-              >
-                <span className="spread-halves" aria-hidden="true">
-                  {halves.map(({ count, at }) => (
-                    <span key={at} className={count === most ? 'spread-half top' : 'spread-half'}>
-                      <span>{count > 0 && count}</span>
-                      <span className="spread-bar" style={{ '--share': count / most }} />
-                    </span>
-                  ))}
-                </span>
-                <span className="spread-rating" aria-hidden="true">
-                  {number % 2 === 1 && number}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+    <div className="card ratings-card">
+      <h2 className="card-label">Average rating</h2>
+      {[['movie', 'Movies'], ['series', 'Series']].map(([type, label]) => {
+        const average = averageRating(watches, type)
+        return (
+          <p key={type}>
+            {label}: <strong>{average === null ? 'no ratings yet' : average.toFixed(1)}</strong>
+          </p>
+        )
+      })}
     </div>
   )
 }
@@ -202,7 +157,7 @@ function Cards({ data, titles, year }) {
   return (
     <div className="stats-grid">
       <Totals s={s} year={year} before={before} last={last} />
-      <RatingSpread watches={inYear(watches, year)} />
+      <AverageRatings watches={inYear(watches, year)} />
       {!year && <HoursByYear years={yearHours(watches, minutes)} />}
       {year && <DroppedCard year={year} data={droppedIn(watches, year, titles)} />}
     </div>
