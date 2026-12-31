@@ -24,7 +24,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim()
 
 // The review in the largest size that fits whole, or else cut short
-function fitReview(ctx, review, width, height, largest, smallest, gap = 3) {
+export function fitReview(ctx, review, width, height, largest, smallest, gap = 3) {
   let size = largest
   for (;;) {
     ctx.font = `${size}px ${BODY}`

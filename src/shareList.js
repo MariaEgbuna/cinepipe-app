@@ -19,6 +19,8 @@ import { loadPoster, poster } from './shareTop'
 import { HEADS, frame, sendSized } from './shareSizes'
 import { isWatched, progressOf, progressText } from './listsData'
 import { slug } from './format'
+import { fetchAll } from './fetchAll'
+import { drawReviews, scoreOf } from './shareReviews'
 
 const PAD = 20
 const INNER = WIDTH - PAD * 2
@@ -37,8 +39,10 @@ const HEAD_PLAIN = 44
 
 // The two looks. Watched titles are in colour either way.
 const LOOKS = [
-  { id: 'watched', label: "Show what I've watched" },
-  { id: 'colour', label: 'All in colour' },
+  { id: 'watched', label: "Progress" },
+  { id: 'colour', label: 'Colour' },
+  { id: 'reviews', label: 'Reviews' },
+  { id: 'top', label: 'Top Rated' },
 ]
 const DIM = 0.35
 
@@ -153,9 +157,31 @@ async function draw({ name, titles }, size, look) {
 // the list would need more pictures than one post can hold. favorites leaves out
 // the watched count and the choice of look: every poster is in colour.
 export function shareList({ name, titles, favorites }) {
+  let watches // read once, and only if a review picture is asked for
+  async function reviews(size, topOnly) {
+    if (!watches) {
+      const result = await fetchAll('watch_history')
+      if (result.error) throw new Error(result.error.message)
+      watches = result.data
+    }
+    const scored = titles.map((t) => ({
+      ...t,
+      ...scoreOf(watches, t),
+      watched: favorites || isWatched(t),
+    }))
+    const pages = await drawReviews({ name, titles: scored }, size, topOnly)
+    if (pages.length > MAX_PICTURES) throw new TooLongError()
+    if (!pages.length) throw new Error('Nothing rated to show yet.')
+    return pages
+  }
+  // every favorite is watched, so there is no watched marking to offer
+  const looks = favorites ? LOOKS.filter((l) => l.id !== 'watched') : LOOKS
   return sendSized({
-    rows: favorites ? [] : [{ options: LOOKS, value: 'watched' }],
-    draw: (size, look) => draw({ name, titles }, size, look),
+    rows: [{ options: looks, value: looks[0].id }],
+    draw: (size, look) =>
+      look === 'reviews' || look === 'top'
+        ? reviews(size, look === 'top')
+        : draw({ name, titles }, size, favorites ? 'colour' : look),
     name: () => `cinepipe-list-${slug(name) || 'list'}`,
   })
 }
