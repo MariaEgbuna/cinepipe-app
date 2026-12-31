@@ -3397,10 +3397,6 @@ h3,
   font-size: 0.9375rem;
 }
 
-/* rating spread: ten thin columns, the most common in green */
-
-/* the bar leaves room for the count above it and the rating below */
-
 /* ---- Year in review: year chips, then the card beside the month chart ---- */
 
 .review-share {
@@ -5844,30 +5840,26 @@ h3,
   }
 }
 
-/* rating spread */
+/* rating spread: a thin column for each half point, the two halves of a number
+   side by side over it, the most common in green */
 .stats-grid > .card.spread-card {
   grid-column: 1 / -1;
 }
 
-.spread-bars {
+.stats-grid .spread-bars {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  height: 180px;
+  gap: 8px;
+  height: 140px;
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
-.spread-bars {
-  height: 150px;
-  gap: 8px;
-}
 
 .spread-bars li {
   display: flex;
-  flex: 1;
+  flex-basis: 0;
   flex-direction: column;
-  justify-content: flex-end;
   gap: 4px;
   min-width: 0;
   height: 100%;
@@ -5876,25 +5868,55 @@ h3,
   font-size: 0.75rem;
   text-align: center;
 }
+
+.spread-halves {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-height: 0;
+}
+
+/* a long count may spill evenly past its thin column */
+.spread-half {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* the bar leaves room for the count above it */
 .spread-bar {
-  height: max(3px, calc((100% - 44px) * var(--share)));
+  align-self: stretch;
+  height: max(3px, calc((100% - 22px) * var(--share)));
   background: color-mix(in srgb, var(--muted) 55%, transparent);
   border-radius: 3px 3px 0 0;
 }
 
-.spread-bars .top .spread-bar {
+.spread-half.top .spread-bar {
   background: var(--accent);
 }
 
-@media (max-width: 760px) {
-  .spread-bars {
-    height: 120px;
-    gap: 4px;
-  }
+/* kept at a line high when the number is left out, so the bars stay level */
+.spread-rating {
+  min-height: 1.3em;
+  color: var(--text);
 }
 
-.stats-grid .spread-bars {
-  height: 120px;
+@media (max-width: 760px) {
+  .stats-grid .spread-bars {
+    gap: 4px;
+  }
+
+  .spread-half {
+    font-size: 0.625rem;
+  }
+
+  .spread-halves {
+    gap: 1px;
+  }
 }
 
 .kind-again {

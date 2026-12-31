@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { rankings, topRated } from '../src/topRated'
+import { rankings, ratingSpread, topRated } from '../src/topRated'
 import { season, watch } from './helpers'
 
 // the theme needs a browser, and only matters for colours
@@ -32,4 +32,19 @@ describe('rankings', () => {
     ]
     expect(topRated(rows, 'movie')[0].watch.code).toBe('NEW')
   })
+})
+
+test('the spread puts each title in its half point, a series once', () => {
+  const counts = ratingSpread([
+    watch({ rating: 1 }),
+    watch({ rating: 7 }),
+    watch({ rating: 7.4 }),
+    watch({ rating: 7.5 }),
+    watch({ rating: 10 }),
+    // 7 and 8 average to 7.5
+    season('S', 1, { rating: 7 }),
+    season('S', 2, { rating: 8 }),
+  ])
+  expect(counts).toHaveLength(19)
+  expect([counts[0], counts[12], counts[13], counts[18]]).toEqual([1, 2, 2, 1])
 })

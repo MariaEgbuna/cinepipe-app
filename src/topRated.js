@@ -64,6 +64,19 @@ export function rankings(watches, type, worst = false) {
   )
 }
 
+// How many titles fall in each half point from 1 to 10 (1.0 to 1.4, 1.5 to
+// 1.9 and so on, then 10). Every title counts once, rated as in Rankings
+export function ratingSpread(watches) {
+  const counts = Array(19).fill(0)
+  for (const type of ['movie', 'series']) {
+    for (const { rating } of topRated(watches, type, false, Infinity)) {
+      const at = Math.floor(rating * 2) - 2
+      counts[Math.min(18, Math.max(0, at))] += 1
+    }
+  }
+  return counts
+}
+
 // "S1, S2, S3". A long list is shortened to runs: "S1-S14", "S1-S4, S6"
 export function seasonList(seasons) {
   if (seasons.length <= 5) return seasons.map((n) => `S${n}`).join(', ')

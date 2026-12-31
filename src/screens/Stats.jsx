@@ -15,7 +15,7 @@ import Icon from '../Icon'
 import { watchDate } from '../watchDate'
 import Rewatch from './Rewatch'
 import TopRated from './TopRated'
-import { inYear, ratingThemeColour, topRated } from '../topRated'
+import { inYear, ratingSpread, ratingThemeColour } from '../topRated'
 import { droppedIn } from '../dropped'
 import { useShare } from '../useShare'
 import { shareYear } from '../shareYear'
@@ -106,22 +106,21 @@ function yearHours(watches, minutes) {
   return [...years].sort(([a], [b]) => b.localeCompare(a)).slice(0, 6)
 }
 
-// Every title once, scored the same way as Rankings: the latest rating of
-// each movie or season, and a series gets the average of its seasons
-function titleRatings(watches) {
-  return ['movie', 'series'].flatMap((type) =>
-    topRated(watches, type, false, Infinity).map((t) => t.average),
-  )
+// A half point as words: "7.0 to 7.4", "7.5 to 7.9", and 10 on its own
+function halfRange(i) {
+  const from = 1 + i / 2
+  return from === 10 ? '10' : `${from.toFixed(1)} to ${(from + 0.4).toFixed(1)}`
 }
 
-// How many titles got each rating, rounded to a whole number from 1 to 10
+// How many titles fall in each half point. The two halves of a number sit
+// together over it, and only the odd numbers are written
 function RatingSpread({ watches }) {
-  const counts = Array(10).fill(0)
-  for (const rating of titleRatings(watches)) {
-    const at = Math.min(10, Math.max(1, Math.round(rating)))
-    counts[at - 1] += 1
-  }
+  const counts = ratingSpread(watches)
   const most = Math.max(...counts)
+  const pairs = Array.from({ length: 10 }, (_, n) => ({
+    number: n + 1,
+    halves: counts.slice(n * 2, n * 2 + 2).map((count, h) => ({ count, at: n * 2 + h })),
+  }))
 
   return (
     <div className="card spread-card">
@@ -130,20 +129,26 @@ function RatingSpread({ watches }) {
         <p className="note">No ratings yet.</p>
       ) : (
         <>
-          <p className="takeaway">You rate {counts.indexOf(most) + 1} most often</p>
+          <p className="takeaway">You rate {halfRange(counts.indexOf(most))} most often</p>
           <ul className="spread-bars">
-            {counts.map((n, i) => (
+            {pairs.map(({ number, halves }) => (
               <li
-                key={i}
-                className={n === most ? 'top' : undefined}
-                aria-label={`Rated ${i + 1}: ${n}`}
+                key={number}
+                style={{ flexGrow: halves.length }}
+                aria-label={halves
+                  .map(({ count, at }) => `Rated ${halfRange(at)}: ${count}`)
+                  .join(', ')}
               >
-                <span className="spread-count" aria-hidden="true">
-                  {n > 0 && n}
+                <span className="spread-halves" aria-hidden="true">
+                  {halves.map(({ count, at }) => (
+                    <span key={at} className={count === most ? 'spread-half top' : 'spread-half'}>
+                      <span>{count > 0 && count}</span>
+                      <span className="spread-bar" style={{ '--share': count / most }} />
+                    </span>
+                  ))}
                 </span>
-                <span className="spread-bar" style={{ '--share': n / most }} />
                 <span className="spread-rating" aria-hidden="true">
-                  {i + 1}
+                  {number % 2 === 1 && number}
                 </span>
               </li>
             ))}

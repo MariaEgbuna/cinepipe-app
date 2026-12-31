@@ -30,4 +30,5 @@
 - The yearly average includes rewatches. Genre ratings mostly count first watches.
 - The busiest month has the most finished movies and seasons.
 - Hours by year shows the last six years, counting finished watches only.
+- Rating spread counts each movie or series once and groups them by half points from 1 to 10. A movie or season uses its latest rating, rewatches included, and a series gets the average of its seasons. Picking a year looks only at that year's watches.
 - Ratings have a colour, in the app and on the share pictures: green from 8.0, violet from 6.5, yellow above 5.0 (burnt orange in the light look), and red for 5.0 and below.
