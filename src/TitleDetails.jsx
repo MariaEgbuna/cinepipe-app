@@ -588,8 +588,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             <button
               type="button"
               className="log-btn"
-              aria-label={isMovie ? 'Finish' : 'Update progress'}
-              title={isMovie ? 'Finish' : 'Update progress'}
+              aria-label={isMovie ? 'Finish' : 'Set Episode'}
+              title={isMovie ? 'Finish' : 'Set Episode'}
               onClick={() => openSheet(isMovie ? 'finish' : 'progress', ongoingWatch)}
             >
               <Icon name={isMovie ? 'check' : 'forward'} size={22} />

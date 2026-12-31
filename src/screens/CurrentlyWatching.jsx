@@ -152,12 +152,12 @@ function Card({ item, busy, sharing, onOpen, onMain, onShare, onUpdate, onPause,
       ? ['play', 'Resume']
       : next
         ? ['plus', `Log episode ${next}`]
-        : ['forward', 'Update progress']
+        : ['forward', 'Set Episode']
 
   const actions = [
     // the picture says "Currently Watching", so not for a season on hold
     !onHold && !sharing && { label: 'Share', icon: 'share', onClick: onShare },
-    !isMovie && { label: 'Update progress', icon: 'forward', onClick: onUpdate },
+    !isMovie && { label: 'Set Episode', icon: 'forward', onClick: onUpdate },
     !isMovie && !onHold && { label: 'Put on hold', icon: 'pause', onClick: onPause },
     { label: 'Edit', icon: 'pencil', onClick: onEdit },
     { label: 'Drop', icon: 'ban', danger: true, onClick: onDrop },
