@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useDismiss } from './useDismiss'
 import { useLifetimeHours } from './useLifetimeHours'
 import ThemeSwitch from './ThemeSwitch'
+import { checkSeasons } from './checkSeasons'
 
 // My photo in a circle (public/profile.jpg), or my initial if there is no photo,
 // with the theme switch, About & credits (phones only) and Sign out
@@ -87,6 +88,11 @@ export default function AccountMenu({
             email && <p className="account-email">{email}</p>
           )}
           <ThemeSwitch />
+          {!onSignIn && (
+            <button type="button" onClick={() => choose(checkSeasons)}>
+              Check for new seasons
+            </button>
+          )}
           {/* wide screens already have this at the bottom of the sidebar */}
           {!wide && (
             <button type="button" onClick={() => choose(onAbout)}>
