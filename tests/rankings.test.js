@@ -48,3 +48,10 @@ test('the spread puts each title in its half point, a series once', () => {
   expect(counts).toHaveLength(19)
   expect([counts[0], counts[12], counts[13], counts[18]]).toEqual([1, 2, 2, 1])
 })
+
+test('the spread can look at movies or series alone', () => {
+  const rows = [watch({ rating: 6 }), season('S', 1, { rating: 8 })]
+  expect(ratingSpread(rows, ['movie'])[10]).toBe(1)
+  expect(ratingSpread(rows, ['movie'])[14]).toBe(0)
+  expect(ratingSpread(rows, ['series'])[14]).toBe(1)
+})

@@ -112,10 +112,17 @@ function halfRange(i) {
   return from === 10 ? '10' : `${from.toFixed(1)} to ${(from + 0.4).toFixed(1)}`
 }
 
+const SPREAD_KINDS = [
+  { id: 'both', label: 'Both' },
+  { id: 'movie', label: 'Movies' },
+  { id: 'series', label: 'Series' },
+]
+
 // How many titles fall in each half point. The two halves of a number sit
 // together over it, and only the odd numbers are written
 function RatingSpread({ watches }) {
-  const counts = ratingSpread(watches)
+  const [kind, setKind] = useState('both')
+  const counts = ratingSpread(watches, kind === 'both' ? undefined : [kind])
   const most = Math.max(...counts)
   const pairs = Array.from({ length: 10 }, (_, n) => ({
     number: n + 1,
@@ -125,6 +132,9 @@ function RatingSpread({ watches }) {
   return (
     <div className="card spread-card">
       <h2 className="card-label">Rating spread</h2>
+      <div className="card-head spread-kinds">
+        <Toggle view={kind} onChange={setKind} options={SPREAD_KINDS} />
+      </div>
       {most === 0 ? (
         <p className="note">No ratings yet.</p>
       ) : (

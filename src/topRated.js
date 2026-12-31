@@ -65,10 +65,11 @@ export function rankings(watches, type, worst = false) {
 }
 
 // How many titles fall in each half point from 1 to 10 (1.0 to 1.4, 1.5 to
-// 1.9 and so on, then 10). Every title counts once, rated as in Rankings
-export function ratingSpread(watches) {
+// 1.9 and so on, then 10). Every title counts once, rated as in Rankings.
+// Pass one type to look at only movies or only series
+export function ratingSpread(watches, types = ['movie', 'series']) {
   const counts = Array(19).fill(0)
-  for (const type of ['movie', 'series']) {
+  for (const type of types) {
     for (const { rating } of topRated(watches, type, false, Infinity)) {
       const at = Math.floor(rating * 2) - 2
       counts[Math.min(18, Math.max(0, at))] += 1
