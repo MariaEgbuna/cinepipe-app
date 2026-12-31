@@ -12,7 +12,8 @@ const INNER = WIDTH - PAD * 2
 const CARD_GAP = 12
 
 const GOLD = { dark: '#e8c46a', light: '#8a6400' }
-const TITLES = { kickoff: 'Press Play', progress: 'Intermission', wrap: 'That\u2019s a Wrap' }
+// the progress picture is headed by the year's goal, like "Couch Goals '27"
+const TITLES = { kickoff: 'Press Play', wrap: 'That\u2019s a Wrap' }
 
 // The small line over the title
 function kickerFor(stage, { year, month, both }) {
@@ -158,7 +159,7 @@ async function draw({ year, stage, month, movies, seasons }, size) {
 
   const kicker = kickerFor(stage, { year, month, both })
   spacedText(ctx, kicker.toUpperCase(), WIDTH / 2, top + 6, `700 ${post ? 11 : 12.5}px ${HEADING}`, both ? gold : c.best, 2.2)
-  text(ctx, TITLES[stage], WIDTH / 2, top + (post ? 32 : 38), `${post ? 32 : 40}px ${TITLE_SERIF}`, c.text, 'center')
+  text(ctx, TITLES[stage] ?? `Couch Goals '${String(year).slice(2)}`, WIDTH / 2, top + (post ? 32 : 38), `${post ? 32 : 40}px ${TITLE_SERIF}`, c.text, 'center')
 
   const spaceTop = top + (post ? 66 : 80)
   const spaceBottom = bottom - 24 // the line about first watches goes under the cards

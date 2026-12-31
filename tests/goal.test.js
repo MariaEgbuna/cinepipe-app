@@ -44,11 +44,8 @@ describe('yearly goal', () => {
 
   test('picks the right picture for the day', () => {
     const goal = goalProgress([], goals, '2027-01-01')
-    expect(goalStage(goal, '2027-01-07')).toBe('kickoff')
-    expect(goalStage(goal, '2027-01-08')).toBe('progress')
+    expect(goalStage(goal, '2026-12-31')).toBe('kickoff')
+    expect(goalStage(goal, '2027-01-01')).toBe('progress')
     expect(goalStage(goal, '2027-12-31')).toBe('wrap')
-    // once something counts, the first week shows progress
-    const begun = goalProgress([watch({ end_date: '2027-01-01' })], goals, '2027-01-01')
-    expect(goalStage(begun, '2027-01-01')).toBe('progress')
   })
 })

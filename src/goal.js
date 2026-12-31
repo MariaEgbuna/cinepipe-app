@@ -47,11 +47,9 @@ export function goalProgress(watches, goals, today) {
   }
 }
 
-// Which goal picture today calls for: 'kickoff' in the year's first week while
-// nothing counts yet, 'wrap' once both targets are reached or on the last day, else 'progress'
+// Which goal picture today calls for: 'kickoff' before the year starts, 'wrap' once both targets are reached or on the last day, else 'progress'
 export function goalStage({ year, movies, seasons }, today) {
-  const none = movies.count === 0 && seasons.count === 0
-  if (none && today <= `${year}-01-07`) return 'kickoff'
+  if (today < `${year}-01-01`) return 'kickoff'
   const both = movies.count >= movies.total && seasons.count >= seasons.total
   return both || today >= `${year}-12-31` ? 'wrap' : 'progress'
 }
