@@ -670,20 +670,6 @@
   list-style: none;
 }
 
-.type-label {
-  font-size: 0.875rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.type-series {
-  color: var(--accent-text);
-}
-
-.type-movie {
-  color: var(--blue-text);
-}
-
 /* a wide picture, then the writing and buttons under it */
 .now-card {
   display: flex;
@@ -3237,17 +3223,8 @@ h3,
   grid-column: span 3;
 }
 
-.binge-card {
-  grid-column: span 6;
-}
-
 .years-card {
   grid-column: span 7;
-}
-
-.screens-card,
-.types-card {
-  grid-column: span 6;
 }
 
 /* the cards only a year has */
@@ -3269,10 +3246,7 @@ h3,
   border-radius: var(--radius-panel);
 }
 
-.binge-card .card-label,
 .years-card .card-label,
-.screens-card .card-label,
-.types-card .card-label,
 .months-card .card-label,
 .compare-card .card-label {
   color: var(--text);
@@ -3421,220 +3395,6 @@ h3,
 .rank-no {
   font-family: var(--font-mono);
   font-size: 0.9375rem;
-}
-
-.more-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  align-self: flex-start;
-  margin-top: 10px;
-  padding: 6px 0;
-  background: none;
-  color: var(--muted);
-  border: 0;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.more-link:hover {
-  color: var(--text);
-}
-
-/* screens: a pie of the devices with its key */
-.screens-card .toggle {
-  gap: 6px;
-  align-self: flex-start;
-}
-
-.screens-card .toggle-btn {
-  min-height: 32px;
-  padding: 0 14px;
-  background: var(--raised);
-}
-
-.screens-card .toggle-btn.active {
-  background: var(--accent);
-}
-
-/* room between the buttons and the sentence they change */
-.stats-grid .screens-card .takeaway {
-  margin: 20px 0 14px;
-}
-
-.screens-chart {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 16px;
-}
-
-.screens-pie {
-  flex: none;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-}
-
-.screens-key {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.screens-key li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 0;
-}
-
-.screens-key i {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-}
-
-/* watch types */
-.types-chart {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  min-height: 190px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.types-chart li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-}
-
-.types-column {
-  width: 100%;
-  min-height: 4px;
-  background: var(--raised);
-  border-radius: 4px;
-}
-
-.types-chart .top .types-column {
-  background: var(--accent);
-}
-
-.types-name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-/* binge habits: a column for each day, the busiest in green */
-.binge-chart {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  min-height: 180px;
-}
-
-.binge-chart button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 0;
-  background: none;
-  color: var(--muted);
-  border: 0;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.binge-column {
-  width: 100%;
-  min-height: 4px;
-  background: var(--raised);
-  border-radius: 4px;
-}
-
-.binge-chart .top .binge-column {
-  background: var(--accent);
-}
-
-.binge-chart button[aria-pressed='true'] {
-  color: var(--text);
-}
-
-.binge-chart button[aria-pressed='true'] .binge-column {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-/* hours by year: stacked columns */
-
-/* columns keep a set width, so two years don't stretch into two slabs */
-
-/* a column you can tap: its hours on top, the bar, then the year */
-.year-bar {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: stretch;
-  gap: 6px;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.year-stack {
-  display: flex;
-  flex-direction: column;
-  min-height: 4px;
-  overflow: hidden;
-  border-radius: 4px 4px 0 0;
-}
-
-/* the year described in the line above the chart */
-.year-bar[aria-pressed='true'] .year-name-label {
-  color: var(--text);
-}
-
-.year-bar[aria-pressed='true'] .year-stack {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-/* "You watched 1,253h in 2026" over its movie and series split */
-.years-summary {
-  margin: 6px 0 4px;
-}
-
-.years-split {
-  margin: 4px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
-
-.year-name-label {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  text-align: center;
 }
 
 /* rating spread: ten thin columns, the most common in green */
@@ -3872,49 +3632,6 @@ h3,
 
 .review-split b {
   font-weight: 500;
-}
-
-/* Compared with last year: three numbers, each with its change */
-.review-compare {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.review-compare p {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
-  background: var(--bg);
-  border-radius: var(--radius-control);
-}
-
-.review-compare span {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
-.review-compare strong {
-  font-family: var(--font-mono);
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-.review-compare b {
-  margin-left: 6px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.review-compare .up {
-  color: var(--green-text);
-}
-
-.review-compare .down {
-  color: var(--red-text);
 }
 
 @media (max-width: 760px) {
@@ -4586,7 +4303,6 @@ h3,
 /* ---- phones: the tabs move to the bottom ---- */
 
 @media (max-width: 760px) {
-
   html {
     font-size: 87.5%;
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
@@ -5035,15 +4751,6 @@ h3,
     margin-top: 18px;
   }
 
-  /* six names have to fit across a phone */
-  .types-chart {
-    gap: 4px;
-  }
-
-  .types-name {
-    font-size: 0.5625rem;
-  }
-
   .stats .toggle {
     flex-wrap: nowrap;
   }
@@ -5374,25 +5081,6 @@ h3,
   justify-content: space-between;
 }
 
-.list-share {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-
-.list-share:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 /* the name and progress on the left, Edit and Add on the right */
 .list-headrow {
   display: flex;
@@ -5546,7 +5234,6 @@ h3,
   max-width: 520px;
   margin-top: 8px;
 }
-
 
 /* the heart: outlined, and filled when the title is a favorite */
 .heart-button.heart-on {
@@ -5964,59 +5651,6 @@ h3,
   margin: 0 0 12px;
   color: var(--soft);
   font-size: 0.875rem;
-}
-
-.share-bars,
-.year-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.share-bars li,
-.year-row {
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr) 52px;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.875rem;
-}
-
-.share-bars li > :last-child,
-.year-row > :last-child {
-  text-align: right;
-}
-
-.share-track {
-  display: flex;
-  height: 8px;
-  overflow: hidden;
-  background: var(--raised);
-  border-radius: 4px;
-}
-
-.year-row {
-  width: 100%;
-  min-height: 36px;
-  padding: 0;
-  background: none;
-  color: var(--muted);
-  border: 0;
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.year-row[aria-pressed='true'] {
-  color: var(--text);
-}
-
-.year-fill {
-  display: flex;
 }
 
 /* phones: Movies and Series side by side, the rest one under another */
