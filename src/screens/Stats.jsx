@@ -107,19 +107,26 @@ function yearHours(watches, minutes) {
 }
 
 // A half point as words: "7.0 to 7.4", "7.5 to 7.9", and 10 on its own
-// One line each for movies and series
+// A score and a bar out of 10, for movies and for series
 function AverageRatings({ watches }) {
   return (
     <div className="card ratings-card">
       <h2 className="card-label">Average rating</h2>
-      {[['movie', 'Movies'], ['series', 'Series']].map(([type, label]) => {
-        const average = averageRating(watches, type)
-        return (
-          <p key={type}>
-            {label}: <strong>{average === null ? 'no ratings yet' : average.toFixed(1)}</strong>
-          </p>
-        )
-      })}
+      <div className="ratings-pair">
+        {[['movie', 'Movies'], ['series', 'Series']].map(([type, label]) => {
+          const average = averageRating(watches, type)
+          return (
+            <div key={type} className={`rating-side ${type}`}>
+              <p>
+                <strong>{average === null ? '-' : average.toFixed(1)}</strong> {label}
+              </p>
+              <div className="rating-track" aria-hidden="true">
+                <div style={{ width: `${(average ?? 0) * 10}%` }} />
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
