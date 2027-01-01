@@ -5,6 +5,7 @@ import {
   formatRuntime,
   formatDateRange,
   formatRating,
+  formatAverage,
   statusLabel,
   statusTone,
   seasonCode,
@@ -209,19 +210,32 @@ function MovieRating({ rows, latestOnly = false }) {
   )
 }
 
-function ratedSeasons(rows) {
-  return new Set(rows.filter((r) => r.rating !== null).map((r) => r.season_no)).size
-}
-
-// One bar for each rated season, using its newest rating, in the rating's colour
-function SeasonRatings({ rows }) {
+// Each rated season's newest rating. Rows arrive newest first.
+function latestBySeason(rows) {
   const bySeason = new Map()
   for (const r of rows) {
     if (r.rating !== null && !bySeason.has(r.season_no)) {
       bySeason.set(r.season_no, Number(r.rating))
     }
   }
-  const seasons = [...bySeason].sort(([a], [b]) => a - b)
+  return bySeason
+}
+
+// A series' score is the average of its seasons, as on Stats
+function SeriesRating({ rows }) {
+  const ratings = [...latestBySeason(rows).values()]
+  if (ratings.length === 0) return null
+  const average = formatAverage(ratings.reduce((sum, r) => sum + r, 0) / ratings.length)
+  return (
+    <p className="td-rating">
+      <strong style={{ color: ratingThemeColour(Number(average)) }}>{average}</strong>
+    </p>
+  )
+}
+
+// One bar for each rated season, using its newest rating, in the rating's colour
+function SeasonRatings({ rows }) {
+  const seasons = [...latestBySeason(rows)].sort(([a], [b]) => a - b)
   return (
     <ul className="season-bars">
       {seasons.map(([season, rating]) => (
@@ -323,7 +337,7 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
               {progress && <span className="td-progress">{progress}</span>}
             </p>
           )}
-          {!guest && isMovie && rows && <MovieRating rows={rows} />}
+          {!guest && rows && (isMovie ? <MovieRating rows={rows} /> : <SeriesRating rows={rows} />)}
           {facts}
         </div>
       </div>
@@ -800,7 +814,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             )}
             {/* for me, one bar says no more than the rating already shown, so
                 wait for two. Visitors have only the bars. */}
-            {!isMovie && rows && ratedSeasons(rows) > (isOwner ? 1 : 0) && (
+            {!isMovie && rows && latestBySeason(rows).size > (isOwner ? 1 : 0) && (
               <section>
                 <h3 className="section-title">My rating</h3>
                 <SeasonRatings rows={rows} />
