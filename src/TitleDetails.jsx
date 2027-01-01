@@ -133,8 +133,14 @@ function WatchList({ rows, onEdit }) {
   )
 }
 
-// "1 / 4" from the database reads "Watched 1 of 4"
-const watched = (progress) => progress && `Watched ${progress.replace(' / ', ' of ')}`
+// "3 / 8" from the database. Partway through reads "3 of 8 seasons" beside the
+// status. Not started or all watched, just "8 seasons" goes in the top line
+function seasonCount(progress) {
+  if (!progress) return {}
+  const [seen, total] = progress.split('/').map(Number)
+  const seasons = `${total} ${total === 1 ? 'season' : 'seasons'}`
+  return seen > 0 && seen < total ? { partway: `${seen} of ${seasons}` } : { all: seasons }
+}
 
 const GENRES_SHOWN = 3
 
@@ -258,11 +264,11 @@ const TMDB_WIDE = 'https://image.tmdb.org/t/p/w780'
 function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
   // A pending movie reads "Unwatched"
   const statusText = statusLabel(item.watch_status, isMovie)
-  // A series' progress sits beside its status instead
-  const meta = [item.year_released, item.country, isMovie ? formatRuntime(item.runtime_mins) : null]
+  // a movie ends the top line with its runtime, a series with its seasons
+  const count = isMovie ? {} : seasonCount(item.progress)
+  const meta = [item.year_released, item.country, isMovie ? formatRuntime(item.runtime_mins) : count.all]
     .filter(Boolean)
     .join(' \u00b7 ')
-  const progress = isMovie ? null : watched(item.progress)
   const director = isMovie ? item.director : null
   // the first three genres as chips, and how many more there are
   const genreList = item.genres ?? []
@@ -334,7 +340,7 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
               {isMovie && item.seen_before_logging && (
                 <span className="td-status tone-pre">Pre-logged</span>
               )}
-              {progress && <span className="td-progress">{progress}</span>}
+              {count.partway && <span className="td-progress">{count.partway}</span>}
             </p>
           )}
           {!guest && rows && (isMovie ? <MovieRating rows={rows} /> : <SeriesRating rows={rows} />)}
