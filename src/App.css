@@ -2385,10 +2385,9 @@ body:has(.details[open]:modal) {
   margin-top: 12px;
 }
 
-/* the poster overlaps the picture */
+/* the title and poster start below the picture, not on it */
 .td-backdrop + .td-head {
-  position: relative;
-  margin-top: -76px;
+  margin-top: 4px;
 }
 
 .details .details-body .td-backdrop + .td-head .td-title {
