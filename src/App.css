@@ -2507,10 +2507,17 @@ body:has(.details[open]:modal) {
   margin: 18px 0 0;
 }
 
+/* icon only, so every button gets the same width and height */
+.details .log-actions .log-btn,
 .details .log-actions .share-button {
-  flex: none;
-  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
   height: 48px;
+  padding: 0;
 }
 
 /* the finished pictures, with Download and Share */

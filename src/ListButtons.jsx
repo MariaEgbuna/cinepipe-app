@@ -24,7 +24,7 @@ export default function ListButtons({ type, code, title, memberships }) {
           disabled
           aria-busy={!failed}
         >
-          <Icon name="heart" size={18} />
+          <Icon name="heart" size={20} />
         </button>
         <button
           type="button"
@@ -32,7 +32,7 @@ export default function ListButtons({ type, code, title, memberships }) {
           aria-label="Add to a list"
           disabled
         >
-          <Icon name="listAdd" size={18} />
+          <Icon name="listAdd" size={20} />
         </button>
         {failed && <p className="note note-error list-note">{failed}</p>}
       </>
@@ -84,7 +84,7 @@ export default function ListButtons({ type, code, title, memberships }) {
           disabled={busy}
           onClick={() => flip(favorites)}
         >
-          <Icon name="heart" size={18} />
+          <Icon name="heart" size={20} />
         </button>
       )}
       <button
@@ -96,7 +96,7 @@ export default function ListButtons({ type, code, title, memberships }) {
         data-back={open || undefined}
         onClick={() => setOpen(!open)}
       >
-        <Icon name="listAdd" size={18} />
+        <Icon name="listAdd" size={20} />
       </button>
       {error && <p className="note note-error list-note">{error}</p>}
       {open && (

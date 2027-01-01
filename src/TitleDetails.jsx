@@ -592,8 +592,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               title={isMovie ? 'Finish' : 'Set Episode'}
               onClick={() => openSheet(isMovie ? 'finish' : 'progress', ongoingWatch)}
             >
-              <Icon name={isMovie ? 'check' : 'forward'} size={22} />
-              {isMovie ? 'Finish' : 'Update'}
+              <Icon name={isMovie ? 'check' : 'forward'} size={20} />
             </button>
             <button
               type="button"
@@ -602,7 +601,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
               title="Drop"
               onClick={() => openSheet('drop', ongoingWatch)}
             >
-              <Icon name="ban" size={18} />
+              <Icon name="ban" size={20} />
             </button>
           </>
         ) : (
@@ -613,8 +612,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
             title={seen ? 'Rewatch' : 'Log'}
             onClick={() => openSheet(isMovie ? 'log' : 'pick')}
           >
-            <Icon name={seen ? 'redo' : 'pencil'} size={22} />
-            {seen ? 'Rewatch' : 'Log'}
+            <Icon name={seen ? 'redo' : 'pencil'} size={20} />
           </button>
         )}
         <button
@@ -626,7 +624,7 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
           aria-expanded={choosing}
           onClick={startShare}
         >
-          <Icon name="share" size={18} />
+          <Icon name="share" size={20} />
         </button>
         <ListButtons type={type} code={code} title={item.title} memberships={memberships} />
       </div>
