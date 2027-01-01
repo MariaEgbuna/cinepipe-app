@@ -2293,9 +2293,23 @@ body:has(.details[open]:modal) {
 
 .td-head {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 120px;
   align-items: start;
   gap: 18px;
+}
+
+/* the title and facts on the left, the poster on the right */
+.td-head > .td-poster {
+  order: 1;
+}
+
+/* with no wide picture, keep the poster below the top buttons */
+.details:not(.title-page) .details-body:not(:has(.td-backdrop)) .td-head {
+  margin-top: 28px;
+}
+
+.details:not(.title-page) .details-body .td-head .td-title {
+  padding-right: 0;
 }
 
 /* the title, then its facts, all from the top, with no gap under the status */
@@ -4851,7 +4865,7 @@ h3,
   }
 
   .title-page .td-head {
-    grid-template-columns: 120px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 120px;
   }
 
   .title-page .td-title {
@@ -4859,7 +4873,7 @@ h3,
   }
 
   .td-head {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 96px;
     gap: 16px;
   }
 
