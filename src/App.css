@@ -5916,3 +5916,11 @@ h3,
   border-radius: var(--radius-panel);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
+
+/* "Hide ratings" in the title menu, for clean screenshots */
+.ratings-hidden .td-rating,
+.ratings-hidden section:has(> .season-bars),
+.ratings-hidden .watch-rating,
+.ratings-hidden .history .review {
+  display: none;
+}

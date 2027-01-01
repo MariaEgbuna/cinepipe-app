@@ -19,6 +19,7 @@ import SeriesSheet from './SeriesSheet'
 import useTitleManage from './TitleManage'
 import { useMemberships } from './listsData'
 import { useWatchChanges } from './logWatch'
+import { useRatingsHidden } from './ratingsHidden'
 import { rememberOpened } from './recent'
 import { ratingThemeColour } from './topRated'
 import { useShare } from './useShare'
@@ -419,6 +420,8 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
   const [isPage] = useState(() => window.matchMedia(PHONE).matches)
   const [isPanel] = useState(() => panel && window.matchMedia(PANEL).matches)
   const back = usePageHistory(isPage, onClose)
+  // only the owner has the switch, so visitors always see the ratings
+  const hideRatings = useRatingsHidden() && isOwner
 
   useEffect(() => {
     if (dialog.current.open) return
@@ -762,7 +765,9 @@ export default function TitleDetails({ type, code, onClose, over = false, panel 
       onClick={(e) => !isPanel && e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div
-        className={colour ? 'details-body glow' : 'details-body'}
+        className={['details-body', colour && 'glow', hideRatings && 'ratings-hidden']
+          .filter(Boolean)
+          .join(' ')}
         style={colour && { '--glow-h': colour.hue, '--glow-s': `${colour.saturation}%` }}
       >
         {manage.menu}

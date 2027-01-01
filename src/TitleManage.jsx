@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { refreshTitle, removeTitle } from './addTitle'
 import Icon from './Icon'
 import { libraryChanged, showToast } from './logWatch'
+import { toggleRatings, useRatingsHidden } from './ratingsHidden'
 import { forgetOpened } from './recent'
 import './TitleManage.css'
 
@@ -19,6 +20,7 @@ export default function useTitleManage({ type, code, item, watches, onRemoved })
   const alive = useRef(true)
   const wrap = useRef(null)
   const isMovie = type === 'movie'
+  const ratingsHidden = useRatingsHidden()
 
   useEffect(() => {
     alive.current = true
@@ -111,6 +113,17 @@ export default function useTitleManage({ type, code, item, watches, onRemoved })
       </button>
       {open && (
         <div className="td-menu-list" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              toggleRatings()
+            }}
+          >
+            <Icon name={ratingsHidden ? 'eye' : 'eyeOff'} size={18} />
+            {ratingsHidden ? 'Show ratings' : 'Hide ratings'}
+          </button>
           <button type="button" role="menuitem" onClick={refresh}>
             <Icon name="redo" size={18} />
             Refresh from TMDB
