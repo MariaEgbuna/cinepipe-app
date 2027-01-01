@@ -2388,7 +2388,6 @@ body:has(.details[open]:modal) {
 /* the poster overlaps the picture */
 .td-backdrop + .td-head {
   position: relative;
-  align-items: end;
   margin-top: -76px;
 }
 

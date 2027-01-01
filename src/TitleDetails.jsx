@@ -261,7 +261,7 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
   const [failed, setFailed] = useState(false)
   const wide = !!item.backdrop_path && !failed
 
-  // beside the poster, or under it when there is a wide picture
+  // director and genres, beside the poster
   const facts = (
     <>
       {director && (
@@ -324,12 +324,11 @@ function DetailsBody({ item, rows, isMovie, guest, actions, children }) {
             </p>
           )}
           {!guest && isMovie && rows && <MovieRating rows={rows} />}
-          {!wide && facts}
+          {facts}
         </div>
       </div>
-      {wide && <div className="td-below">{facts}</div>}
-      {actions}
       {item.synopsis && <Synopsis text={item.synopsis} />}
+      {actions}
       {showStatus && (
         <p className="td-fact">
           <span>Show status</span>
