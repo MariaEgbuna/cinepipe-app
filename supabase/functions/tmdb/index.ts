@@ -53,11 +53,16 @@ async function search(kind: Kind, query: string) {
   }))
 }
 
+// The first backdrop is often the poster art again, so take the second one
+// without text. With no second one, TMDB's main backdrop stays
+const NO_TEXT = { include_image_language: 'null' }
+const backdropOf = (d: any) => d.images?.backdrops?.[1]?.file_path ?? d.backdrop_path ?? null
+
 // The same rules as add_metadata.py, except that blanks are handled and
 // only seasons that have started airing are counted
 async function details(kind: Kind, id: number) {
   if (kind === 'movie') {
-    const d = await tmdb(`/movie/${id}`, { append_to_response: 'credits' })
+    const d = await tmdb(`/movie/${id}`, { append_to_response: 'credits,images', ...NO_TEXT })
     const director = d.credits?.crew?.find((c: any) => c.job === 'Director')?.name
     return {
       tmdb_id: id,
@@ -69,11 +74,11 @@ async function details(kind: Kind, id: number) {
       genres: (d.genres ?? []).map((g: any) => g.name),
       overview: (d.overview ?? '').trim() || null,
       poster_path: d.poster_path || null,
-      backdrop_path: d.backdrop_path || null,
+      backdrop_path: backdropOf(d),
     }
   }
 
-  const d = await tmdb(`/tv/${id}`)
+  const d = await tmdb(`/tv/${id}`, { append_to_response: 'images', ...NO_TEXT })
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
   const aired = (d.seasons ?? []).filter(
@@ -108,7 +113,7 @@ async function details(kind: Kind, id: number) {
     genres: (d.genres ?? []).map((g: any) => g.name),
     overview: (d.overview ?? '').trim() || null,
     poster_path: d.poster_path || null,
-    backdrop_path: d.backdrop_path || null,
+    backdrop_path: backdropOf(d),
     status,
     status_now: statusNow,
     completed: over ? yearOf(d.last_air_date) : null,
