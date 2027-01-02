@@ -59,6 +59,9 @@ const SMALL = { pill: { font: `500 10px ${BODY}`, h: 21, padX: 7, gap: 4 }, labe
 const hasRating = (watch) => watch.rating !== null && watch.rating !== undefined
 const tidy = (review) => review?.replace(/\s+/g, ' ').trim() ?? ''
 const hasReview = (watch) => tidy(watch.review) !== ''
+// a review keeps its paragraphs, one per line
+const paragraphs = (review) => (review ?? '').split('\n').map(tidy).filter(Boolean).join('\n')
+const PARAGRAPH_GAP = 0.4 // of a line
 
 // The watches a picture with one rating can be about: every watch of a movie,
 // or the watches of the one rated season. A show with several rated seasons
@@ -98,7 +101,7 @@ function ratingsOf(rows, isMovie, pick, season) {
   const watch = pick && pick !== 'none' ? pick : reviewChoices(rows, isMovie).auto
   if (!watch) return null
   const rating = hasRating(watch) ? Number(watch.rating) : null
-  const review = pick === 'none' ? '' : tidy(watch.review)
+  const review = pick === 'none' ? '' : paragraphs(watch.review)
   if (rating === null && !review) return null
   return { kind: 'one', watch, rating, review, season: !!season }
 }
@@ -495,6 +498,22 @@ function besideColumn(ctx, spec, width, small) {
   return { heading, lineH, facts, rows, foot, h }
 }
 
+// The wrapped lines of every paragraph, each with how far down it sits, in lines
+function layout(ctx, string, width) {
+  const lines = []
+  let at = 0
+  for (const part of string.split('\n').filter(Boolean)) {
+    for (const line of wrap(ctx, part, width, Infinity)) {
+      lines.push({ line, at })
+      at += 1
+    }
+    at += PARAGRAPH_GAP
+  }
+  return lines
+}
+
+const heightOf = (lines, step) => (lines.length ? (lines.at(-1).at + 1) * step : 0)
+
 // A movie: poster and column side by side, then the text across the full width.
 // It always stays on one picture. A long review makes the type smaller, then the
 // poster, and only an extremely long one is cut short.
@@ -514,10 +533,10 @@ function composeBeside(ctx, c, spec, { img, backdrop }, look, height) {
   }
   const textAt = (head, size) => {
     ctx.font = `${size}px ${BODY}`
-    const lines = spec.body ? wrap(ctx, spec.body, textWidth, Infinity) : []
+    const lines = layout(ctx, spec.body ?? '', textWidth)
     const step = size * 1.45
     const room = height - edge.top - edge.foot - head.h - gap - labelH
-    return { lines, size, step, room, fits: lines.length * step <= room }
+    return { lines, size, step, room, fits: heightOf(lines, step) <= room }
   }
 
   let head
@@ -536,12 +555,12 @@ function composeBeside(ctx, c, spec, { img, backdrop }, look, height) {
   }
   if (!body.fits) {
     // whole sentences go first, so it still ends on a full stop
-    const sentences = spec.body.split(/(?<=[.!?])\s+/)
+    const sentences = spec.body.split(/(?<=[.!?])(?=\s)/)
     ctx.font = `${body.size}px ${BODY}`
     while (sentences.length > 1) {
       sentences.pop()
-      const lines = wrap(ctx, sentences.join(' '), textWidth, Infinity)
-      if (lines.length * body.step <= body.room) {
+      const lines = layout(ctx, sentences.join(''), textWidth)
+      if (heightOf(lines, body.step) <= body.room) {
         body.lines = lines
         body.fits = true
         break
@@ -549,15 +568,16 @@ function composeBeside(ctx, c, spec, { img, backdrop }, look, height) {
     }
   }
   if (!body.fits) {
-    const max = Math.max(1, Math.floor(body.room / body.step))
     ctx.font = `${body.size}px ${BODY}`
-    body.lines = wrap(ctx, spec.body, textWidth, max)
+    body.lines = body.lines.filter(({ at }) => (at + 1) * body.step <= body.room)
+    const last = body.lines.at(-1)
+    if (last) last.line = `${last.line.slice(0, -3)}...`
   }
 
   const { column, x } = head
   // with no text underneath, the poster and facts sit in the middle
   // a Pin is tall, so a short text sits in the middle of it too
-  const textH = spec.body ? gap + labelH + body.lines.length * body.step : 0
+  const textH = spec.body ? gap + labelH + heightOf(body.lines, body.step) : 0
   const spare = Math.max(0, (height - edge.top - edge.foot - head.h - textH) / 2)
   const top = edge.top + (spec.body && look === 'post' ? 0 : spare)
   let y = top + (spec.centred ? Math.max(0, (head.h - column.h) / 2) : 0)
@@ -603,8 +623,8 @@ function composeBeside(ctx, c, spec, { img, backdrop }, look, height) {
     spacedText(ctx, spec.bodyLabel.toUpperCase(), 24, y + 6, `700 ${small.label}px ${HEADING}`, spec.labelColour, 1.8, 'left')
     y += labelH
   }
-  body.lines.forEach((line, i) =>
-    text(ctx, line, 24, y + body.step * (i + 0.5), `${body.size}px ${BODY}`, c.text),
+  body.lines.forEach(({ line, at }) =>
+    text(ctx, line, 24, y + body.step * (at + 0.5), `${body.size}px ${BODY}`, c.text),
   )
 }
 
