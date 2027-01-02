@@ -58,18 +58,26 @@ async function search(kind: Kind, query: string) {
 const NO_TEXT = { include_image_language: 'null' }
 const backdropOf = (d: any) => d.images?.backdrops?.[1]?.file_path ?? d.backdrop_path ?? null
 
+// Every director, as "A & B". Names that don't fit the column (50 characters)
+// are left off whole, never cut in half
+function directorsOf(crew: any[]) {
+  const names: string[] = crew.filter((c) => c.job === 'Director').map((c) => c.name)
+  while (names.length > 1 && names.join(' & ').length > 50) names.pop()
+  return names.join(' & ').slice(0, 50)
+}
+
 // The same rules as add_metadata.py, except that blanks are handled and
 // only seasons that have started airing are counted
 async function details(kind: Kind, id: number) {
   if (kind === 'movie') {
     const d = await tmdb(`/movie/${id}`, { append_to_response: 'credits,images', ...NO_TEXT })
-    const director = d.credits?.crew?.find((c: any) => c.job === 'Director')?.name
+    const director = directorsOf(d.credits?.crew ?? [])
     return {
       tmdb_id: id,
       title: d.title,
       year: yearOf(d.release_date),
       country: d.production_countries?.[0]?.iso_3166_1 ?? '??',
-      extra_info: director ?? 'Unknown',
+      extra_info: director || 'Unknown',
       runtime: d.runtime || 0,
       genres: (d.genres ?? []).map((g: any) => g.name),
       overview: (d.overview ?? '').trim() || null,
