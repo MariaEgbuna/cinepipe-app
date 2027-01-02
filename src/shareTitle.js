@@ -474,7 +474,7 @@ function besideColumn(ctx, spec, width, small) {
   const lineH = Math.round(heading.size * 1.15)
   ctx.font = `500 ${small.fact}px ${BODY}`
   const facts = spec.meta.flatMap((line) => {
-    if (!Array.isArray(line)) return wrap(ctx, line, width, 2)
+    if (!Array.isArray(line)) return wrap(ctx, line, width, 4) // room for several directors
     // on one line if it fits, otherwise a line for each part
     const joined = dot(line)
     return ctx.measureText(joined).width <= width ? [joined] : line.flatMap((part) => wrap(ctx, part, width, 2))
